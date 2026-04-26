@@ -1,0 +1,82 @@
+/* ═══════════════════════════════════════════════
+   Dialogue overlay — appended dynamically by interactionManager.js
+   ═══════════════════════════════════════════════ */
+
+#dialogue-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 16px 48px;
+  z-index: 500;
+  animation: overlay-in 0.25s ease;
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.dialogue-box {
+  width: 100%;
+  max-width: 640px;
+  background: rgba(10, 16, 32, 0.95);
+  border: 1px solid rgba(126, 184, 255, 0.35);
+  border-radius: 14px;
+  padding: 24px 28px;
+  backdrop-filter: blur(16px);
+  animation: box-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6),
+              0 0 0 1px rgba(126, 184, 255, 0.08);
+}
+
+@keyframes box-in {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.dialogue-speaker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7eb8ff;
+  margin-bottom: 10px;
+}
+
+.dialogue-text {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #dde2f0;
+  margin-bottom: 16px;
+}
+
+.dialogue-progress {
+  font-size: 0.80rem;
+  color: #6a7090;
+  margin-bottom: 18px;
+}
+.dialogue-progress strong { color: #ffd97d; }
+
+.dialogue-close {
+  display: inline-block;
+  background: rgba(126, 184, 255, 0.12);
+  border: 1px solid rgba(126, 184, 255, 0.35);
+  border-radius: 8px;
+  color: #7eb8ff;
+  font-size: 0.82rem;
+  padding: 8px 22px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.dialogue-close:hover {
+  background: rgba(126, 184, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .dialogue-box { padding: 18px 18px; }
+  .dialogue-text { font-size: 0.88rem; }
+}

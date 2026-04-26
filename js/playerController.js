@@ -1,0 +1,54 @@
+/**
+ * playerController.js — First-Person Controller
+ * Spawns just inside the main entrance, facing into the building.
+ */
+
+export function setupPlayerController(scene, canvas) {
+  const prev = scene.getCameraByName('previewCam');
+  if (prev) prev.dispose();
+
+  const camera = new BABYLON.UniversalCamera(
+    'playerCamera',
+    new BABYLON.Vector3(0, 1.7, 2.0),  // just inside main entrance
+    scene
+  );
+  camera.setTarget(new BABYLON.Vector3(0, 1.5, 15));
+
+  camera.fov  = 1.05;
+  camera.minZ = 0.1;
+  camera.maxZ = 100;
+
+  camera.checkCollisions = true;
+  camera.applyGravity    = true;
+  camera.ellipsoid       = new BABYLON.Vector3(0.4, 0.85, 0.4);
+
+  camera.keysUp    = [87, 38];
+  camera.keysDown  = [83, 40];
+  camera.keysLeft  = [65, 37];
+  camera.keysRight = [68, 39];
+
+  camera.speed             = 0.12;
+  camera.angularSensibility = 1600;
+
+  camera.attachControl(canvas, true);
+  scene.activeCamera = camera;
+
+  // Pointer lock
+  canvas.addEventListener('click', () => canvas.requestPointerLock?.());
+
+  // Touch look
+  let lastX=0, lastY=0, touching=false;
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length===1) { lastX=e.touches[0].clientX; lastY=e.touches[0].clientY; touching=true; }
+  }, {passive:true});
+  canvas.addEventListener('touchmove', e => {
+    if (!touching||e.touches.length!==1) return;
+    const dx=e.touches[0].clientX-lastX, dy=e.touches[0].clientY-lastY;
+    lastX=e.touches[0].clientX; lastY=e.touches[0].clientY;
+    camera.rotation.y+=dx*0.003;
+    camera.rotation.x=Math.max(-1.3,Math.min(1.3,camera.rotation.x+dy*0.003));
+  }, {passive:true});
+  canvas.addEventListener('touchend', ()=>{ touching=false; }, {passive:true});
+
+  return camera;
+}

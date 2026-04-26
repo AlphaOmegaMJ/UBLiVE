@@ -1,0 +1,230 @@
+/* ═══════════════════════════════════════════════
+   VR LIBRARY — Global Styles
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --bg:        #0a0c14;
+  --surface:   rgba(15, 20, 35, 0.88);
+  --border:    rgba(120, 160, 255, 0.25);
+  --accent:    #7eb8ff;
+  --accent2:   #ffd97d;
+  --text:      #e8eaf2;
+  --text-muted:#8a90b0;
+  --success:   #56d98a;
+  --danger:    #ff6b6b;
+  --radius:    10px;
+  --font-ui:   'Segoe UI', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ── Canvas ─────────────────────────────────── */
+#renderCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+/* ── Utility ─────────────────────────────────── */
+.hidden { display: none !important; }
+
+/* ════════════════════════════════════════════════
+   LOADING SCREEN
+   ════════════════════════════════════════════════ */
+#loading-screen {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.6s ease;
+}
+#loading-screen.fade-out { opacity: 0; pointer-events: none; }
+
+.loader-content {
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.loader-icon { font-size: 64px; animation: float 2.5s ease-in-out infinite; }
+.loader-content h1 {
+  font-size: 2rem; font-weight: 700; letter-spacing: 0.12em;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(126,184,255,0.5);
+}
+.loader-bar-wrap {
+  width: 260px; height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 99px; overflow: hidden;
+}
+#loader-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+#loader-text { color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.06em; }
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+/* ════════════════════════════════════════════════
+   HUD
+   ════════════════════════════════════════════════ */
+#hud {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+#hud > * { pointer-events: auto; }
+
+/* ── Controls hint (bottom-left) ─────────────── */
+#controls-hint {
+  position: absolute; bottom: 24px; left: 24px;
+  display: flex; flex-direction: column; gap: 4px;
+  pointer-events: none;
+}
+#controls-hint span {
+  font-size: 0.72rem; color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 10px;
+  backdrop-filter: blur(8px);
+}
+
+/* ── Section label (top-center) ──────────────── */
+#section-label {
+  position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
+  font-size: 1rem; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--accent2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 20px;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#section-label.visible { opacity: 1; }
+
+/* ── Quest panel (top-right) ─────────────────── */
+#quest-panel {
+  position: absolute; top: 20px; right: 20px;
+  width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  backdrop-filter: blur(10px);
+  font-size: 0.82rem;
+}
+.quest-title { font-weight: 700; color: var(--accent2); margin-bottom: 4px; }
+.quest-desc  { color: var(--text-muted); margin-bottom: 10px; font-size: 0.78rem; }
+
+#quest-areas { display: flex; flex-direction: column; gap: 5px; }
+.quest-area-item {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  transition: color 0.3s;
+}
+.quest-area-item.visited { color: var(--success); }
+.quest-area-item .check { font-size: 0.9rem; }
+
+/* ── VR button (bottom-right) ────────────────── */
+#vr-btn {
+  position: absolute; bottom: 24px; right: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.85rem;
+  padding: 10px 18px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+#vr-btn:hover {
+  background: rgba(126,184,255,0.18);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* ── Feedback toast (bottom-center) ─────────── */
+#feedback-toast {
+  position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 24px;
+  font-size: 0.88rem;
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#feedback-toast.show { opacity: 1; }
+#feedback-toast.success { border-color: var(--success); color: var(--success); }
+#feedback-toast.error   { border-color: var(--danger);  color: var(--danger);  }
+
+/* ── Interact prompt (center screen) ─────────── */
+#interact-prompt {
+  position: fixed;
+  bottom: 30%; left: 50%; transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 6px 18px;
+  font-size: 0.82rem;
+  color: var(--accent);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  z-index: 200;
+  animation: pulse-border 1.5s ease-in-out infinite;
+}
+@keyframes pulse-border {
+  0%,100% { box-shadow: 0 0 0 0 rgba(126,184,255,0.0); }
+  50%      { box-shadow: 0 0 0 5px rgba(126,184,255,0.2); }
+}
+
+/* ════════════════════════════════════════════════
+   RESPONSIVE — mobile
+   ════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  #quest-panel { width: 170px; font-size: 0.74rem; }
+  #controls-hint { display: none; }
+  #vr-btn { font-size: 0.78rem; padding: 8px 14px; }
+}
+
+/* Quest counter */
+.quest-counter {
+  font-size: 0.75rem;
+  color: #ffd97d;
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(120,160,255,0.20);
+}
+
+/* Scrollable quest list for many sections */
+#quest-areas {
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(126,184,255,0.3) transparent;
+}
