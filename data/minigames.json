@@ -1,0 +1,402 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "dewey_sort_game",
+      "title": "Dewey Decimal Sorter",
+      "description": "Sort the books from lowest to highest Dewey Decimal call number before time runs out!",
+      "type": "dewey_sort",
+      "standalone": true,
+      "timeLimit": 45,
+      "baseXP": 80,
+      "passingScore": 4,
+      "books": [
+        { "callNumber": "020", "title": "Library Science" },
+        { "callNumber": "150", "title": "Psychology" },
+        { "callNumber": "370", "title": "Education" },
+        { "callNumber": "510", "title": "Mathematics" },
+        { "callNumber": "610", "title": "Medicine" },
+        { "callNumber": "810", "title": "American Literature" }
+      ]
+    },
+    {
+      "id": "library_memory_match",
+      "title": "Library Memory Match",
+      "description": "Flip cards to match library terms with their correct definitions!",
+      "type": "memory_match",
+      "standalone": true,
+      "baseXP": 90,
+      "passingScore": 5,
+      "pairs": [
+        { "term": "OPAC",        "definition": "Online Public Access Catalog" },
+        { "term": "Filipiniana", "definition": "Philippine literature & heritage section" },
+        { "term": "Call Number", "definition": "Code used to locate a book on the shelf" },
+        { "term": "Periodicals", "definition": "Magazines and scholarly journals" },
+        { "term": "Circulation", "definition": "Book borrowing and returning process" },
+        { "term": "Reference",   "definition": "In-library non-circulating materials" }
+      ]
+    },
+    {
+      "id": "library_speed_rush",
+      "title": "Library Speed Rush",
+      "description": "Answer library questions as fast as possible! 10 seconds per question.",
+      "type": "speed_rush",
+      "standalone": true,
+      "baseXP": 100,
+      "timePerQuestion": 10,
+      "questionCount": 7,
+      "passingScore": 5,
+      "questions": [
+        {
+          "id": "sr_q1",
+          "prompt": "What are the library hours from Monday to Friday?",
+          "choices": ["6:00 AM – 6:00 PM", "7:00 AM – 7:00 PM", "8:00 AM – 8:00 PM", "7:00 AM – 9:00 PM"],
+          "answerIndex": 1
+        },
+        {
+          "id": "sr_q2",
+          "prompt": "Who is the Chief Librarian of UB Library?",
+          "choices": ["Ms. Anna Reyes", "Mrs. Paulita A. Javier", "Dr. Maria Santos", "Mr. Carlos Bautista"],
+          "answerIndex": 1
+        },
+        {
+          "id": "sr_q3",
+          "prompt": "What does OPAC stand for?",
+          "choices": ["Online Public Archive Catalog", "Online Public Access Catalog", "Open Personal Access Code", "Online Print Access Center"],
+          "answerIndex": 1
+        },
+        {
+          "id": "sr_q4",
+          "prompt": "How much is the overdue fine for General Circulation books?",
+          "choices": ["Php 1.00/day", "Php 5.00/day", "Php 2.50/day", "Php 10.00/day"],
+          "answerIndex": 1
+        },
+        {
+          "id": "sr_q5",
+          "prompt": "Which section contains Philippine literature and heritage materials?",
+          "choices": ["Filipiniana", "Periodicals", "Heritage Center", "General References"],
+          "answerIndex": 0
+        },
+        {
+          "id": "sr_q6",
+          "prompt": "What is the first step in borrowing a book from the library?",
+          "choices": ["Fill out the book card", "Surrender your ID", "Proceed to OPAC station", "Locate the book on the shelf"],
+          "answerIndex": 2
+        },
+        {
+          "id": "sr_q7",
+          "prompt": "Which of these is NOT an official UB Library service?",
+          "choices": ["Ask a Librarian", "Scan and Deliver", "Food Delivery", "Chat with a Librarian"],
+          "answerIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "library_hours_quiz",
+      "title": "Library Hours Quiz",
+      "description": "Quick question about library operating hours.",
+      "type": "quiz",
+      "linkedQuestId": "library_hours",
+      "passingScore": 1,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What are the library hours from Monday to Friday?",
+          "choices": ["6:00 AM to 6:00 PM", "7:00 AM to 7:00 PM", "8:00 AM to 8:00 PM", "7:00 AM to 9:00 PM"],
+          "answerIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "chief_librarian_quiz",
+      "title": "Chief Librarian Quiz",
+      "description": "Identify the Chief Librarian of UB Library.",
+      "type": "quiz",
+      "linkedQuestId": "meet_librarians",
+      "passingScore": 1,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "Who is the Chief Librarian of UB Library?",
+          "choices": ["Mr. Juan Dela Cruz", "Mrs. Paulita A. Javier", "Dr. Maria Santos", "Engr. Carlos Reyes"],
+          "answerIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "borrowing_process_challenge",
+      "title": "Borrowing Process Challenge",
+      "description": "Arrange the steps for borrowing a book in the correct order.",
+      "type": "sequence_order",
+      "linkedQuestId": "borrow_book",
+      "passingScore": 1,
+      "steps": [
+        "Proceed to OPAC station",
+        "Search the book",
+        "Locate the book",
+        "Fill out the book card",
+        "Surrender ID and book card to librarian"
+      ]
+    },
+    {
+      "id": "opac_definition_quiz",
+      "title": "OPAC Definition Quiz",
+      "description": "Learn what OPAC stands for.",
+      "type": "quiz",
+      "linkedQuestId": "discover_opac",
+      "passingScore": 1,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "What does OPAC stand for?",
+          "choices": ["Online Public Archive Catalog", "Online Public Access Catalog", "Open Public Access Center", "Online Personal Access Code"],
+          "answerIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "library_rules_challenge",
+      "title": "Library Rules Challenge",
+      "description": "True or False: Eating inside the library is allowed.",
+      "type": "true_false",
+      "linkedQuestId": "library_rules",
+      "passingScore": 1,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "Eating inside the library is allowed.",
+          "correctAnswer": false
+        }
+      ]
+    },
+    {
+      "id": "library_services_match",
+      "title": "Library Services Match",
+      "description": "Select 3 correct services offered by the library.",
+      "type": "multiple_select",
+      "linkedQuestId": "explore_services",
+      "passingScore": 3,
+      "choices": [
+        "Ask a Librarian",
+        "Chat with a Librarian",
+        "Food Delivery",
+        "Scan and Deliver",
+        "Gaming Lounge"
+      ],
+      "correctAnswers": [
+        "Ask a Librarian",
+        "Chat with a Librarian",
+        "Scan and Deliver"
+      ]
+    },
+    {
+      "id": "thesis_section_finder",
+      "title": "Thesis Section Finder",
+      "description": "Navigate to the thesis section of the library.",
+      "type": "navigation",
+      "linkedQuestId": "thesis_section",
+      "targetArea": "Thesis Section",
+      "targetSectionId": "undergrad_theses"
+    },
+    {
+      "id": "overdue_fines_quiz",
+      "title": "Overdue Fines Quiz",
+      "description": "Learn about library overdue penalties.",
+      "type": "quiz",
+      "linkedQuestId": "overdue_fines",
+      "passingScore": 1,
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "How much is the overdue fine for General Circulation books?",
+          "choices": ["Php 1.00 per day", "Php 5.00 per day", "Php 10.00 per day", "Php 2.50 per day"],
+          "answerIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "speed_shelf_challenge",
+      "title": "Speed Shelf Challenge",
+      "description": "Find the correct call number quickly to test your library navigation skills.",
+      "type": "speed_challenge",
+      "timeLimit": 60,
+      "baseXP": 100,
+      "difficultyLevels": [
+        {
+          "level": 1,
+          "callNumbers": ["000-099", "100-199", "200-299"],
+          "timeLimit": 60,
+          "xpMultiplier": 1
+        },
+        {
+          "level": 2,
+          "callNumbers": ["300-399", "400-499", "500-599", "600-699"],
+          "timeLimit": 45,
+          "xpMultiplier": 1.5
+        },
+        {
+          "level": 3,
+          "callNumbers": ["700-799", "800-899", "900-999", "Filipino", "Reference"],
+          "timeLimit": 30,
+          "xpMultiplier": 2
+        }
+      ]
+    },
+    {
+      "id": "library_maze_challenge",
+      "title": "Library Maze",
+      "description": "Navigate through the library to reach the correct section. Race against time!",
+      "type": "maze_challenge",
+      "timeLimit": 120,
+      "baseXP": 150,
+      "mazeData": {
+        "startPoint": "Lobby",
+        "endPoint": "Target Section",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "quiz_rush",
+      "title": "Quiz Rush",
+      "description": "Answer random library questions before time runs out. How many can you get right?",
+      "type": "timed_quiz",
+      "timeLimit": 90,
+      "baseXP": 100,
+      "questionsPerRound": 5,
+      "questionPool": [
+        {
+          "id": "q1",
+          "prompt": "What are the library hours from Monday to Friday?",
+          "choices": ["6:00 AM to 6:00 PM", "7:00 AM to 7:00 PM", "8:00 AM to 8:00 PM", "7:00 AM to 9:00 PM"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q2",
+          "prompt": "Who is the Chief Librarian of UB Library?",
+          "choices": ["Mr. Juan Dela Cruz", "Mrs. Paulita A. Javier", "Dr. Maria Santos", "Engr. Carlos Reyes"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q3",
+          "prompt": "What does OPAC stand for?",
+          "choices": ["Online Public Archive Catalog", "Online Public Access Catalog", "Open Public Access Center", "Online Personal Access Code"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q4",
+          "prompt": "How much is the overdue fine for General Circulation books?",
+          "choices": ["Php 1.00 per day", "Php 5.00 per day", "Php 10.00 per day", "Php 2.50 per day"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q5",
+          "prompt": "Which of these is NOT a library service?",
+          "choices": ["Ask a Librarian", "Chat with a Librarian", "Food Delivery", "Scan and Deliver"],
+          "answerIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "service_match_game",
+      "title": "Service Match",
+      "description": "Match library services to their descriptions. Test your knowledge of UB Library offerings!",
+      "type": "matching_game",
+      "baseXP": 100,
+      "pairs": [
+        {
+          "service": "Ask a Librarian",
+          "description": "In-person reference assistance"
+        },
+        {
+          "service": "Chat with a Librarian",
+          "description": "Online real-time assistance"
+        },
+        {
+          "service": "Scan and Deliver",
+          "description": "Scanning and delivery of library materials"
+        },
+        {
+          "service": "Wi-Fi Access",
+          "description": "Internet connectivity throughout the library"
+        },
+        {
+          "service": "OPAC",
+          "description": "Online catalog to search library collections"
+        }
+      ]
+    },
+    {
+      "id": "final_boss_quiz",
+      "title": "Final Boss: Library Master Quiz",
+      "description": "10 random questions from all your learning. Prove you're a Certified Library Explorer!",
+      "type": "final_boss_quiz",
+      "linkedQuestId": "final_boss_certified_explorer",
+      "passingScore": 8,
+      "questionCount": 10,
+      "baseXP": 500,
+      "questionPool": [
+        {
+          "id": "q1",
+          "prompt": "What are the library hours from Monday to Friday?",
+          "choices": ["6:00 AM to 6:00 PM", "7:00 AM to 7:00 PM", "8:00 AM to 8:00 PM", "7:00 AM to 9:00 PM"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q2",
+          "prompt": "Who is the Chief Librarian of UB Library?",
+          "choices": ["Mr. Juan Dela Cruz", "Mrs. Paulita A. Javier", "Dr. Maria Santos", "Engr. Carlos Reyes"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q3",
+          "prompt": "What does OPAC stand for?",
+          "choices": ["Online Public Archive Catalog", "Online Public Access Catalog", "Open Public Access Center", "Online Personal Access Code"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q4",
+          "prompt": "What is the first step in borrowing a book?",
+          "choices": ["Fill out the book card", "Proceed to OPAC station", "Locate the book", "Surrender ID to librarian"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q5",
+          "prompt": "How much is the overdue fine for General Circulation books?",
+          "choices": ["Php 1.00 per day", "Php 5.00 per day", "Php 10.00 per day", "Php 2.50 per day"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q6",
+          "prompt": "Is eating inside the library allowed?",
+          "choices": ["Yes, anywhere", "Yes, only in designated areas", "No", "Only for staff"],
+          "answerIndex": 2
+        },
+        {
+          "id": "q7",
+          "prompt": "Which of these is a library service?",
+          "choices": ["Pizza Delivery", "Game Console Rental", "Scan and Deliver", "Fashion Consulting"],
+          "answerIndex": 2
+        },
+        {
+          "id": "q8",
+          "prompt": "Where would you find academic theses in the library?",
+          "choices": ["General Circulation", "Thesis Section", "Heritage Center", "Audio Visual"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q9",
+          "prompt": "What is the purpose of the Chat with a Librarian service?",
+          "choices": ["Social networking", "Online reference assistance", "Gaming", "Food ordering"],
+          "answerIndex": 1
+        },
+        {
+          "id": "q10",
+          "prompt": "How should you search for a specific book in the library?",
+          "choices": ["Ask a staff member", "Search shelf by shelf", "Use the OPAC system", "Wait for a recommendation"],
+          "answerIndex": 2
+        }
+      ]
+    }
+  ]
+}
+

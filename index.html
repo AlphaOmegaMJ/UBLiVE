@@ -1,32 +1,258 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UBLiVE Minimal Open World</title>
+  <title>UBLiVE Virtual Library</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="dialogue.css" />
+  <link rel="stylesheet" href="miniGame.css" />
+
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+  <script src="https://cdn.babylonjs.com/gui/babylon.gui.min.js"></script>
   <style>
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#0a0c14; }
-    #renderCanvas { position:fixed; top:0; left:0; width:100% !important; height:100% !important; display:block; touch-action:none; }
-    #loading-screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(10,12,20,0.92); color:#fff; z-index:10; }
-    #loader-bar { width:0; height:6px; background:#4fd1c5; transition:width 0.3s ease; }
-    .loader-content { width:240px; text-align:center; }
-    .loader-icon { font-size:2rem; margin-bottom:0.4rem; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a0c14;
+    }
+
+    #renderCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      touch-action: none;
+      z-index: 0;
+    }
   </style>
 </head>
 <body>
-  <canvas id="renderCanvas"></canvas>
+  <div id="landing-page">
+    <div class="landing-backdrop"></div>
+    <div class="landing-shell">
+      <section id="hero-view" class="landing-view landing-view-active">
+        <div class="menu-landing">
+          <div class="menu-sky-cloud cloud-one"></div>
+          <div class="menu-sky-cloud cloud-two"></div>
+          <div class="menu-sun"></div>
+          <div class="menu-hill hill-back-left"></div>
+          <div class="menu-hill hill-back-right"></div>
+          <div class="menu-hill hill-front-left"></div>
+          <div class="menu-hill hill-front-right"></div>
+
+          <div id="start" class="menu-content">
+            <p class="landing-kicker menu-kicker">University of Batangas</p>
+            <div class="menu-logo-wrap">
+              <h1 class="menu-logo">UBLiVE</h1>
+              <p class="menu-logo-subtitle">Virtual Library</p>
+            </div>
+
+            <div class="menu-button-stack">
+              <button id="start-experience-btn" class="menu-primary-btn">Start Experience</button>
+              <button id="open-about-btn" class="menu-secondary-btn" type="button">About</button>
+              <button id="quit-landing-btn" class="menu-secondary-btn" type="button">Quit</button>
+            </div>
+
+            <div class="menu-status-block">
+              <div id="auth-status-pill" class="auth-status-pill">Not signed in</div>
+              <p id="auth-helper-text" class="auth-helper-text">
+                Sign in first to save progress, run quests, and unlock admin reports.
+              </p>
+              <button id="open-reports-btn" class="menu-secondary-btn hidden" type="button">Admin Reports</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about-view" class="landing-view about-view">
+        <div class="landing-section about-section about-screen">
+          <div class="section-heading about-heading">
+            <p class="section-kicker">About UBLiVE</p>
+            <h2>What is UBLiVE?</h2>
+          </div>
+
+          <div class="about-grid">
+            <article class="about-card about-card-wide">
+              <h3>What it is</h3>
+              <p>
+                UBLiVE is a virtual library experience for the University of Batangas Learning Resource Center.
+                It helps visitors understand the space before entering the interactive 3D environment.
+              </p>
+            </article>
+
+            <article class="about-card">
+              <h3>Who it helps</h3>
+              <p>
+                Students, faculty, and guests who want a clearer and more accessible way to explore the library.
+              </p>
+            </article>
+
+            <article class="about-card">
+              <h3>Why it matters</h3>
+              <p>
+                It gives a quick overview before visitors continue into the virtual tour.
+              </p>
+            </article>
+          </div>
+
+          <div class="landing-actions about-actions">
+            <button id="back-to-home-btn" class="menu-secondary-btn" type="button">Back</button>
+            <button id="about-start-btn" class="menu-primary-btn">Start Experience</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
   <div id="loading-screen">
     <div class="loader-content">
       <div class="loader-icon">📚</div>
-      <div id="loader-text">Initializing environment…</div>
-      <div style="margin-top:0.75rem; background:rgba(255,255,255,0.12); border-radius:4px; overflow:hidden;">
-        <div id="loader-bar"></div>
+      <h1>UBLiVE</h1>
+      <div class="loader-bar-wrap"><div id="loader-bar"></div></div>
+      <p id="loader-text">Initializing environment...</p>
+    </div>
+  </div>
+
+  <canvas id="renderCanvas"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="controls-hint">
+      <span>WASD / Arrows - Move</span>
+      <span>Mouse Drag - Look</span>
+      <span>Click - Interact</span>
+      <span>E - Action</span>
+    </div>
+
+    <div id="section-label"></div>
+
+    <div id="quest-panel" class="collapsed">
+      <div class="quest-header" id="quest-toggle">
+        <div class="quest-header-top">
+          <span class="quest-title">Main Quest</span>
+          <div class="quest-header-right">
+            <span class="quest-pct" id="quest-pct">0%</span>
+            <span class="quest-chevron">▼</span>
+          </div>
+        </div>
+        <div class="quest-desc">Explore all library sections</div>
+        <div class="quest-progress-track">
+          <div class="quest-progress-fill" id="quest-progress-fill"></div>
+        </div>
+      </div>
+      <div class="quest-body">
+        <div id="quest-areas"></div>
+      </div>
+    </div>
+
+    <div id="section-unlock-popup">
+      <div class="unlock-tag">Section Unlocked</div>
+      <div class="unlock-name" id="section-unlock-name"></div>
+    </div>
+
+    <button id="vr-btn">Enter VR</button>
+    <button id="quests-btn" title="View all quests">📜 Quests</button>
+    <div id="feedback-toast"></div>
+  </div>
+
+  <div id="interact-prompt" class="hidden">[E] Interact</div>
+
+  <div id="quests-modal" class="hidden">
+    <div class="modal-panel quests-modal-panel">
+      <div class="modal-header">
+        <p class="pause-menu-kicker">Quest Journal</p>
+        <button id="close-quests-btn" class="modal-close-btn" type="button">✕</button>
+      </div>
+      
+      <div class="quests-modal-content">
+        <div class="quests-tabs">
+          <button class="quest-tab active" data-tab="quest-line" type="button">Quest Line</button>
+          <button class="quest-tab" data-tab="mini-games" type="button">Mini-Games</button>
+        </div>
+
+        <div id="quest-line-panel">
+          <div class="quest-stats">
+            <div class="stat-item">
+              <span class="stat-label">Total XP</span>
+              <span id="quest-total-xp" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Quests Done</span>
+              <span id="quest-completed-count" class="stat-value">0/9</span>
+            </div>
+          </div>
+
+          <div class="quests-list-container">
+            <h3 class="quests-list-title">Quest Line</h3>
+            <div id="quests-list" class="quests-list"></div>
+          </div>
+        </div>
+
+        <div id="mini-games-panel" class="hidden">
+          <div id="mini-games-list" class="mini-games-list"></div>
+        </div>
       </div>
     </div>
   </div>
-  <script src="https://cdn.babylonjs.com/babylon.js"></script>
-  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+
+  <div id="pause-menu" class="hidden">
+    <div class="pause-menu-panel">
+      <p class="pause-menu-kicker">Paused</p>
+      <h2>Game Menu</h2>
+      <div class="pause-menu-actions">
+        <button id="pause-continue-btn" type="button">Continue</button>
+        <button id="pause-respawn-btn" type="button">Respawn</button>
+        <button id="pause-main-menu-btn" type="button" class="pause-secondary-btn">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="auth-modal" class="hidden">
+    <div class="modal-panel auth-modal-panel">
+      <div class="modal-header">
+        <p class="pause-menu-kicker">Select an account to continue</p>
+        <button id="close-auth-btn" class="modal-close-btn" type="button">Close</button>
+      </div>
+
+      <div id="account-select-view" class="account-select-view">
+        <label class="auth-field">
+          <span>Display Name</span>
+          <input id="account-display-name" type="text" placeholder="Enter your name" />
+        </label>
+        <label class="auth-field">
+          <span>Role</span>
+          <select id="account-role-select">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+            <option value="guest">Guest</option>
+          </select>
+        </label>
+        <button id="account-continue-btn" class="auth-submit-btn" type="button">Continue</button>
+      </div>
+
+      <p id="auth-modal-message" class="auth-modal-message">
+        Use Firebase Authentication to log in and save user progress.
+      </p>
+    </div>
+  </div>
+
+  <div id="reports-modal" class="hidden">
+    <div class="modal-panel reports-modal-panel">
+      <div class="modal-header">
+        <p class="pause-menu-kicker">Reports / Analytics</p>
+        <button id="close-reports-btn" class="modal-close-btn" type="button">Close</button>
+      </div>
+      <div id="reports-summary-grid" class="reports-summary-grid"></div>
+      <div id="reports-users-list" class="reports-users-list"></div>
+    </div>
+  </div>
+
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
