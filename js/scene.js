@@ -13,6 +13,8 @@ import { buildNorthEntryRoom }             from './sections/northEntryRoom.js';
 import { buildInternetRoom }               from './sections/internetRoom.js';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
+import { buildSouthWestRoom }             from './sections/southWestRoom.js';
+import { buildAnchorLabels }              from './debug/anchorLabels.js';
 
 export { buildInteriorWalls };
 
@@ -59,7 +61,9 @@ export async function createScene(engine, canvas) {
   buildInternetRoom(scene, groundFloor);
   buildNorthEastRooms(scene, groundFloor);
   buildNorthWestRoom(scene, groundFloor);
+  buildSouthWestRoom(scene, groundFloor);
   buildYellowPartition(scene, groundFloor);
+  buildAnchorLabels(scene, groundFloor);
 
   scene._groundFloor = groundFloor;
   scene._secondFloor = secondFloor;

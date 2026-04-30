@@ -46,3 +46,5 @@ export const Z_N_WALL = BD_MAX;                                // 29.01  north p
 export const ENTRY_ROOM_WIDTH = 2.75;   // X span of each entry room
 export const ENTRY_ROOM_DEPTH = 5.0;    // Z depth of each entry room
 export const INTERNET_ROOM_DEPTH = 5.5; // Z depth of internet room (solid wall on glass partition)
+export const Z_NWR_S = BD_MAX - 4.8;                       // 24.21  south face of NW room (4.8 m from north wall)
+export const Z_SWR_N = Z_ENTR_S - ENTRY_ROOM_DEPTH;        //  9.39  north face of SW room (clears south entry room)
