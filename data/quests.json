@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "activeQuestId": "welcome_library_explorer",
+  "mainQuestLine": "Welcome to the Virtual Library Explorer",
+  "quests": [
+    {
+      "id": "welcome_library_explorer",
+      "questNumber": 0,
+      "title": "Welcome to the Virtual Library Explorer",
+      "description": "Your mission is to become a certified Library Explorer by learning how the University of Batangas Library works. Complete tasks, explore sections, and earn points as you unlock knowledge and services inside the virtual library.",
+      "type": "main_quest_intro",
+      "xpReward": 0,
+      "completed": false
+    },
+    {
+      "id": "library_hours",
+      "questNumber": 1,
+      "title": "Know the Library Hours",
+      "description": "Find out the official operating hours of the UB Library.",
+      "type": "quiz",
+      "objective": "Find out the official operating hours of the UB Library.",
+      "task": "Visit the Library Information Area and answer the question.",
+      "question": "What are the library hours from Monday to Friday?",
+      "correctAnswer": "7:00 AM to 7:00 PM",
+      "xpReward": 50,
+      "badge": "Library Access Badge",
+      "completed": false
+    },
+    {
+      "id": "meet_librarians",
+      "questNumber": 2,
+      "title": "Meet the Librarians",
+      "description": "Identify the Chief Librarian.",
+      "type": "quiz",
+      "objective": "Identify the Chief Librarian.",
+      "task": "Visit the Library Staff Section.",
+      "question": "Who is the Chief Librarian of UB Library?",
+      "correctAnswer": "Mrs. Paulita A. Javier",
+      "xpReward": 50,
+      "badge": "Staff Recognition Badge",
+      "completed": false
+    },
+    {
+      "id": "borrow_book",
+      "questNumber": 3,
+      "title": "Borrow a Book",
+      "description": "Learn the proper process of borrowing books.",
+      "type": "sequence_order",
+      "objective": "Learn the proper process of borrowing books.",
+      "task": "Arrange the borrowing steps in correct order.",
+      "correctSteps": [
+        "Proceed to OPAC station",
+        "Search the book",
+        "Locate the book",
+        "Fill out the book card",
+        "Surrender ID and book card to librarian"
+      ],
+      "xpReward": 100,
+      "badge": "Book Hunter Badge",
+      "completed": false
+    },
+    {
+      "id": "discover_opac",
+      "questNumber": 4,
+      "title": "Discover OPAC",
+      "description": "Learn how to locate books using OPAC.",
+      "type": "quiz",
+      "objective": "Learn how to locate books using OPAC.",
+      "task": "Find what OPAC means.",
+      "question": "What does OPAC stand for?",
+      "correctAnswer": "Online Public Access Catalog",
+      "xpReward": 75,
+      "badge": "Researcher Badge",
+      "completed": false
+    },
+    {
+      "id": "library_rules",
+      "questNumber": 5,
+      "title": "Follow the Library Rules",
+      "description": "Understand the library guidelines.",
+      "type": "true_false",
+      "objective": "Understand the library guidelines.",
+      "task": "True or False Challenge",
+      "question": "Eating inside the library is allowed.",
+      "correctAnswer": false,
+      "xpReward": 50,
+      "badge": "Discipline Badge",
+      "completed": false
+    },
+    {
+      "id": "explore_services",
+      "questNumber": 6,
+      "title": "Explore Library Services",
+      "description": "Identify available library services.",
+      "type": "multiple_select",
+      "objective": "Identify available library services.",
+      "task": "Select 3 correct services offered by the library.",
+      "choices": [
+        "Ask a Librarian",
+        "Chat with a Librarian",
+        "Food Delivery",
+        "Scan and Deliver",
+        "Gaming Lounge"
+      ],
+      "correctAnswers": [
+        "Ask a Librarian",
+        "Chat with a Librarian",
+        "Scan and Deliver"
+      ],
+      "xpReward": 100,
+      "badge": "Service Master Badge",
+      "completed": false
+    },
+    {
+      "id": "thesis_section",
+      "questNumber": 7,
+      "title": "Find the Thesis Section",
+      "description": "Locate the thesis section inside the library.",
+      "type": "navigation",
+      "objective": "Locate the thesis section inside the library.",
+      "task": "Navigate to the correct library section.",
+      "correctArea": "Thesis Section",
+      "xpReward": 75,
+      "badge": "Academic Explorer Badge",
+      "completed": false
+    },
+    {
+      "id": "overdue_fines",
+      "questNumber": 8,
+      "title": "Avoid Overdue Fines",
+      "description": "Learn overdue penalties.",
+      "type": "quiz",
+      "objective": "Learn overdue penalties.",
+      "task": "Answer the question about overdue fines.",
+      "question": "How much is the overdue fine for General Circulation books?",
+      "correctAnswer": "Php 5.00 per day",
+      "xpReward": 50,
+      "badge": "Responsible Borrower Badge",
+      "completed": false
+    },
+    {
+      "id": "final_boss_certified_explorer",
+      "questNumber": 9,
+      "title": "Become a Certified UBLiVE Explorer",
+      "description": "Complete all previous quests and pass the final challenge.",
+      "type": "final_boss",
+      "objective": "Complete all previous quests and pass the final challenge.",
+      "task": "Answer 10 random quiz questions from all completed quests.",
+      "questionCount": 10,
+      "passingScore": 8,
+      "xpReward": 500,
+      "badge": "Certified Library Explorer Title",
+      "reward": "Completion Certificate",
+      "completed": false
+    }
+  ]
+}
+
