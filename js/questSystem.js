@@ -9,6 +9,7 @@ const ALL_SECTIONS = [
   'lobby','gen_references','periodicals','reading_area',
   'internet_room','study_area','undergrad_theses','graduate_collection',
   'heritage_center','technical_room','audio_visual','staff_office',
+  'discussion_room_1',
   // Second floor
   'gen_circulation','filipiniana','new_acquisition','museum',
   'faculty_reading','discussion_room','storage',

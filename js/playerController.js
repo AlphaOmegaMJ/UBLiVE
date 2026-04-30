@@ -1,6 +1,6 @@
 /**
  * playerController.js — First-Person Controller
- * Spawns just inside the main entrance, facing into the building.
+ * Spawns on the outdoor plane west of the building, facing the west entrance door.
  */
 
 export function setupPlayerController(scene, canvas) {
@@ -9,10 +9,10 @@ export function setupPlayerController(scene, canvas) {
 
   const camera = new BABYLON.UniversalCamera(
     'playerCamera',
-    new BABYLON.Vector3(0, 1.7, 2.0),  // just inside main entrance
+    new BABYLON.Vector3(-21, 1.5, 16.03),   // centre of outdoor ground plane, west door
     scene
   );
-  camera.setTarget(new BABYLON.Vector3(0, 1.5, 15));
+  camera.setTarget(new BABYLON.Vector3(-17.33, 1.5, 16.03));
 
   camera.fov  = 1.05;
   camera.minZ = 0.1;
@@ -20,14 +20,14 @@ export function setupPlayerController(scene, canvas) {
 
   camera.checkCollisions = true;
   camera.applyGravity    = true;
-  camera.ellipsoid       = new BABYLON.Vector3(0.4, 0.85, 0.4);
+  camera.ellipsoid       = new BABYLON.Vector3(0.4, 0.75, 0.4);
 
   camera.keysUp    = [87, 38];
   camera.keysDown  = [83, 40];
   camera.keysLeft  = [65, 37];
   camera.keysRight = [68, 39];
 
-  camera.speed             = 0.12;
+  camera.speed             = 0.08;
   camera.angularSensibility = 1600;
 
   camera.attachControl(canvas, true);

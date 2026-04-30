@@ -1,0 +1,87 @@
+/**
+ * floors.js — Floor shells (ground slab + ceiling + perimeter walls) and inter-floor slab band.
+ */
+
+import {
+  BW, WD, ED, CH, FLOOR_HEIGHT,
+  S1, S2, S3, S4, S5,
+  V1X, V3X, BD_MAX,
+  WEST_DOOR_Z, WEST_DOOR_W,
+} from './anchors.js';
+import { C, mkMat, createWall } from './walls.js';
+
+export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParent = null) {
+  const wp      = wallParent || parent;
+  const thick   = 0.40;
+  const wallMat = mkMat(scene, C.wall,    'wall_'  + suffix);
+  const flrMat  = mkMat(scene, C.floor,   'floor_' + suffix);
+  const ceilMat = mkMat(scene, C.ceiling, 'ceil_'  + suffix);
+  ceilMat.emissiveColor = C.ceiling;
+
+  function mkGround(name, w, d, cx, cz) {
+    const g = BABYLON.MeshBuilder.CreateGround(name, { width: w, height: d }, scene);
+    g.parent = parent;
+    g.position = new BABYLON.Vector3(cx, 0, cz);
+    g.material = flrMat;
+    g.checkCollisions = true;
+    g.receiveShadows  = true;
+    return g;
+  }
+  function mkCeiling(name, w, d, cx, cz) {
+    const g = BABYLON.MeshBuilder.CreateGround(name, { width: w, height: d }, scene);
+    g.parent = parent;
+    g.position = new BABYLON.Vector3(cx, CH, cz);
+    g.rotation.x = Math.PI;
+    g.material = ceilMat;
+  }
+
+  const f1 = mkGround('floor_w_' + suffix, S1, WD,     (-BW / 2 + V3X) / 2, BD_MAX - WD     / 2);
+  const f2 = mkGround('floor_m_' + suffix, S3, BD_MAX, (V3X + V1X)     / 2, BD_MAX           / 2);
+  const f3 = mkGround('floor_e_' + suffix, S5, ED,     (V1X + BW / 2)  / 2, BD_MAX - ED      / 2);
+
+  mkCeiling('ceil_w_' + suffix, S1, WD,     (-BW / 2 + V3X) / 2, BD_MAX - WD     / 2);
+  mkCeiling('ceil_m_' + suffix, S3, BD_MAX, (V3X + V1X)     / 2, BD_MAX           / 2);
+  mkCeiling('ceil_e_' + suffix, S5, ED,     (V1X + BW / 2)  / 2, BD_MAX - ED      / 2);
+
+  createWall(scene, wp, 'north_' + suffix, BW,    CH, thick, new BABYLON.Vector3(0,                        CH / 2, BD_MAX + thick / 2),                   wallMat);
+  createWall(scene, wp, 'east_'  + suffix, thick, CH, ED,    new BABYLON.Vector3( BW / 2 + thick / 2,      CH / 2, BD_MAX - ED / 2),                       wallMat);
+  createWall(scene, wp, 'se_h_'  + suffix, S5,    CH, thick, new BABYLON.Vector3((V1X + BW / 2) / 2,       CH / 2, BD_MAX - ED - thick / 2),                wallMat);
+  createWall(scene, wp, 'se_v_'  + suffix, thick, CH, S4,    new BABYLON.Vector3( V1X + thick / 2,         CH / 2, BD_MAX - ED - S4 / 2),                   wallMat);
+  createWall(scene, wp, 'south_' + suffix, S3,    CH, thick, new BABYLON.Vector3((V3X + V1X) / 2,          CH / 2, BD_MAX - ED - S4 - thick / 2),           wallMat);
+  createWall(scene, wp, 'sw_v_'  + suffix, thick, CH, S2,    new BABYLON.Vector3( V3X - thick / 2,         CH / 2, BD_MAX - (WD + ED + S4) / 2),            wallMat);
+  createWall(scene, wp, 'sw_h_'  + suffix, S1,    CH, thick, new BABYLON.Vector3((-BW / 2 + V3X) / 2,     CH / 2, BD_MAX - WD - thick / 2),                wallMat);
+
+  if (hasDoor) {
+    const DOOR_H = 2.6;
+    const lintH  = CH - DOOR_H;
+    const wStart = BD_MAX - WD;
+    const dStart = WEST_DOOR_Z - WEST_DOOR_W / 2;
+    const dEnd   = WEST_DOOR_Z + WEST_DOOR_W / 2;
+    const sideA  = dStart - wStart;
+    const sideB  = BD_MAX - dEnd;
+    createWall(scene, wp, 'west_A_'      + suffix, thick, CH,    sideA,       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2,             (wStart + dStart) / 2), wallMat);
+    createWall(scene, wp, 'west_B_'      + suffix, thick, CH,    sideB,       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2,             (dEnd + BD_MAX)   / 2), wallMat);
+    createWall(scene, wp, 'west_lintel_' + suffix, thick, lintH, WEST_DOOR_W, new BABYLON.Vector3(-BW / 2 - thick / 2, DOOR_H + lintH / 2, WEST_DOOR_Z),          wallMat);
+  } else {
+    createWall(scene, wp, 'west_' + suffix, thick, CH, WD,
+      new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2, BD_MAX - WD / 2), wallMat);
+  }
+
+  return [f1, f2, f3];
+}
+
+export function buildSlabBand(scene, parent) {
+  const GAP   = FLOOR_HEIGHT - CH;
+  const thick = 0.40;
+  const mat   = mkMat(scene, C.wall, 'slab_band');
+  const cy    = -GAP / 2;
+
+  createWall(scene, parent, 'slab_north',  BW,    GAP, thick, new BABYLON.Vector3(0,                    cy, BD_MAX + thick / 2),         mat);
+  createWall(scene, parent, 'slab_east',   thick, GAP, ED,    new BABYLON.Vector3( BW / 2 + thick / 2,  cy, BD_MAX - ED / 2),             mat);
+  createWall(scene, parent, 'slab_se_h',   S5,    GAP, thick, new BABYLON.Vector3((V1X + BW / 2) / 2,   cy, BD_MAX - ED - thick / 2),     mat);
+  createWall(scene, parent, 'slab_se_v',   thick, GAP, S4,    new BABYLON.Vector3( V1X + thick / 2,     cy, BD_MAX - ED - S4 / 2),        mat);
+  createWall(scene, parent, 'slab_south',  S3,    GAP, thick, new BABYLON.Vector3((V3X + V1X) / 2,      cy, BD_MAX - ED - S4 - thick / 2), mat);
+  createWall(scene, parent, 'slab_sw_v',   thick, GAP, S2,    new BABYLON.Vector3( V3X - thick / 2,     cy, BD_MAX - (WD + ED + S4) / 2), mat);
+  createWall(scene, parent, 'slab_sw_h',   S1,    GAP, thick, new BABYLON.Vector3((-BW / 2 + V3X) / 2, cy, BD_MAX - WD - thick / 2),     mat);
+  createWall(scene, parent, 'slab_west',   thick, GAP, WD,    new BABYLON.Vector3(-BW / 2 - thick / 2,  cy, BD_MAX - WD / 2),             mat);
+}

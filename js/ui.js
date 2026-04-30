@@ -49,6 +49,7 @@ const GROUND_SECTIONS = {
   technical_room:      '🔧 Technical Room',
   audio_visual:        '🎬 Audio Visual Room',
   staff_office:        "👓 Chief Librarian's Office",
+  discussion_room_1:   '💬 Discussion Room 1',
 };
 
 const SECOND_SECTIONS = {
@@ -62,6 +63,25 @@ const SECOND_SECTIONS = {
 };
 
 const ALL_LABELS = { ...GROUND_SECTIONS, ...SECOND_SECTIONS };
+
+export function showSectionInfo(label, desc, onClose) {
+  const overlay = document.createElement('div');
+  overlay.id = 'dialogue-overlay';
+  overlay.innerHTML = `
+    <div class="dialogue-box">
+      <div class="dialogue-speaker">📋 ${label}</div>
+      <div class="dialogue-text"><p>${desc}</p></div>
+      <button class="dialogue-close" id="info-close-btn">Close &nbsp;[E]</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const close = () => { overlay.remove(); if (onClose) onClose(); };
+  document.getElementById('info-close-btn').addEventListener('click', close);
+  function keyHandler(e) {
+    if (e.code === 'KeyE') { close(); window.removeEventListener('keydown', keyHandler); }
+  }
+  window.addEventListener('keydown', keyHandler);
+}
 
 export function updateQuestUI(questState) {
   if (!questAreas) return;

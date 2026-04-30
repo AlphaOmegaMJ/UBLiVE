@@ -211,6 +211,67 @@ body {
   #vr-btn { font-size: 0.78rem; padding: 8px 14px; }
 }
 
+/* Hide minimap on very small screens to save space */
+@media (max-width: 380px) { #minimap-wrap { display: none; } }
+
+/* ── kbd keys (inside controls-hint) ────────── */
+kbd {
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.68rem;
+  font-family: var(--font-ui);
+}
+
+/* Touch-only row hidden on non-touch devices */
+.ctrl-touch { display: none; }
+@media (pointer: coarse) { .ctrl-touch { display: block; } }
+
+/* ── Minimap (bottom-right) ──────────────────── */
+#minimap-wrap {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+#minimap-tabs {
+  display: flex;
+  gap: 4px;
+}
+.mm-tab {
+  flex: 1;
+  background: rgba(15,20,35,0.82);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 0;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.mm-tab.active {
+  background: rgba(79,209,197,0.18);
+  border-color: #4fd1c5;
+  color: #4fd1c5;
+}
+#minimap-canvas {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+@media (max-width: 600px) {
+  #minimap-wrap { bottom: 8px; right: 8px; }
+  #minimap-canvas { width: 110px; height: 110px; }
+}
+
 /* Quest counter */
 .quest-counter {
   font-size: 0.75rem;
