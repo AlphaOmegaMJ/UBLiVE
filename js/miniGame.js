@@ -136,8 +136,15 @@ export class MiniGame {
     const has3DBook = await showBook();
     overlay.classList.toggle('mg-overlay-css-book', !has3DBook);
 
-    // Fade the UI in now that the book is open and facing the player
-    requestAnimationFrame(() => { overlay.style.opacity = '1'; });
+    // Fade the UI in now that the book is open and facing the player,
+    // and wait for the transition to fully complete before returning
+    // so game content and timers don't start while still fading in.
+    await new Promise(res => {
+      requestAnimationFrame(() => {
+        overlay.style.opacity = '1';
+        overlay.addEventListener('transitionend', res, { once: true });
+      });
+    });
 
     const page = overlay.querySelector('#mg-book-page');
     return { overlay, page };
