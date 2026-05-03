@@ -14,8 +14,9 @@ export class InteractionManager {
     this.player  = player;
     this.quest   = quest;
     this.sections = [];
-    this.npc      = null;
+    this.npcs     = [];
     this._npcNear = false;
+    this._nearNPC = null;
     this._dialogueOpen = false;
     this._miniGame = new MiniGame(quest, null);
 
@@ -25,15 +26,14 @@ export class InteractionManager {
   }
 
   registerSections(sections) { this.sections = sections; }
-  registerNPC({ root, trigger }) { this.npc = { root, trigger }; }
+  registerNPCs(npcs) { this.npcs.push(...npcs); }
 
   _setupClickPicking() {
     this.scene.onPointerObservable.add(info => {
       if (info.type !== BABYLON.PointerEventTypes.POINTERPICK) return;
       const hit = info.pickInfo;
       if (!hit?.hit || !hit.pickedMesh?.metadata) return;
-      const meta = hit.pickedMesh.metadata;
-      if (meta.type === 'npc') this._onNPCInteract();
+      if (hit.pickedMesh.metadata.type === 'npc') this._onNPCInteract();
     });
   }
 
@@ -50,17 +50,22 @@ export class InteractionManager {
         }
       });
 
-      // NPC proximity
-      if (this.npc) {
-        const np   = this.npc.root.getAbsolutePosition();
-        const dist = BABYLON.Vector3.Distance(pp, np);
-        if (dist < NPC_RADIUS && !this._npcNear) {
-          this._npcNear = true;
-          showInteractPrompt('[E] Talk to Mrs. Javier');
-        } else if (dist >= NPC_RADIUS && this._npcNear) {
-          this._npcNear = false;
-          hideInteractPrompt();
-        }
+      // NPC proximity — find closest NPC within range
+      let nearest = null;
+      let nearestDist = NPC_RADIUS;
+      for (const npc of this.npcs) {
+        const dist = BABYLON.Vector3.Distance(pp, npc.root.getAbsolutePosition());
+        if (dist < nearestDist) { nearestDist = dist; nearest = npc; }
+      }
+
+      if (nearest && !this._npcNear) {
+        this._npcNear = true;
+        this._nearNPC = nearest;
+        showInteractPrompt(`[E] Talk to ${nearest.name}`);
+      } else if (!nearest && this._npcNear) {
+        this._npcNear = false;
+        this._nearNPC = null;
+        hideInteractPrompt();
       }
     });
   }
@@ -85,53 +90,96 @@ export class InteractionManager {
     if (this._dialogueOpen) return;
     this._dialogueOpen = true;
     hideInteractPrompt();
-    showLibrarianDialogue(this.quest, this._miniGame, () => { this._dialogueOpen = false; });
+    showLibrarianDialogue(this._nearNPC?.name ?? 'Library Staff', this.quest, this._miniGame, () => { this._dialogueOpen = false; });
   }
 }
 
 // ─── Librarian Dialogue ───────────────────────────────────────────────────────
-async function showLibrarianDialogue(quest, miniGame, onClose) {
+async function showLibrarianDialogue(speakerName, quest, miniGame, onClose) {
   const progress    = quest.getProgress();
   const activeQuest = quest.getActiveQuest?.();
 
-  // Find the mini-game linked to the current active quest (if any)
   const linkedGame = activeQuest && !activeQuest.completed
     ? await miniGame.getGameForQuest(activeQuest.id)
     : null;
 
-  const isIntroQuest  = activeQuest?.type === 'main_quest_intro';
-  const showGameBtn   = Boolean(linkedGame) && !isIntroQuest;
+  const isIntroQuest = activeQuest?.type === 'main_quest_intro';
+  const showGameBtn  = Boolean(linkedGame) && !isIntroQuest;
 
   let dialogue = '';
-  if (progress.completed) {
+
+  if (speakerName === 'Ms. Honey Grace D. Magpantay') {
     dialogue = `
-      <p>Congratulations! 🎉 You have completed all library quests!</p>
-      <p>You are now a <strong>Certified UBLiVE Library Explorer</strong>. Well done!</p>
+      <p>Hello! I'm <strong>Ms. Honey Grace D. Magpantay</strong>, Technical Services Librarian.</p>
+      <p><strong>📚 Library Collections:</strong></p>
+      <ul style="margin:4px 0 8px 16px; font-size:0.88rem;">
+        <li>Print Materials — Books, Journals, Theses, UB Publications</li>
+        <li>Non-Print / Audio-Visual Materials</li>
+        <li>Electronic / Online Resources — Gale Ebooks, Open Access Databases</li>
+      </ul>
+      <p><strong>🔍 How to Locate a Book:</strong></p>
+      <ol style="margin:4px 0 0 16px; font-size:0.88rem;">
+        <li>Proceed to the <strong>OPAC station</strong></li>
+        <li>Search by title, author, call number, ISBN/ISSN, or subject</li>
+        <li>Locate the book on the shelf or ask at the circulation desk</li>
+        <li>Fill out the book card and surrender your ID to borrow</li>
+      </ol>
+    `;
+  } else if (speakerName === 'Mr. Aguido B. Ebreo') {
+    dialogue = `
+      <p>Good day! I'm <strong>Mr. Aguido B. Ebreo</strong>, Library Assistant.</p>
+      <p><strong>📋 Library Guidelines:</strong></p>
+      <ul style="margin:4px 0 8px 16px; font-size:0.88rem;">
+        <li>Log-in is required upon entering the library</li>
+        <li>Present your ID when borrowing materials</li>
+        <li>Maximum of <strong>2 books</strong> per person per day for overnight use</li>
+        <li>Books borrowed Mon–Fri must be returned by <strong>9:00 AM</strong> the next school day</li>
+        <li>General references, theses, and dissertations are for <strong>library use only</strong></li>
+        <li>No eating, drinking, smoking, or loud conversations inside</li>
+      </ul>
+      <p><strong>⚠️ Overdue Fines:</strong></p>
+      <ul style="margin:4px 0 0 16px; font-size:0.88rem;">
+        <li>General Circulation — <strong>₱5.00 per day</strong></li>
+        <li>Law / Graduate / Filipiniana — <strong>₱2.00 per hour</strong></li>
+      </ul>
     `;
   } else {
-    const remaining = progress.totalSections - progress.visited;
-    const questTitle = activeQuest?.title
-      ? `<p><strong>Active Quest:</strong> ${activeQuest.title}</p>`
-      : '';
-    dialogue = `
-      <p>Welcome to the <strong>University of Batangas Learning Resource Center!</strong></p>
-      <p>I am <strong>Mrs. Paulita A. Javier</strong>, your Chief Librarian.</p>
-      ${questTitle}
-      <p>You have explored <strong>${progress.visited}</strong> of
-      <strong>${progress.totalSections}</strong> sections —
-      <strong>${remaining}</strong> more to go!</p>
-      <p style="margin-top:10px; color:#ffd97d; font-size:0.82rem;">
-        💡 Tip: Walk into each glowing area on the floor to mark it as visited.
-        The library is open <strong>Monday–Friday, 7:00 AM – 7:00 PM</strong>.
-      </p>
-    `;
+    // Mrs. Paulita A. Javier — Chief Librarian
+    if (progress.completed) {
+      dialogue = `
+        <p>Congratulations! 🎉 You have completed all library quests!</p>
+        <p>You are now a <strong>Certified UBLiVE Library Explorer</strong>. Well done!</p>
+      `;
+    } else {
+      const remaining  = progress.totalSections - progress.visited;
+      const questTitle = activeQuest?.title
+        ? `<p><strong>Active Quest:</strong> ${activeQuest.title}</p>` : '';
+      dialogue = `
+        <p>Welcome to the <strong>University of Batangas Learning Resource Center!</strong></p>
+        <p>I am <strong>Mrs. Paulita A. Javier</strong>, your Chief Librarian.</p>
+        ${questTitle}
+        <p>You have explored <strong>${progress.visited}</strong> of
+        <strong>${progress.totalSections}</strong> sections —
+        <strong>${remaining}</strong> more to go!</p>
+        <p><strong>🕐 Library Hours:</strong><br>
+        Mon–Fri: 7:00 AM – 7:00 PM &nbsp;|&nbsp; Sat–Sun: 8:00 AM – 5:00 PM</p>
+        <p><strong>📞 Contact:</strong> (043) 723-1446 loc. 703 &nbsp;|&nbsp; Librahman_02@ub.edu.ph</p>
+        <p style="margin-top:8px; color:#ffd97d; font-size:0.82rem;">
+          💡 Walk into each section area to mark it visited. Talk to our other staff for guidelines and collections info!
+        </p>
+      `;
+    }
   }
 
   const overlay = document.createElement('div');
   overlay.id = 'dialogue-overlay';
   overlay.innerHTML = `
     <div class="dialogue-box">
-      <div class="dialogue-speaker">👓 Mrs. Paulita A. Javier — Chief Librarian</div>
+      <div class="dialogue-speaker">👓 ${speakerName} — ${
+        speakerName === 'Mrs. Paulita A. Javier'        ? 'Chief Librarian' :
+        speakerName === 'Ms. Honey Grace D. Magpantay'  ? 'Technical Services Librarian' :
+        'Library Assistant'
+      }</div>
       <div class="dialogue-text">${dialogue}</div>
       <div class="dialogue-progress">
         Quests: <strong>${progress.completedQuestCount} / ${progress.totalQuestCount}</strong> completed
