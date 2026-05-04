@@ -2,7 +2,7 @@
  * staircase.js — 8-step staircase with floor-change trigger zones.
  */
 
-import { CH } from './anchors.js';
+import { FLOOR_HEIGHT, Z_N_WALL, Z_PART_S } from './anchors.js';
 import { C, mkMat } from './walls.js';
 
 export function buildStaircase(scene, gfNode, sfNode, x, zBase) {
@@ -45,4 +45,69 @@ export function buildStaircase(scene, gfNode, sfNode, x, zBase) {
   stairTriggerDown.checkCollisions = false;
 
   return { stairTriggerUp, stairTriggerDown };
+}
+
+export function buildLibraryStairs(scene, gfNode, sfNode) {
+  const stairW  = 1.50;
+  const xCenter = -11.33 - stairW / 2;  // east face flush with X_W_MID wall → -12.08
+
+  const riserH    = 0.20;
+  const going     = 0.28;
+  const stepCount = 10;             // 10 × 0.20 = 2.0 m (half floor height)
+  const run       = stepCount * going;  // 2.8 m
+
+  const stairMat = mkMat(scene, C.stair, 'lib_stair');
+
+  function mkStep(prefix, i, z) {
+    const step = BABYLON.MeshBuilder.CreateBox(`${prefix}_${i}`, {
+      width: stairW, height: riserH, depth: going,
+    }, scene);
+    step.parent   = gfNode;
+    step.position = new BABYLON.Vector3(xCenter, i * riserH + riserH / 2, z);
+    step.material = stairMat;
+    step.checkCollisions = true;
+  }
+
+  function mkTrigger(name, z, parent) {
+    const t = BABYLON.MeshBuilder.CreateBox(name, {
+      width: stairW + 0.2, height: 2.8, depth: 1.2,
+    }, scene);
+    t.parent          = parent;
+    t.position        = new BABYLON.Vector3(xCenter, 1.4, z);
+    t.isVisible       = false;
+    t.checkCollisions = false;
+    return t;
+  }
+
+  // ── North staircase — SF only (no GF up-trigger) ─────────────────────────
+  const nBottom = Z_N_WALL - run;
+  for (let i = 0; i < stepCount; i++)
+    mkStep('libN', i, nBottom + i * going + going / 2);
+  const nDown = mkTrigger('libNTriggerDown', Z_N_WALL - 0.8, sfNode);
+
+  // ── South staircase ───────────────────────────────────────────────────────
+  // Ascending southward; open (entry) face at north (z=10.75), top flush with south wall
+  // Faces the north staircase — they look toward each other across the corridor
+  const sEntry = Z_PART_S + run;    // 10.75  (GF entry, north face)
+  for (let i = 0; i < stepCount; i++)
+    mkStep('libS', i, sEntry - i * going - going / 2);
+  const sUp   = mkTrigger('libSTriggerUp',  sEntry + 0.5, gfNode);
+  const sDown = mkTrigger('libSTriggerDown', Z_PART_S + 0.8, sfNode);
+
+  return [
+    {
+      stairTriggerUp: null, stairTriggerDown: nDown,
+      upDest:     new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.7, Z_N_WALL - 1.0),
+      upTarget:   new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.5, Z_N_WALL - 4.0),
+      downDest:   new BABYLON.Vector3(xCenter, 1.7, nBottom + 1.0),
+      downTarget: new BABYLON.Vector3(xCenter, 1.5, nBottom + 4.0),
+    },
+    {
+      stairTriggerUp: sUp, stairTriggerDown: sDown,
+      upDest:     new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.7, Z_PART_S + 1.0),
+      upTarget:   new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.5, Z_PART_S + 3.0),
+      downDest:   new BABYLON.Vector3(xCenter, 1.7, sEntry - 1.0),
+      downTarget: new BABYLON.Vector3(xCenter, 1.5, sEntry - 4.0),
+    },
+  ];
 }

@@ -416,7 +416,7 @@ async function init() {
     window.addEventListener('resize', () => engine.resize());
 
     setProgress(35, 'Building world...');
-    const { scene, stairTriggerUp, stairTriggerDown, floorMeshes, sections } =
+    const { scene, stairTriggerUp, stairTriggerDown, libStairs, floorMeshes, sections } =
       await createScene(engine, canvas);
     currentScene = scene;
 
@@ -437,7 +437,7 @@ async function init() {
     if (minimapCanvas) new Minimap(minimapCanvas, player, [], scene);
 
     setProgress(85, 'Wiring floor transitions...');
-    setupStairLogic(scene, player, stairTriggerUp, stairTriggerDown);
+    setupStairLogic(scene, player, stairTriggerUp, stairTriggerDown, libStairs);
     setupPauseMenu();
     await setupVR(scene);
 
@@ -487,7 +487,7 @@ async function setupVR(scene) {
   }
 }
 
-function setupStairLogic(scene, player, triggerUp, triggerDown) {
+function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
   const FLOOR_HEIGHT = 4.0;
   let onSecondFloor = false;
   let cooldown      = false;
@@ -497,13 +497,39 @@ function setupStairLogic(scene, player, triggerUp, triggerDown) {
     const pp = player.position;
 
     if (!onSecondFloor) {
-      if (BABYLON.Vector3.Distance(pp, triggerUp.getAbsolutePosition()) < 2.2) switchFloor(1);
+      if (BABYLON.Vector3.Distance(pp, triggerUp.getAbsolutePosition()) < 1.0) {
+        switchFloor(1,
+          new BABYLON.Vector3(9.5, FLOOR_HEIGHT + 1.7, 22.0),
+          new BABYLON.Vector3(9.5, FLOOR_HEIGHT + 1.7, 15.0));
+        return;
+      }
+      if (libStairs) {
+        for (const ls of libStairs) {
+          if (ls.stairTriggerUp && BABYLON.Vector3.Distance(pp, ls.stairTriggerUp.getAbsolutePosition()) < 1.0) {
+            switchFloor(1, ls.upDest, ls.upTarget);
+            return;
+          }
+        }
+      }
     } else {
-      if (BABYLON.Vector3.Distance(pp, triggerDown.getAbsolutePosition()) < 2.2) switchFloor(0);
+      if (BABYLON.Vector3.Distance(pp, triggerDown.getAbsolutePosition()) < 1.0) {
+        switchFloor(0,
+          new BABYLON.Vector3(9.5, 1.7, 22.0),
+          new BABYLON.Vector3(9.5, 1.7, 15.0));
+        return;
+      }
+      if (libStairs) {
+        for (const ls of libStairs) {
+          if (BABYLON.Vector3.Distance(pp, ls.stairTriggerDown.getAbsolutePosition()) < 1.0) {
+            switchFloor(0, ls.downDest, ls.downTarget);
+            return;
+          }
+        }
+      }
     }
   });
 
-  function switchFloor(floor) {
+  function switchFloor(floor, dest, target) {
     cooldown      = true;
     onSecondFloor = floor === 1;
 
@@ -513,18 +539,15 @@ function setupStairLogic(scene, player, triggerUp, triggerDown) {
     if (onSecondFloor) {
       ground.setEnabled(false);
       second.setEnabled(true);
-      player.position = new BABYLON.Vector3(9.5, FLOOR_HEIGHT + 1.7, 22.0);
-      player.setTarget(new BABYLON.Vector3(9.5, FLOOR_HEIGHT + 1.7, 15.0));
     } else {
       second.setEnabled(false);
       ground.setEnabled(true);
-      player.position = new BABYLON.Vector3(9.5, 1.7, 22.0);
-      player.setTarget(new BABYLON.Vector3(9.5, 1.7, 15.0));
     }
 
-    setTimeout(() => {
-      cooldown = false;
-    }, 1200);
+    player.position.copyFrom(dest);
+    player.setTarget(target);
+
+    setTimeout(() => { cooldown = false; }, 1200);
   }
 }
 

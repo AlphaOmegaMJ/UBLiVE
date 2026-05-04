@@ -5,7 +5,7 @@
 
 import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
 import { buildFloorShell, buildSlabBand } from './layout/floors.js';
-import { buildStaircase }                  from './layout/staircase.js';
+import { buildStaircase, buildLibraryStairs } from './layout/staircase.js';
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js';
@@ -14,7 +14,10 @@ import { buildInternetRoom }               from './sections/internetRoom.js';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
+import { buildEastRooms }                from './sections/eastRooms.js';
+import { buildTables }                    from './sections/tables.js';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
+import { initWallLabels }                 from './layout/walls.js';
 
 export { buildInteriorWalls };
 
@@ -39,6 +42,7 @@ export async function createScene(engine, canvas) {
   const floorMeshes = [];
 
   const groundFloor = new BABYLON.TransformNode('groundFloor', scene);
+  initWallLabels(scene, groundFloor);
   floorMeshes.push(...buildFloorShell(scene, groundFloor, 'gf', true));
 
   const secondFloorWalls = new BABYLON.TransformNode('secondFloorWalls', scene);
@@ -52,6 +56,7 @@ export async function createScene(engine, canvas) {
   buildSlabBand(scene, secondFloorWalls);
 
   const { stairTriggerUp, stairTriggerDown } = buildStaircase(scene, groundFloor, secondFloor, 9.5, 20.0);
+  const libStairs = buildLibraryStairs(scene, groundFloor, secondFloor);
   floorMeshes.push(buildOutdoorArea(scene));
 
   buildDiscussionRoom1(scene, groundFloor);
@@ -62,7 +67,9 @@ export async function createScene(engine, canvas) {
   buildNorthEastRooms(scene, groundFloor);
   buildNorthWestRoom(scene, groundFloor);
   buildSouthWestRoom(scene, groundFloor);
+  buildEastRooms(scene, groundFloor);
   buildYellowPartition(scene, groundFloor);
+  await buildTables(scene, groundFloor);
   buildAnchorLabels(scene, groundFloor);
 
   scene._groundFloor = groundFloor;
@@ -73,7 +80,7 @@ export async function createScene(engine, canvas) {
     .filter(m => m.metadata?.type === 'section')
     .map(m => ({ id: m.metadata.id, label: m.metadata.label, root: m, visited: false }));
 
-  return { scene, stairTriggerUp, stairTriggerDown, floorMeshes, sections };
+  return { scene, stairTriggerUp, stairTriggerDown, libStairs, floorMeshes, sections };
 }
 
 function buildLighting(scene) {

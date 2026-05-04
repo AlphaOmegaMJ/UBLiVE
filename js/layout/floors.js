@@ -14,15 +14,35 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
   const wp      = wallParent || parent;
   const thick   = 0.40;
   const wallMat = mkMat(scene, C.wall,    'wall_'  + suffix);
-  const flrMat  = mkMat(scene, C.floor,   'floor_' + suffix);
   const ceilMat = mkMat(scene, C.ceiling, 'ceil_'  + suffix);
   ceilMat.emissiveColor = C.ceiling;
 
-  function mkGround(name, w, d, cx, cz) {
+  function mkGridFloorMat(panelId, uTiles, vTiles) {
+    const res = 256;
+    const tex = new BABYLON.DynamicTexture(`gridTex_${suffix}_${panelId}`, { width: res, height: res }, scene, false);
+    const ctx = tex.getContext();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, res, res);
+    ctx.fillStyle = '#cccccc';
+    ctx.fillRect(0, 0, res, 1);   // top edge line
+    ctx.fillRect(0, 0, 1, res);   // left edge line
+    tex.update();
+    tex.uScale = uTiles;
+    tex.vScale = vTiles;
+    tex.wrapU  = BABYLON.Texture.WRAP_ADDRESSMODE;
+    tex.wrapV  = BABYLON.Texture.WRAP_ADDRESSMODE;
+    const mat = new BABYLON.StandardMaterial(`gridFloorMat_${suffix}_${panelId}`, scene);
+    mat.diffuseTexture = tex;
+    mat.specularColor  = new BABYLON.Color3(0.05, 0.05, 0.05);
+    mat.specularPower  = 128;
+    return mat;
+  }
+
+  function mkGround(name, w, d, cx, cz, mat) {
     const g = BABYLON.MeshBuilder.CreateGround(name, { width: w, height: d }, scene);
     g.parent = parent;
     g.position = new BABYLON.Vector3(cx, 0, cz);
-    g.material = flrMat;
+    g.material = mat;
     g.checkCollisions = true;
     g.receiveShadows  = true;
     return g;
@@ -35,9 +55,9 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
     g.material = ceilMat;
   }
 
-  const f1 = mkGround('floor_w_' + suffix, S1, WD,     (-BW / 2 + V3X) / 2, BD_MAX - WD     / 2);
-  const f2 = mkGround('floor_m_' + suffix, S3, BD_MAX, (V3X + V1X)     / 2, BD_MAX           / 2);
-  const f3 = mkGround('floor_e_' + suffix, S5, ED,     (V1X + BW / 2)  / 2, BD_MAX - ED      / 2);
+  const f1 = mkGround('floor_w_' + suffix, S1, WD,     (-BW / 2 + V3X) / 2, BD_MAX - WD  / 2, mkGridFloorMat('w', S1, WD));
+  const f2 = mkGround('floor_m_' + suffix, S3, BD_MAX, (V3X + V1X)     / 2, BD_MAX       / 2, mkGridFloorMat('m', S3, BD_MAX));
+  const f3 = mkGround('floor_e_' + suffix, S5, ED,     (V1X + BW / 2)  / 2, BD_MAX - ED  / 2, mkGridFloorMat('e', S5, ED));
 
   mkCeiling('ceil_w_' + suffix, S1, WD,     (-BW / 2 + V3X) / 2, BD_MAX - WD     / 2);
   mkCeiling('ceil_m_' + suffix, S3, BD_MAX, (V3X + V1X)     / 2, BD_MAX           / 2);
