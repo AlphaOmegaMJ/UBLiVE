@@ -18,10 +18,11 @@ import {
 import { createScene }           from './scene.js';
 import { setupPlayerController } from './player/playerController.js';
 import { QuestSystem }           from './systems/questSystem.js';
-import { InteractionManager }    from './systems/interactionManager.js';
+import { InteractionManager }    from './interactionManager.js';
 import { Minimap }               from './minimap.js';
 import { MiniGame }              from './miniGame.js';
 import { initBookDisplay }       from './bookDisplay.js';
+import { initLibrarian }         from './npc/librarian.js';
 
 const canvas     = document.getElementById('renderCanvas');
 const loadScreen = document.getElementById('loading-screen');
@@ -432,6 +433,11 @@ async function init() {
     const quest   = new QuestSystem();
     const manager = new InteractionManager(scene, player, quest);
     manager.registerSections(sections);
+
+    // Load librarian NPCs (non-blocking; registers once ready)
+    initLibrarian(scene, scene._groundFloor).then(npcs => {
+      if (npcs.length) manager.registerNPCs(npcs);
+    });
 
     const minimapCanvas = document.getElementById('minimap-canvas');
     if (minimapCanvas) new Minimap(minimapCanvas, player, [], scene);
