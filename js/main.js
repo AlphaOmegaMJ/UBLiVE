@@ -23,6 +23,10 @@ import { Minimap }               from './minimap.js';
 import { MiniGame }              from './miniGame.js';
 import { initBookDisplay }       from './bookDisplay.js';
 import { initLibrarian }         from './npc/librarian.js';
+import { initDesk }             from './furniture/desk.js';
+import { placeBookshelf }       from './furniture/bookshelf.js';
+import { initTable }            from './furniture/table.js';
+import { addWorldGridOverlay }  from './debug/worldGridOverlay.js';
 
 const canvas     = document.getElementById('renderCanvas');
 const loadScreen = document.getElementById('loading-screen');
@@ -438,6 +442,37 @@ async function init() {
     initLibrarian(scene, scene._groundFloor).then(npcs => {
       if (npcs.length) manager.registerNPCs(npcs);
     });
+
+    // Place L desk on the other side of the glass, rotated, and scaled up
+    // Example position: x = -13, z = 13 (adjust as needed to match arrow)
+    // Rotated 270deg (1.5*PI), scale ~1.5 for half-librarian height
+    // Move L desk to the leftmost position next to the glass wall (as marked in screenshot)
+    // Example: x = -16.5, z = 13 (adjust as needed for exact fit)
+    addWorldGridOverlay(scene);
+    initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-10, 0, 21), Math.PI * 0.5);
+
+    // Two bookshelf rows face-to-face, horizontal (along Z), aisle between
+    // Pair 1: x=2 vs x=4 (single unit each)
+    placeBookshelf(scene, scene._groundFloor,  2, 0, 20, 'bs_1a',  Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  4, 0, 20, 'bs_1b', -Math.PI / 2);
+    // Pair 2: x=6 vs x=8 — 4 layers extending along Z
+    placeBookshelf(scene, scene._groundFloor,  6, 0, 18, 'bs_2a1',  Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  8, 0, 18, 'bs_2b1', -Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  6, 0, 20, 'bs_2a2',  Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  8, 0, 20, 'bs_2b2', -Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  6, 0, 22, 'bs_2a3',  Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  8, 0, 22, 'bs_2b3', -Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  6, 0, 24, 'bs_2a4',  Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  8, 0, 24, 'bs_2b4', -Math.PI / 2);
+    // Pair 3: x=10 vs x=12 (single unit each)
+    placeBookshelf(scene, scene._groundFloor, 10, 0, 20, 'bs_3a',  Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor, 12, 0, 20, 'bs_3b', -Math.PI / 2);
+    // Pair 4: x=2 vs x=4 at z=26
+    placeBookshelf(scene, scene._groundFloor,  2, 0, 26, 'bs_4a',  Math.PI / 2);
+    placeBookshelf(scene, scene._groundFloor,  4, 0, 26, 'bs_4b', -Math.PI / 2);
+
+    // 3x3 table outside the bookshelf area
+    initTable(scene, scene._groundFloor, new BABYLON.Vector3(4, 0, 23), 0);
 
     const minimapCanvas = document.getElementById('minimap-canvas');
     if (minimapCanvas) new Minimap(minimapCanvas, player, [], scene);

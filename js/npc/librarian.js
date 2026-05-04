@@ -30,10 +30,11 @@ async function loadNPC(scene, groundFloor, cfg) {
   const s = modelH > 0 ? TARGET_HEIGHT / modelH : 0.01;
   root.scaling = new BABYLON.Vector3(s, s, s);
 
-  // Shift up so feet rest on the floor
+  // Snap feet to floor — handles both floating and underground
   root.computeWorldMatrix(true);
+  result.meshes.forEach(m => m.computeWorldMatrix(true));
   const b2 = root.getHierarchyBoundingVectors(true);
-  if (b2.min.y < 0) root.position.y -= b2.min.y;
+  root.position.y -= b2.min.y;
 
   result.meshes.forEach(m => {
     m.metadata        = { type: 'npc' };
