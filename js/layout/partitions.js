@@ -27,16 +27,16 @@ export function buildGlassPartition(scene, parent) {
   const ewStart    = X_W_MID;
   const ewLen      = 11.8;
   const ewEnd      = ewStart + ewLen;
-  const ewZ        = iRoomEnd;
+  const ewZ        = 9.0;
   const ewMullion  = 1.2;
-  const doorStartX = ewStart + 2 * ewMullion;    // -8.93  west jamb (post 2)
-  const doorEndX   = doorStartX + 2.0;           // -6.93  east jamb (2 m door)
+  const ewDoorW    = 3.0;
+  const doorStartX = -4.5;                      // Grand open entrance in central hallway
+  const doorEndX   = doorStartX + ewDoorW;       // -1.5  east jamb (3.0 m wide entrance)
   const doorMidX   = (doorStartX + doorEndX) / 2;
-  const ewDoorW    = 2.0;
   const ewDoorH    = 2.5;
   const ewLintelH  = CH - ewDoorH;               //  0.7 m
   const fwSt       = 0.06;
-  const ewLeafW    = ewDoorW / 2;                //  1.2 m per leaf
+  const ewLeafW    = ewDoorW / 2;                //  1.5 m per leaf
 
   // Internet room solid wall
   const solidPart = BABYLON.MeshBuilder.CreateBox('gp_iroom_wall',
@@ -64,7 +64,7 @@ export function buildGlassPartition(scene, parent) {
   steelMat.specularPower = 64;
 
   // Vertical glass panels (1 m mullion spacing)
-  buildGlassPanel(scene, parent, 'gp_south', px, southEdge, px, iRoomEnd);
+  buildGlassPanel(scene, parent, 'gp_south', px, southEdge, px, ewZ);
   buildGlassPanel(scene, parent, 'gp_north', px, northEdge, px, Z_NWR_S);
   vWall(scene, parent, 'gp_north_solid', px, Z_NWR_S, Z_N_WALL, mkMat(scene, C.wall, 'gp_north_solid'));
 
@@ -97,7 +97,7 @@ export function buildGlassPartition(scene, parent) {
     l.parent        = parent;
     l.position      = new BABYLON.Vector3(px + halfW / 2, doorH / 2, cz);
     l.material      = glassMat;
-    l.checkCollisions = true;
+    l.checkCollisions = false;
   };
   mkLeaf('glass_door_partition_north', northEdge);
   mkLeaf('glass_door_partition_south', southEdge);
@@ -126,7 +126,7 @@ export function buildGlassPartition(scene, parent) {
   ewLint.parent   = parent;
   ewLint.position = new BABYLON.Vector3(doorMidX, ewDoorH + ewLintelH / 2, ewZ);
   ewLint.material = glassMat;
-  ewLint.checkCollisions = true;
+  ewLint.checkCollisions = false;
 
   // Steel top rail over lintel
   mkSt('gp_ew_lint_top', ewDoorW, fwSt, fwSt, doorMidX, CH - fwSt / 2, ewZ);
@@ -142,9 +142,9 @@ export function buildGlassPartition(scene, parent) {
     g.material = glassMat;
     g.checkCollisions = false;
 
-    // Steel stiles and rails on each leaf
-    mkSt(pfx + '_sh', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + fwSt / 2);
-    mkSt(pfx + '_sf', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + ewLeafW - fwSt / 2);
+    // Steel stiles and rails on each leaf — checkCollisions = false so player walks through freely!
+    mkSt(pfx + '_sh', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + fwSt / 2).checkCollisions = false;
+    mkSt(pfx + '_sf', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + ewLeafW - fwSt / 2).checkCollisions = false;
     mkSt(pfx + '_rt', fwSt, fwSt, ewLeafW, hx, ewDoorH - fwSt / 2, leafOpenZ).checkCollisions = false;
     mkSt(pfx + '_rb', fwSt, fwSt, ewLeafW, hx, fwSt / 2,           leafOpenZ).checkCollisions = false;
   };

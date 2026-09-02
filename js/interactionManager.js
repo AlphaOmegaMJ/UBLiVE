@@ -32,8 +32,20 @@ export class InteractionManager {
     this.scene.onPointerObservable.add(info => {
       if (info.type !== BABYLON.PointerEventTypes.POINTERPICK) return;
       const hit = info.pickInfo;
-      if (!hit?.hit || !hit.pickedMesh?.metadata) return;
-      if (hit.pickedMesh.metadata.type === 'npc') this._onNPCInteract();
+      if (!hit?.hit || !hit.pickedMesh) return;
+
+      // Check if clicked mesh belongs to an NPC
+      const targetNPC = this.npcs.find(n =>
+        n.root === hit.pickedMesh ||
+        (hit.pickedMesh.isDescendantOf && hit.pickedMesh.isDescendantOf(n.root)) ||
+        hit.pickedMesh.metadata?.type === 'npc'
+      );
+
+      if (targetNPC) {
+        this._nearNPC = targetNPC;
+        this._npcNear = true;
+        this._onNPCInteract();
+      }
     });
   }
 
@@ -50,19 +62,25 @@ export class InteractionManager {
         }
       });
 
-      // NPC proximity — find closest NPC within range
+      // NPC proximity — always find the closest NPC within range
       let nearest = null;
       let nearestDist = NPC_RADIUS;
       for (const npc of this.npcs) {
-        const dist = BABYLON.Vector3.Distance(pp, npc.root.getAbsolutePosition());
-        if (dist < nearestDist) { nearestDist = dist; nearest = npc; }
+        const np = npc.root.getAbsolutePosition();
+        const dist = BABYLON.Vector3.Distance(pp, np);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearest = npc;
+        }
       }
 
-      if (nearest && !this._npcNear) {
+      if (nearest) {
         this._npcNear = true;
         this._nearNPC = nearest;
-        showInteractPrompt(`[E] Talk to ${nearest.name}`);
-      } else if (!nearest && this._npcNear) {
+        if (!this._dialogueOpen) {
+          showInteractPrompt(`[E] Talk to ${nearest.name}`);
+        }
+      } else if (!this._dialogueOpen) {
         this._npcNear = false;
         this._nearNPC = null;
         hideInteractPrompt();
@@ -72,8 +90,14 @@ export class InteractionManager {
 
   _setupKeyListener() {
     window.addEventListener('keydown', e => {
-      if (e.code === 'KeyE' && this._npcNear && !this._dialogueOpen) {
-        this._onNPCInteract();
+      if (e.code === 'KeyE') {
+        if (this._dialogueOpen) {
+          // If dialogue is open, pressing E closes it
+          const closeBtn = document.getElementById('dialogue-close-btn');
+          if (closeBtn) closeBtn.click();
+        } else if (this._npcNear && this._nearNPC) {
+          this._onNPCInteract();
+        }
       }
     });
   }
@@ -90,7 +114,23 @@ export class InteractionManager {
     if (this._dialogueOpen) return;
     this._dialogueOpen = true;
     hideInteractPrompt();
-    showLibrarianDialogue(this._nearNPC?.name ?? 'Library Staff', this.quest, this._miniGame, () => { this._dialogueOpen = false; });
+
+    const activeNPC = this._nearNPC;
+    if (activeNPC && typeof activeNPC.startInteraction === 'function') {
+      activeNPC.startInteraction(this.player.position);
+    }
+
+    showLibrarianDialogue(
+      activeNPC?.name ?? 'Library Staff',
+      this.quest,
+      this._miniGame,
+      () => {
+        this._dialogueOpen = false;
+        if (activeNPC && typeof activeNPC.endInteraction === 'function') {
+          activeNPC.endInteraction();
+        }
+      }
+    );
   }
 }
 

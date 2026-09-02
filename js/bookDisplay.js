@@ -15,13 +15,91 @@ let _baseScale    = 1;
 let _savedRotX    = 0;   // saved camera pitch before we tilt it
 
 // How far down the camera tilts to look at the book (radians, positive = down)
-const CAM_TILT = 0.5;
+const CAM_TILT = 0.58;
 // How far in front of the player the book appears (world units)
-const BOOK_DIST = 1.8;
+const BOOK_DIST = 1.72;
 // How far below camera level the book sits
-const BOOK_Y_OFFSET = -0.85;
+const BOOK_Y_OFFSET = -0.76;
 // Animation duration in ms (slower for more dramatic effect)
-const ANIM_MS = 1500;
+const ANIM_MS = 1400;
+
+let _floatingObserver = null;
+
+function createProceduralOpenBook(scene) {
+  const root = new BABYLON.TransformNode('proceduralOpenBookRoot', scene);
+
+  // Materials
+  const coverMat = new BABYLON.StandardMaterial('bookCoverMat', scene);
+  coverMat.diffuseColor = new BABYLON.Color3(0.14, 0.24, 0.44); // Deep library blue
+  coverMat.specularColor = new BABYLON.Color3(0.25, 0.25, 0.25);
+
+  const goldMat = new BABYLON.StandardMaterial('bookGoldMat', scene);
+  goldMat.diffuseColor = new BABYLON.Color3(0.88, 0.72, 0.28); // Gold trim
+  goldMat.specularColor = new BABYLON.Color3(0.8, 0.7, 0.3);
+
+  const pageMat = new BABYLON.StandardMaterial('bookPageMat', scene);
+  pageMat.diffuseColor = new BABYLON.Color3(0.97, 0.95, 0.90); // Warm aged parchment
+  pageMat.specularColor = new BABYLON.Color3(0.04, 0.04, 0.04);
+
+  const pageEdgeMat = new BABYLON.StandardMaterial('bookPageEdgeMat', scene);
+  pageEdgeMat.diffuseColor = new BABYLON.Color3(0.86, 0.82, 0.72); // Stacked page edges
+
+  const ribbonMat = new BABYLON.StandardMaterial('bookRibbonMat', scene);
+  ribbonMat.diffuseColor = new BABYLON.Color3(0.82, 0.15, 0.18); // Crimson bookmark ribbon
+
+  const pageW = 1.18;
+  const pageH = 0.08;
+  const pageD = 1.52;
+  const angle = 0.06; // Gentle open book V-angle
+
+  // Left cover
+  const leftCover = BABYLON.MeshBuilder.CreateBox('bookCoverL', { width: pageW + 0.06, height: 0.02, depth: pageD + 0.08 }, scene);
+  leftCover.parent = root;
+  leftCover.material = coverMat;
+  leftCover.position = new BABYLON.Vector3(-(pageW / 2 + 0.03), -0.045, 0);
+  leftCover.rotation.z = angle;
+
+  // Right cover
+  const rightCover = BABYLON.MeshBuilder.CreateBox('bookCoverR', { width: pageW + 0.06, height: 0.02, depth: pageD + 0.08 }, scene);
+  rightCover.parent = root;
+  rightCover.material = coverMat;
+  rightCover.position = new BABYLON.Vector3(pageW / 2 + 0.03, -0.045, 0);
+  rightCover.rotation.z = -angle;
+
+  // Spine
+  const spine = BABYLON.MeshBuilder.CreateBox('bookSpine', { width: 0.14, height: 0.03, depth: pageD + 0.08 }, scene);
+  spine.parent = root;
+  spine.material = coverMat;
+  spine.position = new BABYLON.Vector3(0, -0.055, 0);
+
+  // Left page block
+  const leftPages = BABYLON.MeshBuilder.CreateBox('bookPagesL', { width: pageW, height: pageH, depth: pageD }, scene);
+  leftPages.parent = root;
+  leftPages.material = pageMat;
+  leftPages.position = new BABYLON.Vector3(-pageW / 2, 0, 0);
+  leftPages.rotation.z = angle;
+
+  // Right page block
+  const rightPages = BABYLON.MeshBuilder.CreateBox('bookPagesR', { width: pageW, height: pageH, depth: pageD }, scene);
+  rightPages.parent = root;
+  rightPages.material = pageMat;
+  rightPages.position = new BABYLON.Vector3(pageW / 2, 0, 0);
+  rightPages.rotation.z = -angle;
+
+  // Bookmark ribbon
+  const ribbon = BABYLON.MeshBuilder.CreateBox('bookRibbon', { width: 0.04, height: 0.01, depth: pageD + 0.22 }, scene);
+  ribbon.parent = root;
+  ribbon.material = ribbonMat;
+  ribbon.position = new BABYLON.Vector3(0.04, 0.045, 0.08);
+  ribbon.rotation.y = 0.06;
+
+  root.getChildMeshes().forEach(m => {
+    m.isPickable = false;
+    m.checkCollisions = false;
+  });
+
+  return root;
+}
 
 export async function initBookDisplay(scene, canvas) {
   _scene  = scene;
@@ -45,9 +123,12 @@ export async function initBookDisplay(scene, canvas) {
     if (maxDim > 0) _baseScale = 1.8 / maxDim;
 
     _root.setEnabled(false);
-    console.log('[BookDisplay] ready  scale =', _baseScale.toFixed(3));
+    console.log('[BookDisplay] 3D GLB ready scale =', _baseScale.toFixed(3));
   } catch (e) {
-    console.warn('[BookDisplay] GLB load failed — CSS fallback active:', e);
+    console.log('[BookDisplay] Using procedural 3D open book model');
+    _root = createProceduralOpenBook(scene);
+    _baseScale = 1.0;
+    _root.setEnabled(false);
   }
 }
 
@@ -127,6 +208,21 @@ export function showBook() {
         _root.rotation = targetRot.clone();
         _root.scaling  = new BABYLON.Vector3(_baseScale, _baseScale, _baseScale);
         if (cam.rotation) cam.rotation.x = targetRotX;
+
+        // Continuous gentle floating / hover motion while book is open
+        const baseY = targetPos.y;
+        let floatTime = 0;
+        if (_floatingObserver && _scene) {
+          _scene.onBeforeRenderObservable.remove(_floatingObserver);
+        }
+        _floatingObserver = _scene.onBeforeRenderObservable.add(() => {
+          floatTime += 0.035;
+          if (_root && _root.isEnabled()) {
+            _root.position.y = baseY + Math.sin(floatTime) * 0.02;
+            _root.rotation.x = Math.sin(floatTime * 0.7) * 0.015;
+          }
+        });
+
         resolve(true);
       }
     };
@@ -137,6 +233,11 @@ export function showBook() {
 
 /** Hide the book and restore camera pitch + movement. */
 export function hideBook() {
+  if (_floatingObserver && _scene) {
+    _scene.onBeforeRenderObservable.remove(_floatingObserver);
+    _floatingObserver = null;
+  }
+
   if (_root) _root.setEnabled(false);
 
   if (_scene?.activeCamera) {

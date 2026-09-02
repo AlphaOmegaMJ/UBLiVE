@@ -69,7 +69,6 @@ export async function createScene(engine, canvas) {
   buildSouthWestRoom(scene, groundFloor);
   buildEastRooms(scene, groundFloor);
   buildYellowPartition(scene, groundFloor);
-  await buildTables(scene, groundFloor);
   buildAnchorLabels(scene, groundFloor);
 
   scene._groundFloor = groundFloor;

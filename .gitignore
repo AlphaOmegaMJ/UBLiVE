@@ -10,8 +10,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Editor
+# Editor & Temporary
 .vscode/
 .idea/
 *.suo
 *.user
+*.blend1

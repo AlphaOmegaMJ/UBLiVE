@@ -14,43 +14,6 @@ const CHAIR_X_OFFSETS = [-0.5, 0, 0.5];  // 3 chairs per side
 const CHAIR_Z_OFFSET  =  0.65;            // distance from table centre to chair row
 
 export async function buildTables(scene, parent) {
-  const [tableContainer, chairContainer] = await Promise.all([
-    BABYLON.SceneLoader.LoadAssetContainerAsync('./assets/models/', 'table.glb',   scene),
-    BABYLON.SceneLoader.LoadAssetContainerAsync('./assets/models/', 'chair.glb',   scene),
-  ]);
-
-  for (let row = 0; row < ROW_Z.length; row++) {
-    const z = ROW_Z[row];
-    for (let col = 0; col < COLS; col++) {
-      const x = START_X + col * COL_SPACING;
-
-      const tEntry = tableContainer.instantiateModelsToScene(
-        name => `table_r${row}_c${col}_${name}`
-      );
-      tEntry.rootNodes[0].parent   = parent;
-      tEntry.rootNodes[0].position = new BABYLON.Vector3(x, 0, z);
-
-      // South side — chairs face north (toward table)
-      for (let i = 0; i < CHAIR_X_OFFSETS.length; i++) {
-        const cEntry = chairContainer.instantiateModelsToScene(
-          name => `chair_r${row}_c${col}_s${i}_${name}`
-        );
-        const cRoot = cEntry.rootNodes[0];
-        cRoot.parent   = parent;
-        cRoot.position = new BABYLON.Vector3(x + CHAIR_X_OFFSETS[i], 0, z - CHAIR_Z_OFFSET);
-        cRoot.rotation = new BABYLON.Vector3(0, Math.PI, 0);
-      }
-
-      // North side — chairs face south (toward table)
-      for (let i = 0; i < CHAIR_X_OFFSETS.length; i++) {
-        const cEntry = chairContainer.instantiateModelsToScene(
-          name => `chair_r${row}_c${col}_n${i}_${name}`
-        );
-        const cRoot = cEntry.rootNodes[0];
-        cRoot.parent   = parent;
-        cRoot.position = new BABYLON.Vector3(x + CHAIR_X_OFFSETS[i], 0, z + CHAIR_Z_OFFSET);
-        cRoot.rotation = new BABYLON.Vector3(0, 0, 0);
-      }
-    }
-  }
+  // Tables and chairs removed as requested
+  return;
 }

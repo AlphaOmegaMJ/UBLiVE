@@ -1,10 +1,7 @@
 /*
- * miniGame.css — Enhanced styles for the 3D Book Mini-Game Overlay
- * Applies to .mg-book, .mg-page, and all mini-game overlay elements
+ * miniGame.css — Seamless 3D Open-Book UI Integration
  */
 
-/* Overlay is now much more transparent to reveal the 3D book */
-/* Overlay is now a vignette: fully transparent in the center, dark at the edges */
 #minigame-overlay {
   position: fixed;
   inset: 0;
@@ -13,155 +10,193 @@
   align-items: center;
   justify-content: center;
   pointer-events: all;
-  background: radial-gradient(ellipse at center, rgba(40,32,16,0.01) 55%, rgba(10,8,4,0.32) 85%, rgba(10,8,4,0.55) 100%);
+  background: radial-gradient(ellipse at center, rgba(20, 16, 10, 0.05) 50%, rgba(10, 8, 4, 0.5) 90%, rgba(5, 4, 2, 0.75) 100%);
 }
 
 @keyframes mg-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 .mg-book {
   display: flex;
   flex-direction: row;
-  background: none;
-  box-shadow: 0 12px 48px 0 rgba(0,0,0,0.45), 0 0 0 2px #e2c48d44;
-  border-radius: 12px;
-  min-width: 0;
-  min-height: 0;
-  max-width: 98vw;
-  max-height: 90vh;
+  align-items: stretch;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  width: min(88vw, 1040px);
+  height: min(66vh, 480px);
+  max-width: 95vw;
+  max-height: 85vh;
+  margin-top: 3vh;
   overflow: visible;
   position: relative;
-  font-family: 'Georgia', 'Garamond', serif;
+  font-family: 'Georgia', 'Garamond', 'Times New Roman', serif;
 }
 
+/* Fallback for when 3D book is disabled */
+.mg-overlay-css-book .mg-book {
+  background: #fcf6e8;
+  border: 4px solid #8c5a2b;
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+}
+.mg-overlay-css-book .mg-book-left {
+  background: rgba(246, 236, 214, 0.9);
+}
+.mg-overlay-css-book .mg-book-right {
+  background: rgba(255, 250, 238, 0.9);
+}
+
+/* Left page — Title, description, badge, quit button */
 .mg-book-left {
-  flex: 1 1 260px;
-  background: rgba(247,231,193,0.68);
-  border-radius: 12px 0 0 12px;
-  box-shadow: 0 0 8px 0 #e2c48d22 inset;
-  padding: 8px 8px 8px 12px;
+  flex: 1 1 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 24px 32px 24px 44px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
-  border-right: 2px solid #e2c48d44;
-  backdrop-filter: blur(2px);
+  position: relative;
+  box-sizing: border-box;
 }
 
 .mg-book-badge {
   display: inline-block;
-  background: #e2c48d;
-  color: #7a3a10;
-  font-size: 0.82rem;
+  background: #4a2810;
+  color: #f7e8c8;
+  font-size: 0.76rem;
   font-weight: 700;
-  border-radius: 8px;
-  padding: 2px 14px;
-  margin-bottom: 18px;
-  letter-spacing: 0.08em;
-  box-shadow: 0 2px 8px #e2c48d44;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border-radius: 4px;
+  padding: 3px 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
 }
 
 .mg-book-icon {
-  font-size: 2.6rem;
-  margin-bottom: 18px;
-  filter: drop-shadow(0 2px 8px #e2c48d44);
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
 }
 
 .mg-book-heading {
-  font-family: 'Garamond', 'Georgia', serif;
-  font-size: 1.45rem;
+  font-family: 'Georgia', 'Garamond', serif;
+  font-size: 1.55rem;
   font-weight: 700;
-  color: #7a3a10;
-  margin-bottom: 10px;
+  color: #3b1d0c;
+  margin: 0 0 10px 0;
+  line-height: 1.25;
 }
 
 .mg-book-blurb {
   font-size: 1.02rem;
-  color: #7a3a10cc;
+  color: #4f2a14;
   margin-bottom: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .mg-book-quit {
-  background: #fff6e0;
-  color: #7a3a10;
-  border: 2px solid #e2c48d;
-  border-radius: 8px;
-  font-size: 1.02rem;
+  background: rgba(74, 40, 16, 0.08);
+  color: #4a2810;
+  border: 1.5px solid #7a3a10;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-family: inherit;
   font-weight: 700;
-  padding: 8px 28px;
+  padding: 7px 22px;
   margin-top: auto;
   cursor: pointer;
-  box-shadow: 0 2px 8px #e2c48d33;
-  transition: background 0.18s, color 0.18s, transform 0.15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  transition: all 0.18s ease;
 }
 .mg-book-quit:hover {
-  background: #ffe7a0;
-  color: #a05a1a;
-  transform: translateY(-2px) scale(1.04);
+  background: #4a2810;
+  color: #f7e8c8;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
 }
 
+/* Center book spine transparent gap */
 .mg-book-spine {
-  width: 18px;
-  background: linear-gradient(180deg, #e2c48d 60%, #7a3a10 100%);
-  box-shadow: 0 0 16px #e2c48d55 inset;
+  width: 44px;
+  flex-shrink: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
+/* Right page — Interactive quiz, choices, progress */
 .mg-book-right {
-  flex: 3 1 0;
-  background: rgba(255,246,224,0.68);
-  border-radius: 0 12px 12px 0;
-  box-shadow: 0 0 8px 0 #e2c48d22 inset;
-  padding: 8px 12px 8px 8px;
+  flex: 1.25 1 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 24px 44px 24px 28px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
   position: relative;
-  backdrop-filter: blur(2px);
+  box-sizing: border-box;
 }
 
 .mg-page-progress {
-  font-size: 1.08rem;
-  color: #a05a1a;
-  font-weight: 600;
+  font-size: 0.98rem;
+  color: #7a3a10;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   margin-bottom: 8px;
-  letter-spacing: 0.01em;
 }
 
 .mg-page-question {
-  font-size: 1.18rem;
-  color: #7a3a10;
+  font-size: 1.22rem;
+  color: #2e1408;
   font-weight: 700;
-  margin-bottom: 18px;
-  line-height: 1.4;
+  margin-bottom: 16px;
+  line-height: 1.35;
 }
 
 .mg-page-choices {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px 16px;
-  margin-bottom: 8px;
+  gap: 12px 14px;
+  margin-bottom: 12px;
   width: 100%;
 }
 
-/* Choices are now semi-transparent for book visibility */
 .mg-page-choice, .mg-check-choice input[type=checkbox] + span {
-  background: rgba(255,246,224,0.82);
-  color: #7a3a10;
-  border: 2px solid #e2c48d;
-  border-radius: 12px;
-  font-size: 1.08rem;
+  background: rgba(255, 252, 244, 0.88);
+  color: #3b1d0c;
+  border: 1.5px solid #c2a26d;
+  border-radius: 8px;
+  font-size: 1.02rem;
   font-family: inherit;
   font-weight: 600;
-  padding: 18px 0;
+  padding: 14px 8px;
   width: 100%;
   box-sizing: border-box;
   cursor: pointer;
-  box-shadow: 0 2px 12px #e2c48d22;
-  transition: background 0.18s, color 0.18s, transform 0.15s, box-shadow 0.18s;
+  box-shadow: 0 2px 6px rgba(74, 40, 16, 0.12);
+  transition: all 0.18s ease;
+}
+.mg-page-choice:hover, .mg-check-choice input[type=checkbox]:hover + span {
+  background: #fff8e6;
+  border-color: #8c4212;
+  color: #6e2704;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(140, 66, 18, 0.22);
+}
+.mg-page-choice:active {
+  background: #d8b87e;
+  color: #241106;
 }
 .mg-page-choice:hover, .mg-check-choice input[type=checkbox]:hover + span {
   background: #ffe7a0;

@@ -1,5 +1,5 @@
 /**
- * table.js — Loads the 3x3 table with chairs GLB.
+ * table.js — Loads the 3x3 table with maroon chairs GLB.
  */
 
 export async function initTable(scene, parent, position, rotationY = 0) {
@@ -9,42 +9,23 @@ export async function initTable(scene, parent, position, rotationY = 0) {
     );
 
     const root = result.meshes[0];
-    root.parent   = parent;
+    root.parent = parent;
+    root.position = position.clone();
     root.rotation = new BABYLON.Vector3(0, rotationY, 0);
-
-    root.computeWorldMatrix(true);
-    result.meshes.forEach(m => m.computeWorldMatrix(true));
-    const b0 = root.getHierarchyBoundingVectors(true);
-
-    const modelH = b0.max.y - b0.min.y;
-    const s = modelH > 0 ? 0.875 / modelH : 1;
-    root.scaling = new BABYLON.Vector3(s, s, s);
-
-    root.computeWorldMatrix(true);
-    result.meshes.forEach(m => m.computeWorldMatrix(true));
-    const b1 = root.getHierarchyBoundingVectors(true);
-
-    const meshCX = (b1.min.x + b1.max.x) / 2;
-    const meshCZ = (b1.min.z + b1.max.z) / 2;
-    root.position.x = position.x - meshCX;
-    root.position.z = position.z - meshCZ;
-
-    root.computeWorldMatrix(true);
-    result.meshes.forEach(m => m.computeWorldMatrix(true));
-    const b2 = root.getHierarchyBoundingVectors(true);
-    root.position.y -= b2.min.y;
 
     result.meshes.forEach(m => {
       const name = m.name?.toLowerCase() ?? '';
       if (name.includes('floor') || name.includes('ground')) {
         m.isVisible = false;
+        m.checkCollisions = false;
         return;
       }
-      m.isPickable      = false;
-      m.checkCollisions = false;
+      m.isPickable = false;
+      m.checkCollisions = true;
     });
 
-    console.log('[Table] placed at', root.position);
+    console.log('[Table] Maroon chair table placed at', position);
+    return root;
   } catch (e) {
     console.warn('[Table] load failed:', e);
   }
