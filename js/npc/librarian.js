@@ -181,18 +181,18 @@ export class NPCController {
         this.root.position.x = nextX;
         this.root.position.z = nextZ;
 
-        // Face direction of movement
+        // Face direction of movement with smooth human turning
         const desiredHeading = Math.atan2(dirX, dirZ);
         this.root.rotation.y = BABYLON.Scalar.Lerp(
           this.root.rotation.y,
           desiredHeading,
-          dt * 8.0
+          dt * 6.0
         );
 
-        // Play Walk animation smoothly
+        // Play Natural Human Walk animation smoothly
         if (this.animWalk && !this.animWalk.isPlaying) {
           this.animIdle?.stop();
-          this.animWalk.start(true, 1.25);
+          this.animWalk.start(true, 1.0);
         }
       }
     });
