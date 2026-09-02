@@ -22,7 +22,7 @@ import { InteractionManager }    from './interactionManager.js';
 import { Minimap }               from './minimap.js';
 import { MiniGame }              from './miniGame.js';
 import { initBookDisplay }       from './bookDisplay.js';
-import { initLibrarian }         from './npc/librarian.js?v=3.8';
+import { initLibrarian }         from './npc/librarian.js?v=3.9';
 import { initDesk }             from './furniture/desk.js';
 import { placeBookshelf }       from './furniture/bookshelf.js';
 import { initTable }            from './furniture/table.js';

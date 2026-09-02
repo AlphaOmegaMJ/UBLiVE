@@ -11,13 +11,13 @@ const NPCS = [
     name: 'Mrs. Paulita A. Javier', // Chief Librarian
     x: -7.5,
     z: 17.5,
-    speed: 1.25,
+    speed: 1.35,
     waypoints: [
-      { x: -7.5, z: 17.5, pause: 3.0 }, // Stationed near Chief Circulation Desk
-      { x: -5.5, z: 17.5, pause: 2.0 }, // Front lobby promenade (completely clear of tables)
-      { x: -5.5, z: 16.0, pause: 2.5 }, // Central open corridor (completely clear of couch)
-      { x: -7.5, z: 16.0, pause: 2.0 }, // North walkway
-      { x: -7.5, z: 17.5, pause: 3.0 },
+      { x: -7.5, z: 17.5, pause: 0.3 }, // Stationed near Chief Circulation Desk
+      { x: -4.5, z: 17.5, pause: 0.2 }, // Front lobby promenade (completely clear of tables)
+      { x: -4.5, z: 15.5, pause: 0.3 }, // Central open corridor (completely clear of couch)
+      { x: -7.5, z: 15.5, pause: 0.2 }, // North walkway
+      { x: -7.5, z: 17.5, pause: 0.3 },
     ],
   },
   {
@@ -25,12 +25,12 @@ const NPCS = [
     name: 'Ms. Honey Grace D. Magpantay', // Technical Services Librarian
     x: -2.0,
     z: 8.0,
-    speed: 1.20,
+    speed: 1.30,
     waypoints: [
-      { x: -2.0, z: 8.0, pause: 2.5 }, // Promenade near Cyber Nook & Glass Door entrance
-      { x: -2.0, z: 6.2, pause: 2.5 }, // OPAC & Digital catalog station promenade
-      { x: -6.5, z: 6.6, pause: 2.0 }, // Central aisle between round tables and PC row
-      { x: -2.0, z: 6.6, pause: 2.0 }, // Return promenade
+      { x: -2.0, z: 8.0, pause: 0.3 }, // Promenade near Cyber Nook & Glass Door entrance
+      { x: -2.0, z: 6.2, pause: 0.2 }, // OPAC & Digital catalog station promenade
+      { x: -7.5, z: 6.2, pause: 0.3 }, // Central aisle between round tables and PC row
+      { x: -7.5, z: 8.0, pause: 0.2 }, // Return promenade
     ],
   },
   {
@@ -38,13 +38,13 @@ const NPCS = [
     name: 'Mr. Aguido B. Ebreo', // Library Assistant (Stacks Supervisor)
     x: 0.0,
     z: 15.5,
-    speed: 1.25,
+    speed: 1.35,
     waypoints: [
-      { x: 0.0, z: 15.5, pause: 2.0 }, // Main Hallway (completely clear of tables & chairs)
-      { x: 5.0, z: 15.5, pause: 2.0 }, // North stacks entrance aisle
-      { x: 5.0, z: 2.0,  pause: 3.0 }, // Center aisle between bookshelf stacks (X=5.0)
-      { x: 0.0, z: 2.0,  pause: 2.0 }, // South cross-aisle
-      { x: 0.0, z: 15.5, pause: 2.0 }, // West return promenade
+      { x: 0.0, z: 15.5, pause: 0.3 }, // Main Hallway (completely clear of tables & chairs)
+      { x: 5.0, z: 15.5, pause: 0.2 }, // North stacks entrance aisle
+      { x: 5.0, z: 2.5,  pause: 0.3 }, // Center aisle between bookshelf stacks (X=5.0)
+      { x: 0.0, z: 2.5,  pause: 0.2 }, // South cross-aisle
+      { x: 0.0, z: 15.5, pause: 0.3 }, // West return promenade
     ],
   },
 ];
@@ -61,7 +61,7 @@ export class NPCController {
 
     this.waypoints = cfg.waypoints || [];
     this.currentWaypointIndex = 1;
-    this.speed = cfg.speed || 1.25;
+    this.speed = cfg.speed || 1.35;
     this.isInteracting = false;
     this.pauseTimer = 0;
     this.scene = scene;
@@ -99,7 +99,7 @@ export class NPCController {
 
   endInteraction() {
     this.isInteracting = false;
-    this.pauseTimer = 1.2; // brief pause before resuming walking
+    this.pauseTimer = 1.0; // brief pause before resuming walking
     if (this.animWave?.isPlaying) this.animWave.stop();
     if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
   }
@@ -136,9 +136,9 @@ export class NPCController {
       const dz = target.z - curZ;
       const dist = Math.sqrt(dx * dx + dz * dz);
 
-      if (dist < 0.4) {
+      if (dist < 0.35) {
         this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
-        this.pauseTimer = target.pause || 1.0;
+        this.pauseTimer = target.pause || 0.3;
         if (this.animWalk?.isPlaying) this.animWalk.stop();
         if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
       } else {
@@ -161,7 +161,7 @@ export class NPCController {
         if (hit && hit.hit && hit.distance < 0.65) {
           // Obstacle detected directly ahead — smoothly advance to next waypoint
           this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
-          this.pauseTimer = 0.5;
+          this.pauseTimer = 0.3;
           return;
         }
 
@@ -174,25 +174,25 @@ export class NPCController {
 
         // Glass wall (Z = 9.0, doorway at X in [-4.5, -1.5])
         if (nextX < -4.5 || nextX > -1.5) {
-          if (curZ >= 9.2 && nextZ < 9.4) nextZ = 9.4; // prevent walking south through glass
-          if (curZ <= 8.8 && nextZ > 8.6) nextZ = 8.6; // prevent walking north through glass
+          if (curZ >= 9.2 && nextZ < 9.4) nextZ = 9.4;
+          if (curZ <= 8.8 && nextZ > 8.6) nextZ = 8.6;
         }
 
         this.root.position.x = nextX;
         this.root.position.z = nextZ;
 
-        // Face direction of movement with smooth human turning
+        // Face direction of movement with smooth turning
         const desiredHeading = Math.atan2(dirX, dirZ);
         this.root.rotation.y = BABYLON.Scalar.Lerp(
           this.root.rotation.y,
           desiredHeading,
-          dt * 6.0
+          dt * 8.0
         );
 
-        // Play Natural Human Walk animation smoothly
+        // Play Marching Walk animation continuously while patrolling
         if (this.animWalk && !this.animWalk.isPlaying) {
           this.animIdle?.stop();
-          this.animWalk.start(true, 1.0);
+          this.animWalk.start(true, 1.25);
         }
       }
     });
