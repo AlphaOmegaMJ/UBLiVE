@@ -106,29 +106,12 @@ export async function initBookDisplay(scene, canvas) {
   _canvas = canvas;
 
   try {
-    const result = await BABYLON.SceneLoader.ImportMeshAsync(
-      '', './assets/models/', 'open-book.glb', scene
-    );
-
-    _root = result.meshes[0];
-    result.meshes.forEach(m => {
-      m.isPickable      = false;
-      m.checkCollisions = false;
-    });
-
-    // Auto-scale so the widest axis = 1.8 world units (fills view nicely)
-    const bounds = _root.getHierarchyBoundingVectors(true);
-    const size   = bounds.max.subtract(bounds.min);
-    const maxDim = Math.max(size.x, size.y, size.z);
-    if (maxDim > 0) _baseScale = 1.8 / maxDim;
-
-    _root.setEnabled(false);
-    console.log('[BookDisplay] 3D GLB ready scale =', _baseScale.toFixed(3));
-  } catch (e) {
-    console.log('[BookDisplay] Using procedural 3D open book model');
     _root = createProceduralOpenBook(scene);
     _baseScale = 1.0;
     _root.setEnabled(false);
+    console.log('[BookDisplay] Procedural 3D open book initialized');
+  } catch (e) {
+    console.warn('[BookDisplay] Failed to initialize book:', e);
   }
 }
 

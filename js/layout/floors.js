@@ -63,13 +63,19 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
   mkCeiling('ceil_m_' + suffix, S3, BD_MAX, (V3X + V1X)     / 2, BD_MAX           / 2);
   mkCeiling('ceil_e_' + suffix, S5, ED,     (V1X + BW / 2)  / 2, BD_MAX - ED      / 2);
 
+  const X_WEST_END = -BW / 2; // -17.33
+  const X_WALL_EXT = 0.50;    // Extends past rightmost computer row (-0.53)
+  const SW_H_W     = X_WALL_EXT - X_WEST_END; // 17.83m
+  const SW_H_CX    = (X_WEST_END + X_WALL_EXT) / 2; // -8.415m
+  const S_W        = V1X - X_WALL_EXT;
+
   createWall(scene, wp, 'north_' + suffix, BW,    CH, thick, new BABYLON.Vector3(0,                        CH / 2, BD_MAX + thick / 2),                   wallMat);
   createWall(scene, wp, 'east_'  + suffix, thick, CH, ED,    new BABYLON.Vector3( BW / 2 + thick / 2,      CH / 2, BD_MAX - ED / 2),                       wallMat);
   createWall(scene, wp, 'se_h_'  + suffix, S5,    CH, thick, new BABYLON.Vector3((V1X + BW / 2) / 2,       CH / 2, BD_MAX - ED - thick / 2),                wallMat);
   createWall(scene, wp, 'se_v_'  + suffix, thick, CH, S4,    new BABYLON.Vector3( V1X + thick / 2,         CH / 2, BD_MAX - ED - S4 / 2),                   wallMat);
-  createWall(scene, wp, 'south_' + suffix, S3,    CH, thick, new BABYLON.Vector3((V3X + V1X) / 2,          CH / 2, BD_MAX - ED - S4 - thick / 2),           wallMat);
-  createWall(scene, wp, 'sw_v_'  + suffix, thick, CH, S2,    new BABYLON.Vector3( V3X - thick / 2,         CH / 2, BD_MAX - (WD + ED + S4) / 2),            wallMat);
-  createWall(scene, wp, 'sw_h_'  + suffix, S1,    CH, thick, new BABYLON.Vector3((-BW / 2 + V3X) / 2,     CH / 2, BD_MAX - WD - thick / 2),                wallMat);
+  createWall(scene, wp, 'south_' + suffix, S_W,   CH, thick, new BABYLON.Vector3((X_WALL_EXT + V1X) / 2,   CH / 2, BD_MAX - ED - S4 - thick / 2),           wallMat);
+  createWall(scene, wp, 'sw_v_'  + suffix, thick, CH, S2,    new BABYLON.Vector3( X_WALL_EXT - thick / 2,  CH / 2, BD_MAX - (WD + ED + S4) / 2),            wallMat);
+  createWall(scene, wp, 'sw_h_'  + suffix, SW_H_W,CH, thick, new BABYLON.Vector3(SW_H_CX,                 CH / 2, BD_MAX - WD - thick / 2),                wallMat);
 
   if (hasDoor) {
     const DOOR_H = 2.6;
@@ -96,12 +102,18 @@ export function buildSlabBand(scene, parent) {
   const mat   = mkMat(scene, C.wall, 'slab_band');
   const cy    = -GAP / 2;
 
+  const X_WEST_END = -BW / 2;
+  const X_WALL_EXT = 0.50;
+  const SW_H_W     = X_WALL_EXT - X_WEST_END;
+  const SW_H_CX    = (X_WEST_END + X_WALL_EXT) / 2;
+  const S_W        = V1X - X_WALL_EXT;
+
   createWall(scene, parent, 'slab_north',  BW,    GAP, thick, new BABYLON.Vector3(0,                    cy, BD_MAX + thick / 2),         mat);
   createWall(scene, parent, 'slab_east',   thick, GAP, ED,    new BABYLON.Vector3( BW / 2 + thick / 2,  cy, BD_MAX - ED / 2),             mat);
   createWall(scene, parent, 'slab_se_h',   S5,    GAP, thick, new BABYLON.Vector3((V1X + BW / 2) / 2,   cy, BD_MAX - ED - thick / 2),     mat);
   createWall(scene, parent, 'slab_se_v',   thick, GAP, S4,    new BABYLON.Vector3( V1X + thick / 2,     cy, BD_MAX - ED - S4 / 2),        mat);
-  createWall(scene, parent, 'slab_south',  S3,    GAP, thick, new BABYLON.Vector3((V3X + V1X) / 2,      cy, BD_MAX - ED - S4 - thick / 2), mat);
-  createWall(scene, parent, 'slab_sw_v',   thick, GAP, S2,    new BABYLON.Vector3( V3X - thick / 2,     cy, BD_MAX - (WD + ED + S4) / 2), mat);
-  createWall(scene, parent, 'slab_sw_h',   S1,    GAP, thick, new BABYLON.Vector3((-BW / 2 + V3X) / 2, cy, BD_MAX - WD - thick / 2),     mat);
+  createWall(scene, parent, 'slab_south',  S_W,   GAP, thick, new BABYLON.Vector3((X_WALL_EXT + V1X) / 2,cy, BD_MAX - ED - S4 - thick / 2), mat);
+  createWall(scene, parent, 'slab_sw_v',   thick, GAP, S2,    new BABYLON.Vector3( X_WALL_EXT - thick / 2,  cy, BD_MAX - (WD + ED + S4) / 2), mat);
+  createWall(scene, parent, 'slab_sw_h',   SW_H_W,GAP, thick, new BABYLON.Vector3(SW_H_CX,             cy, BD_MAX - WD - thick / 2),     mat);
   createWall(scene, parent, 'slab_west',   thick, GAP, WD,    new BABYLON.Vector3(-BW / 2 - thick / 2,  cy, BD_MAX - WD / 2),             mat);
 }

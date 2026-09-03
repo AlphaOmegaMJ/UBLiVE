@@ -15,7 +15,6 @@ import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js';
-import { buildTables }                    from './sections/tables.js';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js';
 
@@ -45,15 +44,11 @@ export async function createScene(engine, canvas) {
   initWallLabels(scene, groundFloor);
   floorMeshes.push(...buildFloorShell(scene, groundFloor, 'gf', true));
 
-  const secondFloorWalls = new BABYLON.TransformNode('secondFloorWalls', scene);
-  secondFloorWalls.position.y = FLOOR_HEIGHT;
-
   const secondFloor = new BABYLON.TransformNode('secondFloor', scene);
   secondFloor.position.y = FLOOR_HEIGHT;
-  secondFloor.setEnabled(false);
-  floorMeshes.push(...buildFloorShell(scene, secondFloor, 'sf', false, secondFloorWalls));
+  floorMeshes.push(...buildFloorShell(scene, secondFloor, 'sf', false, secondFloor));
 
-  buildSlabBand(scene, secondFloorWalls);
+  buildSlabBand(scene, secondFloor);
 
   const { stairTriggerUp, stairTriggerDown } = buildStaircase(scene, groundFloor, secondFloor, 9.5, 20.0);
   const libStairs = buildLibraryStairs(scene, groundFloor, secondFloor);

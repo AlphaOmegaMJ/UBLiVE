@@ -15,20 +15,20 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js';
-import { setupPlayerController } from './player/playerController.js';
-import { QuestSystem }           from './systems/questSystem.js';
-import { InteractionManager }    from './interactionManager.js';
-import { Minimap }               from './minimap.js';
-import { MiniGame }              from './miniGame.js';
-import { initBookDisplay }       from './bookDisplay.js';
-import { initLibrarian }         from './npc/librarian.js?v=3.9';
-import { initDesk }             from './furniture/desk.js';
-import { placeBookshelf }       from './furniture/bookshelf.js';
-import { initTable }            from './furniture/table.js';
-import { buildLoungeSet, buildCouch } from './furniture/couch.js';
-import { initCyberCafeSection }    from './furniture/cyberStation.js';
-import { addWorldGridOverlay }  from './debug/worldGridOverlay.js';
+import { createScene }           from './scene.js?v=8.8';
+import { setupPlayerController } from './player/playerController.js?v=8.8';
+import { QuestSystem }           from './systems/questSystem.js?v=8.8';
+import { InteractionManager }    from './interactionManager.js?v=8.8';
+import { Minimap }               from './minimap.js?v=8.8';
+import { MiniGame }              from './miniGame.js?v=8.8';
+import { initBookDisplay }       from './bookDisplay.js?v=8.8';
+import { initLibrarian }         from './npc/librarian.js?v=8.8';
+import { initDesk }             from './furniture/desk.js?v=8.8';
+import { placeBookshelf }       from './furniture/bookshelf.js?v=8.8';
+import { initTable }            from './furniture/table.js?v=8.8';
+import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=8.8';
+import { initCyberCafeSection }    from './furniture/cyberStation.js?v=8.8';
+import { addWorldGridOverlay }  from './debug/worldGridOverlay.js?v=8.8';
 
 const canvas     = document.getElementById('renderCanvas');
 const loadScreen = document.getElementById('loading-screen');
@@ -448,11 +448,12 @@ async function init() {
     // Place L desk on the other side of the glass, rotated, and scaled up
     // Example position: x = -13, z = 13 (adjust as needed to match arrow)
     // Rotated 270deg (1.5*PI), scale ~1.5 for half-librarian height
-    // Circulation Desk
+    // Chief Librarian L-Desk
     initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-10, 0, 21), Math.PI * 0.5);
 
     // Bookshelf array in the southeast ground floor area (Z: 4..12, X: 2..12)
-    const zRows = [4, 6, 8, 10, 12];
+    // Each bookshelf is 4.0m long, so placing at Z = 4, 8, 12 connects them end-to-end with 0 overlap
+    const zRows = [4, 8, 12];
 
     // Column pair 1: X=2 vs X=4
     zRows.forEach(z => {
@@ -598,8 +599,8 @@ function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
       ground.setEnabled(true);
     }
 
-    player.position.copyFrom(dest);
-    player.setTarget(target);
+    if (dest) player.position.copyFrom(dest);
+    if (target) player.setTarget(target);
 
     setTimeout(() => { cooldown = false; }, 1200);
   }

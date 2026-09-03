@@ -6,7 +6,7 @@ import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel,
 import { MiniGame } from './miniGame.js';
 
 const SECTION_RADIUS = 5.0;
-const NPC_RADIUS     = 3.0;
+const NPC_RADIUS     = 4.0; // 4.0m comfortable conversation radius
 
 export class InteractionManager {
   constructor(scene, player, quest) {
@@ -26,7 +26,7 @@ export class InteractionManager {
   }
 
   registerSections(sections) { this.sections = sections; }
-  registerNPCs(npcs) { this.npcs.push(...npcs); }
+  registerNPCs(npcs) { this.npcs = npcs; }
 
   _setupClickPicking() {
     this.scene.onPointerObservable.add(info => {
@@ -38,6 +38,7 @@ export class InteractionManager {
       const targetNPC = this.npcs.find(n =>
         n.root === hit.pickedMesh ||
         (hit.pickedMesh.isDescendantOf && hit.pickedMesh.isDescendantOf(n.root)) ||
+        (n.collider && (hit.pickedMesh === n.collider || hit.pickedMesh.isDescendantOf(n.collider))) ||
         hit.pickedMesh.metadata?.type === 'npc'
       );
 
@@ -57,17 +58,18 @@ export class InteractionManager {
       this.sections.forEach(section => {
         if (section.visited) return;
         const sp = section.root.getAbsolutePosition();
-        if (BABYLON.Vector3.Distance(pp, sp) < SECTION_RADIUS) {
+        const dist = Math.hypot(pp.x - sp.x, pp.z - sp.z);
+        if (dist < SECTION_RADIUS) {
           this._visitSection(section);
         }
       });
 
-      // NPC proximity — always find the closest NPC within range
+      // NPC proximity — 2D horizontal distance to nearest NPC
       let nearest = null;
       let nearestDist = NPC_RADIUS;
       for (const npc of this.npcs) {
-        const np = npc.root.getAbsolutePosition();
-        const dist = BABYLON.Vector3.Distance(pp, np);
+        const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
+        const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (dist < nearestDist) {
           nearestDist = dist;
           nearest = npc;
@@ -90,13 +92,32 @@ export class InteractionManager {
 
   _setupKeyListener() {
     window.addEventListener('keydown', e => {
-      if (e.code === 'KeyE') {
+      if (e.code === 'KeyE' || e.key?.toLowerCase() === 'e') {
         if (this._dialogueOpen) {
           // If dialogue is open, pressing E closes it
           const closeBtn = document.getElementById('dialogue-close-btn');
           if (closeBtn) closeBtn.click();
-        } else if (this._npcNear && this._nearNPC) {
-          this._onNPCInteract();
+        } else {
+          // Re-evaluate closest NPC dynamically
+          const pp = this.player.position;
+          let target = this._nearNPC;
+          if (!target) {
+            let nearestDist = NPC_RADIUS;
+            for (const npc of this.npcs) {
+              const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
+              const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
+              if (dist < nearestDist) {
+                nearestDist = dist;
+                target = npc;
+              }
+            }
+          }
+
+          if (target) {
+            this._nearNPC = target;
+            this._npcNear = true;
+            this._onNPCInteract();
+          }
         }
       }
     });
@@ -120,17 +141,20 @@ export class InteractionManager {
       activeNPC.startInteraction(this.player.position);
     }
 
-    showLibrarianDialogue(
-      activeNPC?.name ?? 'Library Staff',
-      this.quest,
-      this._miniGame,
-      () => {
-        this._dialogueOpen = false;
-        if (activeNPC && typeof activeNPC.endInteraction === 'function') {
-          activeNPC.endInteraction();
+    // Give NPC 400ms to stop walking, turn to face player, and wave hello before dialogue popup appears
+    setTimeout(() => {
+      showLibrarianDialogue(
+        activeNPC?.name ?? 'Library Staff',
+        this.quest,
+        this._miniGame,
+        () => {
+          this._dialogueOpen = false;
+          if (activeNPC && typeof activeNPC.endInteraction === 'function') {
+            activeNPC.endInteraction();
+          }
         }
-      }
-    );
+      );
+    }, 400);
   }
 }
 

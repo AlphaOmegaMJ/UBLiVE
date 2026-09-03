@@ -1,7 +1,7 @@
 /**
- * cyberStation.js — Loads the 4-Station Philippine Computer Shop / Cyber Cafe Units
- * Features RGB PC Cases, Widescreen Monitors, Hanging Headsets, Pisonet Timers,
- * and classic Red Monobloc chairs.
+ * cyberStation.js — Loads the official University of Batangas E-Library
+ * & Digital Commons workstations with authentic Red Monobloc chairs,
+ * ID Scanners, OPAC displays, and 3D mounted wall signboard.
  */
 
 export async function placeCyberStationRow(scene, parent, x, y, z, rotationY = 0, name = 'cyber_row') {
@@ -28,7 +28,7 @@ export async function placeCyberStationRow(scene, parent, x, y, z, rotationY = 0
       m.isPickable = true;
     });
 
-    console.log(`[CyberStation] Placed Philippine computer shop row "${name}" at (${x}, ${z})`);
+    console.log(`[CyberStation] Placed UB E-Library row "${name}" at (${x}, ${z})`);
     return root;
   } catch (err) {
     console.warn(`[CyberStation] Failed to load cyber_station_v2.glb:`, err);
@@ -70,22 +70,22 @@ export async function placeRoundTableSet(scene, parent, x, y, z, rotationY = 0, 
 
 export function initCyberCafeSection(scene, groundFloor) {
   // ─── UNIVERSITY OF BATANGAS DIGITAL COMMONS & E-LIBRARY SECTION ──────────────
-  // 1. Full South Wall Row (16 Academic Research PCs with Red Monobloc Chairs)
-  placeCyberStationRow(scene, groundFloor, -15.2, 0, 5.65, Math.PI, 'cyber_wall_1');
-  placeCyberStationRow(scene, groundFloor, -11.6, 0, 5.65, Math.PI, 'cyber_wall_2');
-  placeCyberStationRow(scene, groundFloor,  -8.0, 0, 5.65, Math.PI, 'cyber_wall_3');
-  placeCyberStationRow(scene, groundFloor,  -4.4, 0, 5.65, Math.PI, 'cyber_wall_4');
+  // 1. Complete South Wall Computer Row (12 Academic Workstations with Red Monobloc Chairs)
+  // Perfectly spans from the West partition (X = -11.33) to East end (X = -0.53)
+  placeCyberStationRow(scene, groundFloor, -9.53, 0, 5.65, Math.PI, 'cyber_wall_1'); // Flush to left corner
+  placeCyberStationRow(scene, groundFloor, -5.93, 0, 5.65, Math.PI, 'cyber_wall_2'); // Center row
+  placeCyberStationRow(scene, groundFloor, -2.33, 0, 5.65, Math.PI, 'cyber_wall_3'); // Right row
 
-  // 2. Round Discussion Study Tables with 4 Philippine Monobloc Chairs each
-  placeRoundTableSet(scene, groundFloor, -13.5, 0, 7.60, 0, 'round_table_1');
-  placeRoundTableSet(scene, groundFloor,  -8.8, 0, 7.60, Math.PI / 4, 'round_table_2');
-  placeRoundTableSet(scene, groundFloor,  -4.2, 0, 7.60, 0, 'round_table_3');
+  // 2. Three Round Discussion Tables with 4 Red Monobloc Chairs (Spacious open floor Z = 8.50)
+  placeRoundTableSet(scene, groundFloor, -9.53, 0, 8.50, 0,              'round_table_1');
+  placeRoundTableSet(scene, groundFloor, -5.93, 0, 8.50, Math.PI / 4,    'round_table_2');
+  placeRoundTableSet(scene, groundFloor, -2.33, 0, 8.50, 0,              'round_table_3');
 
   // ─── 3D MOUNTED WALL SIGNBOARD ──────────────────────────────────────────
-  // Perfectly centered above the 16 PC row at X = -9.8, mounted flush on wall (Z = 5.17)
-  const SIGN_W = 6.4;
+  // Centered above the entire 12-PC row at X = -5.93, mounted flush on wall (Z = 5.17)
+  const SIGN_W = 9.8;
   const SIGN_H = 1.05;
-  const SIGN_X = -9.8;
+  const SIGN_X = -5.93;
   const SIGN_Y = 2.35;
   const SIGN_Z = 5.17;
 
@@ -116,6 +116,16 @@ export function initCyberCafeSection(scene, groundFloor) {
   grad.addColorStop(1, '#5A0814');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 2048, 512);
+
+  // Outer Gold Border
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(16, 16, 2016, 480);
+
+  // Inner Gold Accent Line
+  ctx.strokeStyle = '#FFD54F';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(32, 32, 1984, 448);
 
   // Main Institution Header
   ctx.fillStyle = '#D4AF37'; // UB Gold

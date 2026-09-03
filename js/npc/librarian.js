@@ -1,73 +1,73 @@
 /**
- * librarian.js — Loads all librarian GLBs, handles waypoint patrol walking,
- * and pauses/faces the player during interactions.
+ * librarian.js — Real-Time Physics Collision NPC Controller
+ * Guarantees NPCs can NEVER walk through walls, glass partitions, bookshelves, or tables.
  */
 
-const TARGET_HEIGHT = 1.75; // metres
+const TARGET_HEIGHT = 1.78; // metres (authentic adult humanoid scale)
 
 const NPCS = [
   {
     file: 'librarian_v2.glb',
-    name: 'Mrs. Paulita A. Javier', // Chief Librarian
+    name: 'Mrs. Paulita A. Javier', // Chief Librarian (Lobby & Circulation Promenade)
     x: -7.5,
     z: 17.5,
-    speed: 1.35,
+    speed: 1.15,
     waypoints: [
-      { x: -7.5, z: 17.5, pause: 0.3 }, // Stationed near Chief Circulation Desk
-      { x: -4.5, z: 17.5, pause: 0.2 }, // Front lobby promenade (completely clear of tables)
-      { x: -4.5, z: 15.5, pause: 0.3 }, // Central open corridor (completely clear of couch)
-      { x: -7.5, z: 15.5, pause: 0.2 }, // North walkway
-      { x: -7.5, z: 17.5, pause: 0.3 },
+      { x: -7.5, z: 17.5, pause: 2.0 }, // Near Chief Circulation Desk
+      { x: -5.0, z: 17.5, pause: 1.5 }, // Front lobby promenade
+      { x: -5.0, z: 15.5, pause: 2.0 }, // Central open corridor
+      { x: -7.5, z: 15.5, pause: 1.5 }, // West lobby walkway
     ],
   },
   {
     file: 'librarian_female2_v2.glb',
-    name: 'Ms. Honey Grace D. Magpantay', // Technical Services Librarian
-    x: -2.0,
-    z: 8.0,
-    speed: 1.30,
+    name: 'Ms. Honey Grace D. Magpantay', // Technical Services Librarian (Digital Commons)
+    x: -3.0,
+    z: 7.10,
+    speed: 1.15,
     waypoints: [
-      { x: -2.0, z: 8.0, pause: 0.3 }, // Promenade near Cyber Nook & Glass Door entrance
-      { x: -2.0, z: 6.2, pause: 0.2 }, // OPAC & Digital catalog station promenade
-      { x: -7.5, z: 6.2, pause: 0.3 }, // Central aisle between round tables and PC row
-      { x: -7.5, z: 8.0, pause: 0.2 }, // Return promenade
+      { x: -3.0,  z: 7.10, pause: 1.5 }, // East side of Digital Commons
+      { x: -6.5,  z: 7.10, pause: 1.0 }, // Center aisle
+      { x: -10.0, z: 7.10, pause: 1.5 }, // West side near OPAC
+      { x: -6.5,  z: 7.10, pause: 1.0 }, // Center return
     ],
   },
   {
     file: 'librarian_male_v2.glb',
     name: 'Mr. Aguido B. Ebreo', // Library Assistant (Stacks Supervisor)
-    x: 0.0,
-    z: 15.5,
-    speed: 1.35,
+    x: 5.0,
+    z: 14.5,
+    speed: 1.15,
     waypoints: [
-      { x: 0.0, z: 15.5, pause: 0.3 }, // Main Hallway (completely clear of tables & chairs)
-      { x: 5.0, z: 15.5, pause: 0.2 }, // North stacks entrance aisle
-      { x: 5.0, z: 2.5,  pause: 0.3 }, // Center aisle between bookshelf stacks (X=5.0)
-      { x: 0.0, z: 2.5,  pause: 0.2 }, // South cross-aisle
-      { x: 0.0, z: 15.5, pause: 0.3 }, // West return promenade
+      { x: 5.0, z: 14.5, pause: 2.0 }, // North Stacks Promenade
+      { x: 5.0, z: 2.5,  pause: 2.0 }, // Center aisle between bookshelf stacks 1 & 2
+      { x: 9.0, z: 2.5,  pause: 1.5 }, // South cross-aisle
+      { x: 9.0, z: 14.5, pause: 2.0 }, // North aisle return
     ],
   },
 ];
 
 export class NPCController {
-  constructor(root, name, cfg, rig, animGroups, scene) {
-    this.root = root;
+  constructor(collider, root, name, cfg, animGroups, scene) {
+    this.collider = collider; // Physics Capsule Collider with moveWithCollisions
+    this.root = root;         // 3D Visual Humanoid Mesh
     this.name = name;
-    this.rig = rig || {};
     this.animGroups = animGroups || [];
     this.animIdle = this.animGroups.find(ag => ag.name === 'Idle' || ag.name.toLowerCase().includes('idle'));
     this.animWalk = this.animGroups.find(ag => ag.name === 'Walk' || ag.name.toLowerCase().includes('walk'));
-    this.animWave = this.animGroups.find(ag => ag.name === 'Wave' || ag.name.toLowerCase().includes('wave'));
 
     this.waypoints = cfg.waypoints || [];
     this.currentWaypointIndex = 1;
-    this.speed = cfg.speed || 1.35;
+    this.speed = cfg.speed || 1.15;
     this.isInteracting = false;
     this.pauseTimer = 0;
     this.scene = scene;
     this.targetRotationY = 0;
 
-    // Start idle animation
+    // Displacement vector for physics collision movement
+    this._moveVec = new BABYLON.Vector3(0, 0, 0);
+
+    // Start idle by default
     if (this.animIdle) this.animIdle.start(true, 1.0);
 
     if (this.waypoints.length > 1) {
@@ -80,27 +80,21 @@ export class NPCController {
     if (this.animWalk?.isPlaying) this.animWalk.stop();
 
     if (playerPos) {
-      const dx = playerPos.x - this.root.position.x;
-      const dz = playerPos.z - this.root.position.z;
-      this.targetRotationY = Math.atan2(dx, dz);
+      const pos = this.collider.position;
+      const dx = playerPos.x - pos.x;
+      const dz = playerPos.z - pos.z;
+      this.targetRotationY = Math.atan2(dx, dz) + Math.PI;
     }
 
-    // Immediate greeting wave gesture upon interaction
-    if (this.animWave) {
-      this.animIdle?.stop();
-      this.animWave.start(false, 1.0, 0, 45, false);
-      this.animWave.onAnimationEndObservable.addOnce(() => {
-        if (this.isInteracting && this.animIdle) this.animIdle.start(true, 1.0);
-      });
-    } else if (this.animIdle && !this.animIdle.isPlaying) {
+    // Stand in natural, respectful Idle pose (hands resting calmly at sides)
+    if (this.animIdle && !this.animIdle.isPlaying) {
       this.animIdle.start(true, 1.0);
     }
   }
 
   endInteraction() {
     this.isInteracting = false;
-    this.pauseTimer = 1.0; // brief pause before resuming walking
-    if (this.animWave?.isPlaying) this.animWave.stop();
+    this.pauseTimer = 0.5; // brief pause before resuming walking
     if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
   }
 
@@ -110,13 +104,21 @@ export class NPCController {
       if (dt <= 0) return;
 
       if (this.isInteracting) {
-        // Stop walking completely and face player
+        // Stop movement and smoothly face the player
         if (this.animWalk?.isPlaying) this.animWalk.stop();
-        this.root.rotation.y = BABYLON.Scalar.Lerp(
-          this.root.rotation.y,
-          this.targetRotationY,
-          dt * 12.0
-        );
+        if (typeof BABYLON.Scalar?.LerpAngle === 'function') {
+          this.collider.rotation.y = BABYLON.Scalar.LerpAngle(
+            this.collider.rotation.y,
+            this.targetRotationY,
+            dt * 10.0
+          );
+        } else {
+          this.collider.rotation.y = BABYLON.Scalar.Lerp(
+            this.collider.rotation.y,
+            this.targetRotationY,
+            dt * 10.0
+          );
+        }
         return;
       }
 
@@ -130,98 +132,147 @@ export class NPCController {
       const target = this.waypoints[this.currentWaypointIndex];
       if (!target) return;
 
-      const curX = this.root.position.x;
-      const curZ = this.root.position.z;
+      const pos = this.collider.position;
+      const curX = pos.x;
+      const curZ = pos.z;
       const dx = target.x - curX;
       const dz = target.z - curZ;
-      const dist = Math.sqrt(dx * dx + dz * dz);
+      const dist = Math.hypot(dx, dz);
 
       if (dist < 0.35) {
         this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
-        this.pauseTimer = target.pause || 0.3;
+        this.pauseTimer = target.pause || 1.0;
         if (this.animWalk?.isPlaying) this.animWalk.stop();
         if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
       } else {
-        const moveDist = Math.min(dist, this.speed * dt);
+        const step = Math.min(dist, this.speed * dt);
         const dirX = dx / dist;
         const dirZ = dz / dist;
 
-        // 1. Raycast obstacle probe ahead
-        const rayOrigin = new BABYLON.Vector3(curX, 0.8, curZ);
-        const rayDir = new BABYLON.Vector3(dirX, 0, dirZ);
-        const ray = new BABYLON.Ray(rayOrigin, rayDir, 0.75);
-        const hit = this.scene.pickWithRay(ray, mesh => {
-          if (!mesh || !mesh.checkCollisions) return false;
-          if (mesh.metadata?.type === 'npc') return false;
-          if (mesh.name?.includes('floor') || mesh.name?.includes('ground')) return false;
-          if (mesh.isDescendantOf && mesh.isDescendantOf(this.root)) return false;
-          return true;
-        });
+        // 1. Proactive 3-Ray Environmental Collision Probe Ahead
+        const rayOrigin = new BABYLON.Vector3(curX, 0.9, curZ);
+        let blocked = false;
 
-        if (hit && hit.hit && hit.distance < 0.65) {
-          // Obstacle detected directly ahead — smoothly advance to next waypoint
+        // Check center, left 25 deg, right 25 deg forward rays
+        const angles = [0, -0.4, 0.4];
+        for (const a of angles) {
+          const rx = dirX * Math.cos(a) - dirZ * Math.sin(a);
+          const rz = dirX * Math.sin(a) + dirZ * Math.cos(a);
+          const ray = new BABYLON.Ray(rayOrigin, new BABYLON.Vector3(rx, 0, rz), 0.75);
+          const hit = this.scene.pickWithRay(ray, mesh => {
+            if (!mesh || !mesh.checkCollisions) return false;
+            if (mesh === this.collider || (mesh.isDescendantOf && mesh.isDescendantOf(this.root))) return false;
+            if (mesh.metadata?.type === 'npc') return false;
+            if (mesh.name?.includes('floor') || mesh.name?.includes('ground')) return false;
+            return true;
+          });
+
+          if (hit && hit.hit && hit.distance < 0.60) {
+            blocked = true;
+            break;
+          }
+        }
+
+        if (blocked) {
+          // Obstacle directly ahead — safely cycle to next waypoint
           this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
-          this.pauseTimer = 0.3;
+          this.pauseTimer = 0.5;
           return;
         }
 
-        let nextX = curX + dirX * moveDist;
-        let nextZ = curZ + dirZ * moveDist;
+        // 2. Continuous Physics Move with Collisions
+        this._moveVec.set(dirX * step, 0, dirZ * step);
+        this.collider.moveWithCollisions(this._moveVec);
 
-        // 2. Safe environmental boundary clamping
-        nextX = Math.max(-16.0, Math.min(16.0, nextX));
-        nextZ = Math.max(1.5, Math.min(23.5, nextZ));
+        // 3. Strict Glass Partition & Perimeter Walls Boundary Enforcement
+        let clampedX = this.collider.position.x;
+        let clampedZ = this.collider.position.z;
 
-        // Glass wall (Z = 9.0, doorway at X in [-4.5, -1.5])
-        if (nextX < -4.5 || nextX > -1.5) {
-          if (curZ >= 9.2 && nextZ < 9.4) nextZ = 9.4;
-          if (curZ <= 8.8 && nextZ > 8.6) nextZ = 8.6;
+        // Perimeter room boundaries
+        clampedX = Math.max(-14.2, Math.min(14.2, clampedX));
+        clampedZ = Math.max(1.8, Math.min(22.8, clampedZ));
+
+        // Glass partition wall at Z = 9.0 (Single direct doorway at Computer Room [-8.5, -5.5])
+        const isDoorwayX = clampedX >= -8.5 && clampedX <= -5.5;
+        if (!isDoorwayX) {
+          if (curZ >= 9.2 && clampedZ < 9.35) clampedZ = 9.35; // Block crossing south through glass
+          if (curZ <= 8.8 && clampedZ > 8.65) clampedZ = 8.65; // Block crossing north through glass
         }
 
-        this.root.position.x = nextX;
-        this.root.position.z = nextZ;
+        // East-West glass partition at X = -1.5 (Doorway at Z in [10.5, 13.5])
+        const isDoorwayZ = clampedZ >= 10.5 && clampedZ <= 13.5;
+        if (!isDoorwayZ) {
+          if (curX <= -1.7 && clampedX > -1.65) clampedX = -1.65;
+          if (curX >= -1.3 && clampedX < -1.35) clampedX = -1.35;
+        }
 
-        // Face direction of movement with smooth turning
-        const desiredHeading = Math.atan2(dirX, dirZ);
-        this.root.rotation.y = BABYLON.Scalar.Lerp(
-          this.root.rotation.y,
-          desiredHeading,
-          dt * 8.0
-        );
+        this.collider.position.x = clampedX;
+        this.collider.position.z = clampedZ;
+        this.collider.position.y = 0.88; // Keep firmly grounded above floor plane
 
-        // Play Marching Walk animation continuously while patrolling
+        // 4. Smoothly face direction of movement (forward heading)
+        const desiredHeading = Math.atan2(dirX, dirZ) + Math.PI;
+        if (typeof BABYLON.Scalar?.LerpAngle === 'function') {
+          this.collider.rotation.y = BABYLON.Scalar.LerpAngle(
+            this.collider.rotation.y,
+            desiredHeading,
+            dt * 8.0
+          );
+        } else {
+          this.collider.rotation.y = BABYLON.Scalar.Lerp(
+            this.collider.rotation.y,
+            desiredHeading,
+            dt * 8.0
+          );
+        }
+
+        // 5. Play Walk animation smoothly
         if (this.animWalk && !this.animWalk.isPlaying) {
           this.animIdle?.stop();
-          this.animWalk.start(true, 1.25);
+          this.animWalk.start(true, 1.0);
         }
       }
     });
   }
 }
 
-async function loadNPC(scene, groundFloor, cfg) {
+async function loadNPC(scene, parentNode, cfg) {
+  // 1. Invisible Physics Capsule Collider (1.76m height x 0.35m radius)
+  const collider = BABYLON.MeshBuilder.CreateCapsule(`npc_collider_${cfg.name}`, {
+    radius: 0.35,
+    height: 1.76,
+    subdivisions: 4,
+    capSubdivisions: 4,
+  }, scene);
+  collider.parent = parentNode;
+  collider.position = new BABYLON.Vector3(cfg.x, 0.88, cfg.z);
+  collider.isVisible = false;
+  collider.checkCollisions = true;
+  collider.ellipsoid = new BABYLON.Vector3(0.35, 0.88, 0.35);
+  collider.ellipsoidOffset = new BABYLON.Vector3(0, 0, 0);
+
+  // 2. Import 3D Humanoid Mesh and mount inside the Physics Capsule
   const result = await BABYLON.SceneLoader.ImportMeshAsync(
     '', './assets/models/', cfg.file, scene, null, '.glb'
   );
 
   const root = result.meshes[0];
-  root.parent   = groundFloor;
-  root.position = new BABYLON.Vector3(cfg.x, 0, cfg.z);
+  root.parent = collider;
+  root.position = new BABYLON.Vector3(0, -0.88, 0); // Position feet flush at bottom of capsule
   root.rotationQuaternion = null;
   root.rotation = new BABYLON.Vector3(0, 0, 0);
 
   result.meshes.forEach(m => {
-    m.metadata        = { type: 'npc' };
-    m.isPickable      = true;
-    m.checkCollisions = false;
+    m.metadata = { type: 'npc' };
+    m.isPickable = true;
+    m.checkCollisions = false; // Internal visual bones don't collide with their own capsule
   });
 
-  // Skinned models are authored at exact 1.78m height in Blender
-  root.scaling = new BABYLON.Vector3(1.0, 1.0, 1.0);
-  root.position.y = 0;
+  collider.metadata = { type: 'npc' };
+  collider.isPickable = true;
 
-  const controller = new NPCController(root, cfg.name, cfg, {}, result.animationGroups, scene);
-  console.log(`[Librarian] ${cfg.name} loaded with animations [${result.animationGroups.map(a => a.name).join(', ')}] at (${cfg.x}, ${cfg.z})`);
+  const controller = new NPCController(collider, root, cfg.name, cfg, result.animationGroups, scene);
+  console.log(`[Librarian] ${cfg.name} loaded with physics collider at (${cfg.x}, ${cfg.z})`);
   return controller;
 }
 

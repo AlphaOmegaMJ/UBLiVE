@@ -327,21 +327,27 @@ def build_character(char_type, out_blend, out_glb):
         pose_bones['Spine'].rotation_euler = (0, 0, sp_rz)
         pose_bones['Spine'].keyframe_insert(data_path="rotation_euler", frame=frame)
 
-    # WAVE ACTION
+    # WAVE ACTION (High-Hand Friendly Greeting Wave 👋)
     act_wave = bpy.data.actions.new(name="Wave")
     arm_obj.animation_data.action = act_wave
     wave_keys = [
-        (1,  0.0, 0.0, 0.0),
-        (10, math.radians(-125), math.radians(40), math.radians(15)),
-        (18, math.radians(-125), math.radians(15), math.radians(-15)),
-        (26, math.radians(-125), math.radians(40), math.radians(15)),
-        (34, math.radians(-125), math.radians(15), math.radians(-15)),
-        (45, 0.0, 0.0, 0.0),
+        # Frame 1: Rest pose
+        (1,  0.0, 0.0, 0.0, 0.0),
+        # Frame 10: Raise hand high beside ear
+        (10, math.radians(-20), math.radians(-75), math.radians(-10), math.radians(-65)),
+        # Frame 18: Wave outward
+        (18, math.radians(-20), math.radians(-75), math.radians(-10), math.radians(-85)),
+        # Frame 26: Wave inward
+        (26, math.radians(-20), math.radians(-75), math.radians(-10), math.radians(-50)),
+        # Frame 34: Wave outward
+        (34, math.radians(-20), math.radians(-75), math.radians(-10), math.radians(-85)),
+        # Frame 45: Return smoothly to rest pose
+        (45, 0.0, 0.0, 0.0, 0.0),
     ]
-    for frame, arm_rx, fore_ry, fore_rz in wave_keys:
-        pose_bones['UpperArm_R'].rotation_euler = (arm_rx, 0, math.radians(30) if 1 < frame < 45 else 0)
+    for frame, u_rx, u_rz, f_rx, f_rz in wave_keys:
+        pose_bones['UpperArm_R'].rotation_euler = (u_rx, 0, u_rz)
         pose_bones['UpperArm_R'].keyframe_insert(data_path="rotation_euler", frame=frame)
-        pose_bones['Forearm_R'].rotation_euler = (0, fore_ry, fore_rz)
+        pose_bones['Forearm_R'].rotation_euler = (f_rx, 0, f_rz)
         pose_bones['Forearm_R'].keyframe_insert(data_path="rotation_euler", frame=frame)
 
     arm_obj.animation_data.action = act_idle

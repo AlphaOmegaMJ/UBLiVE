@@ -6,7 +6,7 @@ import {
   BW, CH, FLOOR_HEIGHT,
   Z_PART_S, Z_N_WALL, Z_NWR_S,
   WEST_DOOR_Z, WEST_DOOR_W,
-  BD_MAX, X_W_MID, V1X,
+  BD_MAX, X_W_MID, X_E_ENTRY, V1X,
   INTERNET_ROOM_DEPTH,
 } from './anchors.js';
 import { C, mkMat, createWall, vWall, buildGlassPanel } from './walls.js';
@@ -24,27 +24,20 @@ export function buildGlassPartition(scene, parent) {
   const southEdge   = doorCenterZ - doorW / 2;
   const iRoomEnd    = Z_PART_S + INTERNET_ROOM_DEPTH;
 
-  const ewStart    = X_W_MID;
-  const ewLen      = 11.8;
-  const ewEnd      = ewStart + ewLen;
+  // EW glass wall attaches flush to the 2 offices on the west (X_E_ENTRY = -14.58)
+  const ewStart    = X_E_ENTRY;
+  const ewLen      = 15.05;
+  const ewEnd      = ewStart + ewLen; // 0.47
   const ewZ        = 9.0;
   const ewMullion  = 1.2;
   const ewDoorW    = 3.0;
-  const doorStartX = -4.5;                      // Grand open entrance in central hallway
-  const doorEndX   = doorStartX + ewDoorW;       // -1.5  east jamb (3.0 m wide entrance)
+  const doorStartX = -4.5;
+  const doorEndX   = doorStartX + ewDoorW;
   const doorMidX   = (doorStartX + doorEndX) / 2;
   const ewDoorH    = 2.5;
-  const ewLintelH  = CH - ewDoorH;               //  0.7 m
+  const ewLintelH  = CH - ewDoorH;               // 0.7 m
   const fwSt       = 0.06;
-  const ewLeafW    = ewDoorW / 2;                //  1.5 m per leaf
-
-  // Internet room solid wall
-  const solidPart = BABYLON.MeshBuilder.CreateBox('gp_iroom_wall',
-    { width: 0.22, height: CH, depth: INTERNET_ROOM_DEPTH }, scene);
-  solidPart.parent   = parent;
-  solidPart.position = new BABYLON.Vector3(px, CH / 2, Z_PART_S + INTERNET_ROOM_DEPTH / 2);
-  solidPart.material = mkMat(scene, C.wall, 'gp_iroom');
-  solidPart.checkCollisions = true;
+  const ewLeafW    = ewDoorW / 2;
 
   // Materials for door hardware
   const glassMat = new BABYLON.StandardMaterial('mat_glass_partition', scene);
@@ -63,10 +56,10 @@ export function buildGlassPartition(scene, parent) {
   steelMat.specularColor = new BABYLON.Color3(0.95, 0.95, 0.95);
   steelMat.specularPower = 64;
 
-  // Vertical glass panels (1 m mullion spacing)
-  buildGlassPanel(scene, parent, 'gp_south', px, southEdge, px, ewZ);
-  buildGlassPanel(scene, parent, 'gp_north', px, northEdge, px, Z_NWR_S);
-  vWall(scene, parent, 'gp_north_solid', px, Z_NWR_S, Z_N_WALL, mkMat(scene, C.wall, 'gp_north_solid'));
+  // Fully Glazed Main North-South Partition (from EW wall at Z=9.0 up to North wall)
+  buildGlassPanel(scene, parent, 'gp_south',       px, ewZ,       px, southEdge);
+  buildGlassPanel(scene, parent, 'gp_north',       px, northEdge, px, Z_NWR_S);
+  buildGlassPanel(scene, parent, 'gp_north_glass', px, Z_NWR_S,  px, Z_N_WALL);
 
   // Lintel glass above vertical door opening
   const lintelH = CH - doorH;
@@ -102,9 +95,16 @@ export function buildGlassPartition(scene, parent) {
   mkLeaf('glass_door_partition_north', northEdge);
   mkLeaf('glass_door_partition_south', southEdge);
 
-  // EW glass wall — west and east sections either side of door
-  buildGlassPanel(scene, parent, 'gp_ew_west', ewStart, ewZ, doorStartX, ewZ);
-  buildGlassPanel(scene, parent, 'gp_ew_east', doorEndX, ewZ, ewEnd, ewZ);
+  // Dedicated Computer Room Glass Double Door Entrance directly in the glass pane
+  const compDoorW      = 2.4;
+  const compDoorStartX = -8.0;
+  const compDoorEndX   = compDoorStartX + compDoorW; // -5.6
+  const compDoorMidX   = (compDoorStartX + compDoorEndX) / 2; // -6.8
+  const compLeafW      = compDoorW / 2; // 1.2m per leaf
+
+  // EW glass wall — single dedicated entrance into Computer Room, continuous glass everywhere else
+  buildGlassPanel(scene, parent, 'gp_ew_west_outer', ewStart,      ewZ, compDoorStartX, ewZ);
+  buildGlassPanel(scene, parent, 'gp_ew_east',       compDoorEndX, ewZ, ewEnd,          ewZ);
 
   const mkSt = (stName, w, h, d, cx, cy, cz) => {
     const b = BABYLON.MeshBuilder.CreateBox(stName, { width: w, height: h, depth: d }, scene);
@@ -115,42 +115,38 @@ export function buildGlassPartition(scene, parent) {
     return b;
   };
 
-  // Steel jambs (full height) and header at door height
-  mkSt('gp_ew_jamb_w', fwSt, CH,       fwSt, doorStartX, CH / 2,    ewZ);
-  mkSt('gp_ew_jamb_e', fwSt, CH,       fwSt, doorEndX,   CH / 2,    ewZ);
-  mkSt('gp_ew_hdr',    ewDoorW + fwSt * 2, fwSt, fwSt, doorMidX, ewDoorH, ewZ);
+  // Computer Room Glass Door Frame & Open Leaves
+  mkSt('gp_comp_jamb_w', fwSt, CH, fwSt, compDoorStartX, CH / 2, ewZ);
+  mkSt('gp_comp_jamb_e', fwSt, CH, fwSt, compDoorEndX,   CH / 2, ewZ);
+  mkSt('gp_comp_hdr',    compDoorW + fwSt * 2, fwSt, fwSt, compDoorMidX, ewDoorH, ewZ);
 
-  // Lintel glass above door opening
-  const ewLint = BABYLON.MeshBuilder.CreateBox('gp_ew_lintel',
-    { width: ewDoorW, height: ewLintelH, depth: pThick }, scene);
-  ewLint.parent   = parent;
-  ewLint.position = new BABYLON.Vector3(doorMidX, ewDoorH + ewLintelH / 2, ewZ);
-  ewLint.material = glassMat;
-  ewLint.checkCollisions = false;
+  // Lintel glass above Computer Room door opening
+  const compLint = BABYLON.MeshBuilder.CreateBox('gp_comp_lintel',
+    { width: compDoorW, height: ewLintelH, depth: pThick }, scene);
+  compLint.parent   = parent;
+  compLint.position = new BABYLON.Vector3(compDoorMidX, ewDoorH + ewLintelH / 2, ewZ);
+  compLint.material = glassMat;
+  compLint.checkCollisions = false;
 
-  // Steel top rail over lintel
-  mkSt('gp_ew_lint_top', ewDoorW, fwSt, fwSt, doorMidX, CH - fwSt / 2, ewZ);
+  mkSt('gp_comp_lint_top', compDoorW, fwSt, fwSt, compDoorMidX, CH - fwSt / 2, ewZ);
 
-  // Door leaves shown open — swung northward (+Z)
-  const leafOpenZ = ewZ + ewLeafW / 2;
-
-  const mkDoorLeaf = (leafName, pfx, hx) => {
+  // Computer Room Door leaves swung open into the room (+Z)
+  const compLeafOpenZ = ewZ + compLeafW / 2;
+  const mkCompLeaf = (leafName, pfx, hx) => {
     const g = BABYLON.MeshBuilder.CreateBox(leafName,
-      { width: pThick, height: ewDoorH - fwSt * 2, depth: ewLeafW }, scene);
+      { width: pThick, height: ewDoorH - fwSt * 2, depth: compLeafW }, scene);
     g.parent   = parent;
-    g.position = new BABYLON.Vector3(hx, ewDoorH / 2, leafOpenZ);
+    g.position = new BABYLON.Vector3(hx, ewDoorH / 2, compLeafOpenZ);
     g.material = glassMat;
     g.checkCollisions = false;
 
-    // Steel stiles and rails on each leaf — checkCollisions = false so player walks through freely!
     mkSt(pfx + '_sh', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + fwSt / 2).checkCollisions = false;
-    mkSt(pfx + '_sf', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + ewLeafW - fwSt / 2).checkCollisions = false;
-    mkSt(pfx + '_rt', fwSt, fwSt, ewLeafW, hx, ewDoorH - fwSt / 2, leafOpenZ).checkCollisions = false;
-    mkSt(pfx + '_rb', fwSt, fwSt, ewLeafW, hx, fwSt / 2,           leafOpenZ).checkCollisions = false;
+    mkSt(pfx + '_sf', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + compLeafW - fwSt / 2).checkCollisions = false;
+    mkSt(pfx + '_rt', fwSt, fwSt, compLeafW, hx, ewDoorH - fwSt / 2, compLeafOpenZ).checkCollisions = false;
+    mkSt(pfx + '_rb', fwSt, fwSt, compLeafW, hx, fwSt / 2,           compLeafOpenZ).checkCollisions = false;
   };
-
-  mkDoorLeaf('gp_ew_leaf_w', 'gp_ew_wl', doorStartX);
-  mkDoorLeaf('gp_ew_leaf_e', 'gp_ew_el', doorEndX);
+  mkCompLeaf('gp_comp_leaf_w', 'gp_comp_wl', compDoorStartX);
+  mkCompLeaf('gp_comp_leaf_e', 'gp_comp_el', compDoorEndX);
 }
 
 export function buildGlassDoor(scene, parent) {
