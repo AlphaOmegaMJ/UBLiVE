@@ -15,25 +15,33 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=8.8';
-import { setupPlayerController } from './player/playerController.js?v=8.8';
-import { QuestSystem }           from './systems/questSystem.js?v=8.8';
-import { InteractionManager }    from './interactionManager.js?v=8.8';
-import { Minimap }               from './minimap.js?v=8.8';
-import { MiniGame }              from './miniGame.js?v=8.8';
-import { initBookDisplay }       from './bookDisplay.js?v=8.8';
-import { initLibrarian }         from './npc/librarian.js?v=8.8';
-import { initDesk }             from './furniture/desk.js?v=8.8';
-import { placeBookshelf }       from './furniture/bookshelf.js?v=8.8';
-import { initTable }            from './furniture/table.js?v=8.8';
-import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=8.8';
-import { initCyberCafeSection }    from './furniture/cyberStation.js?v=8.8';
-import { addWorldGridOverlay }  from './debug/worldGridOverlay.js?v=8.8';
+import { createScene }           from './scene.js?v=11.1';
+import { setupPlayerController } from './player/playerController.js?v=11.1';
+import { QuestSystem }           from './systems/questSystem.js?v=11.1';
+import { InteractionManager }    from './interactionManager.js?v=11.14';
+import { Minimap }               from './minimap.js?v=11.1';
+import { MiniGame }              from './miniGame.js?v=11.1';
+import { initBookDisplay }       from './bookDisplay.js?v=11.1';
+import { initLibrarian }         from './npc/librarian.js?v=11.14';
+import { initDesk }             from './furniture/desk.js?v=11.1';
+import { placeBookshelf }       from './furniture/bookshelf.js?v=11.1';
+import { initTable }            from './furniture/table.js?v=11.1';
+import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.1';
+import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.1';
+import { addWorldGridOverlay }  from './debug/worldGridOverlay.js?v=11.1';
+import { settingsManager }      from './systems/settingsManager.js?v=11.1';
+import { creditsManager }       from './systems/creditsManager.js?v=11.1';
 
 const canvas     = document.getElementById('renderCanvas');
 const loadScreen = document.getElementById('loading-screen');
 const loaderBar  = document.getElementById('loader-bar');
+const loaderPct  = document.getElementById('loader-pct');
 const loaderText = document.getElementById('loader-text');
+const loaderQuoteCard   = document.getElementById('loader-quote-card');
+const loaderQuoteBadge  = document.getElementById('loader-quote-badge');
+const loaderQuoteText   = document.getElementById('loader-quote-text');
+const loaderQuoteAuthor = document.getElementById('loader-quote-author');
+const loaderQuoteBody   = document.getElementById('loader-quote-body');
 const hud = document.getElementById('hud');
 const vrButton = document.getElementById('vr-btn');
 const questsButton = document.getElementById('quests-btn');
@@ -161,24 +169,135 @@ function hasAuthenticatedAccount() {
   return Boolean(user && !user.isAnonymous && currentUserProfile);
 }
 
+// ─── University of Batangas PVMGO & Game Lore Loading Quotes ────────────────
+const UB_PVMGO_QUOTES = [
+  {
+    badge: '✦ UB PHILOSOPHY',
+    quote: 'The University of Batangas believes in the pursuit of knowledge, values, and skills essential for the preservation and improvement of Philippine society, founded on the dignity of the human person and individual excellence.',
+    author: 'University of Batangas • Institutional Philosophy',
+  },
+  {
+    badge: '✦ UB VISION',
+    quote: 'The University of Batangas envisions itself to be a center of educational excellence committed to serving the broader community.',
+    author: 'University of Batangas • Institutional Vision',
+  },
+  {
+    badge: '✦ UB MISSION',
+    quote: 'The University of Batangas provides quality education by promoting personal and professional growth to enable students to participate effectively in a global environment.',
+    author: 'University of Batangas • Institutional Mission',
+  },
+  {
+    badge: '✦ CORE VALUE • FAITH IN GOD',
+    quote: 'Cultivating moral uprightness, spiritual growth, and unwavering faith in God as the foundation of personal dignity and academic leadership.',
+    author: 'University of Batangas • Deus et Patria',
+  },
+  {
+    badge: '✦ CORE VALUE • LOVE OF WISDOM',
+    quote: 'Fostering intellectual curiosity, scientific inquiry, and an enduring love of wisdom to discover truth and expand the frontiers of knowledge.',
+    author: 'University of Batangas • Semper Ad Altiora',
+  },
+  {
+    badge: '✦ CORE VALUE • SERVICE TO FELLOWMEN',
+    quote: 'Instilling compassionate leadership, civic responsibility, and selfless dedication to the welfare and advancement of the community.',
+    author: 'University of Batangas • Institutional Tenet',
+  },
+  {
+    badge: '✦ INSTITUTIONAL GOALS',
+    quote: 'Pursuing the highest academic standards in instruction, pioneering research, and community outreach while championing technological innovation.',
+    author: 'College of Information & Communications Technology',
+  },
+  {
+    badge: '✦ INSTITUTIONAL MOTTO',
+    quote: '“Semper Ad Altiora” — Always towards higher grounds. Nurturing future-ready Ubian leaders and professionals since 1946.',
+    author: 'University of Batangas • Hilltop Site, Batangas City',
+  },
+  {
+    badge: '✦ UBLiVE GAMEPLAY TIP',
+    quote: 'Approach technical librarian Ms. Honey Grace in the Digital Commons or chief librarian Mrs. Paulita Javier to unlock library quests and earn XP.',
+    author: 'Learning Resource Center • Exploration Guide',
+  },
+  {
+    badge: '✦ UBLiVE OPAC TIP',
+    quote: 'Use the computer terminals located in the Digital Commons to search books by title, author, call number, and subject classification.',
+    author: 'Technical Services • Library Guidelines',
+  },
+];
+
+let currentQuoteIndex = 0;
+let quoteRotateInterval = null;
+let quoteIsTransitioning = false;
+
+function displayQuote(index, animated = true) {
+  const item = UB_PVMGO_QUOTES[index];
+  if (!item || !loaderQuoteBadge || !loaderQuoteText || !loaderQuoteAuthor) return;
+
+  if (animated && loaderQuoteBody) {
+    quoteIsTransitioning = true;
+    loaderQuoteBody.classList.add('fade-out');
+    setTimeout(() => {
+      loaderQuoteBadge.textContent = item.badge;
+      loaderQuoteText.textContent = `“${item.quote}”`;
+      loaderQuoteAuthor.textContent = `— ${item.author}`;
+      loaderQuoteBody.classList.remove('fade-out');
+      quoteIsTransitioning = false;
+    }, 280);
+  } else {
+    loaderQuoteBadge.textContent = item.badge;
+    loaderQuoteText.textContent = `“${item.quote}”`;
+    loaderQuoteAuthor.textContent = `— ${item.author}`;
+    if (loaderQuoteBody) loaderQuoteBody.classList.remove('fade-out');
+  }
+}
+
+function nextQuote() {
+  currentQuoteIndex = (currentQuoteIndex + 1) % UB_PVMGO_QUOTES.length;
+  displayQuote(currentQuoteIndex, true);
+}
+
+function startQuoteRotation() {
+  stopQuoteRotation();
+  currentQuoteIndex = Math.floor(Math.random() * UB_PVMGO_QUOTES.length);
+  displayQuote(currentQuoteIndex, false);
+  quoteRotateInterval = setInterval(() => {
+    nextQuote();
+  }, 3400);
+}
+
+function stopQuoteRotation() {
+  if (quoteRotateInterval) {
+    clearInterval(quoteRotateInterval);
+    quoteRotateInterval = null;
+  }
+}
+
+loaderQuoteCard?.addEventListener('click', () => {
+  if (quoteIsTransitioning) return;
+  startQuoteRotation();
+  nextQuote();
+});
+
 function setProgress(pct, msg) {
-  if (loaderBar)  loaderBar.style.width = pct + '%';
+  if (loaderBar) loaderBar.style.width = pct + '%';
+  if (loaderPct) loaderPct.textContent = pct + '%';
   if (loaderText && msg) loaderText.textContent = msg;
 }
 
 function hideLoader() {
+  stopQuoteRotation();
   if (!loadScreen) return;
-  loadScreen.style.opacity    = '0';
-  loadScreen.style.transition = 'opacity 0.5s ease';
+  loadScreen.classList.add('fade-out');
+  loadScreen.style.opacity = '0';
   setTimeout(() => {
     loadScreen.style.display = 'none';
-  }, 550);
+  }, 650);
 }
 
 function showLoader() {
   if (!loadScreen) return;
+  loadScreen.classList.remove('fade-out');
   loadScreen.style.display = 'flex';
   loadScreen.style.opacity = '1';
+  startQuoteRotation();
 }
 
 function setLandingView(view) {
@@ -416,18 +535,18 @@ async function init() {
       }
     }
 
-    setProgress(10, 'Starting engine...');
+    setProgress(15, 'Starting UB 3D graphics engine...');
     const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
     currentEngine = engine;
     engine.resize();
     window.addEventListener('resize', () => engine.resize());
 
-    setProgress(35, 'Building world...');
+    setProgress(38, 'Constructing UB Learning Resource Center digital twin...');
     const { scene, stairTriggerUp, stairTriggerDown, libStairs, floorMeshes, sections } =
       await createScene(engine, canvas);
     currentScene = scene;
 
-    setProgress(60, 'Spawning player...');
+    setProgress(62, 'Spawning Ubian explorer controller...');
     const player = setupPlayerController(scene, canvas);
     currentPlayer = player;
 
@@ -435,7 +554,7 @@ async function init() {
     const questSystem = new QuestSystem();
     currentPlayer.questSystem = questSystem;
 
-    setProgress(72, 'Wiring systems...');
+    setProgress(76, 'Initializing UB quest & interaction systems...');
     const quest   = new QuestSystem();
     const manager = new InteractionManager(scene, player, quest);
     manager.registerSections(sections);
@@ -491,17 +610,32 @@ async function init() {
     const minimapCanvas = document.getElementById('minimap-canvas');
     if (minimapCanvas) new Minimap(minimapCanvas, player, [], scene);
 
-    setProgress(85, 'Wiring floor transitions...');
+    setProgress(88, 'Wiring UB floor navigation & collegiate lighting...');
     setupStairLogic(scene, player, stairTriggerUp, stairTriggerDown, libStairs);
     setupPauseMenu();
     await setupVR(scene);
 
+    // Apply all active settings to Engine, Scene, Camera, and HUD
+    settingsManager.applyAll(engine, scene, player);
+
     // Load the open-book GLB for mini-game display (non-blocking)
     initBookDisplay(scene, canvas).catch(e => console.warn('Book display init:', e));
 
-    engine.runRenderLoop(() => { if (scene.activeCamera) scene.render(); });
+    let lastFpsUpdate = 0;
+    const fpsVal = document.getElementById('fps-val');
+    engine.runRenderLoop(() => {
+      if (scene.activeCamera) scene.render();
+      if (settingsManager.get('fpsCounter') && fpsVal) {
+        const now = performance.now();
+        if (now - lastFpsUpdate > 450) {
+          lastFpsUpdate = now;
+          fpsVal.textContent = Math.round(engine.getFps());
+        }
+      }
+    });
     hud?.classList.remove('hidden');
-    setTimeout(hideLoader, 700);
+    setProgress(100, 'Welcome to UBLiVE, Ubian!');
+    setTimeout(hideLoader, 900);
   } catch (err) {
     console.error('Init error:', err);
     if (loaderText) loaderText.textContent = 'Error: ' + (err?.message || err);
@@ -656,7 +790,7 @@ function setupLandingPage() {
     );
   });
 
-  openAboutButton?.addEventListener('click', () => setLandingView('about'));
+  openAboutButton?.addEventListener('click', () => creditsManager.open('about'));
   backToHomeButton?.addEventListener('click', () => setLandingView('hero'));
   openAuthButton?.addEventListener('click', () => {
     if (!isFirebaseEnabled()) {
@@ -682,6 +816,30 @@ function setupLandingPage() {
     window.close();
     authHelperText.textContent = 'Close this tab or window to quit the application.';
   });
+
+  const menuSplash = document.getElementById('menu-splash');
+  if (menuSplash) {
+    const SPLASH_POOL = [
+      'The BEST FUTURE starts today, UBIANS!',
+      'The BEST FUTURE starts today, UBIANS!',
+      'University of Batangas LRC!',
+      'WebXR Gamified Library!',
+      'Knowledge is Power!',
+      'Press E to Interact!',
+      'Explore the 2nd Floor Stacks!',
+      'BSCS Thesis S.Y. 2025-2026!',
+      'Digital Twin Replicated!',
+      'Babylon.js WebXR Engine!',
+    ];
+    let splashIdx = 0;
+    menuSplash.addEventListener('click', () => {
+      splashIdx = (splashIdx + 1) % SPLASH_POOL.length;
+      menuSplash.textContent = SPLASH_POOL[splashIdx];
+      menuSplash.style.animation = 'none';
+      void menuSplash.offsetWidth;
+      menuSplash.style.animation = 'mcSplashPulse 0.9s infinite alternate cubic-bezier(0.4, 0, 0.6, 1)';
+    });
+  }
 }
 
 function handleAccountContinue() {
@@ -704,7 +862,34 @@ function setupPauseMenu() {
   setupPauseMenu.initialized = true;
 
   window.addEventListener('keydown', event => {
-    if (event.code !== 'Escape' || !landingPage?.classList.contains('hidden')) return;
+    if (event.code !== 'Escape') return;
+
+    // 1. If Credits modal is open, close it first
+    const creditsModal = document.getElementById('credits-modal');
+    if (creditsModal && !creditsModal.classList.contains('hidden')) {
+      event.preventDefault();
+      creditsManager.close();
+      return;
+    }
+
+    // 2. If Settings modal is open, close it
+    const settingsModal = document.getElementById('settings-modal');
+    if (settingsModal && !settingsModal.classList.contains('hidden')) {
+      event.preventDefault();
+      settingsModal.classList.add('hidden');
+      return;
+    }
+
+    // 3. If Quests modal is open, close it
+    const questsModal = document.getElementById('quests-modal');
+    if (questsModal && !questsModal.classList.contains('hidden')) {
+      event.preventDefault();
+      questsModal.classList.add('hidden');
+      return;
+    }
+
+    // 4. If on landing page, ignore
+    if (!landingPage?.classList.contains('hidden')) return;
 
     event.preventDefault();
     if (isPaused) {
@@ -718,6 +903,13 @@ function setupPauseMenu() {
   pauseRespawnButton?.addEventListener('click', () => {
     respawnPlayer(currentPlayer, currentScene);
     resumeGame(currentPlayer);
+  });
+  document.getElementById('pause-settings-btn')?.addEventListener('click', () => {
+    syncSettingsUI();
+    document.getElementById('settings-modal')?.classList.remove('hidden');
+  });
+  document.getElementById('pause-credits-btn')?.addEventListener('click', () => {
+    creditsManager.open();
   });
   pauseMainMenuButton?.addEventListener('click', () => returnToMainMenu(currentEngine, currentScene));
 }
@@ -1038,7 +1230,234 @@ function buildFinalBossQuestionPool() {
 window.startQuestWithMiniGame = startQuestWithMiniGame;
 // You can now call startQuestWithMiniGame(questId) from your UI or quest modal.
 
+function setupSettingsUI() {
+  const landingSettingsBtn = document.getElementById('landing-settings-btn');
+  const hudSettingsBtn     = document.getElementById('hud-settings-btn');
+  const settingsModal      = document.getElementById('settings-modal');
+  const closeSettingsBtn   = document.getElementById('close-settings-btn');
+  const settingsSaveBtn    = document.getElementById('settings-save-btn');
+  const settingsResetBtn   = document.getElementById('settings-reset-btn');
+
+  const openSettings = () => {
+    syncSettingsUI();
+    settingsModal?.classList.remove('hidden');
+  };
+
+  const closeSettings = () => {
+    settingsModal?.classList.add('hidden');
+  };
+
+  landingSettingsBtn?.addEventListener('click', openSettings);
+  hudSettingsBtn?.addEventListener('click', () => {
+    if (currentPlayer) pauseGame(currentPlayer);
+    openSettings();
+  });
+
+  closeSettingsBtn?.addEventListener('click', closeSettings);
+  settingsSaveBtn?.addEventListener('click', closeSettings);
+  document.getElementById('settings-credits-btn')?.addEventListener('click', () => {
+    closeSettings();
+    creditsManager.open();
+  });
+  document.getElementById('landing-credits-btn')?.addEventListener('click', () => {
+    creditsManager.open();
+  });
+
+  settingsResetBtn?.addEventListener('click', () => {
+    settingsManager.resetToDefaults();
+    syncSettingsUI();
+    settingsManager.applyAll(currentEngine, currentScene, currentPlayer);
+  });
+
+  // Tab navigation
+  document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.getAttribute('data-tab');
+      document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.settings-tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `settings-tab-${targetTab}`);
+      });
+    });
+  });
+
+  // ── Audio Inputs ──
+  const masterSlider = document.getElementById('setting-master-volume');
+  const masterVal    = document.getElementById('setting-master-val');
+  const bgmSlider    = document.getElementById('setting-bgm-volume');
+  const bgmVal       = document.getElementById('setting-bgm-val');
+  const sfxSlider    = document.getElementById('setting-sfx-volume');
+  const sfxVal       = document.getElementById('setting-sfx-val');
+  const muteToggle   = document.getElementById('setting-mute-toggle');
+
+  masterSlider?.addEventListener('input', e => {
+    const val = parseInt(e.target.value, 10);
+    if (masterVal) masterVal.textContent = `${val}%`;
+    settingsManager.set('masterVolume', val);
+    settingsManager.applyToAudio();
+  });
+
+  bgmSlider?.addEventListener('input', e => {
+    const val = parseInt(e.target.value, 10);
+    if (bgmVal) bgmVal.textContent = `${val}%`;
+    settingsManager.set('bgmVolume', val);
+    settingsManager.applyToAudio();
+  });
+
+  sfxSlider?.addEventListener('input', e => {
+    const val = parseInt(e.target.value, 10);
+    if (sfxVal) sfxVal.textContent = `${val}%`;
+    settingsManager.set('sfxVolume', val);
+    settingsManager.applyToAudio();
+  });
+
+  muteToggle?.addEventListener('change', e => {
+    settingsManager.set('muted', e.target.checked);
+    settingsManager.applyToAudio();
+  });
+
+  // ── Graphics Inputs ──
+  const renderScaleSelect = document.getElementById('setting-render-scale');
+  const fovSlider         = document.getElementById('setting-fov');
+  const fovVal            = document.getElementById('setting-fov-val');
+  const shadowsToggle     = document.getElementById('setting-shadows');
+  const aaToggle          = document.getElementById('setting-antialiasing');
+  const fpsToggle         = document.getElementById('setting-fps-toggle');
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.getAttribute('data-preset');
+      settingsManager.applyPreset(preset);
+      syncSettingsUI();
+      settingsManager.applyAll(currentEngine, currentScene, currentPlayer);
+    });
+  });
+
+  renderScaleSelect?.addEventListener('change', e => {
+    const val = parseFloat(e.target.value);
+    settingsManager.set('renderScale', val);
+    settingsManager.applyToEngine(currentEngine);
+  });
+
+  fovSlider?.addEventListener('input', e => {
+    const val = parseInt(e.target.value, 10);
+    if (fovVal) fovVal.textContent = `${val}°`;
+    settingsManager.set('fov', val);
+    settingsManager.applyToCamera(currentPlayer);
+  });
+
+  shadowsToggle?.addEventListener('change', e => {
+    settingsManager.set('shadows', e.target.checked);
+    settingsManager.applyToScene(currentScene);
+  });
+
+  aaToggle?.addEventListener('change', e => {
+    settingsManager.set('antialiasing', e.target.checked);
+    settingsManager.applyToEngine(currentEngine);
+  });
+
+  fpsToggle?.addEventListener('change', e => {
+    settingsManager.set('fpsCounter', e.target.checked);
+    settingsManager.applyToHUD();
+  });
+
+  // ── Controls Inputs ──
+  const sensitivitySlider = document.getElementById('setting-sensitivity');
+  const sensitivityVal    = document.getElementById('setting-sensitivity-val');
+  const invertYToggle     = document.getElementById('setting-invert-y');
+  const walkSpeedSlider   = document.getElementById('setting-walk-speed');
+  const walkSpeedVal      = document.getElementById('setting-walk-speed-val');
+  const minimapToggle     = document.getElementById('setting-minimap-toggle');
+  const controlsHintToggle = document.getElementById('setting-controls-hint-toggle');
+
+  sensitivitySlider?.addEventListener('input', e => {
+    const val = parseInt(e.target.value, 10);
+    if (sensitivityVal) sensitivityVal.textContent = `${val}`;
+    settingsManager.set('lookSensitivity', val);
+    settingsManager.applyToCamera(currentPlayer);
+  });
+
+  invertYToggle?.addEventListener('change', e => {
+    settingsManager.set('invertY', e.target.checked);
+    settingsManager.applyToCamera(currentPlayer);
+  });
+
+  walkSpeedSlider?.addEventListener('input', e => {
+    const val = parseFloat(e.target.value);
+    if (walkSpeedVal) walkSpeedVal.textContent = val.toFixed(2);
+    settingsManager.set('walkSpeed', val);
+    settingsManager.applyToCamera(currentPlayer);
+  });
+
+  minimapToggle?.addEventListener('change', e => {
+    settingsManager.set('showMinimap', e.target.checked);
+    settingsManager.applyToHUD();
+  });
+
+  controlsHintToggle?.addEventListener('change', e => {
+    settingsManager.set('showControlsHint', e.target.checked);
+    settingsManager.applyToHUD();
+  });
+}
+
+function syncSettingsUI() {
+  const s = settingsManager.getAll();
+
+  // Audio
+  const masterSlider = document.getElementById('setting-master-volume');
+  const masterVal    = document.getElementById('setting-master-val');
+  const bgmSlider    = document.getElementById('setting-bgm-volume');
+  const bgmVal       = document.getElementById('setting-bgm-val');
+  const sfxSlider    = document.getElementById('setting-sfx-volume');
+  const sfxVal       = document.getElementById('setting-sfx-val');
+  const muteToggle   = document.getElementById('setting-mute-toggle');
+
+  if (masterSlider) masterSlider.value = s.masterVolume;
+  if (masterVal)    masterVal.textContent = `${s.masterVolume}%`;
+  if (bgmSlider)    bgmSlider.value = s.bgmVolume;
+  if (bgmVal)       bgmVal.textContent = `${s.bgmVolume}%`;
+  if (sfxSlider)    sfxSlider.value = s.sfxVolume;
+  if (sfxVal)       sfxVal.textContent = `${s.sfxVolume}%`;
+  if (muteToggle)   muteToggle.checked = s.muted;
+
+  // Graphics
+  const renderScaleSelect = document.getElementById('setting-render-scale');
+  const fovSlider         = document.getElementById('setting-fov');
+  const fovVal            = document.getElementById('setting-fov-val');
+  const shadowsToggle     = document.getElementById('setting-shadows');
+  const aaToggle          = document.getElementById('setting-antialiasing');
+  const fpsToggle         = document.getElementById('setting-fps-toggle');
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-preset') === s.qualityPreset);
+  });
+
+  if (renderScaleSelect) renderScaleSelect.value = String(s.renderScale);
+  if (fovSlider)         fovSlider.value = s.fov;
+  if (fovVal)            fovVal.textContent = `${s.fov}°`;
+  if (shadowsToggle)     shadowsToggle.checked = s.shadows;
+  if (aaToggle)          aaToggle.checked = s.antialiasing;
+  if (fpsToggle)         fpsToggle.checked = s.fpsCounter;
+
+  // Controls
+  const sensitivitySlider = document.getElementById('setting-sensitivity');
+  const sensitivityVal    = document.getElementById('setting-sensitivity-val');
+  const invertYToggle     = document.getElementById('setting-invert-y');
+  const walkSpeedSlider   = document.getElementById('setting-walk-speed');
+  const walkSpeedVal      = document.getElementById('setting-walk-speed-val');
+  const minimapToggle     = document.getElementById('setting-minimap-toggle');
+  const controlsHintToggle = document.getElementById('setting-controls-hint-toggle');
+
+  if (sensitivitySlider) sensitivitySlider.value = s.lookSensitivity;
+  if (sensitivityVal)    sensitivityVal.textContent = `${s.lookSensitivity}`;
+  if (invertYToggle)     invertYToggle.checked = s.invertY;
+  if (walkSpeedSlider)   walkSpeedSlider.value = s.walkSpeed;
+  if (walkSpeedVal)      walkSpeedVal.textContent = Number(s.walkSpeed).toFixed(2);
+  if (minimapToggle)     minimapToggle.checked = s.showMinimap;
+  if (controlsHintToggle) controlsHintToggle.checked = s.showControlsHint;
+}
+
 setupLandingPage();
+setupSettingsUI();
 
 document.getElementById('quest-toggle')?.addEventListener('click', () => {
   document.getElementById('quest-panel')?.classList.toggle('collapsed');
@@ -1066,3 +1485,4 @@ document.addEventListener('click', (e) => {
     panel.classList.add('collapsed');
   }
 });
+

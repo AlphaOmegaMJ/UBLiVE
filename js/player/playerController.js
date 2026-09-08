@@ -3,6 +3,8 @@
  * Spawns on the outdoor plane west of the building, facing the west entrance door.
  */
 
+import { settingsManager } from '../systems/settingsManager.js?v=11.0';
+
 export function setupPlayerController(scene, canvas) {
   const prev = scene.getCameraByName('previewCam');
   if (prev) prev.dispose();
@@ -14,7 +16,6 @@ export function setupPlayerController(scene, canvas) {
   );
   camera.setTarget(new BABYLON.Vector3(-17.33, 1.5, 16.03));
 
-  camera.fov  = 1.05;
   camera.minZ = 0.1;
   camera.maxZ = 100;
 
@@ -27,8 +28,8 @@ export function setupPlayerController(scene, canvas) {
   camera.keysLeft  = [65, 37];
   camera.keysRight = [68, 39];
 
-  camera.speed             = 0.08;
-  camera.angularSensibility = 1600;
+  // Apply user-configured settings (FOV, speed, sensitivity, invert-Y)
+  settingsManager.applyToCamera(camera);
 
   camera.attachControl(canvas, true);
   scene.activeCamera = camera;
@@ -43,8 +44,9 @@ export function setupPlayerController(scene, canvas) {
     if (!touching || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - lastX, dy = e.touches[0].clientY - lastY;
     lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    const ySign = camera._invertY ? -1 : 1;
     camera.rotation.y += dx * 0.003;
-    camera.rotation.x = Math.max(-1.3, Math.min(1.3, camera.rotation.x + dy * 0.003));
+    camera.rotation.x = Math.max(-1.3, Math.min(1.3, camera.rotation.x + (dy * 0.003 * ySign)));
   }, { passive: true });
   canvas.addEventListener('touchend', () => { touching = false; }, { passive: true });
 

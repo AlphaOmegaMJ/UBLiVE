@@ -24,9 +24,9 @@ export function buildGlassPartition(scene, parent) {
   const southEdge   = doorCenterZ - doorW / 2;
   const iRoomEnd    = Z_PART_S + INTERNET_ROOM_DEPTH;
 
-  // EW glass wall attaches flush to the 2 offices on the west (X_E_ENTRY = -14.58)
-  const ewStart    = X_E_ENTRY;
-  const ewLen      = 15.05;
+  // EW glass wall enclosing Computer Lab from X_W_MID (-11.33) to East End (0.47)
+  const ewStart    = X_W_MID; // -11.33 (stops at concrete wall, leaving stairs completely open)
+  const ewLen      = 11.8;
   const ewEnd      = ewStart + ewLen; // 0.47
   const ewZ        = 9.0;
   const ewMullion  = 1.2;
@@ -56,10 +56,11 @@ export function buildGlassPartition(scene, parent) {
   steelMat.specularColor = new BABYLON.Color3(0.95, 0.95, 0.95);
   steelMat.specularPower = 64;
 
-  // Fully Glazed Main North-South Partition (from EW wall at Z=9.0 up to North wall)
-  buildGlassPanel(scene, parent, 'gp_south',       px, ewZ,       px, southEdge);
-  buildGlassPanel(scene, parent, 'gp_north',       px, northEdge, px, Z_NWR_S);
-  buildGlassPanel(scene, parent, 'gp_north_glass', px, Z_NWR_S,  px, Z_N_WALL);
+  // Concrete Walls Beside Both Staircases & Glass Partitions for Central Hallway
+  vWall(scene, parent, 'stair_concrete_wall_south', px, Z_PART_S, 10.75,    mkMat(scene, C.wall, 'stair_concrete_wall_south'));
+  buildGlassPanel(scene, parent, 'gp_south',        px, 10.75,     px, southEdge);
+  buildGlassPanel(scene, parent, 'gp_north',        px, northEdge, px, Z_NWR_S);
+  vWall(scene, parent, 'stair_concrete_wall_north', px, Z_NWR_S,  Z_N_WALL, mkMat(scene, C.wall, 'stair_concrete_wall_north'));
 
   // Lintel glass above vertical door opening
   const lintelH = CH - doorH;
@@ -102,7 +103,7 @@ export function buildGlassPartition(scene, parent) {
   const compDoorMidX   = (compDoorStartX + compDoorEndX) / 2; // -6.8
   const compLeafW      = compDoorW / 2; // 1.2m per leaf
 
-  // EW glass wall — single dedicated entrance into Computer Room, continuous glass everywhere else
+  // EW glass wall enclosing Computer Room (starts at X = -11.33 and goes east)
   buildGlassPanel(scene, parent, 'gp_ew_west_outer', ewStart,      ewZ, compDoorStartX, ewZ);
   buildGlassPanel(scene, parent, 'gp_ew_east',       compDoorEndX, ewZ, ewEnd,          ewZ);
 
@@ -115,12 +116,12 @@ export function buildGlassPartition(scene, parent) {
     return b;
   };
 
-  // Computer Room Glass Door Frame & Open Leaves
+  // Computer Room Entrance Portal Frame (Open Walkthrough Entrance)
   mkSt('gp_comp_jamb_w', fwSt, CH, fwSt, compDoorStartX, CH / 2, ewZ);
   mkSt('gp_comp_jamb_e', fwSt, CH, fwSt, compDoorEndX,   CH / 2, ewZ);
   mkSt('gp_comp_hdr',    compDoorW + fwSt * 2, fwSt, fwSt, compDoorMidX, ewDoorH, ewZ);
 
-  // Lintel glass above Computer Room door opening
+  // Lintel glass above Computer Room entrance opening
   const compLint = BABYLON.MeshBuilder.CreateBox('gp_comp_lintel',
     { width: compDoorW, height: ewLintelH, depth: pThick }, scene);
   compLint.parent   = parent;
@@ -129,24 +130,6 @@ export function buildGlassPartition(scene, parent) {
   compLint.checkCollisions = false;
 
   mkSt('gp_comp_lint_top', compDoorW, fwSt, fwSt, compDoorMidX, CH - fwSt / 2, ewZ);
-
-  // Computer Room Door leaves swung open into the room (+Z)
-  const compLeafOpenZ = ewZ + compLeafW / 2;
-  const mkCompLeaf = (leafName, pfx, hx) => {
-    const g = BABYLON.MeshBuilder.CreateBox(leafName,
-      { width: pThick, height: ewDoorH - fwSt * 2, depth: compLeafW }, scene);
-    g.parent   = parent;
-    g.position = new BABYLON.Vector3(hx, ewDoorH / 2, compLeafOpenZ);
-    g.material = glassMat;
-    g.checkCollisions = false;
-
-    mkSt(pfx + '_sh', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + fwSt / 2).checkCollisions = false;
-    mkSt(pfx + '_sf', fwSt, ewDoorH, fwSt, hx, ewDoorH / 2, ewZ + compLeafW - fwSt / 2).checkCollisions = false;
-    mkSt(pfx + '_rt', fwSt, fwSt, compLeafW, hx, ewDoorH - fwSt / 2, compLeafOpenZ).checkCollisions = false;
-    mkSt(pfx + '_rb', fwSt, fwSt, compLeafW, hx, fwSt / 2,           compLeafOpenZ).checkCollisions = false;
-  };
-  mkCompLeaf('gp_comp_leaf_w', 'gp_comp_wl', compDoorStartX);
-  mkCompLeaf('gp_comp_leaf_e', 'gp_comp_el', compDoorEndX);
 }
 
 export function buildGlassDoor(scene, parent) {

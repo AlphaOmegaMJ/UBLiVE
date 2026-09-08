@@ -77,13 +77,19 @@ export class NPCController {
 
   startInteraction(playerPos) {
     this.isInteracting = true;
+    this._interactingPlayerPos = playerPos || null;
+
+    // Immediately stop walking animation
     if (this.animWalk?.isPlaying) this.animWalk.stop();
 
     if (playerPos) {
       const pos = this.collider.position;
       const dx = playerPos.x - pos.x;
       const dz = playerPos.z - pos.z;
+      // Heading pointing directly towards the player (+ Math.PI aligns Babylon left-handed coordinates)
       this.targetRotationY = Math.atan2(dx, dz) + Math.PI;
+      // Immediately face the player directly
+      this.collider.rotation.y = this.targetRotationY;
     }
 
     // Stand in natural, respectful Idle pose (hands resting calmly at sides)
@@ -94,7 +100,8 @@ export class NPCController {
 
   endInteraction() {
     this.isInteracting = false;
-    this.pauseTimer = 0.5; // brief pause before resuming walking
+    this._interactingPlayerPos = null;
+    this.pauseTimer = 1.0; // brief pause before resuming walking
     if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
   }
 
@@ -104,19 +111,28 @@ export class NPCController {
       if (dt <= 0) return;
 
       if (this.isInteracting) {
-        // Stop movement and smoothly face the player
+        // Stop movement and firmly face the player while interacting
         if (this.animWalk?.isPlaying) this.animWalk.stop();
+        if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
+
+        if (this._interactingPlayerPos) {
+          const pos = this.collider.position;
+          const dx = this._interactingPlayerPos.x - pos.x;
+          const dz = this._interactingPlayerPos.z - pos.z;
+          this.targetRotationY = Math.atan2(dx, dz) + Math.PI;
+        }
+
         if (typeof BABYLON.Scalar?.LerpAngle === 'function') {
           this.collider.rotation.y = BABYLON.Scalar.LerpAngle(
             this.collider.rotation.y,
             this.targetRotationY,
-            dt * 10.0
+            dt * 15.0
           );
         } else {
           this.collider.rotation.y = BABYLON.Scalar.Lerp(
             this.collider.rotation.y,
             this.targetRotationY,
-            dt * 10.0
+            dt * 15.0
           );
         }
         return;

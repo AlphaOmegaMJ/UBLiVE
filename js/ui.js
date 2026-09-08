@@ -36,9 +36,21 @@ export function showFeedback(message, type='success', duration=2800) {
 }
 
 let labelTimer = null;
-export function showSectionLabel(text, duration=3000) {
+export function showSectionLabel(text, duration=3500) {
   if (!sectionLabel) return;
-  sectionLabel.textContent = `📍 ${text}`;
+  sectionLabel.innerHTML = `
+    <div class="section-banner-inner">
+      <div class="section-banner-kicker">
+        <img src="assets/images/ub_seal.png" alt="UB" class="section-seal-icon" />
+        <span>UNIVERSITY OF BATANGAS LRC</span>
+        <img src="assets/images/ub_seal.png" alt="UB" class="section-seal-icon" />
+      </div>
+      <div class="section-banner-title">${text}</div>
+      <div class="section-banner-gem">◆</div>
+    </div>
+  `;
+  sectionLabel.classList.remove('visible');
+  void sectionLabel.offsetWidth;
   sectionLabel.classList.add('visible');
   clearTimeout(labelTimer);
   labelTimer = setTimeout(() => sectionLabel.classList.remove('visible'), duration);
@@ -46,7 +58,14 @@ export function showSectionLabel(text, duration=3000) {
 
 export function showInteractPrompt(text='[E] Interact') {
   if (!interactPrompt) return;
-  interactPrompt.textContent = text;
+  const promptTextElem = document.getElementById('interact-prompt-text');
+  if (promptTextElem) {
+    let cleanText = text;
+    if (cleanText.startsWith('[E]')) cleanText = cleanText.slice(3).trim();
+    promptTextElem.textContent = cleanText.toUpperCase();
+  } else {
+    interactPrompt.textContent = text;
+  }
   interactPrompt.classList.remove('hidden');
 }
 

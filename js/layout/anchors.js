@@ -37,14 +37,14 @@ export const X_E_WALL  = BW / 2;           //  17.33  east perimeter wall
 
 // ── Z row anchors (south → north) ────────────────────────────────────────────
 export const Z_PART_S = BD_MAX - WD;                           //  5.15  partition / west-wing south wall
-export const Z_ENTR_S = WEST_DOOR_Z - WEST_DOOR_W / 2 - 0.5; // 14.39  south face of entrance gap
+export const Z_ENTR_S = 13.00;                                 // 13.00  south face of entrance gap (Discussion Room 1)
 export const Z_ENTR   = WEST_DOOR_Z;                          // 16.03  entrance centre-line
-export const Z_ENTR_N = WEST_DOOR_Z + WEST_DOOR_W / 2 + 0.5; // 17.67  north face of entrance gap
+export const Z_ENTR_N = 19.00;                                 // 19.00  north face of entrance gap (North Entry Room)
 export const Z_N_WALL = BD_MAX;                                // 29.01  north perimeter wall
 
 // ── Room-specific dimensions ──────────────────────────────────────────────────
 export const ENTRY_ROOM_WIDTH = 2.75;   // X span of each entry room
-export const ENTRY_ROOM_DEPTH = 5.0;    // Z depth of each entry room
+export const ENTRY_ROOM_DEPTH = 4.0;    // Z depth of each entry room
 export const INTERNET_ROOM_DEPTH = 5.5; // Z depth of internet room (solid wall on glass partition)
 export const Z_NWR_S = BD_MAX - 4.8;                       // 24.21  south face of NW room (4.8 m from north wall)
-export const Z_SWR_N = Z_ENTR_S - ENTRY_ROOM_DEPTH;        //  9.39  north face of SW room (clears south entry room)
+export const Z_SWR_N = Z_ENTR_S - ENTRY_ROOM_DEPTH;        //  9.00  north face of SW room (clears south entry room)

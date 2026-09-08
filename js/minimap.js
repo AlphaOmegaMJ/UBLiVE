@@ -129,13 +129,16 @@ export class Minimap {
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(rot);
-    ctx.fillStyle = '#4fd1c5';
+    ctx.fillStyle = '#f5c542';
+    ctx.strokeStyle = '#490714';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, -7);
     ctx.lineTo(5, 6);
     ctx.lineTo(-5, 6);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 }

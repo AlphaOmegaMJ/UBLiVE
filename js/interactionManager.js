@@ -6,7 +6,7 @@ import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel,
 import { MiniGame } from './miniGame.js';
 
 const SECTION_RADIUS = 5.0;
-const NPC_RADIUS     = 4.0; // 4.0m comfortable conversation radius
+const NPC_RADIUS     = 2.2; // 2.2m realistic close conversation radius (prevents far-distance prompts)
 
 export class InteractionManager {
   constructor(scene, player, quest) {
@@ -43,6 +43,15 @@ export class InteractionManager {
       );
 
       if (targetNPC) {
+        // Enforce close conversational proximity for mouse clicks as well
+        const pp = this.player.position;
+        const np = targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition();
+        const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
+        if (dist > NPC_RADIUS) {
+          showFeedback('Too far away — please step closer to talk.', 'info', 2000);
+          return;
+        }
+
         this._nearNPC = targetNPC;
         this._npcNear = true;
         this._onNPCInteract();

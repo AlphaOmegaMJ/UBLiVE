@@ -26,8 +26,8 @@ export function buildDiscussionRoom1(scene, parent) {
 
   const x_w = X_W_WALL;       // -17.33
   const x_e = X_E_ENTRY;      // -14.58
-  const z_n = Z_ENTR_S;       //  14.39
-  const z_s = Z_ENTR_S - 5.0; //   9.39
+  const z_n = Z_ENTR_S;       //  13.00
+  const z_s = Z_ENTR_S - 4.0; //   9.00
   const midX = (x_w + x_e) / 2;
   const midZ = (z_s + z_n) / 2;
 

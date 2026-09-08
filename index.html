@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UBLiVE Virtual Library</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>UBLiVE: Gamification Design in a Virtual Reality Library Environment | University of Batangas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
+  <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
+  <link rel="stylesheet" href="styles.css?v=11.13" />
   <link rel="stylesheet" href="dialogue.css" />
   <link rel="stylesheet" href="miniGame.css" />
 
@@ -39,31 +43,66 @@
     <div class="landing-shell">
       <section id="hero-view" class="landing-view landing-view-active">
         <div class="menu-landing">
-          <div class="menu-sky-cloud cloud-one"></div>
-          <div class="menu-sky-cloud cloud-two"></div>
-          <div class="menu-sun"></div>
-          <div class="menu-hill hill-back-left"></div>
-          <div class="menu-hill hill-back-right"></div>
-          <div class="menu-hill hill-front-left"></div>
-          <div class="menu-hill hill-front-right"></div>
+          <!-- Architectural Collegiate Cyber-Library Atmosphere -->
+          <div class="menu-ambient-mesh"></div>
+          <div class="menu-vignette"></div>
+          <div class="menu-blueprint-grid"></div>
+          <div class="menu-light-orb orb-primary"></div>
+          <div class="menu-light-orb orb-secondary"></div>
+          <div class="menu-arch-frame"></div>
 
           <div id="start" class="menu-content">
-            <p class="landing-kicker menu-kicker">University of Batangas</p>
+            <!-- Official University of Batangas Header Logo -->
+            <div class="menu-crest-badge">
+              <img src="assets/images/ub_logo.png?v=11.11" alt="University of Batangas Logo" class="ub-crest-img" />
+            </div>
+
             <div class="menu-logo-wrap">
-              <h1 class="menu-logo">UBLiVE</h1>
-              <p class="menu-logo-subtitle">Virtual Library</p>
+              <div class="menu-logo-inner">
+                <h1 class="menu-logo">
+                  <span class="logo-ub">UB</span><span class="logo-live">LiVE</span>
+                </h1>
+                <div class="minecraft-splash" id="menu-splash" title="Click for more splashes!">The BEST FUTURE starts today, UBIANS!</div>
+              </div>
             </div>
 
             <div class="menu-button-stack">
-              <button id="start-experience-btn" class="menu-primary-btn">Start Experience</button>
-              <button id="open-about-btn" class="menu-secondary-btn" type="button">About</button>
-              <button id="quit-landing-btn" class="menu-secondary-btn" type="button">Quit</button>
+              <button id="start-experience-btn" class="menu-primary-btn">
+                <span class="btn-icon">🎮</span>
+                <span class="btn-text-wrap">
+                  <span class="btn-main-title">ENTER VIRTUAL LIBRARY</span>
+                  <span class="btn-sub-label">Launch 3D WebXR Digital Twin &amp; Quests</span>
+                </span>
+                <span class="btn-arrow">➜</span>
+              </button>
+              <div class="menu-sub-btn-grid">
+                <button id="landing-settings-btn" class="menu-secondary-btn" type="button">
+                  <span class="btn-sub-icon">⚙️</span>
+                  <span>Settings</span>
+                </button>
+                <button id="landing-credits-btn" class="menu-secondary-btn" type="button">
+                  <span class="btn-sub-icon">📜</span>
+                  <span>About &amp; Credits</span>
+                </button>
+              </div>
+              <button id="quit-landing-btn" class="menu-secondary-btn menu-quit-btn" type="button">
+                <span class="btn-sub-icon">🚪</span>
+                <span>Quit Session</span>
+              </button>
             </div>
 
             <div class="menu-status-block">
-              <div id="auth-status-pill" class="auth-status-pill">Not signed in</div>
+              <div class="menu-terminal-bar">
+                <div id="auth-status-pill" class="auth-status-pill">
+                  <span class="status-indicator"></span>
+                  <span class="status-label">Guest Explorer</span>
+                </div>
+                <div class="terminal-quick-keys">
+                  <kbd>WASD</kbd> Move &nbsp;|&nbsp; <kbd>Mouse</kbd> Look &nbsp;|&nbsp; <kbd>E</kbd> Interact
+                </div>
+              </div>
               <p id="auth-helper-text" class="auth-helper-text">
-                Sign in first to save progress, run quests, and unlock admin reports.
+                Sign in to persist quest achievements, badges, and cloud progress.
               </p>
               <button id="open-reports-btn" class="menu-secondary-btn hidden" type="button">Admin Reports</button>
             </div>
@@ -74,30 +113,29 @@
       <section id="about-view" class="landing-view about-view">
         <div class="landing-section about-section about-screen">
           <div class="section-heading about-heading">
-            <p class="section-kicker">About UBLiVE</p>
-            <h2>What is UBLiVE?</h2>
+            <p class="section-kicker">College of Information and Communications Technology • University of Batangas</p>
+            <h2>UBLiVE: Gamification Design in a Virtual Reality Library Environment</h2>
           </div>
 
           <div class="about-grid">
             <article class="about-card about-card-wide">
-              <h3>What it is</h3>
+              <h3>About the Thesis Project</h3>
               <p>
-                UBLiVE is a virtual library experience for the University of Batangas Learning Resource Center.
-                It helps visitors understand the space before entering the interactive 3D environment.
+                <strong>UBLiVE</strong> is a Gamified Virtual Reality Library System (gVRLS) designed and developed for the <strong>University of Batangas Learning Resource Center</strong> (Hilltop Site, Batangas City). Created by <strong>Michael John M. Ilagan</strong> and <strong>Peter John G. Castillo</strong> in partial fulfillment of the requirements for the degree of <strong>Bachelor of Science in Computer Science</strong> (S.Y. 2025-2026).
               </p>
             </article>
 
             <article class="about-card">
-              <h3>Who it helps</h3>
+              <h3>Objectives of the Study</h3>
               <p>
-                Students, faculty, and guests who want a clearer and more accessible way to explore the library.
+                To analyze gamification effects on user engagement and motivation, develop an interactive 3D virtual environment for library navigation, and evaluate system usability and engagement effectiveness.
               </p>
             </article>
 
             <article class="about-card">
-              <h3>Why it matters</h3>
+              <h3>Gamification &amp; VR Architecture</h3>
               <p>
-                It gives a quick overview before visitors continue into the virtual tour.
+                WebXR-powered 3D digital twin featuring multi-stage exploration quests, guided NPC librarian patrols, interactive book stacks, real-time minimap HUD, dynamic XP rewards, and facility quizzes.
               </p>
             </article>
           </div>
@@ -112,12 +150,54 @@
   </div>
 
 
+  <!-- Cinematic Game-Style Loading Screen with University of Batangas PVMGO Lore & Quotes -->
   <div id="loading-screen">
-    <div class="loader-content">
-      <div class="loader-icon">📚</div>
-      <h1>UBLiVE</h1>
-      <div class="loader-bar-wrap"><div id="loader-bar"></div></div>
-      <p id="loader-text">Initializing environment...</p>
+    <div class="loader-bg-ambient"></div>
+    <div class="loader-blueprint-grid"></div>
+
+    <div class="loader-container">
+      <!-- Official University of Batangas Seal Emblem Spinner -->
+      <div class="loader-emblem-wrap">
+        <div class="loader-emblem-ring"></div>
+        <div class="loader-emblem-ring-outer"></div>
+        <img src="assets/images/ub_seal.png?v=11.13" alt="University of Batangas Seal" class="loader-seal-img" />
+      </div>
+
+      <!-- Institutional Seal & Branding -->
+      <div class="loader-brand-badge">
+        <img src="assets/images/ub_logo.png?v=11.13" alt="University of Batangas Logo" class="loader-ub-logo" />
+      </div>
+
+      <!-- Title Hero -->
+      <div class="loader-title-wrap">
+        <h1 class="loader-title"><span class="loader-ub">UB</span><span class="loader-live">LiVE</span></h1>
+        <p class="loader-subtitle">Gamification Design in a Virtual Reality Library Environment</p>
+      </div>
+
+      <!-- Game-Style PVMGO Quote & Lore Card -->
+      <div class="loader-quote-card" id="loader-quote-card" title="Click to view next quote">
+        <div class="loader-quote-badge-row">
+          <span class="loader-quote-badge" id="loader-quote-badge">✦ UB PHILOSOPHY</span>
+          <span class="loader-quote-hint">CLICK TO CYCLE ↻</span>
+        </div>
+        <div class="loader-quote-body" id="loader-quote-body">
+          <p class="loader-quote-text" id="loader-quote-text">
+            “The University of Batangas believes in the pursuit of knowledge, values, and skills essential for the preservation and improvement of Philippine society, founded on the dignity of the human person and individual excellence.”
+          </p>
+          <div class="loader-quote-author" id="loader-quote-author">— University of Batangas • Institutional Philosophy</div>
+        </div>
+      </div>
+
+      <!-- Progress Section -->
+      <div class="loader-progress-section">
+        <div class="loader-bar-row">
+          <div class="loader-bar-wrap">
+            <div id="loader-bar"></div>
+          </div>
+          <span id="loader-pct" class="loader-pct">0%</span>
+        </div>
+        <p id="loader-text" class="loader-text">Initializing digital twin environment...</p>
+      </div>
     </div>
   </div>
 
@@ -125,10 +205,10 @@
 
   <div id="hud" class="hidden">
     <div id="controls-hint">
-      <span>WASD / Arrows - Move</span>
-      <span>Mouse Drag - Look</span>
-      <span>Click - Interact</span>
-      <span>E - Action</span>
+      <div class="keycap-chip"><span class="keycap-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keycap-lbl">Move</span></div>
+      <div class="keycap-chip"><kbd>Mouse</kbd><span class="keycap-lbl">Look</span></div>
+      <div class="keycap-chip"><kbd>E</kbd><span class="keycap-lbl">Interact</span></div>
+      <div class="keycap-chip"><kbd>ESC</kbd><span class="keycap-lbl">Menu</span></div>
     </div>
 
     <div id="section-label"></div>
@@ -157,12 +237,222 @@
       <div class="unlock-name" id="section-unlock-name"></div>
     </div>
 
-    <button id="vr-btn">Enter VR</button>
-    <button id="quests-btn" title="View all quests">📜 Quests</button>
+    <div id="fps-counter" class="hidden">FPS: <span id="fps-val">60</span></div>
+
+    <div class="hud-top-actions">
+      <button id="hud-settings-btn" title="Game Settings">⚙️ Settings</button>
+      <button id="vr-btn">Enter VR</button>
+      <button id="quests-btn" title="View all quests">📜 Quests</button>
+    </div>
     <div id="feedback-toast"></div>
   </div>
 
-  <div id="interact-prompt" class="hidden">[E] Interact</div>
+  <div id="interact-prompt" class="hidden"><kbd>E</kbd> <span id="interact-prompt-text">INTERACT</span></div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden">
+    <div class="modal-panel settings-modal-panel">
+      <div class="modal-header">
+        <div>
+          <p class="pause-menu-kicker">Configuration</p>
+          <h2 class="settings-modal-title">Settings & Preferences</h2>
+        </div>
+        <button id="close-settings-btn" class="modal-close-btn" type="button">✕</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button class="settings-tab-btn active" data-tab="audio" type="button">🔊 Audio</button>
+        <button class="settings-tab-btn" data-tab="graphics" type="button">🖥️ Graphics</button>
+        <button class="settings-tab-btn" data-tab="controls" type="button">🎮 Controls</button>
+      </div>
+
+      <div class="settings-modal-content">
+        <!-- Audio Tab -->
+        <div id="settings-tab-audio" class="settings-tab-panel">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Master Volume</span>
+              <span class="setting-desc">Overall game sound & audio output</span>
+            </div>
+            <div class="setting-control-slider">
+              <input id="setting-master-volume" type="range" min="0" max="100" value="80" />
+              <span id="setting-master-val" class="setting-slider-val">80%</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Music / BGM</span>
+              <span class="setting-desc">Ambient campus and background tracks</span>
+            </div>
+            <div class="setting-control-slider">
+              <input id="setting-bgm-volume" type="range" min="0" max="100" value="70" />
+              <span id="setting-bgm-val" class="setting-slider-val">70%</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Sound Effects (SFX)</span>
+              <span class="setting-desc">Footsteps, door interactions, mini-games & UI clicks</span>
+            </div>
+            <div class="setting-control-slider">
+              <input id="setting-sfx-volume" type="range" min="0" max="100" value="85" />
+              <span id="setting-sfx-val" class="setting-slider-val">85%</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Mute All Audio</span>
+              <span class="setting-desc">Silence all game sound effects and music</span>
+            </div>
+            <label class="settings-switch">
+              <input id="setting-mute-toggle" type="checkbox" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Graphics Tab -->
+        <div id="settings-tab-graphics" class="settings-tab-panel hidden">
+          <div class="setting-row setting-row-stack">
+            <div class="setting-info">
+              <span class="setting-name">Quality Preset</span>
+              <span class="setting-desc">Quickly optimize visual fidelity and performance</span>
+            </div>
+            <div class="settings-preset-group">
+              <button class="preset-btn" data-preset="low" type="button">Low</button>
+              <button class="preset-btn" data-preset="medium" type="button">Medium</button>
+              <button class="preset-btn active" data-preset="high" type="button">High</button>
+              <button class="preset-btn" data-preset="ultra" type="button">Ultra</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Resolution Scale</span>
+              <span class="setting-desc">Hardware render resolution scaling</span>
+            </div>
+            <select id="setting-render-scale" class="settings-select">
+              <option value="0.5">50% (High FPS)</option>
+              <option value="0.75">75% (Performance)</option>
+              <option value="1.0" selected>100% (Balanced)</option>
+              <option value="1.25">125% (Ultra Sharp)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Field of View (FOV)</span>
+              <span class="setting-desc">Camera wide-angle perspective (60° - 100°)</span>
+            </div>
+            <div class="setting-control-slider">
+              <input id="setting-fov" type="range" min="60" max="100" value="75" />
+              <span id="setting-fov-val" class="setting-slider-val">75°</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Dynamic Shadows</span>
+              <span class="setting-desc">Real-time light casts and room shadows</span>
+            </div>
+            <label class="settings-switch">
+              <input id="setting-shadows" type="checkbox" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Anti-Aliasing (FXAA)</span>
+              <span class="setting-desc">Smoothen jagged polygon edges</span>
+            </div>
+            <label class="settings-switch">
+              <input id="setting-antialiasing" type="checkbox" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Show FPS Counter</span>
+              <span class="setting-desc">Display live framerate on HUD</span>
+            </div>
+            <label class="settings-switch">
+              <input id="setting-fps-toggle" type="checkbox" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Controls Tab -->
+        <div id="settings-tab-controls" class="settings-tab-panel hidden">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Look Sensitivity</span>
+              <span class="setting-desc">Mouse / touch camera rotation speed</span>
+            </div>
+            <div class="setting-control-slider">
+              <input id="setting-sensitivity" type="range" min="600" max="3000" step="100" value="1600" />
+              <span id="setting-sensitivity-val" class="setting-slider-val">1600</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Invert Y-Axis</span>
+              <span class="setting-desc">Invert vertical look direction</span>
+            </div>
+            <label class="settings-switch">
+              <input id="setting-invert-y" type="checkbox" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Movement Walk Speed</span>
+              <span class="setting-desc">Character walking navigation speed</span>
+            </div>
+            <div class="setting-control-slider">
+              <input id="setting-walk-speed" type="range" min="0.06" max="0.20" step="0.01" value="0.12" />
+              <span id="setting-walk-speed-val" class="setting-slider-val">0.12</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Show Minimap</span>
+              <span class="setting-desc">Display navigation minimap on top right</span>
+            </div>
+            <label class="settings-switch">
+              <input id="setting-minimap-toggle" type="checkbox" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Show Controls Hint</span>
+              <span class="setting-desc">Display keyboard navigation keys on bottom left</span>
+            </div>
+            <label class="settings-switch">
+              <input id="setting-controls-hint-toggle" type="checkbox" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-modal-footer">
+        <button id="settings-credits-btn" class="settings-btn-secondary" type="button">📜 Credits</button>
+        <button id="settings-reset-btn" class="settings-btn-secondary" type="button">Reset Defaults</button>
+        <button id="settings-save-btn" class="settings-btn-primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
 
   <div id="quests-modal" class="hidden">
     <div class="modal-panel quests-modal-panel">
@@ -204,12 +494,183 @@
 
   <div id="pause-menu" class="hidden">
     <div class="pause-menu-panel">
-      <p class="pause-menu-kicker">Paused</p>
+      <div class="pause-menu-brand">
+        <img src="assets/images/ub_logo.png?v=11.11" alt="University of Batangas Logo" class="pause-menu-logo" />
+      </div>
+      <p class="pause-menu-kicker">Session Paused</p>
       <h2>Game Menu</h2>
       <div class="pause-menu-actions">
         <button id="pause-continue-btn" type="button">Continue</button>
         <button id="pause-respawn-btn" type="button">Respawn</button>
+        <button id="pause-settings-btn" type="button">Settings</button>
+        <button id="pause-credits-btn" type="button">About & Credits</button>
         <button id="pause-main-menu-btn" type="button" class="pause-secondary-btn">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified About & Growtopia-Style Rolling Credits Modal -->
+  <div id="credits-modal" class="hidden">
+    <div class="credits-shell">
+      <div class="credits-header">
+        <div class="credits-title-wrap">
+          <span class="gt-badge">ABOUT & CREDITS</span>
+          <h2 class="credits-title">UBLiVE</h2>
+          <p class="credits-subtitle">University of Batangas Virtual Library Experience</p>
+        </div>
+        <div class="credits-tab-nav">
+          <button class="credits-tab-btn active" data-tab="credits" type="button">🌟 Rolling Credits</button>
+          <button class="credits-tab-btn" data-tab="about" type="button">📖 About UBLiVE</button>
+        </div>
+        <button id="close-credits-btn" class="credits-close-btn" type="button" title="Close">✕</button>
+      </div>
+
+      <!-- Tab 1: Rolling Credits -->
+      <div id="credits-tab-roll" class="credits-tab-pane">
+        <div id="credits-scroller" class="credits-scroller">
+          <div class="credits-stars-bg"></div>
+          <div id="credits-roll-content" class="credits-roll-content">
+            <div class="credit-section credit-title-hero">
+              <img src="assets/images/ub_logo.png?v=11.11" alt="University of Batangas Logo" class="credit-ub-logo" />
+              <h1 class="credit-big-title">UBLiVE</h1>
+              <p class="credit-tagline">Gamification Design in a Virtual Reality Library Environment</p>
+              <p class="credit-year">University of Batangas • S.Y. 2025-2026</p>
+            </div>
+
+            <div class="credit-divider">✦ ✦ ✦</div>
+
+            <div class="credit-section">
+              <h3 class="credit-role">THESIS PROPONENTS &amp; DEVELOPERS</h3>
+              <p class="credit-name highlight-gold">Michael John M. Ilagan</p>
+              <p class="credit-name highlight-gold" style="margin-top: 6px;">Peter John G. Castillo</p>
+              <p class="credit-note" style="margin-top: 8px;">Bachelor of Science in Computer Science • S.Y. 2025-2026</p>
+            </div>
+
+            <div class="credit-section">
+              <h3 class="credit-role">PROJECT ADVISEMENT &amp; INSTITUTION</h3>
+              <p class="credit-name">University of Batangas</p>
+              <p class="credit-subname">College of Information and Communications Technology</p>
+              <p class="credit-subname">Hilltop Site, Batangas City</p>
+              <p class="credit-subname">Learning Resource Center (LRC)</p>
+            </div>
+
+            <div class="credit-divider">✦ ✦ ✦</div>
+
+            <div class="credit-section">
+              <h3 class="credit-role">ENGINE &amp; CORE TECHNOLOGIES</h3>
+              <p class="credit-item">Babylon.js WebXR 3D Engine</p>
+              <p class="credit-item">HTML5 Canvas &amp; Web Audio API</p>
+              <p class="credit-item">Firebase Authentication &amp; Cloud Firestore</p>
+              <p class="credit-item">Blender 3D Procedural Mesh &amp; Rigging Pipeline</p>
+            </div>
+
+            <div class="credit-section">
+              <h3 class="credit-role">3D ENVIRONMENT &amp; SPATIAL ARCHITECTURE</h3>
+              <p class="credit-item">Ground Floor &amp; Second Floor Digital Twin</p>
+              <p class="credit-item">General Circulation &amp; Chief Librarian Counter</p>
+              <p class="credit-item">Discussion Rooms, Computer Lab &amp; Internet Section</p>
+              <p class="credit-item">E-Library Terminals, Monobloc Sets &amp; Book Stacks</p>
+            </div>
+
+            <div class="credit-section">
+              <h3 class="credit-role">CHARACTER RIGGING &amp; ACTIVE NPC PATROL</h3>
+              <p class="credit-item">Biomechanical Walking Gait &amp; Skeleton Rigging</p>
+              <p class="credit-item">Chief Librarian &amp; Interactive Student Patrols</p>
+              <p class="credit-item">Full Dialogue &amp; Section Guidance System</p>
+            </div>
+
+            <div class="credit-section">
+              <h3 class="credit-role">GAMEPLAY, QUESTS &amp; MINI-GAMES</h3>
+              <p class="credit-item">Exploration Quest Line &amp; XP System</p>
+              <p class="credit-item">Section Finder Challenges &amp; Interactive Quizzes</p>
+              <p class="credit-item">Real-Time Minimap &amp; Interaction HUD</p>
+            </div>
+
+            <div class="credit-divider">✦ ✦ ✦</div>
+
+            <div class="credit-section">
+              <h3 class="credit-role">SPECIAL THANKS</h3>
+              <p class="credit-name">The UB Learning Resource Center Team</p>
+              <p class="credit-item">Faculty &amp; Advisers, College of Information and Communications Technology</p>
+              <p class="credit-item">University of Batangas Administration &amp; Mentors</p>
+              <p class="credit-item">Fellow BS Computer Science Candidates &amp; Classmates</p>
+              <p class="credit-item">All Students and Evaluators Participating in UBLiVE</p>
+            </div>
+
+            <div class="credit-section credit-final">
+              <p class="credit-thanks">THANK YOU FOR VISITING UBLiVE</p>
+              <p class="credit-copy">© 2025–2026 Michael John M. Ilagan &amp; Peter John G. Castillo</p>
+              <p class="credit-copy">College of Information and Communications Technology • University of Batangas</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tab 2: About UBLiVE -->
+      <div id="credits-tab-about" class="credits-tab-pane credits-about-pane hidden">
+        <div class="about-scrollable-wrap">
+          <div class="about-intro-badge">
+            <img src="assets/images/ub_logo.png?v=11.11" alt="University of Batangas Logo" class="about-ub-logo" />
+            <div>
+              <h3>UBLiVE: Gamification Design in a Virtual Reality Library Environment</h3>
+              <p>College of Information and Communications Technology • University of Batangas</p>
+              <p style="font-size: 0.82rem; color: #ffd97d; margin-top: 4px; font-weight: 600;">Bachelor of Science in Computer Science • S.Y. 2025-2026</p>
+              <p style="font-size: 0.8rem; color: #d0d8f0; margin-top: 2px;">Proponents: Michael John M. Ilagan &amp; Peter John G. Castillo</p>
+            </div>
+          </div>
+
+          <div class="about-cards-grid">
+            <div class="about-info-card about-card-full">
+              <h4>🎯 What is UBLiVE?</h4>
+              <p>
+                <strong>UBLiVE</strong> is a Gamified Virtual Reality Library System (gVRLS) designed and developed for the University of Batangas Learning Resource Center. It transforms traditional library orientation and exploration into an immersive, interactive 3D digital ecosystem that encourages sustained student engagement, academic reading, and facility utilization.
+              </p>
+            </div>
+
+            <div class="about-info-card">
+              <h4>👥 Academic Proponents</h4>
+              <p>
+                Presented to the Faculty of the <strong>College of Information and Communications Technology</strong>, University of Batangas (Hilltop Site, Batangas City) in partial fulfillment of the requirements for the degree of <strong>Bachelor of Science in Computer Science</strong> (S.Y. 2025-2026) by <strong>Michael John M. Ilagan</strong> and <strong>Peter John G. Castillo</strong>.
+              </p>
+            </div>
+
+            <div class="about-info-card">
+              <h4>📋 Objectives of the Study</h4>
+              <p>
+                1. <strong>Analyze</strong> the effects of gamification elements on user engagement and motivation within a virtual library.<br />
+                2. <strong>Design and develop</strong> an interactive 3D virtual environment for exploring library facilities.<br />
+                3. <strong>Test and evaluate</strong> the system in terms of usability, functionality, and engagement effectiveness.
+              </p>
+            </div>
+
+            <div class="about-info-card">
+              <h4>🎮 Gamification Architecture</h4>
+              <p>
+                Integrates multi-stage exploration quests, guided NPC librarians (Chief Librarian &amp; Student Patrols), interactive book stacks, real-time minimap HUD, dynamic XP rewards, and facility quizzes to promote exploratory rather than compliance-driven visits.
+              </p>
+            </div>
+
+            <div class="about-info-card">
+              <h4>⚙️ Technology Stack</h4>
+              <p>
+                Engineered with <strong>Babylon.js WebXR</strong> for browser-based 3D and VR headset compatibility, <strong>Firebase Authentication &amp; Cloud Firestore</strong> for real-time progress syncing, custom Blender 3D procedural architecture, and the Web Audio API.
+              </p>
+            </div>
+
+            <div class="about-info-card about-card-full">
+              <h4>🏛️ Library Facilities Replicated</h4>
+              <p>
+                Digital twin of the UB Learning Resource Center Ground &amp; Second Floors, featuring General Circulation, Chief Librarian Counter, Discussion Rooms, Computer Lab &amp; Internet Section, Thesis Archives, E-Library Terminals, and Monobloc Reading Sets.
+              </p>
+            </div>
+          </div>
+
+          <div class="about-cta-box">
+            <p>Ready to see everyone who made this possible?</p>
+            <button id="about-to-credits-btn" class="about-cta-btn" type="button">🌟 Watch Rolling Credits</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -254,6 +715,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=8.8"></script>
+  <script type="module" src="js/main.js?v=11.14"></script>
 </body>
 </html>

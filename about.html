@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About UBLiVE</title>
+  <title>About UBLiVE: Gamification Design in a Virtual Reality Library Environment | University of Batangas</title>
+  <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
+  <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
   <style>
     :root {
       --bg: #0a0c14;
@@ -46,20 +48,46 @@
       padding: 44px;
     }
 
+    .about-header-brand {
+      margin-bottom: 24px;
+    }
+    .about-brand-logo {
+      height: 60px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 16px rgba(255, 217, 125, 0.35));
+    }
+
     .about-kicker {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       color: var(--accent2);
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
     }
 
     .about-title {
-      max-width: 8ch;
-      margin: 0 0 32px;
-      font-size: clamp(2.3rem, 5vw, 4.8rem);
-      line-height: 0.95;
+      max-width: 22ch;
+      margin: 0 0 28px;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .about-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 217, 125, 0.1);
+      border: 1px solid rgba(255, 217, 125, 0.3);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: var(--accent2);
+      font-weight: 600;
+      margin-bottom: 30px;
     }
 
     .about-grid {
@@ -73,6 +101,9 @@
       border: 1px solid rgba(120, 160, 255, 0.14);
       border-radius: 24px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .about-card-wide {
@@ -80,21 +111,45 @@
     }
 
     .about-card h2 {
-      margin: 0 0 14px;
-      font-size: 1.15rem;
+      margin: 0;
+      font-size: 1.18rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .about-card p {
       margin: 0;
       color: var(--text-muted);
       line-height: 1.8;
-      font-size: 1rem;
+      font-size: 0.98rem;
+    }
+
+    .about-card strong {
+      color: #ffffff;
+    }
+
+    .about-card ol, .about-card ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .about-card li {
+      margin-bottom: 6px;
+    }
+
+    .about-card li strong {
+      color: var(--accent2);
     }
 
     .about-actions {
-      margin-top: 28px;
+      margin-top: 32px;
       display: flex;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -103,9 +158,11 @@
       align-items: center;
       justify-content: center;
       min-height: 50px;
-      padding: 0 20px;
+      padding: 0 24px;
       border-radius: 999px;
       text-decoration: none;
+      font-size: 0.96rem;
+      font-weight: 600;
       transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
@@ -130,7 +187,7 @@
       background: rgba(126, 184, 255, 0.12);
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 768px) {
       body {
         padding: 18px 14px 36px;
       }
@@ -154,11 +211,7 @@
 
       .about-title {
         max-width: none;
-        font-size: clamp(2rem, 11vw, 3.3rem);
-      }
-
-      .about-card p {
-        font-size: 0.92rem;
+        font-size: clamp(1.8rem, 8vw, 2.5rem);
       }
 
       .about-actions {
@@ -174,39 +227,88 @@
 <body>
   <main class="about-page">
     <section class="about-shell">
-      <p class="about-kicker">About UBLiVE</p>
-      <h1 class="about-title">A front page that introduces the platform before the immersive tour begins</h1>
+      <div class="about-header-brand">
+        <img src="assets/images/ub_logo.png?v=11.11" alt="University of Batangas Logo" class="about-brand-logo" />
+      </div>
+      <p class="about-kicker">College of Information and Communications Technology • University of Batangas</p>
+      <h1 class="about-title">UBLiVE: Gamification Design in a Virtual Reality Library Environment</h1>
+
+      <div class="about-meta-pill">
+        <span>🎓 Bachelor of Science in Computer Science</span>
+        <span>•</span>
+        <span>S.Y. 2025-2026</span>
+        <span>•</span>
+        <span>Hilltop Site, Batangas City</span>
+      </div>
 
       <div class="about-grid">
         <article class="about-card about-card-wide">
-          <h2>What it is</h2>
+          <h2>🎯 Project Context &amp; Description</h2>
           <p>
-            UBLiVE is a virtual library experience for the University of Batangas Learning Resource Center.
-            It gives visitors a digital starting point where they can understand the space before entering the
-            interactive 3D environment.
+            Academic libraries serve as essential learning hubs that support research, reading, and knowledge acquisition. However, conventional library systems frequently rely on passive interaction models focusing solely on search, checkout, and reading—with minimal emphasis on sustained student engagement, motivation, or experiential learning.
+          </p>
+          <p>
+            <strong>UBLiVE</strong> is an interactive <strong>Gamified Virtual Reality Library System (gVRLS)</strong> designed and developed specifically for the <strong>University of Batangas Learning Resource Center (LRC)</strong>. By separating immersive delivery (WebXR VR) from motivational architecture (gamification engine), UBLiVE transforms passive orientation into an exploratory, reward-driven digital twin.
           </p>
         </article>
 
         <article class="about-card">
-          <h2>Who it helps</h2>
+          <h2>👥 Proponents &amp; Academic Details</h2>
           <p>
-            New students, current learners, faculty, and guests who need a more accessible and engaging way to
-            become familiar with the library layout and services.
+            <strong>Presented by:</strong><br />
+            • <strong>Ilagan, Michael John M.</strong><br />
+            • <strong>Castillo, Peter John G.</strong>
+          </p>
+          <p>
+            <strong>Faculty:</strong> College of Information and Communications Technology (CICT)<br />
+            <strong>Institution:</strong> University of Batangas, Hilltop Site, Batangas City<br />
+            <strong>Degree:</strong> Bachelor of Science in Computer Science (BSCS)<br />
+            <strong>Academic Year:</strong> S.Y. 2025-2026
           </p>
         </article>
 
         <article class="about-card">
-          <h2>Why this page matters</h2>
+          <h2>📋 Objectives of the Study</h2>
+          <ol>
+            <li><strong>Analyze:</strong> Evaluate the effects of structured gamification elements on student engagement and academic reading motivation within a virtual library environment.</li>
+            <li><strong>Design &amp; Develop:</strong> Build an interactive 3D WebXR platform replicating the physical layout and services of the University of Batangas Learning Resource Center.</li>
+            <li><strong>Test &amp; Evaluate:</strong> Assess system performance, usability, and engagement efficacy using standard academic and usability evaluation criteria.</li>
+          </ol>
+        </article>
+
+        <article class="about-card">
+          <h2>🎮 Gamification Architecture</h2>
           <p>
-            The front page gives context first, so visitors know what UBLiVE is, what to expect, and why they
-            should continue into the virtual tour.
+            Unlike entertainment-oriented games, UBLiVE’s gamification framework is pedagogically structured. Core mechanics include:
+          </p>
+          <ul>
+            <li><strong>Structured Quests:</strong> Multi-stage missions covering General Circulation, Discussion Rooms, and Cyber Nook.</li>
+            <li><strong>NPC Guided Patrols:</strong> Intelligent virtual librarians offering contextual section guidance and dialogs.</li>
+            <li><strong>Progress &amp; Feedback:</strong> Live HUD minimap, dynamic XP levels, badges, and orientation quizzes.</li>
+          </ul>
+        </article>
+
+        <article class="about-card">
+          <h2>⚙️ Core Technology Stack</h2>
+          <ul>
+            <li><strong>Babylon.js WebXR:</strong> Web-standard immersive 3D engine accessible on desktop browsers, mobile touch devices, and VR headsets.</li>
+            <li><strong>Firebase Auth &amp; Firestore:</strong> Cloud-synced user profiles, quest milestones, and admin engagement analytics.</li>
+            <li><strong>Blender 3D Pipeline:</strong> Custom low-poly spatial modeling, biomechanical human skeletons, and procedural animations.</li>
+            <li><strong>Web Audio API:</strong> Ambient spatial audio and interactive feedback soundscapes.</li>
+          </ul>
+        </article>
+
+        <article class="about-card about-card-wide">
+          <h2>🏛️ Replicated Library Facilities</h2>
+          <p>
+            The digital twin mirrors the physical University of Batangas Learning Resource Center (Ground Floor &amp; Second Floor), including the <strong>Chief Librarian Office &amp; Counter</strong>, <strong>General Circulation Desk</strong>, <strong>Discussion Rooms</strong>, <strong>Computer Laboratory &amp; Cyber Nook</strong>, <strong>E-Library Terminals</strong>, <strong>Thesis &amp; Periodical Archives</strong>, and <strong>Monobloc Study Lounges</strong>.
           </p>
         </article>
       </div>
 
       <div class="about-actions">
-        <a class="about-link about-link-primary" href="index.html">Back to Front Page</a>
-        <a class="about-link about-link-secondary" href="index.html#start">Return to Launch</a>
+        <a class="about-link about-link-primary" href="index.html">Launch Virtual Library</a>
+        <a class="about-link about-link-secondary" href="index.html#start">Return to Main Menu</a>
       </div>
     </section>
   </main>
