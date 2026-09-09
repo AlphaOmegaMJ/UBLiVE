@@ -1,120 +1,67 @@
-<p align="center">
-  <img src="assets/images/ub_logo.png" alt="University of Batangas Logo" width="220" />
-</p>
+# UBLiVE: Gamified Virtual Reality Library System
 
-# UBLiVE: Gamification Design in a Virtual Reality Library Environment of the University of Batangas
-
-A WebXR Gamified Virtual Reality Library System (gVRLS) designed and developed for the **University of Batangas Learning Resource Center (LRC)** (Hilltop Site, Batangas City).
-
-### Academic Information
-- **Institution:** University of Batangas
-- **Faculty:** College of Information and Communications Technology (CICT)
-- **Degree:** Bachelor of Science in Computer Science (BSCS)
-- **Academic Year:** S.Y. 2025–2026
-- **Proponents:**
-  - **Ilagan, Michael John M.**
-  - **Castillo, Peter John G.**
+> **A Gamified Virtual Reality Digital Twin of the University of Batangas Learning Resource Center (Hilltop Site, Batangas City)**  
+> **Bachelor of Science in Computer Science (BSCS) Capstone Thesis · S.Y. 2025–2026**
 
 ---
 
-## Project Structure
+## 📖 Overview
 
-```
-UBLiVE/
-├── index.html            ← Main entry point (WebXR canvas, menus, HUD, credits modal)
-├── about.html            ← Detailed thesis documentation & academic overview
-├── styles.css            ← Global theme, HUD, retro credits scroller, settings styles
-├── dialogue.css          ← NPC dialogue overlay styles
-├── miniGame.css          ← Mini-game interaction overlay styles
-└── js/
-    ├── main.js           ← Bootstrap: connects scene, audio, HUD, settings & credits
-    ├── scene.js          ← 3D digital twin (LRC architecture, shelves, NPCs, zones)
-    ├── playerController.js ← First-person camera (KB, mouse, pointer lock, touch, gyro)
-    ├── interactionManager.js ← Proximity & interaction system (NPCs, books, desks)
-    ├── questSystem.js    ← Multi-stage exploration quests & XP progress
-    ├── ui.js             ← HUD labels, toast notifications, quest overlay
-    ├── miniGame.js       ← Interactive quizzes & Dewey Decimal mini-games
-    ├── firebaseConfig.js ← Firebase Auth & Cloud Firestore sync
-    └── systems/
-        ├── audioManager.js   ← Web Audio SFX & spatial audio
-        ├── settingsManager.js ← In-game performance, graphics, controls & audio settings
-        └── creditsManager.js  ← Growtopia-inspired rolling credits & About modal
-```
+Traditional university library orientations often experience low student attendance and spatial disorientation across large collections. **UBLiVE** reimagines library onboarding by transforming physical orientation into an exploratory, reward-driven 3D virtual environment.
+
+Students can virtually navigate library floors, locate physical book stacks through interactive quests, master the Dewey Decimal classification system, and earn achievements in real-time.
 
 ---
 
-## Quick Start (No Build Tools Needed)
-
-### Option A — VS Code Live Server (Recommended)
-1. Open the `UBLiVE/` folder in VS Code.
-2. Install the **Live Server** extension.
-3. Right-click `index.html` → **Open with Live Server**.
-4. Open `http://127.0.0.1:5500` in Chrome or Firefox.
-
-### Option B — Python HTTP Server
-```bash
-cd UBLiVE
-python3 -m http.server 8080
-# Open http://localhost:8080
-```
-
-### Option C — Node.js serve
-```bash
-npx serve UBLiVE
-```
-
-> ⚠️ **Must run via HTTP server** — `file://` URLs block ES modules and WebXR.
+## 🏛️ Target Implementation Site
+* **Institution**: University of Batangas
+* **Facility**: Learning Resource Center (LRC)
+* **Location**: Hilltop Site, Batangas City, Philippines
 
 ---
 
-## Controls
-
-| Input          | Action           |
-|----------------|------------------|
-| W/A/S/D or ↑↓←→ | Move           |
-| Mouse drag     | Look around      |
-| Click canvas   | Pointer lock (desktop look) |
-| E              | Interact with NPC |
-| Touch drag     | Look (mobile)    |
-| 🥽 VR button   | Enter VR mode    |
+## 📐 Architecture & Flow
+![UBLiVE Architecture Blueprint](docs/wireframe.png)
 
 ---
 
-## WebXR / VR Setup
+## ⚡ Core Technical Features
 
-- Works in **Chrome** on **Android** with a Cardboard or standalone headset.
-- Works with **Meta Quest** browser (open the page URL in the headset).
-- On desktop, Chrome supports WebXR emulation via:
-  [WebXR API Emulator](https://chrome.google.com/webstore/detail/webxr-api-emulator/mjddjgeghkdijejnciaefnkjmkafnnje)
+### 1. Adaptive Dual-Mode Engine
+* **Immersive 6-DoF VR**: Native support for VR headsets (Meta Quest / PCVR via OpenXR) with interactive hand controllers.
+* **Accessible Mobile WebXR**: Smartphone-accessible browser fallback using gyroscope orientation controls and touch virtual joysticks for students without VR equipment.
 
----
+### 2. Gamification Mechanics
+* **Quest-Driven Discovery**: Step-by-step missions guiding new students to key library facilities (periodicals, circulation desk, multimedia lab).
+* **Dewey Decimal Mini-Game**: Interactive puzzle mechanics where students categorize 3D book items into correct call number ranges.
+* **Progression System**: Real-time XP tracking, rank leveling, collectible badges, and campus leaderboards.
 
-## Firebase Setup (Phase 2)
-
-1. Go to [https://console.firebase.google.com](https://console.firebase.google.com)
-2. Create a project → Register a Web App → copy the config.
-3. Enable **Authentication** (Email/Password).
-4. Enable **Firestore Database** (start in test mode).
-5. Open `js/firebaseConfig.js` and fill in `FIREBASE_CONFIG`.
-6. Add Firebase SDK `<script>` tags to `index.html` (links in `firebaseConfig.js`).
-7. Uncomment the Firebase code in `firebaseConfig.js`.
+### 3. Normalized Backend & Analytics
+* **Relational Schema**: 5 core entities: `Users`, `Quests`, `MiniGames`, `StudentProgress`, and `ActivityReports`.
+* **Laravel REST API**: Secure backend handling student authentication, session validation, and progress persistence.
+* **MySQL Database**: Optimized indexing for high-frequency quest checkpoint submissions.
 
 ---
 
-## Phase Roadmap
+## 🛠️ Technology Stack
 
-| Phase | Status | Content |
-|-------|--------|---------|
-| 1 — Core Environment | ✅ This build | 3D library, navigation, sections, NPC, quest tracking |
-| 2 — Auth + Firebase | 🔜 Next | Login/signup, roles, cloud save |
-| 3 — Mini-Games | 🔜 | Quiz game, object matching |
-| 4 — Analytics + Polish | 🔜 | Firestore analytics, VR optimization |
+| Layer | Technologies |
+| :--- | :--- |
+| **VR / 3D Client** | Unity 3D, C#, WebXR Device API, OpenXR |
+| **3D Modeling & Assets** | Blender, Spatial Texturing |
+| **Backend API** | Laravel (PHP), RESTful Architecture |
+| **Database** | MySQL 8.0 (Normalized Relational Schema) |
+| **Methodology** | Agile SDLC (Scrum, Sprints, Usability Evaluation) |
+| **Version Control** | Git, GitHub |
 
 ---
 
-## Performance Tips
+## 👨‍💻 Authors & Credits
+* **Michael John Mauhay Ilagan** — Full-Stack Architecture, Backend Integration, Database Design, Dual-Mode WebXR
+* **College of Information and Communications Technology (CICT)**  
+* **University of Batangas**, Kumintang Ibaba, Batangas City
 
-- Tested on mid-range mobile (Snapdragon 730). All meshes are **low-poly** (box/sphere primitives).
-- Fog is enabled to cull distant rendering naturally.
-- No physics engine — collision only via Babylon's built-in ellipsoid.
-- To further reduce load: lower `fogDensity` in `scene.js` or reduce book counts in `buildShelfUnit`.
+---
+
+## 📄 License
+This project is an academic capstone thesis developed for the University of Batangas. All rights reserved.
