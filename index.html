@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UBLiVE: Gamification Design in a Virtual Reality Library Environment | University of Batangas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
   <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
-  <link rel="stylesheet" href="styles.css?v=11.15" />
+  <link rel="stylesheet" href="styles.css?v=11.16" />
   <link rel="stylesheet" href="dialogue.css" />
   <link rel="stylesheet" href="miniGame.css" />
 
@@ -57,6 +57,13 @@
               <img src="assets/images/ub_logo.png?v=11.11" alt="University of Batangas Logo" class="ub-crest-img" />
             </div>
 
+            <div class="library-callout-tag">
+              <span class="library-callout-ribbon">🔖</span>
+              <span class="library-dewey">UB-LRC • CALL NO. 025.04</span>
+              <span class="library-rule-dot">◆</span>
+              <span class="library-motto">SILENTIUM ET SAPIENTIA</span>
+            </div>
+
             <div class="menu-logo-wrap">
               <div class="menu-logo-inner">
                 <h1 class="menu-logo">
@@ -68,26 +75,26 @@
 
             <div class="menu-button-stack">
               <button id="start-experience-btn" class="menu-primary-btn">
-                <span class="btn-icon">🎮</span>
+                <span class="btn-icon">📖</span>
                 <span class="btn-text-wrap">
                   <span class="btn-main-title">ENTER VIRTUAL LIBRARY</span>
-                  <span class="btn-sub-label">Launch 3D WebXR Digital Twin &amp; Quests</span>
+                  <span class="btn-sub-label">Explore Stacks, OPAC &amp; Academic Quests</span>
                 </span>
                 <span class="btn-arrow">➜</span>
               </button>
               <div class="menu-sub-btn-grid">
                 <button id="landing-settings-btn" class="menu-secondary-btn" type="button">
                   <span class="btn-sub-icon">⚙️</span>
-                  <span>Settings</span>
+                  <span>Reading Room Settings</span>
                 </button>
                 <button id="landing-credits-btn" class="menu-secondary-btn" type="button">
                   <span class="btn-sub-icon">📜</span>
-                  <span>About &amp; Credits</span>
+                  <span>Library Archives &amp; Credits</span>
                 </button>
               </div>
               <button id="quit-landing-btn" class="menu-secondary-btn menu-quit-btn" type="button">
                 <span class="btn-sub-icon">🚪</span>
-                <span>Quit Session</span>
+                <span>Exit Stacks</span>
               </button>
             </div>
 
@@ -95,16 +102,16 @@
               <div class="menu-terminal-bar">
                 <div id="auth-status-pill" class="auth-status-pill">
                   <span class="status-indicator"></span>
-                  <span class="status-label">Guest Explorer</span>
+                  <span class="status-label">Library Patron</span>
                 </div>
                 <div class="terminal-quick-keys">
-                  <kbd>WASD</kbd> Move &nbsp;|&nbsp; <kbd>Mouse</kbd> Look &nbsp;|&nbsp; <kbd>E</kbd> Interact
+                  <kbd>WASD</kbd> Walk Stacks &nbsp;|&nbsp; <kbd>Mouse</kbd> Browse Shelves &nbsp;|&nbsp; <kbd>E</kbd> Consult Staff
                 </div>
               </div>
               <p id="auth-helper-text" class="auth-helper-text">
-                Sign in to persist quest achievements, badges, and cloud progress.
+                Present patron credentials to persist research achievements and library badges.
               </p>
-              <button id="open-reports-btn" class="menu-secondary-btn hidden" type="button">Admin Reports</button>
+              <button id="open-reports-btn" class="menu-secondary-btn hidden" type="button">Circulation &amp; Reports</button>
             </div>
           </div>
         </div>
@@ -205,10 +212,10 @@
 
   <div id="hud" class="hidden">
     <div id="controls-hint">
-      <div class="keycap-chip"><span class="keycap-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keycap-lbl">Move</span></div>
-      <div class="keycap-chip"><kbd>Mouse</kbd><span class="keycap-lbl">Look</span></div>
-      <div class="keycap-chip"><kbd>E</kbd><span class="keycap-lbl">Interact</span></div>
-      <div class="keycap-chip"><kbd>ESC</kbd><span class="keycap-lbl">Menu</span></div>
+      <div class="keycap-chip"><span class="keycap-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keycap-lbl">Walk Stacks</span></div>
+      <div class="keycap-chip"><kbd>Mouse</kbd><span class="keycap-lbl">Browse Shelves</span></div>
+      <div class="keycap-chip"><kbd>E</kbd><span class="keycap-lbl">Consult Staff</span></div>
+      <div class="keycap-chip"><kbd>ESC</kbd><span class="keycap-lbl">Catalog Menu</span></div>
     </div>
 
     <div id="section-label"></div>
@@ -216,13 +223,13 @@
     <div id="quest-panel" class="collapsed">
       <div class="quest-header" id="quest-toggle">
         <div class="quest-header-top">
-          <span class="quest-title">Main Quest</span>
+          <span class="quest-title">📖 Library Orientation Quest</span>
           <div class="quest-header-right">
             <span class="quest-pct" id="quest-pct">0%</span>
             <span class="quest-chevron">▼</span>
           </div>
         </div>
-        <div class="quest-desc">Explore all library sections</div>
+        <div class="quest-desc">Explore all Learning Resource Center sections</div>
         <div class="quest-progress-track">
           <div class="quest-progress-fill" id="quest-progress-fill"></div>
         </div>
@@ -233,16 +240,16 @@
     </div>
 
     <div id="section-unlock-popup">
-      <div class="unlock-tag">Section Unlocked</div>
+      <div class="unlock-tag">📚 Section Cataloged • UB-LRC</div>
       <div class="unlock-name" id="section-unlock-name"></div>
     </div>
 
     <div id="fps-counter" class="hidden">FPS: <span id="fps-val">60</span></div>
 
     <div class="hud-top-actions">
-      <button id="hud-settings-btn" title="Game Settings">⚙️ Settings</button>
-      <button id="vr-btn">Enter VR</button>
-      <button id="quests-btn" title="View all quests">📜 Quests</button>
+      <button id="hud-settings-btn" title="Reading Room Settings">⚙️ Reading Room</button>
+      <button id="vr-btn">🥽 Immersive VR</button>
+      <button id="quests-btn" title="View all library quests">📜 Library Guide</button>
     </div>
     <div id="feedback-toast"></div>
   </div>

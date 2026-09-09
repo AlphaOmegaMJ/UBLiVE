@@ -807,15 +807,15 @@ function setupLandingPage() {
   if (menuSplash) {
     const SPLASH_POOL = [
       'The BEST FUTURE starts today, UBIANS!',
-      'The BEST FUTURE starts today, UBIANS!',
-      'University of Batangas LRC!',
-      'WebXR Gamified Library!',
-      'Knowledge is Power!',
-      'Press E to Interact!',
-      'Explore the 2nd Floor Stacks!',
-      'BSCS Thesis S.Y. 2025-2026!',
-      'Digital Twin Replicated!',
-      'Babylon.js WebXR Engine!',
+      'Quiet in the Stacks — Silentium!',
+      'Check the OPAC terminal for call numbers!',
+      'University of Batangas Learning Resource Center!',
+      'Dewey Decimal System: 000–999!',
+      'Books are portals to discovery!',
+      'Consult Chief Librarian Mrs. Javier!',
+      'Explore the 2nd Floor Theses & Periodicals!',
+      'BSCS Thesis S.Y. 2025-2026 • UB!',
+      'WebXR 3D Library Digital Twin!',
     ];
     let splashIdx = 0;
     menuSplash.addEventListener('click', () => {

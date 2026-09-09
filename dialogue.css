@@ -1,12 +1,12 @@
 /* ═══════════════════════════════════════════════
-   Dialogue overlay — Collegiate RPG System
-   University of Batangas Learning Resource Center
+   Dialogue overlay — Academic Library Consultation
+   University of Batangas Learning Resource Center (LRC)
    ═══════════════════════════════════════════════ */
 
 #dialogue-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at center bottom, rgba(73, 7, 20, 0.45) 0%, rgba(4, 3, 6, 0.75) 100%);
+  background: radial-gradient(circle at center bottom, rgba(62, 6, 17, 0.55) 0%, rgba(6, 3, 5, 0.82) 100%);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -22,41 +22,44 @@
 
 .dialogue-box {
   width: 100%;
-  max-width: 680px;
+  max-width: 700px;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(123, 17, 39, 0.35) 0%, transparent 70%),
-    linear-gradient(180deg, rgba(22, 16, 26, 0.96) 0%, rgba(12, 9, 16, 0.98) 100%);
-  border: 1.5px solid rgba(245, 197, 66, 0.35);
+    radial-gradient(ellipse at 50% 0%, rgba(123, 17, 39, 0.45) 0%, transparent 70%),
+    radial-gradient(circle at 90% 90%, rgba(26, 67, 41, 0.20) 0%, transparent 40%), /* Banker's lamp emerald touch */
+    linear-gradient(180deg, rgba(28, 10, 16, 0.98) 0%, rgba(16, 6, 10, 0.99) 100%);
+  border: 1.5px solid rgba(230, 190, 88, 0.45);
+  outline: 1px solid rgba(230, 190, 88, 0.20);
+  outline-offset: -5px;
   border-radius: 18px;
-  padding: 24px 30px;
-  backdrop-filter: blur(20px);
+  padding: 26px 32px 24px;
+  backdrop-filter: blur(22px);
   animation: box-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow:
-    0 16px 56px rgba(0, 0, 0, 0.8),
-    0 0 24px rgba(123, 17, 39, 0.35),
-    inset 0 1px 0 rgba(255, 215, 0, 0.25);
+    0 20px 60px rgba(0, 0, 0, 0.85),
+    0 0 30px rgba(123, 17, 39, 0.40),
+    inset 0 1px 0 rgba(255, 215, 0, 0.35);
   position: relative;
 }
 
 .dialogue-box::before {
-  content: 'UB LRC';
+  content: 'UB-LRC • CONSULTATION DESK';
   position: absolute;
   top: -13px;
   right: 28px;
-  background-color: #7b1127;
+  background-color: #5c0b1c;
   background-image: url('assets/images/ub_seal.png');
   background-repeat: no-repeat;
   background-position: 10px center;
   background-size: 16px 16px;
   border: 1px solid #ffd700;
   border-radius: 999px;
-  padding: 3px 14px 3px 32px;
+  padding: 4px 16px 4px 34px;
   font-family: 'Cinzel', serif;
   font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   color: #ffd700;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.7);
 }
 
 @keyframes box-in {
@@ -65,40 +68,47 @@
 }
 
 .dialogue-speaker {
-  font-family: 'Cinzel', 'Outfit', serif;
-  font-size: 0.84rem;
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  font-size: 0.88rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #ffd700;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid rgba(245, 197, 66, 0.18);
-  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(230, 190, 88, 0.22);
+  padding-bottom: 10px;
 }
 
 .dialogue-text {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.96rem;
-  line-height: 1.7;
-  color: #f0f2fa;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #f6f4ee;
   margin-bottom: 16px;
 }
 .dialogue-text strong {
   color: #ffd700;
+  font-weight: 700;
+}
+.dialogue-text p {
+  margin-bottom: 8px;
+}
+.dialogue-text ul, .dialogue-text ol {
+  color: #e2ded5;
 }
 
 .dialogue-progress {
   font-family: 'Space Mono', monospace;
-  font-size: 0.76rem;
-  color: #a4adc8;
+  font-size: 0.74rem;
+  color: #c0b8b0;
   margin-bottom: 18px;
-  background: rgba(0, 0, 0, 0.35);
-  padding: 6px 14px;
+  background: rgba(14, 5, 8, 0.65);
+  padding: 7px 16px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px dashed rgba(230, 190, 88, 0.35);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -111,26 +121,40 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(135deg, #8a152d 0%, #5e0c1e 100%);
+  background: linear-gradient(135deg, #7b1127 0%, #4a0714 100%);
   border: 1.5px solid #ffd700;
-  border-radius: 10px;
-  color: #ffffff;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.85rem;
+  border-radius: 8px;
+  color: #fff9e6;
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
   font-weight: 700;
-  padding: 8px 24px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 24px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(104, 13, 33, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 16px rgba(104, 13, 33, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: all 0.2s ease;
+  margin-right: 8px;
 }
 .dialogue-close:hover {
-  background: linear-gradient(135deg, #a81c38 0%, #781028 100%);
-  border-color: #fff1a8;
+  background: linear-gradient(135deg, #9e1935 0%, #680d21 100%);
+  border-color: #fff6c0;
+  color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(104, 13, 33, 0.6), 0 0 16px rgba(245, 197, 66, 0.4);
+  box-shadow: 0 8px 24px rgba(123, 17, 39, 0.7), 0 0 18px rgba(230, 190, 88, 0.4);
 }
 .dialogue-close:active {
   transform: translateY(0);
+}
+
+#dialogue-minigame-btn {
+  background: linear-gradient(135deg, #1a4329 0%, #0d2616 100%);
+  border-color: #34d399;
+}
+#dialogue-minigame-btn:hover {
+  background: linear-gradient(135deg, #245c38 0%, #133821 100%);
+  border-color: #6ee7b7;
+  box-shadow: 0 8px 24px rgba(26, 67, 41, 0.7), 0 0 18px rgba(52, 211, 153, 0.4);
 }
 
 @media (max-width: 600px) {

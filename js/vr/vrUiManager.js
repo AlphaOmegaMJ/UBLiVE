@@ -85,9 +85,9 @@ export class VRUiManager {
     card.width = '980px';
     card.height = '590px';
     card.cornerRadius = 24;
-    card.color = '#d4af37'; // UB Gold border
+    card.color = '#e6be58'; // UB Gold border
     card.thickness = 3;
-    card.background = 'rgba(28, 6, 12, 0.94)'; // Deep UB Maroon glass
+    card.background = 'rgba(26, 8, 13, 0.96)'; // Deep Library Mahogany glass
     card.paddingTop = '10px';
     card.paddingBottom = '10px';
     card.paddingLeft = '18px';
@@ -110,16 +110,16 @@ export class VRUiManager {
     speakerText.color = '#ffffff';
     speakerText.fontSize = 32;
     speakerText.fontWeight = 'bold';
-    speakerText.fontFamily = 'system-ui, -apple-system, sans-serif';
+    speakerText.fontFamily = 'Cinzel, Georgia, serif';
     speakerText.resizeToFit = true;
     headerPanel.addControl(speakerText);
 
     // Role Badge
     const roleBadge = new BABYLON.GUI.Rectangle('roleBadge');
-    roleBadge.width = '240px';
+    roleBadge.width = '260px';
     roleBadge.height = '36px';
     roleBadge.cornerRadius = 10;
-    roleBadge.color = 'rgba(212, 175, 55, 0.5)';
+    roleBadge.color = 'rgba(230, 190, 88, 0.6)';
     roleBadge.thickness = 1;
     roleBadge.background = '#6b1426';
     roleBadge.paddingLeft = '16px';
@@ -128,14 +128,15 @@ export class VRUiManager {
     const roleBadgeText = new BABYLON.GUI.TextBlock('roleBadgeText');
     roleBadgeText.text = 'Chief Librarian';
     roleBadgeText.color = '#ffd97d';
-    roleBadgeText.fontSize = 18;
+    roleBadgeText.fontSize = 17;
     roleBadgeText.fontWeight = '600';
+    roleBadgeText.fontFamily = 'Cinzel, serif';
     roleBadge.addControl(roleBadgeText);
 
     // Body Text Block (Scrollable/Multiline)
     const bodyText = new BABYLON.GUI.TextBlock('dialogueBody');
     bodyText.text = 'Welcome to the University of Batangas Learning Resource Center!';
-    bodyText.color = '#f3f4f6';
+    bodyText.color = '#f6f4ee';
     bodyText.fontSize = 24;
     bodyText.fontFamily = 'system-ui, -apple-system, sans-serif';
     bodyText.textWrapping = true;
@@ -234,9 +235,9 @@ export class VRUiManager {
     hudCard.width = '700px';
     hudCard.height = '210px';
     hudCard.cornerRadius = 20;
-    hudCard.color = 'rgba(212, 175, 55, 0.6)'; // Gold border
+    hudCard.color = 'rgba(230, 190, 88, 0.75)'; // Gold border
     hudCard.thickness = 2;
-    hudCard.background = 'rgba(15, 23, 42, 0.88)'; // Dark slate glass
+    hudCard.background = 'rgba(28, 10, 16, 0.94)'; // Deep Library Mahogany glass
     hudCard.paddingTop = '10px';
     hudCard.paddingBottom = '10px';
     hudCard.paddingLeft = '18px';
@@ -249,7 +250,7 @@ export class VRUiManager {
     sectionText.color = '#ffd97d';
     sectionText.fontSize = 24;
     sectionText.fontWeight = 'bold';
-    sectionText.fontFamily = 'system-ui, -apple-system, sans-serif';
+    sectionText.fontFamily = 'Cinzel, Georgia, serif';
     sectionText.textHorizontalAlignment = BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_LEFT;
     sectionText.verticalAlignment = BABYLON.GUI.Control.VERTICAL_ALIGNMENT_TOP;
     sectionText.paddingTop = '6px';
@@ -257,10 +258,10 @@ export class VRUiManager {
 
     // Active Quest & Objective
     const questText = new BABYLON.GUI.TextBlock('vrQuestText');
-    questText.text = '📜 Quest: Talk to Chief Librarian Mrs. Santos';
-    questText.color = '#e2e8f0';
+    questText.text = '📖 Quest: Consult Chief Librarian Mrs. Santos';
+    questText.color = '#f6f4ee';
     questText.fontSize = 20;
-    questText.fontFamily = 'system-ui, -apple-system, sans-serif';
+    questText.fontFamily = 'Cinzel, Georgia, serif';
     questText.textHorizontalAlignment = BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_LEFT;
     questText.top = '10px';
     hudCard.addControl(questText);
@@ -316,17 +317,17 @@ export class VRUiManager {
     card.width = '490px';
     card.height = '120px';
     card.cornerRadius = 16;
-    card.color = '#d4af37';
+    card.color = '#e6be58';
     card.thickness = 2;
-    card.background = 'rgba(28, 6, 12, 0.90)';
+    card.background = 'rgba(26, 8, 13, 0.94)';
     texture.addControl(card);
 
     const text = new BABYLON.GUI.TextBlock('promptText');
-    text.text = '💬 [Trigger] Talk to Librarian';
-    text.color = '#ffffff';
-    text.fontSize = 24;
+    text.text = '📖 [Trigger] Consult Librarian';
+    text.color = '#fff9e6';
+    text.fontSize = 23;
     text.fontWeight = 'bold';
-    text.fontFamily = 'system-ui, -apple-system, sans-serif';
+    text.fontFamily = 'Cinzel, Georgia, serif';
     card.addControl(text);
 
     this.promptMesh = mesh;
