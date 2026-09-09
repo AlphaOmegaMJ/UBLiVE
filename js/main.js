@@ -31,6 +31,7 @@ import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.1';
 import { addWorldGridOverlay }  from './debug/worldGridOverlay.js?v=11.1';
 import { settingsManager }      from './systems/settingsManager.js?v=11.1';
 import { creditsManager }       from './systems/creditsManager.js?v=11.1';
+import { VRManager }            from './vr/vrManager.js?v=11.15';
 
 const canvas     = document.getElementById('renderCanvas');
 const loadScreen = document.getElementById('loading-screen');
@@ -613,7 +614,7 @@ async function init() {
     setProgress(88, 'Wiring UB floor navigation & collegiate lighting...');
     setupStairLogic(scene, player, stairTriggerUp, stairTriggerDown, libStairs);
     setupPauseMenu();
-    await setupVR(scene);
+    await setupVR(scene, player, quest, manager);
 
     // Apply all active settings to Engine, Scene, Camera, and HUD
     settingsManager.applyAll(engine, scene, player);
@@ -642,37 +643,17 @@ async function init() {
   }
 }
 
-async function setupVR(scene) {
-  if (!vrButton || !BABYLON.WebXRSessionManager) return;
-
-  vrButton.disabled = true;
-  vrButton.textContent = 'Checking VR...';
-
+async function setupVR(scene, player, quest, manager) {
   try {
-    const supported = await BABYLON.WebXRSessionManager.IsSessionSupportedAsync('immersive-vr');
-    if (!supported) {
+    const vrManager = new VRManager(scene);
+    scene._vrManager = vrManager;
+    await vrManager.init(player, quest, manager, vrButton);
+  } catch (err) {
+    console.error('[UBLiVE] VR setup error:', err);
+    if (vrButton) {
       vrButton.textContent = 'VR Unavailable';
       vrButton.disabled = true;
-      return;
     }
-
-    const xr = await scene.createDefaultXRExperienceAsync({
-      floorMeshes: scene.meshes.filter(mesh => mesh.name.startsWith('floor_')),
-    });
-
-    vrButton.disabled = false;
-    vrButton.textContent = 'Enter VR';
-    vrButton.addEventListener('click', async () => {
-      try {
-        await xr.baseExperience.enterXRAsync('immersive-vr', 'local-floor');
-      } catch (err) {
-        console.error('Failed to enter VR:', err);
-      }
-    });
-  } catch (err) {
-    console.error('VR setup error:', err);
-    vrButton.textContent = 'VR Unavailable';
-    vrButton.disabled = true;
   }
 }
 
@@ -735,6 +716,11 @@ function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
 
     if (dest) player.position.copyFrom(dest);
     if (target) player.setTarget(target);
+
+    // Notify WebXR manager to teleport VR camera and swap floor meshes
+    if (scene._vrManager) {
+      scene._vrManager.onFloorChanged(floor, dest, target);
+    }
 
     setTimeout(() => { cooldown = false; }, 1200);
   }

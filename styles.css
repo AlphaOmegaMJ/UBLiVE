@@ -3533,4 +3533,13 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
+/* ── WebXR Headset Immersive Mode Overrides ── */
+body.in-webxr-session #hud,
+body.in-webxr-session #controls-legend,
+body.in-webxr-session .toast-container,
+body.in-webxr-session #dialogue-overlay {
+  display: none !important;
+}
+
+
 

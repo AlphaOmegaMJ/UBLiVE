@@ -25,6 +25,12 @@ export const DEFAULT_SETTINGS = {
   walkSpeed: 0.12,       // 0.06 - 0.20
   showMinimap: true,
   showControlsHint: true,
+
+  // ── VR / WebXR ──
+  vrLocomotion: 'teleport', // 'teleport' | 'smooth'
+  vrSnapAngle: 30,          // 15, 30, 45, 90
+  vrHaptics: true,
+  vrHandTracking: true,
 };
 
 export const QUALITY_PRESETS = {

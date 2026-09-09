@@ -134,10 +134,14 @@ export class InteractionManager {
 
   _visitSection(section) {
     section.visited = true;
+    this.scene._currentSectionName = section.label;
     showSectionLabel(section.label);
     showSectionUnlock(section.label);
     this.quest.markSectionVisited(section.id);
     this._miniGame.notifySectionVisit(section.id);
+    if (this.scene._vrManager) {
+      this.scene._vrManager.pulseHaptics(0.3, 35);
+    }
   }
 
   _onNPCInteract() {
@@ -156,6 +160,7 @@ export class InteractionManager {
         activeNPC?.name ?? 'Library Staff',
         this.quest,
         this._miniGame,
+        this.scene,
         () => {
           this._dialogueOpen = false;
           if (activeNPC && typeof activeNPC.endInteraction === 'function') {
@@ -168,7 +173,7 @@ export class InteractionManager {
 }
 
 // ─── Librarian Dialogue ───────────────────────────────────────────────────────
-async function showLibrarianDialogue(speakerName, quest, miniGame, onClose) {
+async function showLibrarianDialogue(speakerName, quest, miniGame, scene, onClose) {
   const progress    = quest.getProgress();
   const activeQuest = quest.getActiveQuest?.();
 
@@ -244,15 +249,50 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, onClose) {
     }
   }
 
+  const speakerRole =
+    speakerName === 'Mrs. Paulita A. Javier'        ? 'Chief Librarian' :
+    speakerName === 'Ms. Honey Grace D. Magpantay'  ? 'Technical Services Librarian' :
+    'Library Assistant';
+
+  // ── WebXR Headset In-VR 3D Dialogue ──
+  if (scene?._vrManager?.isInXR()) {
+    scene._vrManager.ui.showDialogue(
+      speakerName,
+      speakerRole,
+      dialogue,
+      progress,
+      showGameBtn ? async () => {
+        scene._vrManager.ui.hideDialogue();
+        await miniGame.start(linkedGame, result => {
+          import('./ui.js').then(({ showFeedback }) => {
+            if (result.forced) return;
+            if (result.passed) {
+              const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
+              quest.completeCurrentQuest(xp);
+              showFeedback(`✅ Quest complete! +${xp} XP`, 'success', 4000);
+            } else {
+              showFeedback(
+                `❌ Score: ${result.score}/${result.total} — try again!`,
+                'error', 3800
+              );
+            }
+          });
+        });
+        onClose();
+      } : null,
+      () => {
+        if (isIntroQuest) quest.completeCurrentQuest(0);
+        onClose();
+      }
+    );
+    return;
+  }
+
   const overlay = document.createElement('div');
   overlay.id = 'dialogue-overlay';
   overlay.innerHTML = `
     <div class="dialogue-box">
-      <div class="dialogue-speaker">👓 ${speakerName} — ${
-        speakerName === 'Mrs. Paulita A. Javier'        ? 'Chief Librarian' :
-        speakerName === 'Ms. Honey Grace D. Magpantay'  ? 'Technical Services Librarian' :
-        'Library Assistant'
-      }</div>
+      <div class="dialogue-speaker">👓 ${speakerName} — ${speakerRole}</div>
       <div class="dialogue-text">${dialogue}</div>
       <div class="dialogue-progress">
         Quests: <strong>${progress.completedQuestCount} / ${progress.totalQuestCount}</strong> completed
