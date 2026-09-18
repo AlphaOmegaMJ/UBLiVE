@@ -204,6 +204,119 @@ function createScallopedEaveTexture(scene, name = 'scallop_eave_dt', repeatCount
   return tex;
 }
 
+/**
+ * Builds a continuous row of stadium-style gang seating (molded plastic bucket seats
+ * on steel support beams and floor stanchions, matching football stadium / arena waiting chairs)
+ */
+function buildStadiumSeatingRow(name, scene, parent, startZ, endZ, wallX, count, plasticMat, steelMat) {
+  const rowRoot = new BABYLON.TransformNode(name, scene);
+  rowRoot.parent = parent;
+
+  const rowLen  = Math.abs(endZ - startZ);
+  const midZ    = (startZ + endZ) / 2;
+  const spacing = rowLen / count;
+
+  // 1. Heavy-duty horizontal steel mounting beam running under all seats
+  const beam = BABYLON.MeshBuilder.CreateBox(`${name}_beam`, {
+    width: 0.05,
+    height: 0.05,
+    depth: rowLen,
+  }, scene);
+  beam.parent = rowRoot;
+  beam.position = new BABYLON.Vector3(wallX - 0.26, 0.36, midZ);
+  beam.material = steelMat;
+  beam.checkCollisions = true;
+
+  // 2. Floor stanchion legs every ~1.8m
+  const legCount = Math.max(2, Math.round(rowLen / 1.8) + 1);
+  const legStep  = rowLen / (legCount - 1);
+  for (let l = 0; l < legCount; l++) {
+    const lz = startZ + l * legStep;
+
+    // Vertical leg post
+    const leg = BABYLON.MeshBuilder.CreateCylinder(`${name}_leg_${l}`, {
+      diameter: 0.045,
+      height: 0.36,
+    }, scene);
+    leg.parent = rowRoot;
+    leg.position = new BABYLON.Vector3(wallX - 0.26, 0.18, lz);
+    leg.material = steelMat;
+    leg.checkCollisions = true;
+
+    // Floor base anchor plate
+    const base = BABYLON.MeshBuilder.CreateBox(`${name}_base_${l}`, {
+      width: 0.18,
+      height: 0.02,
+      depth: 0.18,
+    }, scene);
+    base.parent = rowRoot;
+    base.position = new BABYLON.Vector3(wallX - 0.26, 0.01, lz);
+    base.material = steelMat;
+  }
+
+  // 3. Individual stadium bucket chairs
+  for (let i = 0; i < count; i++) {
+    const cz = startZ + (i + 0.5) * spacing;
+    const seatW = Math.min(0.44, spacing - 0.04); // Seat width
+
+    // A. Ergonomic contoured seat pan
+    const pan = BABYLON.MeshBuilder.CreateBox(`${name}_pan_${i}`, {
+      width: 0.40,
+      height: 0.04,
+      depth: seatW,
+    }, scene);
+    pan.parent = rowRoot;
+    pan.position = new BABYLON.Vector3(wallX - 0.28, 0.42, cz);
+    pan.rotation.z = -0.06; // Slight ergonomic tilt back
+    pan.material = plasticMat;
+    pan.checkCollisions = true;
+
+    // Front rolled lip of bucket seat
+    const frontLip = BABYLON.MeshBuilder.CreateCylinder(`${name}_lip_${i}`, {
+      diameter: 0.05,
+      height: seatW,
+    }, scene);
+    frontLip.parent = rowRoot;
+    frontLip.rotation.x = Math.PI / 2;
+    frontLip.position = new BABYLON.Vector3(wallX - 0.48, 0.43, cz);
+    frontLip.material = plasticMat;
+
+    // B. Contoured stadium backrest
+    const back = BABYLON.MeshBuilder.CreateBox(`${name}_back_${i}`, {
+      width: 0.035,
+      height: 0.36,
+      depth: seatW * 0.95,
+    }, scene);
+    back.parent = rowRoot;
+    back.position = new BABYLON.Vector3(wallX - 0.09, 0.62, cz);
+    back.rotation.z = -0.14; // Recline angle (~8 degrees)
+    back.material = plasticMat;
+    back.checkCollisions = true;
+
+    // Top rounded crest of backrest
+    const crest = BABYLON.MeshBuilder.CreateCylinder(`${name}_crest_${i}`, {
+      diameter: 0.04,
+      height: seatW * 0.95,
+    }, scene);
+    crest.parent = rowRoot;
+    crest.rotation.x = Math.PI / 2;
+    crest.position = new BABYLON.Vector3(wallX - 0.06, 0.80, cz);
+    crest.material = plasticMat;
+
+    // C. Steel seat-to-beam mounting bracket
+    const bracket = BABYLON.MeshBuilder.CreateBox(`${name}_brk_${i}`, {
+      width: 0.20,
+      height: 0.03,
+      depth: 0.04,
+    }, scene);
+    bracket.parent = rowRoot;
+    bracket.position = new BABYLON.Vector3(wallX - 0.26, 0.38, cz);
+    bracket.material = steelMat;
+  }
+
+  return rowRoot;
+}
+
 export function buildExteriorFacade(scene) {
   const facadeRoot = new BABYLON.TransformNode('ub_library_exterior_facade', scene);
 
@@ -288,6 +401,12 @@ export function buildExteriorFacade(scene) {
   windowGlassMat.diffuseColor = new BABYLON.Color3(0.10, 0.14, 0.20);
   windowGlassMat.specularColor = new BABYLON.Color3(0.85, 0.88, 0.95);
   windowGlassMat.specularPower = 96;
+
+  // 7. Football stadium gang chairs (deep navy blue molded HDPE plastic with ergonomic sheen)
+  const stadiumBlueMat = new BABYLON.StandardMaterial('facade_stadium_seat_mat', scene);
+  stadiumBlueMat.diffuseColor  = new BABYLON.Color3(0.09, 0.15, 0.26); // Deep stadium navy blue
+  stadiumBlueMat.specularColor = new BABYLON.Color3(0.24, 0.28, 0.36); // Molded HDPE plastic shine
+  stadiumBlueMat.specularPower = 48;
 
   // ══════════════════════════════════════════════════════════════════════════
   // 1. SECOND-FLOOR EXTERIOR WALL & TRIANGULAR GABLE PEDIMENT
@@ -896,7 +1015,122 @@ export function buildExteriorFacade(scene) {
   leftBoard.material = lbMat;
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 7. UB RED/MAROON CONCRETE WAINSCOTING & COURTYARD BENCH BARRIER
+  // 7. FOOTBALL STADIUM GANG SEATING & HANGING ADMISSION BANNER
+  // ══════════════════════════════════════════════════════════════════════════
+  // South Wing Stadium Gang Chairs (13 bucket seats lining wall left of entrance)
+  buildStadiumSeatingRow(
+    'stadium_seats_south', scene, facadeRoot,
+    6.4, 13.4, FACADE_X, 13,
+    stadiumBlueMat, steelMat
+  );
+
+  // North Wing Stadium Gang Chairs (15 bucket seats lining wall right of entrance)
+  buildStadiumSeatingRow(
+    'stadium_seats_north', scene, facadeRoot,
+    18.8, 26.8, FACADE_X, 15,
+    stadiumBlueMat, steelMat
+  );
+
+  // Hanging Admission & Welcome Banner with wave graphics (exact match to photo!)
+  const bannerW = 3.2;
+  const bannerH = 1.1;
+  const bannerMesh = BABYLON.MeshBuilder.CreatePlane('facade_admission_banner', {
+    width: bannerW,
+    height: bannerH,
+  }, scene);
+  bannerMesh.parent = facadeRoot;
+  bannerMesh.rotation.y = Math.PI / 2;
+  bannerMesh.position = new BABYLON.Vector3(
+    FACADE_X - CANOPY_OUT * 0.42, // -18.91 (hanging under canopy beam)
+    2.40,
+    DOOR_Z - 5.5 // South wing (Z = 10.53)
+  );
+
+  const bannerTex = new BABYLON.DynamicTexture('facade_banner_dt', { width: 1024, height: 512 }, scene, true);
+  const bnrCtx = bannerTex.getContext();
+
+  // White top header background
+  bnrCtx.fillStyle = '#ffffff';
+  bnrCtx.fillRect(0, 0, 1024, 250);
+
+  // University of Batangas Seal & Branding
+  bnrCtx.fillStyle = '#6b1426'; // UB Maroon
+  bnrCtx.font = 'bold 32px serif';
+  bnrCtx.textAlign = 'left';
+  bnrCtx.fillText('UNIVERSITY OF BATANGAS', 40, 65);
+
+  bnrCtx.fillStyle = '#1e293b';
+  bnrCtx.font = 'bold 44px sans-serif';
+  bnrCtx.fillText('YOUR FUTURE STARTS HERE', 40, 130);
+
+  bnrCtx.fillStyle = '#555555';
+  bnrCtx.font = '500 22px sans-serif';
+  bnrCtx.fillText('COLLEGE ADMISSIONS OPEN • A.Y. 2025-2026', 40, 185);
+
+  // Circular cyan "APPLY NOW" badge on the right
+  bnrCtx.beginPath();
+  bnrCtx.arc(900, 115, 75, 0, Math.PI * 2);
+  bnrCtx.fillStyle = '#00a8cc';
+  bnrCtx.fill();
+  bnrCtx.strokeStyle = '#ffffff';
+  bnrCtx.lineWidth = 6;
+  bnrCtx.stroke();
+
+  bnrCtx.fillStyle = '#ffffff';
+  bnrCtx.font = 'bold 24px sans-serif';
+  bnrCtx.textAlign = 'center';
+  bnrCtx.fillText('APPLY', 900, 105);
+  bnrCtx.fillText('NOW!', 900, 135);
+
+  // Blue / Cyan Ocean Wave graphic on bottom section (exact match to photo!)
+  const waveGrad = bnrCtx.createLinearGradient(0, 250, 0, 512);
+  waveGrad.addColorStop(0, '#0099cc');
+  waveGrad.addColorStop(1, '#004488');
+  bnrCtx.fillStyle = waveGrad;
+
+  bnrCtx.beginPath();
+  bnrCtx.moveTo(0, 260);
+  bnrCtx.bezierCurveTo(250, 210, 500, 310, 750, 240);
+  bnrCtx.bezierCurveTo(880, 200, 950, 230, 1024, 220);
+  bnrCtx.lineTo(1024, 512);
+  bnrCtx.lineTo(0, 512);
+  bnrCtx.closePath();
+  bnrCtx.fill();
+
+  bnrCtx.fillStyle = '#ffffff';
+  bnrCtx.font = 'bold 24px sans-serif';
+  bnrCtx.textAlign = 'center';
+  bnrCtx.fillText('COLLEGE OF INFORMATION & COMMUNICATIONS TECHNOLOGY', 512, 335);
+  bnrCtx.fillText('COMPUTER SCIENCE • IT • MULTIMEDIA ARTS • ENGINEERING', 512, 385);
+
+  bnrCtx.fillStyle = '#ffdf7f';
+  bnrCtx.font = '600 20px sans-serif';
+  bnrCtx.fillText('www.ub.edu.ph • Batangas City • Lipa City Campus', 512, 455);
+
+  bannerTex.update();
+
+  const bannerMat = new BABYLON.StandardMaterial('facade_banner_mat', scene);
+  bannerMat.diffuseTexture = bannerTex;
+  bannerMat.backFaceCulling = false;
+  bannerMesh.material = bannerMat;
+
+  // Hanging steel support rods from canopy ceiling
+  [-1.3, 1.3].forEach((offsetZ, rIdx) => {
+    const rod = BABYLON.MeshBuilder.CreateCylinder(`banner_rod_${rIdx}`, {
+      diameter: 0.02,
+      height: 0.70,
+    }, scene);
+    rod.parent = facadeRoot;
+    rod.position = new BABYLON.Vector3(
+      FACADE_X - CANOPY_OUT * 0.42,
+      2.95 + 0.10,
+      DOOR_Z - 5.5 + offsetZ
+    );
+    rod.material = steelMat;
+  });
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // 8. UB RED/MAROON CONCRETE WAINSCOTING & COURTYARD BENCH BARRIER
   // ══════════════════════════════════════════════════════════════════════════
   // Raised red concrete retaining barrier matching the photo
   const barrierLen = 6.2;
