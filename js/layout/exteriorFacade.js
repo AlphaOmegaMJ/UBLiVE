@@ -544,18 +544,6 @@ export function buildExteriorFacade(scene) {
   );
   eaveVisor.material = eaveTrimMat;
 
-  // Visor roof corrugated rib accents
-  for (let rz = -VISOR_SPAN / 2 + 0.4; rz <= VISOR_SPAN / 2 - 0.4; rz += 0.45) {
-    const rib = BABYLON.MeshBuilder.CreateCylinder(`visor_rib_${rz.toFixed(1)}`, {
-      diameter: 0.07,
-      height: VISOR_DEPTH - 0.05,
-    }, scene);
-    rib.parent = visorRoof;
-    rib.rotation.y = Math.PI / 2;
-    rib.position = new BABYLON.Vector3(0, 0.04, rz);
-    rib.material = bubongVisorMat;
-  }
-
   // 8 Decorative Corbel Brackets supporting the upper visor
   const corbelCount = 8;
   const corbelStep  = (VISOR_SPAN - 1.2) / (corbelCount - 1);
@@ -662,18 +650,6 @@ export function buildExteriorFacade(scene) {
   );
   eaveSouth.material = eaveTrimMat;
 
-  // 3D Spanish corrugated barrel tile ribs running down south canopy slope
-  for (let rz = Z_MIN + 0.4; rz <= Z_PORT_S - 0.2; rz += 0.48) {
-    const rib = BABYLON.MeshBuilder.CreateCylinder(`canopy_rib_s_${rz.toFixed(1)}`, {
-      diameter: 0.06,
-      height: CANOPY_HYPOT - 0.04,
-    }, scene);
-    rib.parent = canopySouth;
-    rib.rotation.y = Math.PI / 2;
-    rib.position = new BABYLON.Vector3(0, 0.045, rz - (Z_MIN + Z_PORT_S) / 2);
-    rib.material = bubongCanopyMat;
-  }
-
   // Right Canopy Section (North of Entrance Portico)
   const lenNorth = Z_MAX - Z_PORT_N;
   const canopyNorth = BABYLON.MeshBuilder.CreateBox('canopy_north', {
@@ -703,18 +679,6 @@ export function buildExteriorFacade(scene) {
     (Z_PORT_N + Z_MAX) / 2
   );
   eaveNorth.material = eaveTrimMat;
-
-  // 3D Spanish corrugated barrel tile ribs running down north canopy slope
-  for (let rz = Z_PORT_N + 0.2; rz <= Z_MAX - 0.4; rz += 0.48) {
-    const rib = BABYLON.MeshBuilder.CreateCylinder(`canopy_rib_n_${rz.toFixed(1)}`, {
-      diameter: 0.06,
-      height: CANOPY_HYPOT - 0.04,
-    }, scene);
-    rib.parent = canopyNorth;
-    rib.rotation.y = Math.PI / 2;
-    rib.position = new BABYLON.Vector3(0, 0.045, rz - (Z_PORT_N + Z_MAX) / 2);
-    rib.material = bubongCanopyMat;
-  }
 
   // ── GABLED ENTRANCE PORTICO (Triangular Pediment over Entrance) ──
   const PORT_PEAK_Y = CANOPY_Y + 0.95; // 4.40m peak
