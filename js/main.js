@@ -600,8 +600,8 @@ async function init() {
     // Place Grand Chief Circulation Counter (high-fidelity custom model)
     initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-10, 0, 21), Math.PI * 0.5);
 
-    // Place OPAC Pedestal Kiosks in Lobby and Stacks Entrance
-    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.5, 0, 16.5), Math.PI * 0.15, 'opac_kiosk_lobby');
+    // Place OPAC Pedestal Kiosks in Lobby Entrance (against the wood-sill partition wall) and Stacks Entrance
+    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-15.8, 0, 14.95), Math.PI, 'opac_kiosk_lobby');
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(0.5, 0, 8.0), Math.PI * 0.5, 'opac_kiosk_stacks');
 
     // Place Wheeled Book Return Cart (Demco Style with book stacks)

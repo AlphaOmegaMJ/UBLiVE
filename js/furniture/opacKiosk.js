@@ -68,9 +68,10 @@ export function buildOPACKiosk(scene, parent, position, rotationY = 0, name = 'o
   // ── 4. High-Res Interactive OPAC Screen Display ──
   const screenMesh = BABYLON.MeshBuilder.CreatePlane(`${name}_screen`, { width: 0.64, height: 0.46 }, scene);
   screenMesh.parent = headRoot;
-  screenMesh.position = new BABYLON.Vector3(0, 0.22, -0.065);
+  screenMesh.position = new BABYLON.Vector3(0, 0.22, -0.068);
   screenMesh.rotation.y = Math.PI; // Face forward
   screenMesh.isPickable = true;
+  screenMesh.receiveShadows = false;
 
   // Dynamic Canvas Texture for Screen
   const dynamicTex = new BABYLON.DynamicTexture(`${name}_tex`, { width: 1024, height: 768 }, scene, true);
@@ -151,7 +152,9 @@ export function buildOPACKiosk(scene, parent, position, rotationY = 0, name = 'o
   const screenMat = new BABYLON.StandardMaterial(`${name}_screenMat`, scene);
   screenMat.diffuseTexture = dynamicTex;
   screenMat.emissiveTexture = dynamicTex;
-  screenMat.emissiveColor = new BABYLON.Color3(0.85, 0.85, 0.9);
+  screenMat.emissiveColor = new BABYLON.Color3(1.0, 1.0, 1.0);
+  screenMat.disableLighting = true;
+  screenMat.backFaceCulling = false;
   screenMesh.material = screenMat;
 
   // Metadata for interaction system
