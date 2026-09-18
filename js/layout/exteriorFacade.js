@@ -595,22 +595,12 @@ export function buildExteriorFacade(scene) {
   portNorth.rotation.x = portSlope;
   portNorth.material = bubongPorticoMat;
 
-  // ── EXPOSED STRUCTURAL STEEL TRUSS GABLE (Authentic Open Portico) ──
+  // ── OPEN VAULTED GABLED ENTRANCE PORTICO (Unobstructed Entrance) ──
   const TRUSS_T = 0.08;
   const portBaseY = CANOPY_Y - CANOPY_DROP; // 2.90m
   const portApexY = PORT_PEAK_Y - CANOPY_DROP; // 3.85m
 
-  // 1. Horizontal Bottom Tie Beam
-  const portTieBeam = BABYLON.MeshBuilder.CreateBox('port_tie_beam', {
-    width: TRUSS_T,
-    height: 0.08,
-    depth: PORTICO_HALF_W * 2,
-  }, scene);
-  portTieBeam.parent = facadeRoot;
-  portTieBeam.position = new BABYLON.Vector3(CANOPY_EDGE_X, portBaseY + 0.04, DOOR_Z);
-  portTieBeam.material = maroonMat;
-
-  // 2. South Pitched Top Chord (Rafter)
+  // 1. South Pitched Rafter Beam
   const portRafterS = BABYLON.MeshBuilder.CreateBox('port_rafter_south', {
     width: TRUSS_T,
     height: 0.08,
@@ -625,7 +615,7 @@ export function buildExteriorFacade(scene) {
   portRafterS.rotation.x = -portSlope;
   portRafterS.material = maroonMat;
 
-  // 3. North Pitched Top Chord (Rafter)
+  // 2. North Pitched Rafter Beam
   const portRafterN = BABYLON.MeshBuilder.CreateBox('port_rafter_north', {
     width: TRUSS_T,
     height: 0.08,
@@ -640,55 +630,7 @@ export function buildExteriorFacade(scene) {
   portRafterN.rotation.x = portSlope;
   portRafterN.material = maroonMat;
 
-  // 4. Center Vertical King Post
-  const portKingPost = BABYLON.MeshBuilder.CreateBox('port_king_post', {
-    width: TRUSS_T,
-    height: portApexY - portBaseY - 0.08,
-    depth: 0.08,
-  }, scene);
-  portKingPost.parent = facadeRoot;
-  portKingPost.position = new BABYLON.Vector3(
-    CANOPY_EDGE_X,
-    (portBaseY + portApexY) / 2,
-    DOOR_Z
-  );
-  portKingPost.material = maroonMat;
-
-  // 5. Diagonal Web Struts (South & North)
-  const strutSpanZ = PORTICO_HALF_W / 2; // 1.2m
-  const strutSpanY = (portApexY - portBaseY) / 2; // 0.475m
-  const strutLen   = Math.hypot(strutSpanZ, strutSpanY);
-  const strutAng   = Math.atan2(strutSpanY, strutSpanZ);
-
-  const portStrutS = BABYLON.MeshBuilder.CreateBox('port_strut_south', {
-    width: TRUSS_T * 0.8,
-    height: 0.06,
-    depth: strutLen,
-  }, scene);
-  portStrutS.parent = facadeRoot;
-  portStrutS.position = new BABYLON.Vector3(
-    CANOPY_EDGE_X,
-    portBaseY + strutSpanY / 2 + 0.04,
-    DOOR_Z - strutSpanZ / 2
-  );
-  portStrutS.rotation.x = -strutAng;
-  portStrutS.material = steelMat;
-
-  const portStrutN = BABYLON.MeshBuilder.CreateBox('port_strut_north', {
-    width: TRUSS_T * 0.8,
-    height: 0.06,
-    depth: strutLen,
-  }, scene);
-  portStrutN.parent = facadeRoot;
-  portStrutN.position = new BABYLON.Vector3(
-    CANOPY_EDGE_X,
-    portBaseY + strutSpanY / 2 + 0.04,
-    DOOR_Z + strutSpanZ / 2
-  );
-  portStrutN.rotation.x = strutAng;
-  portStrutN.material = steelMat;
-
-  // 6. White Coping Trim along Portico Roof Slopes
+  // 3. White / Cream Coping Trim along Portico Roof Slopes
   const portCopingS = BABYLON.MeshBuilder.CreateBox('port_coping_south', {
     width: 0.18,
     height: 0.08,
