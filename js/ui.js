@@ -87,6 +87,7 @@ const GROUND_SECTIONS = {
   audio_visual:        '🎬 Audio Visual Room',
   staff_office:        "👓 Chief Librarian's Office",
   discussion_room_1:   '💬 Discussion Room 1',
+  outdoor_study_area:  '🌳 Outdoor Study Commons',
 };
 
 const SECOND_SECTIONS = {

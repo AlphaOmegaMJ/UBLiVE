@@ -633,7 +633,7 @@ async function init() {
     setTimeout(() => {
       const interactiveObjs = [];
       scene.meshes.forEach(m => {
-        if (m.metadata && ['opac_kiosk', 'bookshelf', 'return_cart', 'circulation_desk'].includes(m.metadata.type)) {
+        if (m.metadata && ['opac_kiosk', 'bookshelf', 'return_cart', 'circulation_desk', 'outdoor_study_area'].includes(m.metadata.type)) {
           interactiveObjs.push({
             type: m.metadata.type,
             mesh: m,

@@ -7,14 +7,16 @@ import { BW, WD, CH, WEST_DOOR_Z } from './anchors.js';
 
 export function buildOutdoorArea(scene) {
   const OUT_D = 18.0; // 18m deep courtyard for comfortable wide-angle viewing
-  const OUT_W = WD + 6.0; // 29.86m span
   const thick = 0.4;
   const cx    = -(BW / 2 + OUT_D / 2);
-  const cz    = WEST_DOOR_Z;
+  const zSouth = WEST_DOOR_Z - (WD + 6.0) / 2; // 1.10m (south courtyard edge)
+  const zNorth = 36.0;                          // 36.0m (enclosing northern outdoor study pavilion)
+  const spanZ  = zNorth - zSouth;               // 34.90m total span
+  const cz     = (zSouth + zNorth) / 2;         // 18.55m center
 
   // 1. Campus Paved Courtyard Ground
   const ground = BABYLON.MeshBuilder.CreateGround(
-    'outdoor_ground', { width: OUT_D, height: OUT_W }, scene);
+    'outdoor_ground', { width: OUT_D, height: spanZ }, scene);
   ground.position        = new BABYLON.Vector3(cx, 0, cz);
 
   // Concrete pavement material
@@ -32,9 +34,9 @@ export function buildOutdoorArea(scene) {
     b.isVisible       = false;
     b.checkCollisions = true;
   };
-  bound('ob_north', OUT_D, CH * 3, thick, new BABYLON.Vector3(cx, (CH * 3) / 2, cz + OUT_W / 2 + thick / 2));
-  bound('ob_south', OUT_D, CH * 3, thick, new BABYLON.Vector3(cx, (CH * 3) / 2, cz - OUT_W / 2 - thick / 2));
-  bound('ob_far',   thick, CH * 3, OUT_W + thick * 2,
+  bound('ob_north', OUT_D, CH * 3, thick, new BABYLON.Vector3(cx, (CH * 3) / 2, zNorth + thick / 2));
+  bound('ob_south', OUT_D, CH * 3, thick, new BABYLON.Vector3(cx, (CH * 3) / 2, zSouth - thick / 2));
+  bound('ob_far',   thick, CH * 3, spanZ + thick * 2,
     new BABYLON.Vector3(-(BW / 2 + OUT_D + thick / 2), (CH * 3) / 2, cz));
 
   return ground;

@@ -64,7 +64,7 @@ function createTriPrism(name, zMin, zMid, zMax, yBase, yPeak, xFront, xBack, sce
  * thin brick-like overlapping tiles, individual clay color variations,
  * mortar joints, and 3D shingle drop shadows.
  */
-function createRoofTileTexture(scene, name = 'bubong_tile_dt', uRepeat = 1, vRepeat = 1) {
+export function createRoofTileTexture(scene, name = 'bubong_tile_dt', uRepeat = 1, vRepeat = 1) {
   const width = 1024;
   const height = 1024;
   const tex = new BABYLON.DynamicTexture(name, { width, height }, scene, true);

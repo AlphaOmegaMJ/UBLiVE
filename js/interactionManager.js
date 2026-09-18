@@ -230,6 +230,9 @@ export class InteractionManager {
       } else {
         showFeedback('Circulation Counter: Pick up an available book from the stacks to borrow.', 'info', 3500);
       }
+    } else if (meta.type === 'outdoor_study_area') {
+      showFeedback('📖 Outdoor LRC Study Commons: You sit down to review research materials in the fresh campus breeze.', 'info', 4000);
+      this.quest?.awardXP?.(25, 'Outdoor Study Session');
     }
   }
 

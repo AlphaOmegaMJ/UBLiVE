@@ -7,6 +7,7 @@ import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
 import { buildFloorShell, buildSlabBand } from './layout/floors.js';
 import { buildStaircase, buildLibraryStairs } from './layout/staircase.js';
 import { buildOutdoorArea }                from './layout/outdoor.js';
+import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
 import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js';
@@ -81,6 +82,7 @@ export async function createScene(engine, canvas) {
   const libStairs = buildLibraryStairs(scene, groundFloor, secondFloor);
   floorMeshes.push(buildOutdoorArea(scene));
   buildExteriorFacade(scene);
+  buildOutdoorStudyArea(scene, groundFloor);
 
   buildDiscussionRoom1(scene, groundFloor);
   buildNorthEntryRoom(scene, groundFloor);
