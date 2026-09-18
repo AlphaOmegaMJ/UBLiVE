@@ -12,9 +12,10 @@ import { C, mkMat, createWall } from './walls.js';
 
 export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParent = null) {
   const wp      = wallParent || parent;
-  const thick   = 0.40;
-  const wallMat = mkMat(scene, C.wall,    'wall_'  + suffix);
-  const ceilMat = mkMat(scene, C.ceiling, 'ceil_'  + suffix);
+  const thick      = 0.40;
+  const wallMat    = mkMat(scene, C.wall, 'wall_' + suffix);
+  const extWallMat = mkMat(scene, new BABYLON.Color3(0.76, 0.52, 0.38), 'ext_wall_' + suffix);
+  const ceilMat    = mkMat(scene, C.ceiling, 'ceil_'  + suffix);
   ceilMat.emissiveColor = C.ceiling;
 
   function mkGridFloorMat(panelId, uTiles, vTiles) {
@@ -85,13 +86,14 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
     const dEnd   = WEST_DOOR_Z + WEST_DOOR_W / 2;
     const sideA  = dStart - wStart;
     const sideB  = BD_MAX - dEnd;
-    createWall(scene, wp, 'west_A_'      + suffix, thick, CH,    sideA,       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2,             (wStart + dStart) / 2), wallMat);
-    createWall(scene, wp, 'west_B_'      + suffix, thick, CH,    sideB,       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2,             (dEnd + BD_MAX)   / 2), wallMat);
-    createWall(scene, wp, 'west_lintel_' + suffix, thick, lintH, WEST_DOOR_W, new BABYLON.Vector3(-BW / 2 - thick / 2, DOOR_H + lintH / 2, WEST_DOOR_Z),          wallMat);
+    createWall(scene, wp, 'west_A_'      + suffix, thick, CH,    sideA,       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2,             (wStart + dStart) / 2), extWallMat);
+    createWall(scene, wp, 'west_B_'      + suffix, thick, CH,    sideB,       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2,             (dEnd + BD_MAX)   / 2), extWallMat);
+    createWall(scene, wp, 'west_lintel_' + suffix, thick, lintH, WEST_DOOR_W, new BABYLON.Vector3(-BW / 2 - thick / 2, DOOR_H + lintH / 2, WEST_DOOR_Z),          extWallMat);
   } else {
     createWall(scene, wp, 'west_' + suffix, thick, CH, WD,
-      new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2, BD_MAX - WD / 2), wallMat);
+      new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2, BD_MAX - WD / 2), extWallMat);
   }
+
 
   return [f1, f2, f3];
 }
