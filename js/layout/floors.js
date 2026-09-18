@@ -89,7 +89,8 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
     createWall(scene, wp, 'west_A_'      + suffix, thick, CH,    sideA,       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2,             (wStart + dStart) / 2), extWallMat);
     createWall(scene, wp, 'west_B_'      + suffix, thick, CH,    sideB,       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2,             (dEnd + BD_MAX)   / 2), extWallMat);
     createWall(scene, wp, 'west_lintel_' + suffix, thick, lintH, WEST_DOOR_W, new BABYLON.Vector3(-BW / 2 - thick / 2, DOOR_H + lintH / 2, WEST_DOOR_Z),          extWallMat);
-  } else {
+  } else if (suffix !== 'sf') {
+    // West second floor wall is built authoritatively by exteriorFacade.js (facade_upper_wall from Y=3.2 to 7.2)
     createWall(scene, wp, 'west_' + suffix, thick, CH, WD,
       new BABYLON.Vector3(-BW / 2 - thick / 2, CH / 2, BD_MAX - WD / 2), extWallMat);
   }
@@ -117,5 +118,6 @@ export function buildSlabBand(scene, parent) {
   createWall(scene, parent, 'slab_south',  S_W,   GAP, thick, new BABYLON.Vector3((X_WALL_EXT + V1X) / 2,cy, BD_MAX - ED - S4 - thick / 2), mat);
   createWall(scene, parent, 'slab_sw_v',   thick, GAP, S2,    new BABYLON.Vector3( X_WALL_EXT - thick / 2,  cy, BD_MAX - (WD + ED + S4) / 2), mat);
   createWall(scene, parent, 'slab_sw_h',   SW_H_W,GAP, thick, new BABYLON.Vector3(SW_H_CX,             cy, BD_MAX - WD - thick / 2),     mat);
-  createWall(scene, parent, 'slab_west',   thick, GAP, WD,    new BABYLON.Vector3(-BW / 2 - thick / 2,  cy, BD_MAX - WD / 2),             mat);
+  // Note: slab_west is intentionally omitted here because exteriorFacade.js provides the seamless
+  // terracotta facade_upper_wall covering Y = 3.2m to 7.2m, completely eliminating the coplanar z-fighting band.
 }

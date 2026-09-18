@@ -433,49 +433,60 @@ export function buildExteriorFacade(scene) {
   // White / cream coping along triangular roof edges
   const slopeLen = Math.hypot(MID_Z - Z_MIN, H_RIDGE - H_EAVES);
   const slopeAng = Math.atan2(H_RIDGE - H_EAVES, MID_Z - Z_MIN);
+  const copingH  = 0.12;
+  const nY = (copingH / 2 + 0.01) * Math.cos(slopeAng);
+  const nZ = (copingH / 2 + 0.01) * Math.sin(slopeAng);
 
-  // South slope coping
+  // South slope coping (sits cleanly atop the triangular pediment edge)
   const copingS = BABYLON.MeshBuilder.CreateBox('facade_coping_south', {
-    width: 0.46,
-    height: 0.14,
-    depth: slopeLen + 0.4,
+    width: WALL_THICK + 0.06,
+    height: copingH,
+    depth: slopeLen,
   }, scene);
   copingS.parent = facadeRoot;
-  copingS.position = new BABYLON.Vector3(FACADE_X + 0.10, (H_EAVES + H_RIDGE) / 2 + 0.04, (Z_MIN + MID_Z) / 2);
+  copingS.position = new BABYLON.Vector3(
+    FACADE_X + WALL_THICK / 2,
+    (H_EAVES + H_RIDGE) / 2 + nY,
+    (Z_MIN + MID_Z) / 2 - nZ
+  );
   copingS.rotation.x = -slopeAng;
   copingS.material = trimMat;
 
   // North slope coping
   const copingN = BABYLON.MeshBuilder.CreateBox('facade_coping_north', {
-    width: 0.46,
-    height: 0.14,
-    depth: slopeLen + 0.4,
+    width: WALL_THICK + 0.06,
+    height: copingH,
+    depth: slopeLen,
   }, scene);
   copingN.parent = facadeRoot;
-  copingN.position = new BABYLON.Vector3(FACADE_X + 0.10, (H_EAVES + H_RIDGE) / 2 + 0.04, (Z_MAX + MID_Z) / 2);
+  copingN.position = new BABYLON.Vector3(
+    FACADE_X + WALL_THICK / 2,
+    (H_EAVES + H_RIDGE) / 2 + nY,
+    (Z_MAX + MID_Z) / 2 + nZ
+  );
   copingN.rotation.x = slopeAng;
   copingN.material = trimMat;
 
   // Apex capping block connecting the two coping slopes at peak Y = 10.15m
   const copingApex = BABYLON.MeshBuilder.CreateBox('facade_coping_apex', {
-    width: 0.50,
-    height: 0.20,
-    depth: 0.50,
+    width: WALL_THICK + 0.08,
+    height: 0.16,
+    depth: 0.44,
   }, scene);
   copingApex.parent = facadeRoot;
-  copingApex.position = new BABYLON.Vector3(FACADE_X + 0.10, H_RIDGE + 0.06, MID_Z);
+  copingApex.position = new BABYLON.Vector3(FACADE_X + WALL_THICK / 2, H_RIDGE + 0.08, MID_Z);
   copingApex.material = trimMat;
 
-  // Main building pitched roof (South & North slopes extending back from gable)
+  // Main building pitched roof (South & North slopes extending back behind gable wall)
   const mainRoofDepth = 14.0;
   const mainSouth = BABYLON.MeshBuilder.CreateBox('facade_main_roof_south', {
     width: mainRoofDepth,
     height: 0.12,
-    depth: slopeLen + 0.3,
+    depth: slopeLen,
   }, scene);
   mainSouth.parent = facadeRoot;
   mainSouth.position = new BABYLON.Vector3(
-    FACADE_X + mainRoofDepth / 2,
+    WALL_INT_X + mainRoofDepth / 2 + 0.02,
     (H_EAVES + H_RIDGE) / 2 + 0.02,
     (Z_MIN + MID_Z) / 2
   );
@@ -485,11 +496,11 @@ export function buildExteriorFacade(scene) {
   const mainNorth = BABYLON.MeshBuilder.CreateBox('facade_main_roof_north', {
     width: mainRoofDepth,
     height: 0.12,
-    depth: slopeLen + 0.3,
+    depth: slopeLen,
   }, scene);
   mainNorth.parent = facadeRoot;
   mainNorth.position = new BABYLON.Vector3(
-    FACADE_X + mainRoofDepth / 2,
+    WALL_INT_X + mainRoofDepth / 2 + 0.02,
     (H_EAVES + H_RIDGE) / 2 + 0.02,
     (Z_MAX + MID_Z) / 2
   );
@@ -712,13 +723,13 @@ export function buildExteriorFacade(scene) {
 
   // South pitch of portico
   const portSouth = BABYLON.MeshBuilder.CreateBox('portico_pitch_south', {
-    width: CANOPY_HYPOT + 0.25,
+    width: CANOPY_HYPOT,
     height: 0.08,
     depth: portLen + 0.1,
   }, scene);
   portSouth.parent = facadeRoot;
   portSouth.position = new BABYLON.Vector3(
-    FACADE_X - CANOPY_OUT / 2 - 0.1,
+    FACADE_X - CANOPY_OUT / 2,
     (CANOPY_Y + PORT_PEAK_Y) / 2 - CANOPY_DROP / 2,
     DOOR_Z - PORTICO_HALF_W / 2
   );
@@ -728,13 +739,13 @@ export function buildExteriorFacade(scene) {
 
   // North pitch of portico
   const portNorth = BABYLON.MeshBuilder.CreateBox('portico_pitch_north', {
-    width: CANOPY_HYPOT + 0.25,
+    width: CANOPY_HYPOT,
     height: 0.08,
     depth: portLen + 0.1,
   }, scene);
   portNorth.parent = facadeRoot;
   portNorth.position = new BABYLON.Vector3(
-    FACADE_X - CANOPY_OUT / 2 - 0.1,
+    FACADE_X - CANOPY_OUT / 2,
     (CANOPY_Y + PORT_PEAK_Y) / 2 - CANOPY_DROP / 2,
     DOOR_Z + PORTICO_HALF_W / 2
   );

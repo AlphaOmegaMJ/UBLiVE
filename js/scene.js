@@ -58,6 +58,8 @@ export async function createScene(engine, canvas) {
   const preview = new BABYLON.FreeCamera('previewCam',
     new BABYLON.Vector3(-(BW / 2 + 3), 1.7, WEST_DOOR_Z), scene);
   preview.setTarget(new BABYLON.Vector3(-BW / 2, 1.5, WEST_DOOR_Z));
+  preview.minZ = 0.2;
+  preview.maxZ = 200;
   preview.attachControl(canvas, true);
   scene.activeCamera = preview;
 
