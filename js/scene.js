@@ -21,6 +21,22 @@ import { initWallLabels }                 from './layout/walls.js';
 
 export { buildInteriorWalls };
 
+export function sanitizeMaterial(mat) {
+  if (!mat) return;
+  if ('ditheringEnabled' in mat) mat.ditheringEnabled = false;
+  if ('dithering' in mat) mat.dithering = false;
+  if (mat.imageProcessingConfiguration) {
+    mat.imageProcessingConfiguration.ditheringEnabled = false;
+    mat.imageProcessingConfiguration.ditheringIntensity = 0;
+  }
+  if (mat.getClassName && (mat.getClassName() === 'PBRMaterial' || mat.getClassName() === 'PBRBaseMaterial')) {
+    if (mat.transparencyMode !== undefined && (mat.alpha === undefined || mat.alpha >= 0.99)) {
+      mat.transparencyMode = BABYLON.PBRMaterial.PBRMATERIAL_OPAQUE;
+    }
+    mat.enableSpecularAntiAliasing = true;
+  }
+}
+
 export async function createScene(engine, canvas) {
   const scene = new BABYLON.Scene(engine);
   scene.clearColor     = new BABYLON.Color4(0.52, 0.60, 0.72, 1);
@@ -29,6 +45,14 @@ export async function createScene(engine, canvas) {
   scene.fogDensity     = 0.008;
   scene.gravity        = new BABYLON.Vector3(0, -0.5, 0);
   scene.collisionsEnabled = true;
+
+  // Globally disable screen-space dithering artifacts on all materials and image processing
+  if (scene.imageProcessingConfiguration) {
+    scene.imageProcessingConfiguration.ditheringEnabled = false;
+    scene.imageProcessingConfiguration.ditheringIntensity = 0;
+  }
+  scene.onNewMaterialAddedObservable.add(sanitizeMaterial);
+  scene.materials.forEach(sanitizeMaterial);
 
   const BW = 34.66;
   const preview = new BABYLON.FreeCamera('previewCam',

@@ -32,8 +32,22 @@ export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0
 
     result.meshes.forEach(m => {
       m.checkCollisions = true;
-      m.receiveShadows = true;
+      m.receiveShadows = false;
       m.isPickable = Boolean(info);
+      if (m.material) {
+        m.material.dithering = false;
+        if ('ditheringEnabled' in m.material) m.material.ditheringEnabled = false;
+        if (m.material.imageProcessingConfiguration) {
+          m.material.imageProcessingConfiguration.ditheringEnabled = false;
+          m.material.imageProcessingConfiguration.ditheringIntensity = 0;
+        }
+        if (m.material.transparencyMode !== undefined) {
+          m.material.transparencyMode = BABYLON.PBRMaterial.PBRMATERIAL_OPAQUE;
+        }
+        if (m.material.enableSpecularAntiAliasing !== undefined) {
+          m.material.enableSpecularAntiAliasing = true;
+        }
+      }
       if (info) {
         m.metadata = {
           type: 'bookshelf',

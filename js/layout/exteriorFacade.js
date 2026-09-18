@@ -288,7 +288,7 @@ function buildStadiumSeatingRow(name, scene, parent, startZ, endZ, wallX, count,
       depth: seatW * 0.95,
     }, scene);
     back.parent = rowRoot;
-    back.position = new BABYLON.Vector3(wallX - 0.09, 0.62, cz);
+    back.position = new BABYLON.Vector3(wallX - 0.13, 0.62, cz);
     back.rotation.z = -0.14; // Recline angle (~8 degrees)
     back.material = plasticMat;
     back.checkCollisions = true;
@@ -300,7 +300,7 @@ function buildStadiumSeatingRow(name, scene, parent, startZ, endZ, wallX, count,
     }, scene);
     crest.parent = rowRoot;
     crest.rotation.x = Math.PI / 2;
-    crest.position = new BABYLON.Vector3(wallX - 0.06, 0.80, cz);
+    crest.position = new BABYLON.Vector3(wallX - 0.10, 0.80, cz);
     crest.material = plasticMat;
 
     // C. Steel seat-to-beam mounting bracket
@@ -402,11 +402,12 @@ export function buildExteriorFacade(scene) {
   windowGlassMat.specularColor = new BABYLON.Color3(0.85, 0.88, 0.95);
   windowGlassMat.specularPower = 96;
 
-  // 7. Football stadium gang chairs (deep navy blue molded HDPE plastic with ergonomic sheen)
+  // 7. Football stadium gang chairs (deep navy blue molded HDPE plastic with clean satin sheen)
   const stadiumBlueMat = new BABYLON.StandardMaterial('facade_stadium_seat_mat', scene);
   stadiumBlueMat.diffuseColor  = new BABYLON.Color3(0.09, 0.15, 0.26); // Deep stadium navy blue
-  stadiumBlueMat.specularColor = new BABYLON.Color3(0.24, 0.28, 0.36); // Molded HDPE plastic shine
-  stadiumBlueMat.specularPower = 48;
+  stadiumBlueMat.specularColor = new BABYLON.Color3(0.08, 0.10, 0.14); // Clean subtle satin sheen
+  stadiumBlueMat.specularPower = 32;
+  stadiumBlueMat.dithering = false;
 
   // ══════════════════════════════════════════════════════════════════════════
   // 1. SECOND-FLOOR EXTERIOR WALL & TRIANGULAR GABLE PEDIMENT

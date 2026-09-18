@@ -22,6 +22,21 @@ export async function initTable(scene, parent, position, rotationY = 0) {
       }
       m.isPickable = false;
       m.checkCollisions = true;
+      m.receiveShadows = false;
+      if (m.material) {
+        m.material.dithering = false;
+        if ('ditheringEnabled' in m.material) m.material.ditheringEnabled = false;
+        if (m.material.imageProcessingConfiguration) {
+          m.material.imageProcessingConfiguration.ditheringEnabled = false;
+          m.material.imageProcessingConfiguration.ditheringIntensity = 0;
+        }
+        if (m.material.transparencyMode !== undefined) {
+          m.material.transparencyMode = BABYLON.PBRMaterial.PBRMATERIAL_OPAQUE;
+        }
+        if (m.material.enableSpecularAntiAliasing !== undefined) {
+          m.material.enableSpecularAntiAliasing = true;
+        }
+      }
     });
 
     console.log('[Table] Maroon chair table placed at', position);

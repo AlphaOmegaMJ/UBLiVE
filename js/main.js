@@ -543,10 +543,27 @@ async function init() {
     }
 
     setProgress(15, 'Starting UB 3D graphics engine...');
-    const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
+    const engine = new BABYLON.Engine(canvas, true, {
+      preserveDrawingBuffer: true,
+      stencil: true,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
     currentEngine = engine;
     engine.resize();
     window.addEventListener('resize', () => engine.resize());
+
+    // Disable hardware WebGL dithering to prevent screen-space Bayer dot crawling across furniture
+    const disableGlDither = () => {
+      try {
+        const gl = engine._gl;
+        if (gl && gl.disable && gl.DITHER) {
+          gl.disable(gl.DITHER);
+        }
+      } catch (_) {}
+    };
+    disableGlDither();
+    engine.onBeginFrameObservable.add(disableGlDither);
 
     setProgress(38, 'Constructing UB Learning Resource Center digital twin...');
     const { scene, stairTriggerUp, stairTriggerDown, libStairs, floorMeshes, sections } =

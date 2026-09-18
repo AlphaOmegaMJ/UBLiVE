@@ -47,9 +47,23 @@ export async function initDesk(scene, parent, position, rotationY = Math.PI * 0.
 
     result.meshes.forEach(m => {
       m.checkCollisions = true;
-      m.receiveShadows  = true;
+      m.receiveShadows  = false;
       m.isPickable      = true;
       m.metadata        = deskMeta;
+      if (m.material) {
+        m.material.dithering = false;
+        if ('ditheringEnabled' in m.material) m.material.ditheringEnabled = false;
+        if (m.material.imageProcessingConfiguration) {
+          m.material.imageProcessingConfiguration.ditheringEnabled = false;
+          m.material.imageProcessingConfiguration.ditheringIntensity = 0;
+        }
+        if (m.material.transparencyMode !== undefined && (m.material.alpha === undefined || m.material.alpha >= 0.99)) {
+          m.material.transparencyMode = BABYLON.PBRMaterial.PBRMATERIAL_OPAQUE;
+        }
+        if (m.material.enableSpecularAntiAliasing !== undefined) {
+          m.material.enableSpecularAntiAliasing = true;
+        }
+      }
     });
 
     // Create front counter interaction zone
