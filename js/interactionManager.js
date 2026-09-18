@@ -1,12 +1,15 @@
 /**
  * interactionManager.js — Interaction Manager
+ * Handles real-time player proximity, click picking, and key interactions
+ * across NPCs, OPAC terminals, Bookshelves, Return Carts, and Circulation Desks.
  */
 
 import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js';
 import { MiniGame } from './miniGame.js';
 
 const SECTION_RADIUS = 5.0;
-const NPC_RADIUS     = 2.2; // 2.2m realistic close conversation radius (prevents far-distance prompts)
+const NPC_RADIUS     = 2.3;
+const OBJECT_RADIUS  = 2.4;
 
 export class InteractionManager {
   constructor(scene, player, quest) {
@@ -15,10 +18,17 @@ export class InteractionManager {
     this.quest   = quest;
     this.sections = [];
     this.npcs     = [];
+    this.interactiveObjects = [];
+
     this._npcNear = false;
     this._nearNPC = null;
+    this._nearObject = null;
     this._dialogueOpen = false;
     this._miniGame = new MiniGame(quest, null);
+
+    this.opacSystem = null;
+    this.circulationSystem = null;
+    this.shelfBrowser = null;
 
     this._setupClickPicking();
     this._setupProximityLoop();
@@ -27,6 +37,11 @@ export class InteractionManager {
 
   registerSections(sections) { this.sections = sections; }
   registerNPCs(npcs) { this.npcs = npcs; }
+  registerInteractiveObjects(objs) { this.interactiveObjects = objs; }
+
+  setOPACSystem(opac) { this.opacSystem = opac; }
+  setCirculationSystem(circ) { this.circulationSystem = circ; }
+  setShelfBrowser(shelf) { this.shelfBrowser = shelf; }
 
   _setupClickPicking() {
     this.scene.onPointerObservable.add(info => {
@@ -34,27 +49,46 @@ export class InteractionManager {
       const hit = info.pickInfo;
       if (!hit?.hit || !hit.pickedMesh) return;
 
-      // Check if clicked mesh belongs to an NPC
+      const mesh = hit.pickedMesh;
+      const pp = this.player.position;
+
+      // 1. Check NPC click
       const targetNPC = this.npcs.find(n =>
-        n.root === hit.pickedMesh ||
-        (hit.pickedMesh.isDescendantOf && hit.pickedMesh.isDescendantOf(n.root)) ||
-        (n.collider && (hit.pickedMesh === n.collider || hit.pickedMesh.isDescendantOf(n.collider))) ||
-        hit.pickedMesh.metadata?.type === 'npc'
+        n.root === mesh ||
+        (mesh.isDescendantOf && mesh.isDescendantOf(n.root)) ||
+        (n.collider && (mesh === n.collider || mesh.isDescendantOf(n.collider))) ||
+        mesh.metadata?.type === 'npc'
       );
 
       if (targetNPC) {
-        // Enforce close conversational proximity for mouse clicks as well
-        const pp = this.player.position;
         const np = targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition();
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
-        if (dist > NPC_RADIUS) {
+        if (dist > NPC_RADIUS + 0.8) {
           showFeedback('Too far away — please step closer to talk.', 'info', 2000);
           return;
         }
-
         this._nearNPC = targetNPC;
         this._npcNear = true;
         this._onNPCInteract();
+        return;
+      }
+
+      // 2. Check metadata on clicked mesh or ancestors
+      let cur = mesh;
+      let meta = null;
+      while (cur && !meta) {
+        if (cur.metadata) meta = cur.metadata;
+        cur = cur.parent;
+      }
+
+      if (meta) {
+        const mp = meta.position || mesh.getAbsolutePosition();
+        const dist = Math.hypot(pp.x - mp.x, pp.z - mp.z);
+        if (dist > OBJECT_RADIUS + 1.2) {
+          showFeedback('Step closer to interact with this station.', 'info', 2000);
+          return;
+        }
+        this._handleObjectInteraction(meta);
       }
     });
   }
@@ -73,27 +107,72 @@ export class InteractionManager {
         }
       });
 
-      // NPC proximity — 2D horizontal distance to nearest NPC
-      let nearest = null;
-      let nearestDist = NPC_RADIUS;
+      // Find nearest NPC
+      let nearestNPC = null;
+      let nearestNPCDist = NPC_RADIUS;
       for (const npc of this.npcs) {
         const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
-        if (dist < nearestDist) {
-          nearestDist = dist;
-          nearest = npc;
+        if (dist < nearestNPCDist) {
+          nearestNPCDist = dist;
+          nearestNPC = npc;
         }
       }
 
-      if (nearest) {
-        this._npcNear = true;
-        this._nearNPC = nearest;
-        if (!this._dialogueOpen) {
-          showInteractPrompt(`[E] Talk to ${nearest.name}`);
+      // Find nearest interactive object
+      let nearestObj = null;
+      let nearestObjDist = OBJECT_RADIUS;
+      for (const obj of this.interactiveObjects) {
+        const op = obj.position || (obj.mesh ? obj.mesh.getAbsolutePosition() : null);
+        if (!op) continue;
+        const dist = Math.hypot(pp.x - op.x, pp.z - op.z);
+        if (dist < nearestObjDist) {
+          nearestObjDist = dist;
+          nearestObj = obj;
         }
-      } else if (!this._dialogueOpen) {
+      }
+
+      // Update active targets and prompts
+      if (this._dialogueOpen || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen) {
+        hideInteractPrompt();
+        return;
+      }
+
+      const heldBook = this.circulationSystem?.getHeldBook?.();
+
+      if (nearestNPC && nearestNPCDist <= nearestObjDist) {
+        this._npcNear = true;
+        this._nearNPC = nearestNPC;
+        this._nearObject = null;
+        if (heldBook && (nearestNPC.name.includes('Ebreo') || nearestNPC.name.includes('Magpantay') || nearestNPC.name.includes('Javier'))) {
+          showInteractPrompt(`[E] Borrow "${heldBook.title}" with ${nearestNPC.name}`);
+        } else {
+          showInteractPrompt(`[E] Talk to ${nearestNPC.name}`);
+        }
+      } else if (nearestObj) {
         this._npcNear = false;
         this._nearNPC = null;
+        this._nearObject = nearestObj;
+
+        if (nearestObj.type === 'opac_kiosk') {
+          showInteractPrompt('[E] Search OPAC Catalog');
+        } else if (nearestObj.type === 'bookshelf') {
+          showInteractPrompt(`[E] Browse Bookshelf: ${nearestObj.label} (${nearestObj.category})`);
+        } else if (nearestObj.type === 'return_cart') {
+          showInteractPrompt('[E] Sort Returned Books (Dewey Decimal Challenge)');
+        } else if (nearestObj.type === 'circulation_desk') {
+          if (heldBook) {
+            showInteractPrompt(`[E] Borrow "${heldBook.title}" at Circulation Counter`);
+          } else {
+            showInteractPrompt('[E] Consult Circulation Counter');
+          }
+        } else {
+          showInteractPrompt(nearestObj.prompt || '[E] Interact');
+        }
+      } else {
+        this._npcNear = false;
+        this._nearNPC = null;
+        this._nearObject = null;
         hideInteractPrompt();
       }
     });
@@ -103,33 +182,55 @@ export class InteractionManager {
     window.addEventListener('keydown', e => {
       if (e.code === 'KeyE' || e.key?.toLowerCase() === 'e') {
         if (this._dialogueOpen) {
-          // If dialogue is open, pressing E closes it
           const closeBtn = document.getElementById('dialogue-close-btn');
           if (closeBtn) closeBtn.click();
-        } else {
-          // Re-evaluate closest NPC dynamically
-          const pp = this.player.position;
-          let target = this._nearNPC;
-          if (!target) {
-            let nearestDist = NPC_RADIUS;
-            for (const npc of this.npcs) {
-              const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
-              const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
-              if (dist < nearestDist) {
-                nearestDist = dist;
-                target = npc;
-              }
-            }
-          }
+          return;
+        }
 
-          if (target) {
-            this._nearNPC = target;
-            this._npcNear = true;
-            this._onNPCInteract();
-          }
+        if (this.opacSystem?.isOpen) {
+          this.opacSystem.close();
+          return;
+        }
+
+        if (this.shelfBrowser?.isOpen) {
+          this.shelfBrowser.close();
+          return;
+        }
+
+        if (this._nearNPC) {
+          this._onNPCInteract();
+        } else if (this._nearObject) {
+          this._handleObjectInteraction(this._nearObject);
         }
       }
     });
+  }
+
+  _handleObjectInteraction(meta) {
+    if (!meta) return;
+
+    if (meta.type === 'opac_kiosk') {
+      if (this.opacSystem) {
+        this.opacSystem.open();
+      }
+    } else if (meta.type === 'bookshelf') {
+      if (this.shelfBrowser) {
+        this.shelfBrowser.open(meta);
+      }
+    } else if (meta.type === 'return_cart') {
+      this._miniGame.start('dewey_sort_game', result => {
+        if (result.passed) {
+          this.quest?.awardXP?.(80, 'Dewey Decimal Sorter Master');
+        }
+      });
+    } else if (meta.type === 'circulation_desk') {
+      const heldBook = this.circulationSystem?.getHeldBook?.();
+      if (heldBook) {
+        this.circulationSystem.startBorrowWorkflow('Circulation Counter');
+      } else {
+        showFeedback('Circulation Counter: Pick up an available book from the stacks to borrow.', 'info', 3500);
+      }
+    }
   }
 
   _visitSection(section) {
@@ -154,13 +255,13 @@ export class InteractionManager {
       activeNPC.startInteraction(this.player.position);
     }
 
-    // Give NPC 400ms to stop walking, turn to face player, and wave hello before dialogue popup appears
     setTimeout(() => {
       showLibrarianDialogue(
         activeNPC?.name ?? 'Library Staff',
         this.quest,
         this._miniGame,
         this.scene,
+        this.circulationSystem,
         () => {
           this._dialogueOpen = false;
           if (activeNPC && typeof activeNPC.endInteraction === 'function') {
@@ -168,14 +269,15 @@ export class InteractionManager {
           }
         }
       );
-    }, 400);
+    }, 350);
   }
 }
 
 // ─── Librarian Dialogue ───────────────────────────────────────────────────────
-async function showLibrarianDialogue(speakerName, quest, miniGame, scene, onClose) {
+async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circulationSystem, onClose) {
   const progress    = quest.getProgress();
   const activeQuest = quest.getActiveQuest?.();
+  const heldBook    = circulationSystem?.getHeldBook?.();
 
   const linkedGame = activeQuest && !activeQuest.completed
     ? await miniGame.getGameForQuest(activeQuest.id)
@@ -186,7 +288,12 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, onClos
 
   let dialogue = '';
 
-  if (speakerName === 'Ms. Honey Grace D. Magpantay') {
+  if (heldBook) {
+    dialogue = `
+      <p>I see you have <strong>"${heldBook.title}"</strong> (${heldBook.callNumber}) ready to borrow!</p>
+      <p>As a reminder: General circulation items can be borrowed for <strong>overnight / 7-day academic reading</strong>. Please present your student credentials to approve the circulation slip.</p>
+    `;
+  } else if (speakerName === 'Ms. Honey Grace D. Magpantay') {
     dialogue = `
       <p>Hello! I'm <strong>Ms. Honey Grace D. Magpantay</strong>, Technical Services Librarian.</p>
       <p><strong>📚 Library Collections:</strong></p>
@@ -254,7 +361,7 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, onClos
     speakerName === 'Ms. Honey Grace D. Magpantay'  ? 'Technical Services Librarian' :
     'Library Assistant';
 
-  // ── WebXR Headset In-VR 3D Dialogue ──
+  // ── WebXR In-VR Dialogue ──
   if (scene?._vrManager?.isInXR()) {
     scene._vrManager.ui.showDialogue(
       speakerName,
@@ -271,10 +378,7 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, onClos
               quest.completeCurrentQuest(xp);
               showFeedback(`✅ Quest complete! +${xp} XP`, 'success', 4000);
             } else {
-              showFeedback(
-                `❌ Score: ${result.score}/${result.total} — try again!`,
-                'error', 3800
-              );
+              showFeedback(`❌ Score: ${result.score}/${result.total} — try again!`, 'error', 3800);
             }
           });
         });
@@ -298,16 +402,31 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, onClos
         Quests: <strong>${progress.completedQuestCount} / ${progress.totalQuestCount}</strong> completed
         &nbsp;|&nbsp; Sections: <strong>${progress.visited} / ${progress.totalSections}</strong> visited
       </div>
-      ${showGameBtn
-        ? `<button class="dialogue-close" id="dialogue-minigame-btn">▶ Start Quest Challenge</button>`
-        : ''}
-      <button class="dialogue-close" id="dialogue-close-btn">Close &nbsp;[E]</button>
+      <div class="dialogue-action-row" style="display: flex; gap: 10px; margin-top: 14px;">
+        ${heldBook ? `
+          <button class="dialogue-close" id="dialogue-borrow-btn" style="flex: 1.5; background: linear-gradient(135deg, #ffd700, #c49a18); color: #140407; font-weight: 800; border: none;">
+            📖 Borrow "${heldBook.title}" (Present ID)
+          </button>
+        ` : ''}
+        ${showGameBtn ? `
+          <button class="dialogue-close" id="dialogue-minigame-btn" style="flex: 1;">▶ Start Quest Challenge</button>
+        ` : ''}
+        <button class="dialogue-close" id="dialogue-close-btn" style="flex: 0.8;">Close &nbsp;[E]</button>
+      </div>
     </div>
   `;
   document.body.appendChild(overlay);
 
+  if (heldBook) {
+    document.getElementById('dialogue-borrow-btn')?.addEventListener('click', () => {
+      overlay.remove();
+      circulationSystem?.startBorrowWorkflow(speakerName);
+      onClose();
+    });
+  }
+
   if (showGameBtn) {
-    document.getElementById('dialogue-minigame-btn').addEventListener('click', async () => {
+    document.getElementById('dialogue-minigame-btn')?.addEventListener('click', async () => {
       overlay.remove();
       await miniGame.start(linkedGame, result => {
         import('./ui.js').then(({ showFeedback }) => {
@@ -317,10 +436,7 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, onClos
             quest.completeCurrentQuest(xp);
             showFeedback(`✅ Quest complete! +${xp} XP`, 'success', 4000);
           } else {
-            showFeedback(
-              `❌ Score: ${result.score}/${result.total} — try again!`,
-              'error', 3800
-            );
+            showFeedback(`❌ Score: ${result.score}/${result.total} — try again!`, 'error', 3800);
           }
         });
       });
@@ -330,12 +446,11 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, onClos
 
   const close = () => {
     overlay.remove();
-    // Auto-complete the intro quest when the player first talks to the NPC
     if (isIntroQuest) quest.completeCurrentQuest(0);
     onClose();
   };
 
-  document.getElementById('dialogue-close-btn').addEventListener('click', close);
+  document.getElementById('dialogue-close-btn')?.addEventListener('click', close);
 
   function keyHandler(e) {
     if (e.code === 'KeyE') { close(); window.removeEventListener('keydown', keyHandler); }

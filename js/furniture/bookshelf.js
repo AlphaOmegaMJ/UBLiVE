@@ -1,23 +1,77 @@
 /**
- * bookshelf.js — Places a bookshelf GLB at exact coordinates, no adjustments.
+ * bookshelf.js — Places interactive bookshelves with shelf ID and catalog bindings.
  */
 
 const BOOKSHELF_MODEL = 'metal_bookshelf.glb';
 
-export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0) {
-  const result = await BABYLON.SceneLoader.ImportMeshAsync(
-    '', './assets/models/', BOOKSHELF_MODEL, scene
-  );
+export const SHELF_INFO = {
+  'shelf_1_4':  { id: 'shelf_1_4',  label: 'Shelf A-1', category: '000 Computer Science & Information', dewey: '000–099' },
+  'shelf_1_8':  { id: 'shelf_1_8',  label: 'Shelf A-2', category: '100 Philosophy, Ethics & Logic', dewey: '100–299' },
+  'shelf_1_12': { id: 'shelf_1_12', label: 'Shelf A-3', category: '300 Social Sciences & Law', dewey: '300–399' },
+  'shelf_2_4':  { id: 'shelf_2_4',  label: 'Shelf B-1', category: '500 Pure Sciences & Mathematics', dewey: '500–599' },
+  'shelf_2_8':  { id: 'shelf_2_8',  label: 'Shelf B-2', category: '600 Engineering, Technology & Health', dewey: '600–699' },
+  'shelf_2_12': { id: 'shelf_2_12', label: 'Shelf B-3', category: '800 Literature & World Classics', dewey: '800–899' },
+  'shelf_3_4':  { id: 'shelf_3_4',  label: 'Shelf C-1', category: '900 History, Geography & Asian Studies', dewey: '900–999' },
+  'shelf_3_8':  { id: 'shelf_3_8',  label: 'Shelf C-2', category: 'Filipiniana & Batangas Heritage', dewey: 'FIL 800–900' },
+  'shelf_3_12': { id: 'shelf_3_12', label: 'Shelf C-3', category: 'University of Batangas Thesis Archives', dewey: 'THESIS CS/IT' },
+};
 
-  const root = result.meshes[0];
-  root.parent   = parent;
-  root.position = new BABYLON.Vector3(x, y, z);
-  root.rotation = new BABYLON.Vector3(0, rotationY, 0);
+export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0, shelfId = null) {
+  try {
+    const result = await BABYLON.SceneLoader.ImportMeshAsync(
+      '', './assets/models/', BOOKSHELF_MODEL, scene
+    );
 
-  result.meshes.forEach(m => {
-    m.isPickable      = false;
-    m.checkCollisions = true;
-  });
+    const root = result.meshes[0];
+    root.name = name;
+    root.parent = parent;
+    root.position = new BABYLON.Vector3(x, y, z);
+    root.rotation = new BABYLON.Vector3(0, rotationY, 0);
 
-  console.log(`[Bookshelf] ${name} placed at (${x}, ${y}, ${z})`);
+    const info = shelfId && SHELF_INFO[shelfId] ? SHELF_INFO[shelfId] : null;
+
+    result.meshes.forEach(m => {
+      m.checkCollisions = true;
+      m.receiveShadows = true;
+      m.isPickable = Boolean(info);
+      if (info) {
+        m.metadata = {
+          type: 'bookshelf',
+          shelfId: info.id,
+          label: info.label,
+          category: info.category,
+          dewey: info.dewey,
+          position: new BABYLON.Vector3(x, y + 1.2, z),
+        };
+      }
+    });
+
+    // If shelfId provided, attach an invisible interaction hitbox between the pair
+    if (info && !name.endsWith('_b')) {
+      const trigger = BABYLON.MeshBuilder.CreateBox(`trigger_${shelfId}`, {
+        width: 3.2,
+        height: 2.2,
+        depth: 2.4,
+      }, scene);
+      trigger.parent = parent;
+      // Positioned in the aisle between the pair (offset +1m along X towards center)
+      trigger.position = new BABYLON.Vector3(x + 1.0, 1.1, z);
+      trigger.isVisible = false;
+      trigger.isPickable = true;
+      trigger.checkCollisions = false;
+      trigger.metadata = {
+        type: 'bookshelf',
+        shelfId: info.id,
+        label: info.label,
+        category: info.category,
+        dewey: info.dewey,
+        position: new BABYLON.Vector3(x + 1.0, 1.1, z),
+      };
+    }
+
+    return root;
+  } catch (err) {
+    console.warn(`[Bookshelf] Failed to load ${BOOKSHELF_MODEL}:`, err);
+    return null;
+  }
 }

@@ -22,13 +22,22 @@ export async function placeCyberStationRow(scene, parent, x, y, z, rotationY = 0
     root.rotationQuaternion = null;
     root.rotation = new BABYLON.Vector3(0, rotationY, 0);
 
+    root.metadata = {
+      type: 'opac_kiosk',
+      name: 'E-Library Workstation',
+      prompt: '[E] Search OPAC & Academic Databases',
+      position: new BABYLON.Vector3(x, 1.0, z),
+    };
+
     result.meshes.forEach(m => {
       m.checkCollisions = true;
       m.receiveShadows = true;
       m.isPickable = true;
+      m.metadata = root.metadata;
     });
 
     console.log(`[CyberStation] Placed UB E-Library row "${name}" at (${x}, ${z})`);
+
     return root;
   } catch (err) {
     console.warn(`[CyberStation] Failed to load cyber_station_v2.glb:`, err);

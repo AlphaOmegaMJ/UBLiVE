@@ -15,23 +15,29 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.1';
-import { setupPlayerController } from './player/playerController.js?v=11.1';
-import { QuestSystem }           from './systems/questSystem.js?v=11.1';
-import { InteractionManager }    from './interactionManager.js?v=11.14';
-import { Minimap }               from './minimap.js?v=11.1';
-import { MiniGame }              from './miniGame.js?v=11.1';
-import { initBookDisplay }       from './bookDisplay.js?v=11.1';
-import { initLibrarian }         from './npc/librarian.js?v=11.14';
-import { initDesk }             from './furniture/desk.js?v=11.1';
-import { placeBookshelf }       from './furniture/bookshelf.js?v=11.1';
-import { initTable }            from './furniture/table.js?v=11.1';
-import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.1';
-import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.1';
-import { addWorldGridOverlay }  from './debug/worldGridOverlay.js?v=11.1';
-import { settingsManager }      from './systems/settingsManager.js?v=11.1';
-import { creditsManager }       from './systems/creditsManager.js?v=11.1';
-import { VRManager }            from './vr/vrManager.js?v=11.15';
+import { createScene }           from './scene.js?v=11.17';
+import { setupPlayerController } from './player/playerController.js?v=11.17';
+import { QuestSystem }           from './systems/questSystem.js?v=11.17';
+import { InteractionManager }    from './interactionManager.js?v=11.17';
+import { Minimap }               from './minimap.js?v=11.17';
+import { MiniGame }              from './miniGame.js?v=11.17';
+import { initBookDisplay }       from './bookDisplay.js?v=11.17';
+import { initLibrarian }         from './npc/librarian.js?v=11.17';
+import { initDesk }              from './furniture/desk.js?v=11.17';
+import { placeBookshelf }        from './furniture/bookshelf.js?v=11.17';
+import { initTable }             from './furniture/table.js?v=11.17';
+import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.17';
+import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.17';
+import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.17';
+import { settingsManager }       from './systems/settingsManager.js?v=11.17';
+import { creditsManager }        from './systems/creditsManager.js?v=11.17';
+import { VRManager }             from './vr/vrManager.js?v=11.17';
+import { OPACSystem }            from './systems/opacSystem.js?v=11.17';
+import { buildOPACKiosk }        from './furniture/opacKiosk.js?v=11.17';
+import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.17';
+import { CirculationSystem }     from './systems/circulationSystem.js?v=11.17';
+import { buildReturnCart }       from './furniture/returnCart.js?v=11.17';
+
 
 const canvas     = document.getElementById('renderCanvas');
 const loadScreen = document.getElementById('loading-screen');
@@ -551,13 +557,22 @@ async function init() {
     const player = setupPlayerController(scene, canvas);
     currentPlayer = player;
 
-    // Initialize quest system
-    const questSystem = new QuestSystem();
-    currentPlayer.questSystem = questSystem;
+    // Initialize unified quest system
+    const quest = new QuestSystem();
+    currentPlayer.questSystem = quest;
 
-    setProgress(76, 'Initializing UB quest & interaction systems...');
-    const quest   = new QuestSystem();
+    setProgress(76, 'Initializing UB OPAC catalog & circulation systems...');
+    const opacSystem = new OPACSystem(scene, player, quest);
+    const circulationSystem = new CirculationSystem(scene, player, quest);
+    const shelfBrowser = new ShelfBrowser(scene, player, quest, circulationSystem);
+    scene._opacSystem = opacSystem;
+    scene._circulationSystem = circulationSystem;
+    scene._shelfBrowser = shelfBrowser;
+
     const manager = new InteractionManager(scene, player, quest);
+    manager.setOPACSystem(opacSystem);
+    manager.setCirculationSystem(circulationSystem);
+    manager.setShelfBrowser(shelfBrowser);
     manager.registerSections(sections);
 
     // Load librarian NPCs (non-blocking; registers once ready)
@@ -565,33 +580,54 @@ async function init() {
       if (npcs.length) manager.registerNPCs(npcs);
     });
 
-    // Place L desk on the other side of the glass, rotated, and scaled up
-    // Example position: x = -13, z = 13 (adjust as needed to match arrow)
-    // Rotated 270deg (1.5*PI), scale ~1.5 for half-librarian height
-    // Chief Librarian L-Desk
+    // Place Grand Chief Circulation Counter (high-fidelity custom model)
     initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-10, 0, 21), Math.PI * 0.5);
 
+    // Place OPAC Pedestal Kiosks in Lobby and Stacks Entrance
+    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.5, 0, 16.5), Math.PI * 0.15, 'opac_kiosk_lobby');
+    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(0.5, 0, 8.0), Math.PI * 0.5, 'opac_kiosk_stacks');
+
+    // Place Wheeled Book Return Cart (Demco Style with book stacks)
+    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-4.5, 0, 14.5), 0, 'book_return_cart');
+
     // Bookshelf array in the southeast ground floor area (Z: 4..12, X: 2..12)
-    // Each bookshelf is 4.0m long, so placing at Z = 4, 8, 12 connects them end-to-end with 0 overlap
+    // Bound directly to catalog shelf IDs
     const zRows = [4, 8, 12];
 
     // Column pair 1: X=2 vs X=4
     zRows.forEach(z => {
-      placeBookshelf(scene, scene._groundFloor, 2, 0, z, `bs_1_${z}_a`,  Math.PI / 2);
-      placeBookshelf(scene, scene._groundFloor, 4, 0, z, `bs_1_${z}_b`, -Math.PI / 2);
+      placeBookshelf(scene, scene._groundFloor, 2, 0, z, `bs_1_${z}_a`,  Math.PI / 2, `shelf_1_${z}`);
+      placeBookshelf(scene, scene._groundFloor, 4, 0, z, `bs_1_${z}_b`, -Math.PI / 2, `shelf_1_${z}`);
     });
 
     // Column pair 2: X=6 vs X=8
     zRows.forEach(z => {
-      placeBookshelf(scene, scene._groundFloor, 6, 0, z, `bs_2_${z}_a`,  Math.PI / 2);
-      placeBookshelf(scene, scene._groundFloor, 8, 0, z, `bs_2_${z}_b`, -Math.PI / 2);
+      placeBookshelf(scene, scene._groundFloor, 6, 0, z, `bs_2_${z}_a`,  Math.PI / 2, `shelf_2_${z}`);
+      placeBookshelf(scene, scene._groundFloor, 8, 0, z, `bs_2_${z}_b`, -Math.PI / 2, `shelf_2_${z}`);
     });
 
     // Column pair 3: X=10 vs X=12
     zRows.forEach(z => {
-      placeBookshelf(scene, scene._groundFloor, 10, 0, z, `bs_3_${z}_a`,  Math.PI / 2);
-      placeBookshelf(scene, scene._groundFloor, 12, 0, z, `bs_3_${z}_b`, -Math.PI / 2);
+      placeBookshelf(scene, scene._groundFloor, 10, 0, z, `bs_3_${z}_a`,  Math.PI / 2, `shelf_3_${z}`);
+      placeBookshelf(scene, scene._groundFloor, 12, 0, z, `bs_3_${z}_b`, -Math.PI / 2, `shelf_3_${z}`);
     });
+
+    // Register all interactive props with the Interaction Manager once loaded
+    setTimeout(() => {
+      const interactiveObjs = [];
+      scene.meshes.forEach(m => {
+        if (m.metadata && ['opac_kiosk', 'bookshelf', 'return_cart', 'circulation_desk'].includes(m.metadata.type)) {
+          interactiveObjs.push({
+            type: m.metadata.type,
+            mesh: m,
+            position: m.metadata.position || m.getAbsolutePosition(),
+            ...m.metadata,
+          });
+        }
+      });
+      manager.registerInteractiveObjects(interactiveObjs);
+    }, 600);
+
 
     // Big maroon chair study tables (Fit cleanly inside study hall: X in [-4.5..4.5], Z in [18.8..22.6])
     const tableRows = [18.8, 20.7, 22.6];

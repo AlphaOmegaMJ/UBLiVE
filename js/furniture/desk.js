@@ -1,21 +1,23 @@
 /**
- * desk.js — Loads the original L-shaped librarian desk (l_desk_complete.glb)
- * scaled to proper real-world counter proportions (scale = 1.38).
+ * desk.js — Loads the authentic University of Batangas Chief Circulation Desk
+ * (chief_circulation_desk.glb) with mahogany body, polished marble counter,
+ * ILS terminal, barcode/RFID scanner, date-due stamp, and service bell.
  */
+
+const DESK_MODEL = 'chief_circulation_desk.glb';
 
 export async function initDesk(scene, parent, position, rotationY = Math.PI * 0.5) {
   try {
     const result = await BABYLON.SceneLoader.ImportMeshAsync(
-      '', './assets/models/', 'l_desk_complete.glb', scene
+      '', './assets/models/', DESK_MODEL, scene
     );
 
     const root = result.meshes[0];
-    root.name = 'LibrarianDesk';
+    root.name = 'ChiefCirculationDesk';
     if (parent) root.parent = parent;
 
-    // Exact 1.0 scale to match the height of the study tables (0.804m tabletop)
     const s = 1.0;
-    root.scaling = new BABYLON.Vector3(-s, s, s);
+    root.scaling = new BABYLON.Vector3(s, s, s);
 
     // Measure bounding box to ground precisely
     root.computeWorldMatrix(true);
@@ -36,13 +38,34 @@ export async function initDesk(scene, parent, position, rotationY = Math.PI * 0.
     root.rotationQuaternion = null;
     root.rotation = new BABYLON.Vector3(0, rotationY, 0);
 
+    const deskMeta = {
+      type: 'circulation_desk',
+      name: 'Circulation & Borrowing Counter',
+      prompt: '[E] Borrow Book / Consult Circulation Staff',
+      position: new BABYLON.Vector3(posX, posY, posZ),
+    };
+
     result.meshes.forEach(m => {
       m.checkCollisions = true;
       m.receiveShadows  = true;
       m.isPickable      = true;
+      m.metadata        = deskMeta;
     });
 
-    console.log(`[Desk] L-Desk loaded at (${posX}, ${posZ}) with scale ${s}`);
+    // Create front counter interaction zone
+    const frontTrigger = BABYLON.MeshBuilder.CreateBox('circDesk_trigger', {
+      width: 3.6,
+      height: 2.2,
+      depth: 2.0,
+    }, scene);
+    frontTrigger.parent = parent;
+    frontTrigger.position = new BABYLON.Vector3(posX + 1.2, posY + 1.1, posZ - 1.2);
+    frontTrigger.isVisible = false;
+    frontTrigger.isPickable = true;
+    frontTrigger.checkCollisions = false;
+    frontTrigger.metadata = deskMeta;
+
+    console.log(`[Desk] Chief Circulation Desk loaded at (${posX}, ${posZ})`);
     return root;
   } catch (e) {
     console.warn('[Desk] load failed:', e);
