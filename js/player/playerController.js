@@ -11,10 +11,10 @@ export function setupPlayerController(scene, canvas) {
 
   const camera = new BABYLON.UniversalCamera(
     'playerCamera',
-    new BABYLON.Vector3(-21, 1.5, 16.03),
+    new BABYLON.Vector3(-26.0, 1.7, 16.03),
     scene
   );
-  camera.setTarget(new BABYLON.Vector3(-17.33, 1.5, 16.03));
+  camera.setTarget(new BABYLON.Vector3(-17.33, 2.3, 16.03));
 
   camera.minZ = 0.1;
   camera.maxZ = 100;

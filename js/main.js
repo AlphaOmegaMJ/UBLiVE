@@ -88,8 +88,8 @@ const reportsSummaryGrid = document.getElementById('reports-summary-grid');
 const reportsUsersList = document.getElementById('reports-users-list');
 const quitLandingButton = document.getElementById('quit-landing-btn');
 
-const SPAWN_POSITION = new BABYLON.Vector3(0, 1.7, 2.0);
-const SPAWN_TARGET = new BABYLON.Vector3(0, 1.5, 15);
+const SPAWN_POSITION = new BABYLON.Vector3(-26.0, 1.7, 16.03);
+const SPAWN_TARGET = new BABYLON.Vector3(-17.33, 2.3, 16.03);
 
 let currentEngine = null;
 let currentScene = null;
