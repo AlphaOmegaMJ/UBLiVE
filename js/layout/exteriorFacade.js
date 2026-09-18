@@ -59,6 +59,151 @@ function createTriPrism(name, zMin, zMid, zMax, yBase, yPeak, xFront, xBack, sce
   return mesh;
 }
 
+/**
+ * Generates an authentic Spanish clay tile / "bubong" roof texture with
+ * thin brick-like overlapping tiles, individual clay color variations,
+ * mortar joints, and 3D shingle drop shadows.
+ */
+function createRoofTileTexture(scene, name = 'bubong_tile_dt', uRepeat = 1, vRepeat = 1) {
+  const width = 1024;
+  const height = 1024;
+  const tex = new BABYLON.DynamicTexture(name, { width, height }, scene, true);
+  const ctx = tex.getContext();
+
+  // Dark terracotta mortar bed
+  ctx.fillStyle = '#381008';
+  ctx.fillRect(0, 0, width, height);
+
+  // 32 courses along U (slope) x 16 tiles along V (span) -> 2:1 thin brick-like ratio
+  const courses = 32;
+  const tilesPerCourse = 16;
+  const courseW = width / courses;         // 32px per course along slope (U)
+  const tileL   = height / tilesPerCourse; // 64px per tile along span (V)
+
+  const clayPalette = [
+    '#a8381d', // Classic warm terracotta
+    '#b84223', // Burnt orange clay
+    '#932c14', // Deep antique brick red
+    '#c24f28', // Sunlit Spanish tile
+    '#9c3218', // Rich clay red
+    '#ad3e20', // Traditional tile red
+    '#89240e', // Dark kiln-fired red
+    '#ba4725', // Warm terracotta red
+  ];
+
+  for (let c = 0; c < courses; c++) {
+    const x = c * courseW;
+    const isStaggered = (c % 2 === 1);
+    const offsetY = isStaggered ? tileL / 2 : 0;
+
+    for (let t = -1; t <= tilesPerCourse + 1; t++) {
+      const y = t * tileL + offsetY;
+
+      // Seeded organic color selection
+      const colorIdx = Math.abs((c * 19 + t * 31 + 11) % clayPalette.length);
+      const baseColor = clayPalette[colorIdx];
+
+      // Gaps between tiles (mortar joints)
+      const mortarX = 2; // 2px gap along slope
+      const mortarY = 3; // 3px gap along horizontal span
+      const drawW = courseW - mortarX * 2;
+      const drawH = tileL - mortarY * 2;
+
+      // 3D cylindrical / barrel shingle shading gradient across the tile
+      const grad = ctx.createLinearGradient(x + mortarX, y + mortarY, x + mortarX + drawW, y + mortarY);
+      grad.addColorStop(0, '#df7451');     // Sunlit top edge of tile
+      grad.addColorStop(0.18, baseColor);  // Main tile body
+      grad.addColorStop(0.82, baseColor);  // Main tile body
+      grad.addColorStop(1, '#5c170a');     // Deep bottom overlap drop shadow
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(x + mortarX, y + mortarY, drawW, drawH);
+
+      // Subtle horizontal barrel-curve flute / groove across the center of each tile
+      const centerFlute = ctx.createLinearGradient(x + mortarX, y + mortarY, x + mortarX, y + mortarY + drawH);
+      centerFlute.addColorStop(0, 'rgba(0,0,0,0.18)');
+      centerFlute.addColorStop(0.5, 'rgba(255,255,255,0.10)');
+      centerFlute.addColorStop(1, 'rgba(0,0,0,0.22)');
+      ctx.fillStyle = centerFlute;
+      ctx.fillRect(x + mortarX, y + mortarY, drawW, drawH);
+
+      // Sunlit top ridge highlight (left edge in U = top of slope)
+      ctx.fillStyle = 'rgba(255, 215, 185, 0.45)';
+      ctx.fillRect(x + mortarX, y + mortarY, 2, drawH);
+
+      // Side bevel highlight
+      ctx.fillStyle = 'rgba(255, 195, 165, 0.25)';
+      ctx.fillRect(x + mortarX, y + mortarY, drawW, 1);
+
+      // Bottom overlap drop shadow onto next course (right edge in U = lower slope)
+      ctx.fillStyle = 'rgba(25, 6, 3, 0.70)';
+      ctx.fillRect(x + mortarX + drawW - 3, y + mortarY, 3, drawH);
+    }
+  }
+
+  tex.update();
+  tex.uScale = uRepeat;
+  tex.vScale = vRepeat;
+  tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+  tex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+  return tex;
+}
+
+/**
+ * Creates an alpha-tested scalloped clay tile trim texture for the front eave of the canopy
+ */
+function createScallopedEaveTexture(scene, name = 'scallop_eave_dt', repeatCount = 8) {
+  const width = 1024;
+  const height = 128;
+  const tex = new BABYLON.DynamicTexture(name, { width, height }, scene, true);
+  const ctx = tex.getContext();
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Repeating semicircular scalloped tile ends hanging down
+  const scallops = 32;
+  const scW = width / scallops;
+  const radius = scW / 2;
+
+  for (let s = 0; s < scallops; s++) {
+    const cx = s * scW + radius;
+    const cy = 20;
+
+    // Outer clay tile scallop
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI);
+    ctx.closePath();
+
+    const grad = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius);
+    grad.addColorStop(0, '#b84223');
+    grad.addColorStop(0.7, '#942d13');
+    grad.addColorStop(1, '#541508');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Dark interior shadow representing the hollow under the barrel tile
+    ctx.beginPath();
+    ctx.arc(cx, cy + 4, radius * 0.65, 0, Math.PI);
+    ctx.closePath();
+    ctx.fillStyle = '#220804';
+    ctx.fill();
+
+    // Highlight on lower curved rim
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0.2, Math.PI - 0.2);
+    ctx.strokeStyle = 'rgba(255, 210, 180, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  tex.update();
+  tex.hasAlpha = true;
+  tex.uScale = repeatCount;
+  tex.vScale = 1;
+  tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+  return tex;
+}
+
 export function buildExteriorFacade(scene) {
   const facadeRoot = new BABYLON.TransformNode('ub_library_exterior_facade', scene);
 
@@ -83,10 +228,45 @@ export function buildExteriorFacade(scene) {
   stuccoMat.diffuseColor = new BABYLON.Color3(0.76, 0.52, 0.38); // Warm sandy terracotta
   stuccoMat.specularColor = new BABYLON.Color3(0.12, 0.10, 0.08);
 
-  // 2. Spanish clay terracotta roof tiles
-  const tileMat = new BABYLON.StandardMaterial('facade_tile_mat', scene);
-  tileMat.diffuseColor = new BABYLON.Color3(0.68, 0.22, 0.12); // Rich terracotta red
-  tileMat.specularColor = new BABYLON.Color3(0.20, 0.15, 0.12);
+  // 2. Authentic Spanish clay terracotta roof tiles ("bubong" with thin brick-like tiles)
+  const masterRoofTex = createRoofTileTexture(scene, 'master_bubong_dt', 1, 1);
+
+  // Canopy roof tile material
+  const canopyTileTex = masterRoofTex.clone();
+  canopyTileTex.uScale = 1.0;  // 32 courses along slope (~0.09m each)
+  canopyTileTex.vScale = 3.0;  // 48 tiles along span (~0.22m each)
+  const bubongCanopyMat = new BABYLON.StandardMaterial('facade_bubong_canopy_mat', scene);
+  bubongCanopyMat.diffuseTexture = canopyTileTex;
+  bubongCanopyMat.specularColor = new BABYLON.Color3(0.18, 0.12, 0.10);
+  bubongCanopyMat.specularPower = 32;
+  bubongCanopyMat.backFaceCulling = false;
+
+  // Upper visor roof tile material
+  const visorTileTex = masterRoofTex.clone();
+  visorTileTex.uScale = 0.35; // ~11 courses down visor slope
+  visorTileTex.vScale = 5.0;  // ~80 tiles across visor span
+  const bubongVisorMat = new BABYLON.StandardMaterial('facade_bubong_visor_mat', scene);
+  bubongVisorMat.diffuseTexture = visorTileTex;
+  bubongVisorMat.specularColor = new BABYLON.Color3(0.18, 0.12, 0.10);
+  bubongVisorMat.specularPower = 32;
+  bubongVisorMat.backFaceCulling = false;
+
+  // Portico roof tile material
+  const porticoTileTex = masterRoofTex.clone();
+  porticoTileTex.uScale = 1.0;
+  porticoTileTex.vScale = 0.8;
+  const bubongPorticoMat = new BABYLON.StandardMaterial('facade_bubong_portico_mat', scene);
+  bubongPorticoMat.diffuseTexture = porticoTileTex;
+  bubongPorticoMat.specularColor = new BABYLON.Color3(0.18, 0.12, 0.10);
+  bubongPorticoMat.specularPower = 32;
+  bubongPorticoMat.backFaceCulling = false;
+
+  // Scalloped clay tile eave trim material (wavy clay tile ends hanging down)
+  const eaveTex = createScallopedEaveTexture(scene, 'facade_scallop_dt', 8);
+  const eaveTrimMat = new BABYLON.StandardMaterial('facade_eave_trim_mat', scene);
+  eaveTrimMat.diffuseTexture = eaveTex;
+  eaveTrimMat.useAlphaFromDiffuseTexture = true;
+  eaveTrimMat.backFaceCulling = false;
 
   // 3. Dark charcoal / bronze steel for canopy columns, corbels, and frames
   const steelMat = new BABYLON.StandardMaterial('facade_steel_mat', scene);
@@ -159,6 +339,16 @@ export function buildExteriorFacade(scene) {
   copingN.rotation.x = slopeAng;
   copingN.material = trimMat;
 
+  // Apex capping block connecting the two coping slopes at peak Y = 10.15m
+  const copingApex = BABYLON.MeshBuilder.CreateBox('facade_coping_apex', {
+    width: 0.50,
+    height: 0.20,
+    depth: 0.50,
+  }, scene);
+  copingApex.parent = facadeRoot;
+  copingApex.position = new BABYLON.Vector3(FACADE_X + 0.10, H_RIDGE + 0.06, MID_Z);
+  copingApex.material = trimMat;
+
   // ══════════════════════════════════════════════════════════════════════════
   // 2. UPPER SECOND-FLOOR VISOR & CORBEL BRACKETS
   // ══════════════════════════════════════════════════════════════════════════
@@ -180,7 +370,21 @@ export function buildExteriorFacade(scene) {
     MID_Z
   );
   visorRoof.rotation.z = VISOR_TILT;
-  visorRoof.material = tileMat;
+  visorRoof.material = bubongVisorMat;
+
+  // Scalloped wavy clay tile trim hanging down from front eave of upper visor
+  const eaveVisor = BABYLON.MeshBuilder.CreatePlane('visor_eave_trim', {
+    width: VISOR_SPAN,
+    height: 0.10,
+  }, scene);
+  eaveVisor.parent = facadeRoot;
+  eaveVisor.rotation.y = Math.PI / 2;
+  eaveVisor.position = new BABYLON.Vector3(
+    FACADE_X - VISOR_DEPTH * Math.cos(VISOR_TILT) - 0.01,
+    VISOR_Y - VISOR_DEPTH * Math.sin(VISOR_TILT) - 0.05,
+    MID_Z
+  );
+  eaveVisor.material = eaveTrimMat;
 
   // Visor roof corrugated rib accents
   for (let rz = -VISOR_SPAN / 2 + 0.4; rz <= VISOR_SPAN / 2 - 0.4; rz += 0.45) {
@@ -191,7 +395,7 @@ export function buildExteriorFacade(scene) {
     rib.parent = visorRoof;
     rib.rotation.y = Math.PI / 2;
     rib.position = new BABYLON.Vector3(0, 0.04, rz);
-    rib.material = tileMat;
+    rib.material = bubongVisorMat;
   }
 
   // 8 Decorative Corbel Brackets supporting the upper visor
@@ -284,7 +488,33 @@ export function buildExteriorFacade(scene) {
     (Z_MIN + Z_PORT_S) / 2
   );
   canopySouth.rotation.z = CANOPY_SLOPE;
-  canopySouth.material = tileMat;
+  canopySouth.material = bubongCanopyMat;
+
+  // Scalloped wavy clay tile trim hanging down from front eave of south canopy
+  const eaveSouth = BABYLON.MeshBuilder.CreatePlane('canopy_eave_south', {
+    width: lenSouth,
+    height: 0.12,
+  }, scene);
+  eaveSouth.parent = facadeRoot;
+  eaveSouth.rotation.y = Math.PI / 2;
+  eaveSouth.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X - 0.01,
+    CANOPY_Y - CANOPY_DROP - 0.06,
+    (Z_MIN + Z_PORT_S) / 2
+  );
+  eaveSouth.material = eaveTrimMat;
+
+  // 3D Spanish corrugated barrel tile ribs running down south canopy slope
+  for (let rz = Z_MIN + 0.4; rz <= Z_PORT_S - 0.2; rz += 0.48) {
+    const rib = BABYLON.MeshBuilder.CreateCylinder(`canopy_rib_s_${rz.toFixed(1)}`, {
+      diameter: 0.06,
+      height: CANOPY_HYPOT - 0.04,
+    }, scene);
+    rib.parent = canopySouth;
+    rib.rotation.y = Math.PI / 2;
+    rib.position = new BABYLON.Vector3(0, 0.045, rz - (Z_MIN + Z_PORT_S) / 2);
+    rib.material = bubongCanopyMat;
+  }
 
   // Right Canopy Section (North of Entrance Portico)
   const lenNorth = Z_MAX - Z_PORT_N;
@@ -300,7 +530,33 @@ export function buildExteriorFacade(scene) {
     (Z_PORT_N + Z_MAX) / 2
   );
   canopyNorth.rotation.z = CANOPY_SLOPE;
-  canopyNorth.material = tileMat;
+  canopyNorth.material = bubongCanopyMat;
+
+  // Scalloped wavy clay tile trim hanging down from front eave of north canopy
+  const eaveNorth = BABYLON.MeshBuilder.CreatePlane('canopy_eave_north', {
+    width: lenNorth,
+    height: 0.12,
+  }, scene);
+  eaveNorth.parent = facadeRoot;
+  eaveNorth.rotation.y = Math.PI / 2;
+  eaveNorth.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X - 0.01,
+    CANOPY_Y - CANOPY_DROP - 0.06,
+    (Z_PORT_N + Z_MAX) / 2
+  );
+  eaveNorth.material = eaveTrimMat;
+
+  // 3D Spanish corrugated barrel tile ribs running down north canopy slope
+  for (let rz = Z_PORT_N + 0.2; rz <= Z_MAX - 0.4; rz += 0.48) {
+    const rib = BABYLON.MeshBuilder.CreateCylinder(`canopy_rib_n_${rz.toFixed(1)}`, {
+      diameter: 0.06,
+      height: CANOPY_HYPOT - 0.04,
+    }, scene);
+    rib.parent = canopyNorth;
+    rib.rotation.y = Math.PI / 2;
+    rib.position = new BABYLON.Vector3(0, 0.045, rz - (Z_PORT_N + Z_MAX) / 2);
+    rib.material = bubongCanopyMat;
+  }
 
   // ── GABLED ENTRANCE PORTICO (Triangular Pediment over Entrance) ──
   const PORT_PEAK_Y = CANOPY_Y + 0.95; // 4.40m peak
@@ -321,7 +577,7 @@ export function buildExteriorFacade(scene) {
   );
   portSouth.rotation.z = CANOPY_SLOPE;
   portSouth.rotation.x = -portSlope;
-  portSouth.material = tileMat;
+  portSouth.material = bubongPorticoMat;
 
   // North pitch of portico
   const portNorth = BABYLON.MeshBuilder.CreateBox('portico_pitch_north', {
@@ -337,23 +593,129 @@ export function buildExteriorFacade(scene) {
   );
   portNorth.rotation.z = CANOPY_SLOPE;
   portNorth.rotation.x = portSlope;
-  portNorth.material = tileMat;
+  portNorth.material = bubongPorticoMat;
 
-  // Front triangular gable face of the portico
-  const portFrontTri = createTriPrism(
-    'portico_front_tri',
-    DOOR_Z - PORTICO_HALF_W, DOOR_Z, DOOR_Z + PORTICO_HALF_W,
-    CANOPY_Y - CANOPY_DROP, PORT_PEAK_Y - CANOPY_DROP,
-    CANOPY_EDGE_X - 0.16, CANOPY_EDGE_X,
-    scene, stuccoMat
+  // ── EXPOSED STRUCTURAL STEEL TRUSS GABLE (Authentic Open Portico) ──
+  const TRUSS_T = 0.08;
+  const portBaseY = CANOPY_Y - CANOPY_DROP; // 2.90m
+  const portApexY = PORT_PEAK_Y - CANOPY_DROP; // 3.85m
+
+  // 1. Horizontal Bottom Tie Beam
+  const portTieBeam = BABYLON.MeshBuilder.CreateBox('port_tie_beam', {
+    width: TRUSS_T,
+    height: 0.08,
+    depth: PORTICO_HALF_W * 2,
+  }, scene);
+  portTieBeam.parent = facadeRoot;
+  portTieBeam.position = new BABYLON.Vector3(CANOPY_EDGE_X, portBaseY + 0.04, DOOR_Z);
+  portTieBeam.material = maroonMat;
+
+  // 2. South Pitched Top Chord (Rafter)
+  const portRafterS = BABYLON.MeshBuilder.CreateBox('port_rafter_south', {
+    width: TRUSS_T,
+    height: 0.08,
+    depth: portLen,
+  }, scene);
+  portRafterS.parent = facadeRoot;
+  portRafterS.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X,
+    (portBaseY + portApexY) / 2,
+    DOOR_Z - PORTICO_HALF_W / 2
   );
-  portFrontTri.parent = facadeRoot;
+  portRafterS.rotation.x = -portSlope;
+  portRafterS.material = maroonMat;
 
-  // Exposed steel truss under the portico gable
-  const trussBar1 = BABYLON.MeshBuilder.CreateCylinder('port_truss_1', { diameter: 0.04, height: PORTICO_HALF_W * 2 }, scene);
-  trussBar1.parent = facadeRoot;
-  trussBar1.position = new BABYLON.Vector3(CANOPY_EDGE_X, CANOPY_Y - CANOPY_DROP + 0.08, DOOR_Z);
-  trussBar1.material = steelMat;
+  // 3. North Pitched Top Chord (Rafter)
+  const portRafterN = BABYLON.MeshBuilder.CreateBox('port_rafter_north', {
+    width: TRUSS_T,
+    height: 0.08,
+    depth: portLen,
+  }, scene);
+  portRafterN.parent = facadeRoot;
+  portRafterN.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X,
+    (portBaseY + portApexY) / 2,
+    DOOR_Z + PORTICO_HALF_W / 2
+  );
+  portRafterN.rotation.x = portSlope;
+  portRafterN.material = maroonMat;
+
+  // 4. Center Vertical King Post
+  const portKingPost = BABYLON.MeshBuilder.CreateBox('port_king_post', {
+    width: TRUSS_T,
+    height: portApexY - portBaseY - 0.08,
+    depth: 0.08,
+  }, scene);
+  portKingPost.parent = facadeRoot;
+  portKingPost.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X,
+    (portBaseY + portApexY) / 2,
+    DOOR_Z
+  );
+  portKingPost.material = maroonMat;
+
+  // 5. Diagonal Web Struts (South & North)
+  const strutSpanZ = PORTICO_HALF_W / 2; // 1.2m
+  const strutSpanY = (portApexY - portBaseY) / 2; // 0.475m
+  const strutLen   = Math.hypot(strutSpanZ, strutSpanY);
+  const strutAng   = Math.atan2(strutSpanY, strutSpanZ);
+
+  const portStrutS = BABYLON.MeshBuilder.CreateBox('port_strut_south', {
+    width: TRUSS_T * 0.8,
+    height: 0.06,
+    depth: strutLen,
+  }, scene);
+  portStrutS.parent = facadeRoot;
+  portStrutS.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X,
+    portBaseY + strutSpanY / 2 + 0.04,
+    DOOR_Z - strutSpanZ / 2
+  );
+  portStrutS.rotation.x = -strutAng;
+  portStrutS.material = steelMat;
+
+  const portStrutN = BABYLON.MeshBuilder.CreateBox('port_strut_north', {
+    width: TRUSS_T * 0.8,
+    height: 0.06,
+    depth: strutLen,
+  }, scene);
+  portStrutN.parent = facadeRoot;
+  portStrutN.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X,
+    portBaseY + strutSpanY / 2 + 0.04,
+    DOOR_Z + strutSpanZ / 2
+  );
+  portStrutN.rotation.x = strutAng;
+  portStrutN.material = steelMat;
+
+  // 6. White Coping Trim along Portico Roof Slopes
+  const portCopingS = BABYLON.MeshBuilder.CreateBox('port_coping_south', {
+    width: 0.18,
+    height: 0.08,
+    depth: portLen + 0.2,
+  }, scene);
+  portCopingS.parent = facadeRoot;
+  portCopingS.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X - 0.06,
+    (portBaseY + portApexY) / 2 + 0.06,
+    DOOR_Z - PORTICO_HALF_W / 2
+  );
+  portCopingS.rotation.x = -portSlope;
+  portCopingS.material = trimMat;
+
+  const portCopingN = BABYLON.MeshBuilder.CreateBox('port_coping_north', {
+    width: 0.18,
+    height: 0.08,
+    depth: portLen + 0.2,
+  }, scene);
+  portCopingN.parent = facadeRoot;
+  portCopingN.position = new BABYLON.Vector3(
+    CANOPY_EDGE_X - 0.06,
+    (portBaseY + portApexY) / 2 + 0.06,
+    DOOR_Z + PORTICO_HALF_W / 2
+  );
+  portCopingN.rotation.x = portSlope;
+  portCopingN.material = trimMat;
 
   // ── SUPPORT COLUMNS / PILLARS ALONG WALKWAY ──
   const colPositionsZ = [
