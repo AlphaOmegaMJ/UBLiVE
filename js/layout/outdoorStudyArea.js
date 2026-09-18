@@ -1,17 +1,15 @@
 /**
  * outdoorStudyArea.js — Authentic Outdoor LRC Study Commons
- * Replicates the covered study pavilion on the right (north) side of the UB Learning Resource Center
+ * Replicates the covered study pavilion on the south wing of the UB Learning Resource Center
  * as photographed in authentic campus references (media_1789713983772.jpg & media_1789709581449.jpg).
  *
- * Features:
+ * Looking South (-Z) from the west entrance promenade, the view matches photo media_1789713983772.jpg:
+ * - Library stucco wall with bulletin boards and blue stadium bucket chairs on the left (+X)
+ * - Covered study pavilion extending ahead (-Z) with communal study tables, laptops, textbooks, and chairs
+ * - Low UB Maroon concrete planter wall with white coping and tropical palms on the right (-X)
+ * - Warm ochre fascia board, clean white ceiling, and fluorescent tube lighting overhead
+ * - Festive University of Batangas Maroon & Gold fiesta bunting ribbons strung across the entrance threshold
  * - Sloped Spanish clay tile roof ("bubong") with rounded clay tile eave trims
- * - Warm ochre under-eave fascia board and clean ceiling with fluorescent tube lighting
- * - Heavy-duty structural steel support posts and roof framing
- * - Smooth concrete study floor slab with entrance chamfer
- * - 2 communal study tables equipped with laptops, textbooks, open notebooks, and 12 campus chairs
- * - North perimeter UB Maroon retaining wall with white coping, garden safety railing, and tropical potted palms
- * - Festive University of Batangas Maroon & Gold fiesta bunting ribbon streamers fluttering overhead
- * - Interactive study commons metadata
  */
 
 import { BW, CH } from './anchors.js';
@@ -22,17 +20,19 @@ export function buildOutdoorStudyArea(scene, parent) {
   if (parent) root.parent = parent;
 
   // ── Coordinates & Spatial Geometry ─────────────────────────────────────────
-  // Building west wall inner/outer edge
-  const WALL_INT_X = -BW / 2;       // -17.33
+  const WALL_INT_X = -BW / 2;       // -17.33 (building west interior wall line)
   const PAVILION_W = 6.50;          // Outward reach into courtyard (X)
   const EAVE_OVERHANG = 0.35;
   const FRONT_X    = WALL_INT_X - PAVILION_W; // -23.83
   const ROOF_FRONT = FRONT_X - EAVE_OVERHANG; // -24.18
 
-  const Z_START = 26.20;            // Starts right after north wing stadium seating
-  const Z_END   = 34.20;            // Extends to north campus garden line
+  // Relocated to South side of facade (south of entrance where adjacent building was cleared)
+  const Z_NORTH = 5.80;             // North entry threshold (connects to facade walkway & stadium seats)
+  const Z_SOUTH = -2.20;            // South boundary wall against campus garden
+  const Z_START = Z_SOUTH;          // -2.20
+  const Z_END   = Z_NORTH;          // 5.80
   const SPAN_Z  = Z_END - Z_START;  // 8.00m
-  const MID_Z   = (Z_START + Z_END) / 2; // 30.20m
+  const MID_Z   = (Z_START + Z_END) / 2; // 1.80m
   const MID_X   = (WALL_INT_X + FRONT_X) / 2; // -20.58m
 
   // ── Materials ─────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ export function buildOutdoorStudyArea(scene, parent) {
   steelMat.specularColor = new BABYLON.Color3(0.35, 0.35, 0.35);
   steelMat.specularPower = 32;
 
-  // 3. Ochre / Orange Fascia Board (Prominent in photo!)
+  // 3. Ochre / Mustard Fascia Board (Prominent in photo!)
   const fasciaMat = new BABYLON.StandardMaterial('mat_study_fascia', scene);
   fasciaMat.diffuseColor  = new BABYLON.Color3(0.86, 0.60, 0.30); // Warm sunlit ochre
   fasciaMat.specularColor = new BABYLON.Color3(0.10, 0.08, 0.05);
@@ -97,7 +97,7 @@ export function buildOutdoorStudyArea(scene, parent) {
   const pageMat = new BABYLON.StandardMaterial('mat_study_pages', scene);
   pageMat.diffuseColor = new BABYLON.Color3(0.96, 0.95, 0.92);
 
-  // 8. North Perimeter Maroon Wall & Coping
+  // 8. Perimeter Maroon Wall & Coping
   const maroonWallMat = new BABYLON.StandardMaterial('mat_study_maroon_wall', scene);
   maroonWallMat.diffuseColor  = new BABYLON.Color3(0.44, 0.07, 0.11); // UB Deep Maroon
   maroonWallMat.specularColor = new BABYLON.Color3(0.12, 0.08, 0.08);
@@ -140,17 +140,18 @@ export function buildOutdoorStudyArea(scene, parent) {
   floor.checkCollisions = true;
   floor.receiveShadows = true;
 
-  // Entrance Chamfer Step on South & West edges
-  const stepS = BABYLON.MeshBuilder.CreateBox('study_step_s', {
+  // Entrance Chamfer Step on North edge (walkway approach from library entrance)
+  const stepN = BABYLON.MeshBuilder.CreateBox('study_step_n', {
     width: PAVILION_W + 0.2,
     height: floorH / 2,
     depth: 0.30,
   }, scene);
-  stepS.parent = root;
-  stepS.position = new BABYLON.Vector3(MID_X, floorH / 4, Z_START - 0.15);
-  stepS.material = floorMat;
-  stepS.checkCollisions = true;
+  stepN.parent = root;
+  stepN.position = new BABYLON.Vector3(MID_X, floorH / 4, Z_END + 0.15);
+  stepN.material = floorMat;
+  stepN.checkCollisions = true;
 
+  // Entrance Chamfer Step on West edge (courtyard approach)
   const stepW = BABYLON.MeshBuilder.CreateBox('study_step_w', {
     width: 0.30,
     height: floorH / 2,
@@ -169,11 +170,14 @@ export function buildOutdoorStudyArea(scene, parent) {
     { x: FRONT_X + postSize / 2, z: Z_START + 0.2 },
     { x: FRONT_X + postSize / 2, z: MID_Z },
     { x: FRONT_X + postSize / 2, z: Z_END - 0.2 },
-    // North wall line (Z = Z_END - postSize/2)
+    // North entrance threshold (central post seen prominently in photo media_1789713983772.jpg!)
     { x: MID_X, z: Z_END - postSize / 2 },
+    // Building wall anchors (X = WALL_INT_X - postSize/2)
     { x: WALL_INT_X - postSize / 2, z: Z_END - postSize / 2 },
-    // South anchor line against building
+    { x: WALL_INT_X - postSize / 2, z: MID_Z },
     { x: WALL_INT_X - postSize / 2, z: Z_START + 0.2 },
+    // South garden line
+    { x: MID_X, z: Z_START + postSize / 2 },
   ];
 
   postPositions.forEach((pos, idx) => {
@@ -206,13 +210,13 @@ export function buildOutdoorStudyArea(scene, parent) {
     b.material = steelMat;
     b.checkCollisions = true;
   };
-  // Front beam (along Z)
+  // Front beam (along Z at courtyard edge)
   mkBeam('study_beam_front', postSize, SPAN_Z, FRONT_X + postSize / 2, postH - 0.09, MID_Z);
   // Back beam against building
   mkBeam('study_beam_back',  postSize, SPAN_Z, WALL_INT_X - postSize / 2, postH - 0.09, MID_Z);
-  // North crossbeam
+  // North crossbeam above entrance
   mkBeam('study_beam_north', PAVILION_W, postSize, MID_X, postH - 0.09, Z_END - postSize / 2);
-  // South crossbeam
+  // South crossbeam above south garden wall
   mkBeam('study_beam_south', PAVILION_W, postSize, MID_X, postH - 0.09, Z_START + postSize / 2);
   // Middle tie beam
   mkBeam('study_beam_mid',   PAVILION_W, postSize, MID_X, postH - 0.09, MID_Z);
@@ -269,13 +273,13 @@ export function buildOutdoorStudyArea(scene, parent) {
 
   // ── 4. Sloped Spanish Clay Tile Roof ("Bubong") ───────────────────────────
   // Pitch rises from front eave (Y = 3.25m) to wall ridge (Y = 4.05m)
-  const ROOF_DROP  = 0.80;
+  const ROOF_DROP   = 0.80;
   const ROOF_PEAK_Y = postH + 0.95; // 4.05m
   const ROOF_EAVE_Y = ROOF_PEAK_Y - ROOF_DROP; // 3.25m
-  const ROOF_W     = PAVILION_W + EAVE_OVERHANG; // 6.85m
-  const ROOF_DEPTH = SPAN_Z + 0.40; // 8.40m
-  const roofSlope  = Math.atan2(ROOF_DROP, ROOF_W);
-  const roofHypot  = Math.hypot(ROOF_W, ROOF_DROP);
+  const ROOF_W      = PAVILION_W + EAVE_OVERHANG; // 6.85m
+  const ROOF_DEPTH  = SPAN_Z + 0.40; // 8.40m
+  const roofSlope   = Math.atan2(ROOF_DROP, ROOF_W);
+  const roofHypot   = Math.hypot(ROOF_W, ROOF_DROP);
 
   const roofTex = createRoofTileTexture(scene, 'study_bubong_dt', 1.0, 2.6);
   const bubongMat = new BABYLON.StandardMaterial('mat_study_bubong', scene);
@@ -299,7 +303,7 @@ export function buildOutdoorStudyArea(scene, parent) {
   roofMesh.material = bubongMat;
   roofMesh.checkCollisions = true;
 
-  // Front eave scalloped edge fringe
+  // Front eave scalloped edge fringe along West edge
   const eaveTrim = BABYLON.MeshBuilder.CreatePlane('study_roof_eave_trim', {
     width: ROOF_DEPTH,
     height: 0.14,
@@ -312,17 +316,28 @@ export function buildOutdoorStudyArea(scene, parent) {
   trimMat.backFaceCulling = false;
   eaveTrim.material = trimMat;
 
-  // Under-eave Ochre Fascia Board (Exact match to photo!)
+  // Under-eave Ochre Fascia Board on West Edge (Courtyard side)
   const fasciaH = 0.42;
-  const fascia = BABYLON.MeshBuilder.CreateBox('study_front_fascia', {
+  const fasciaW = BABYLON.MeshBuilder.CreateBox('study_front_fascia', {
     width: 0.08,
     height: fasciaH,
     depth: SPAN_Z + 0.1,
   }, scene);
-  fascia.parent = root;
-  fascia.position = new BABYLON.Vector3(FRONT_X + 0.04, postH - fasciaH / 2 + 0.15, MID_Z);
-  fascia.material = fasciaMat;
-  fascia.checkCollisions = true;
+  fasciaW.parent = root;
+  fasciaW.position = new BABYLON.Vector3(FRONT_X + 0.04, postH - fasciaH / 2 + 0.15, MID_Z);
+  fasciaW.material = fasciaMat;
+  fasciaW.checkCollisions = true;
+
+  // Under-eave Ochre Fascia Board on North Edge (Entrance Header visible in photo media_1789713983772.jpg!)
+  const fasciaN = BABYLON.MeshBuilder.CreateBox('study_north_fascia', {
+    width: PAVILION_W + 0.1,
+    height: fasciaH,
+    depth: 0.08,
+  }, scene);
+  fasciaN.parent = root;
+  fasciaN.position = new BABYLON.Vector3(MID_X, postH - fasciaH / 2 + 0.15, Z_END - 0.04);
+  fasciaN.material = fasciaMat;
+  fasciaN.checkCollisions = true;
 
   // ── 5. Communal Study Tables & Ergonomic Chairs ───────────────────────────
   function buildStudyTable(name, tx, tz) {
@@ -517,36 +532,36 @@ export function buildOutdoorStudyArea(scene, parent) {
     });
   }
 
-  // Place Table 1 (South Bay) & Table 2 (North Bay)
-  buildStudyTable('study_table_south', MID_X, Z_START + 2.10);
-  buildStudyTable('study_table_north', MID_X, Z_END   - 2.10);
+  // Place Table 1 (North Bay, near entrance walkway) & Table 2 (South Bay)
+  buildStudyTable('study_table_north', MID_X, Z_END   - 2.10); // Z = 3.70
+  buildStudyTable('study_table_south', MID_X, Z_START + 2.10); // Z = -0.10
 
-  // ── 6. North Perimeter Maroon Retaining Wall & Garden Railing ───────────────
+  // ── 6. South Perimeter Maroon Retaining Wall & Garden Railing ───────────────
   const wallThick = 0.26;
   const wallH     = 0.95;
-  const wallZ     = Z_END + wallThick / 2;
+  const wallZ     = Z_START - wallThick / 2; // -2.33
 
-  // Red/Maroon Concrete Retaining Wall
-  const nWall = BABYLON.MeshBuilder.CreateBox('study_north_wall', {
+  // Red/Maroon Concrete Retaining Wall along South edge
+  const sWall = BABYLON.MeshBuilder.CreateBox('study_south_wall', {
     width: PAVILION_W + 0.4,
     height: wallH,
     depth: wallThick,
   }, scene);
-  nWall.parent = root;
-  nWall.position = new BABYLON.Vector3(MID_X, wallH / 2, wallZ);
-  nWall.material = maroonWallMat;
-  nWall.checkCollisions = true;
+  sWall.parent = root;
+  sWall.position = new BABYLON.Vector3(MID_X, wallH / 2, wallZ);
+  sWall.material = maroonWallMat;
+  sWall.checkCollisions = true;
 
-  // White Coping Cap
-  const nCap = BABYLON.MeshBuilder.CreateBox('study_north_cap', {
+  // White Coping Cap on South Wall
+  const sCap = BABYLON.MeshBuilder.CreateBox('study_south_cap', {
     width: PAVILION_W + 0.5,
     height: 0.08,
     depth: wallThick + 0.08,
   }, scene);
-  nCap.parent = root;
-  nCap.position = new BABYLON.Vector3(MID_X, wallH + 0.04, wallZ);
-  nCap.material = whiteCopingMat;
-  nCap.checkCollisions = true;
+  sCap.parent = root;
+  sCap.position = new BABYLON.Vector3(MID_X, wallH + 0.04, wallZ);
+  sCap.material = whiteCopingMat;
+  sCap.checkCollisions = true;
 
   // White Safety Balustrade / Fence on Wall Top (Matching photo!)
   const fenceH = 0.55;
@@ -574,7 +589,32 @@ export function buildOutdoorStudyArea(scene, parent) {
     bar.material = whiteFenceMat;
   }
 
-  // ── 7. Tropical Potted Campus Palms & Greenery behind Wall ─────────────────
+  // ── 7. West Perimeter Planter Retaining Wall (As seen on Right of photo!) ──
+  // Separates the covered study commons from the open courtyard/promenade
+  const westWallH = 0.70;
+  const westWallD = SPAN_Z - 1.6; // Leaves a 1.6m entry threshold from northwest
+  const wWall = BABYLON.MeshBuilder.CreateBox('study_west_wall', {
+    width: 0.32,
+    height: westWallH,
+    depth: westWallD,
+  }, scene);
+  wWall.parent = root;
+  wWall.position = new BABYLON.Vector3(FRONT_X + 0.16, westWallH / 2, MID_Z - 0.80);
+  wWall.material = maroonWallMat;
+  wWall.checkCollisions = true;
+
+  const wCap = BABYLON.MeshBuilder.CreateBox('study_west_cap', {
+    width: 0.40,
+    height: 0.08,
+    depth: westWallD + 0.08,
+  }, scene);
+  wCap.parent = root;
+  wCap.position = new BABYLON.Vector3(FRONT_X + 0.16, westWallH + 0.04, MID_Z - 0.80);
+  wCap.material = whiteCopingMat;
+  wCap.checkCollisions = true;
+
+  // ── 8. Tropical Potted Campus Palms & Greenery ─────────────────────────────
+  // Palms behind south wall in garden
   const planterPositions = [
     MID_X - 2.2,
     MID_X - 0.7,
@@ -583,35 +623,35 @@ export function buildOutdoorStudyArea(scene, parent) {
   ];
   planterPositions.forEach((px, pIdx) => {
     // Terracotta Pot
-    const pot = BABYLON.MeshBuilder.CreateCylinder(`study_pot_${pIdx}`, {
+    const pot = BABYLON.MeshBuilder.CreateCylinder(`study_pot_s_${pIdx}`, {
       diameterTop: 0.65,
       diameterBottom: 0.48,
       height: 0.60,
       tessellation: 12,
     }, scene);
     pot.parent = root;
-    pot.position = new BABYLON.Vector3(px, 0.30, wallZ + 0.55);
+    pot.position = new BABYLON.Vector3(px, 0.30, wallZ - 0.55);
     pot.material = potMat;
     pot.checkCollisions = true;
 
     // Palm Trunk
     const trunkH = 1.40 + (pIdx % 2) * 0.3;
-    const trunk = BABYLON.MeshBuilder.CreateCylinder(`study_palm_trunk_${pIdx}`, {
+    const trunk = BABYLON.MeshBuilder.CreateCylinder(`study_palm_trunk_s_${pIdx}`, {
       diameterTop: 0.08,
       diameterBottom: 0.11,
       height: trunkH,
       tessellation: 8,
     }, scene);
     trunk.parent = root;
-    trunk.position = new BABYLON.Vector3(px, 0.60 + trunkH / 2, wallZ + 0.55);
-    const trunkMat = new BABYLON.StandardMaterial(`mat_palm_trunk_${pIdx}`, scene);
+    trunk.position = new BABYLON.Vector3(px, 0.60 + trunkH / 2, wallZ - 0.55);
+    const trunkMat = new BABYLON.StandardMaterial(`mat_palm_trunk_s_${pIdx}`, scene);
     trunkMat.diffuseColor = new BABYLON.Color3(0.38, 0.26, 0.18);
     trunk.material = trunkMat;
 
     // Tropical Frond Leaves Fan (6 arching fan blades)
     for (let f = 0; f < 6; f++) {
       const angle = (f * Math.PI) / 3;
-      const frond = BABYLON.MeshBuilder.CreateDisc(`study_frond_${pIdx}_${f}`, {
+      const frond = BABYLON.MeshBuilder.CreateDisc(`study_frond_s_${pIdx}_${f}`, {
         radius: 0.75,
         tessellation: 8,
       }, scene);
@@ -619,7 +659,7 @@ export function buildOutdoorStudyArea(scene, parent) {
       frond.position = new BABYLON.Vector3(
         px + Math.cos(angle) * 0.45,
         0.60 + trunkH + Math.sin(f) * 0.1,
-        wallZ + 0.55 + Math.sin(angle) * 0.45
+        wallZ - 0.55 + Math.sin(angle) * 0.45
       );
       frond.rotation.x = Math.PI / 3;
       frond.rotation.y = angle;
@@ -628,39 +668,157 @@ export function buildOutdoorStudyArea(scene, parent) {
     }
   });
 
-  // ── 8. Festive University of Batangas Fiesta Bunting Streamers ─────────────
-  // Strung along the front eaves across the courtyard promenade (Exact match to photo!)
-  const buntingWireY = postH + 0.35;
-  const wireX = FRONT_X - 0.15;
-  const wire = BABYLON.MeshBuilder.CreateCylinder('study_bunting_wire', {
+  // Additional decorative planter pots along the west retaining wall
+  [-1.2, 1.4].forEach((zOff, wpIdx) => {
+    const wPot = BABYLON.MeshBuilder.CreateCylinder(`study_pot_w_${wpIdx}`, {
+      diameterTop: 0.55,
+      diameterBottom: 0.40,
+      height: 0.50,
+      tessellation: 10,
+    }, scene);
+    wPot.parent = root;
+    wPot.position = new BABYLON.Vector3(FRONT_X - 0.35, 0.25, MID_Z + zOff);
+    wPot.material = potMat;
+    wPot.checkCollisions = true;
+
+    const shrub = BABYLON.MeshBuilder.CreateSphere(`study_shrub_w_${wpIdx}`, {
+      diameterX: 0.65,
+      diameterY: 0.60,
+      diameterZ: 0.65,
+      segments: 8,
+    }, scene);
+    shrub.parent = root;
+    shrub.position = new BABYLON.Vector3(FRONT_X - 0.35, 0.65, MID_Z + zOff);
+    shrub.material = leafMat;
+  });
+
+  // ── 9. Festive University of Batangas Fiesta Bunting Streamers ─────────────
+  // 1. Entrance Threshold Wire (Strung across X at North entrance, prominent in photo media_1789713983772.jpg!)
+  const wireEntryY = postH + 0.30;
+  const wireEntryZ = Z_END + 0.05;
+  const wireEntry = BABYLON.MeshBuilder.CreateCylinder('study_bunting_wire_entry', {
     diameter: 0.008,
-    height: SPAN_Z + 1.2,
+    height: PAVILION_W + 0.4,
   }, scene);
-  wire.parent = root;
-  wire.rotation.x = Math.PI / 2;
-  wire.position = new BABYLON.Vector3(wireX, buntingWireY, MID_Z);
-  wire.material = steelMat;
+  wireEntry.parent = root;
+  wireEntry.rotation.z = Math.PI / 2;
+  wireEntry.position = new BABYLON.Vector3(MID_X, wireEntryY, wireEntryZ);
+  wireEntry.material = steelMat;
 
-  // 22 Alternating Vertical Ribbon Streamers in UB Maroon & Gold
-  const ribbonCount = 22;
-  const ribbonSpacing = (SPAN_Z + 1.0) / ribbonCount;
-  for (let r = 0; r < ribbonCount; r++) {
-    const rz = (Z_START - 0.5) + (r + 0.5) * ribbonSpacing;
+  // 18 Alternating Vertical Ribbon Streamers across Entrance Threshold
+  const ribbonCountEntry = 18;
+  const ribbonSpacingEntry = PAVILION_W / ribbonCountEntry;
+  for (let r = 0; r < ribbonCountEntry; r++) {
+    const rx = (FRONT_X + 0.2) + (r + 0.5) * ribbonSpacingEntry;
     const isMaroon = (r % 2 === 0);
-    const rLen = 0.42 + Math.sin(r * 1.5) * 0.08; // Natural ribbon length variation
+    const rLen = 0.44 + Math.sin(r * 1.7) * 0.09;
 
-    const ribbon = BABYLON.MeshBuilder.CreatePlane(`study_ribbon_${r}`, {
+    const ribbon = BABYLON.MeshBuilder.CreatePlane(`study_ribbon_entry_${r}`, {
       width: 0.12,
       height: rLen,
     }, scene);
     ribbon.parent = root;
-    ribbon.position = new BABYLON.Vector3(wireX, buntingWireY - rLen / 2, rz);
-    ribbon.rotation.y = Math.PI / 2 + Math.sin(r * 0.8) * 0.18; // Fluttering angle
-    ribbon.rotation.x = Math.cos(r * 1.1) * 0.12;
+    ribbon.position = new BABYLON.Vector3(rx, wireEntryY - rLen / 2, wireEntryZ);
+    ribbon.rotation.y = Math.sin(r * 0.9) * 0.22; // Fluttering angle facing entrance
+    ribbon.rotation.x = Math.cos(r * 1.3) * 0.14;
     ribbon.material = isMaroon ? buntingMaroonMat : buntingGoldMat;
   }
 
-  // ── 9. Interactive Metadata for Outdoor Commons ───────────────────────────
+  // 2. Courtyard Eave Wire (Strung along Z at front edge, matching campus-wide decorations)
+  const wireSideX = FRONT_X - 0.15;
+  const wireSideY = postH + 0.35;
+  const wireSide = BABYLON.MeshBuilder.CreateCylinder('study_bunting_wire_side', {
+    diameter: 0.008,
+    height: SPAN_Z + 0.8,
+  }, scene);
+  wireSide.parent = root;
+  wireSide.rotation.x = Math.PI / 2;
+  wireSide.position = new BABYLON.Vector3(wireSideX, wireSideY, MID_Z);
+  wireSide.material = steelMat;
+
+  const ribbonCountSide = 20;
+  const ribbonSpacingSide = SPAN_Z / ribbonCountSide;
+  for (let s = 0; s < ribbonCountSide; s++) {
+    const sz = Z_START + (s + 0.5) * ribbonSpacingSide;
+    const isMaroon = (s % 2 === 0);
+    const rLen = 0.40 + Math.sin(s * 1.4) * 0.08;
+
+    const ribbon = BABYLON.MeshBuilder.CreatePlane(`study_ribbon_side_${s}`, {
+      width: 0.11,
+      height: rLen,
+    }, scene);
+    ribbon.parent = root;
+    ribbon.position = new BABYLON.Vector3(wireSideX, wireSideY - rLen / 2, sz);
+    ribbon.rotation.y = Math.PI / 2 + Math.sin(s * 0.8) * 0.18;
+    ribbon.rotation.x = Math.cos(s * 1.1) * 0.12;
+    ribbon.material = isMaroon ? buntingMaroonMat : buntingGoldMat;
+  }
+
+  // ── 10. Framed Bulletin Notice Showcase on Library Wall ───────────────────
+  // Replicates the notice board seen on the left building wall in photo media_1789713983772.jpg
+  const bFrame = BABYLON.MeshBuilder.CreateBox('study_wall_board_frame', {
+    width: 0.06,
+    height: 1.25,
+    depth: 1.65,
+  }, scene);
+  bFrame.parent = root;
+  bFrame.position = new BABYLON.Vector3(WALL_INT_X - 0.03, 1.75, 4.70);
+  bFrame.material = steelMat;
+
+  const bBoard = BABYLON.MeshBuilder.CreatePlane('study_wall_board_plane', {
+    width: 1.55,
+    height: 1.15,
+  }, scene);
+  bBoard.parent = root;
+  bBoard.rotation.y = Math.PI / 2;
+  bBoard.position = new BABYLON.Vector3(WALL_INT_X - 0.065, 1.75, 4.70);
+
+  const bTex = new BABYLON.DynamicTexture('study_board_dt', { width: 512, height: 380 }, scene, true);
+  const bCtx = bTex.getContext();
+  bCtx.fillStyle = '#f8f5ee'; // Cork / paper board background
+  bCtx.fillRect(0, 0, 512, 380);
+
+  bCtx.fillStyle = '#6b1426'; // UB Maroon header
+  bCtx.fillRect(0, 0, 512, 54);
+  bCtx.fillStyle = '#ffffff';
+  bCtx.font = 'bold 22px sans-serif';
+  bCtx.textAlign = 'center';
+  bCtx.fillText('CAMPUS ACTIVITIES & NOTICES', 256, 36);
+
+  // Posted flyers & notices
+  const flyers = [
+    { x: 25,  y: 75,  w: 135, h: 180, bg: '#ffffff', title: 'UB FESTIVAL', col: '#b82035' },
+    { x: 185, y: 75,  w: 140, h: 180, bg: '#ffffff', title: 'LRC STUDY',    col: '#1a4478' },
+    { x: 350, y: 75,  w: 135, h: 180, bg: '#fffbe8', title: 'SEMINAR',      col: '#966010' },
+    { x: 25,  y: 275, w: 220, h: 85,  bg: '#eef6fc', title: 'WIFI ACCESS',  col: '#085890' },
+    { x: 265, y: 275, w: 220, h: 85,  bg: '#ffffff', title: 'SCHEDULES',    col: '#444444' },
+  ];
+  flyers.forEach((f) => {
+    bCtx.fillStyle = f.bg;
+    bCtx.fillRect(f.x, f.y, f.w, f.h);
+    bCtx.strokeStyle = '#cccccc';
+    bCtx.lineWidth = 2;
+    bCtx.strokeRect(f.x, f.y, f.w, f.h);
+
+    bCtx.fillStyle = f.col;
+    bCtx.font = 'bold 15px sans-serif';
+    bCtx.textAlign = 'center';
+    bCtx.fillText(f.title, f.x + f.w / 2, f.y + 24);
+
+    // Mock text lines
+    bCtx.fillStyle = '#888888';
+    for (let lineY = f.y + 42; lineY < f.y + f.h - 10; lineY += 12) {
+      bCtx.fillRect(f.x + 12, lineY, f.w - 24, 4);
+    }
+  });
+  bTex.update();
+
+  const bMat = new BABYLON.StandardMaterial('mat_study_wall_board', scene);
+  bMat.diffuseTexture = bTex;
+  bMat.backFaceCulling = false;
+  bBoard.material = bMat;
+
+  // ── 11. Interactive Section Trigger for Outdoor Commons ───────────────────
   const studyTrigger = BABYLON.MeshBuilder.CreateBox('section_outdoor_study_area', {
     width: PAVILION_W,
     height: 2.2,
@@ -676,5 +834,6 @@ export function buildOutdoorStudyArea(scene, parent) {
     label: 'Outdoor Study Commons',
   };
 
+  console.log('[OutdoorStudyArea] Built authentic Outdoor LRC Study Commons on South wing.');
   return root;
 }

@@ -3,16 +3,16 @@
  * and perimeter boundary colliders west of the library.
  */
 
-import { BW, WD, CH, WEST_DOOR_Z } from './anchors.js';
+import { BW, CH } from './anchors.js';
 
 export function buildOutdoorArea(scene) {
   const OUT_D = 18.0; // 18m deep courtyard for comfortable wide-angle viewing
   const thick = 0.4;
   const cx    = -(BW / 2 + OUT_D / 2);
-  const zSouth = WEST_DOOR_Z - (WD + 6.0) / 2; // 1.10m (south courtyard edge)
-  const zNorth = 36.0;                          // 36.0m (enclosing northern outdoor study pavilion)
-  const spanZ  = zNorth - zSouth;               // 34.90m total span
-  const cz     = (zSouth + zNorth) / 2;         // 18.55m center
+  const zSouth = -4.50;                         // Encloses south outdoor study commons & garden
+  const zNorth = 31.0;                          // Encloses north facade corner & garden
+  const spanZ  = zNorth - zSouth;               // 35.50m total span
+  const cz     = (zSouth + zNorth) / 2;         // 13.25m center
 
   // 1. Campus Paved Courtyard Ground
   const ground = BABYLON.MeshBuilder.CreateGround(
