@@ -233,32 +233,33 @@ export function buildOutdoorStudyArea(scene, parent) {
   ceiling.material = ceilingMat;
   ceiling.checkCollisions = true;
 
-  // 4 Fluorescent Light Fixtures (2 rows of 2 tubes illuminating tables)
-  const lightOffsets = [
-    { x: X_START + 2.80, z: MID_Z - 1.2 },
-    { x: X_START + 2.80, z: MID_Z + 1.2 },
-    { x: X_END - 2.80,   z: MID_Z - 1.2 },
-    { x: X_END - 2.80,   z: MID_Z + 1.2 },
+  // 4 Fluorescent Light Fixtures directly above the 4 horizontal study tables
+  const tableXs = [
+    X_START + 1.80, // -15.53
+    X_START + 4.00, // -13.33
+    X_START + 6.20, // -11.13
+    X_START + 8.40, // -8.93
   ];
-  lightOffsets.forEach((lPos, lIdx) => {
-    // Fixture trough casing
+
+  tableXs.forEach((tx, lIdx) => {
+    // Fixture trough casing running horizontally across Z
     const fixture = BABYLON.MeshBuilder.CreateBox(`study_light_fix_${lIdx}`, {
-      width: 1.40,
+      width: 0.28,
       height: 0.06,
-      depth: 0.22,
+      depth: 2.20,
     }, scene);
     fixture.parent = root;
-    fixture.position = new BABYLON.Vector3(lPos.x, postH - 0.06, lPos.z);
+    fixture.position = new BABYLON.Vector3(tx, postH - 0.06, MID_Z);
     fixture.material = whiteFenceMat;
 
     // Glowing fluorescent diffuser tube
     const tube = BABYLON.MeshBuilder.CreateBox(`study_light_tube_${lIdx}`, {
-      width: 1.30,
+      width: 0.16,
       height: 0.02,
-      depth: 0.16,
+      depth: 2.00,
     }, scene);
     tube.parent = root;
-    tube.position = new BABYLON.Vector3(lPos.x, postH - 0.09, lPos.z);
+    tube.position = new BABYLON.Vector3(tx, postH - 0.09, MID_Z);
     const tubeMat = new BABYLON.StandardMaterial(`mat_study_tube_${lIdx}`, scene);
     tubeMat.diffuseColor    = new BABYLON.Color3(1.0, 0.98, 0.92);
     tubeMat.emissiveColor   = new BABYLON.Color3(1.0, 0.98, 0.92);
@@ -340,20 +341,20 @@ export function buildOutdoorStudyArea(scene, parent) {
   fasciaW.checkCollisions = true;
 
   // ── 5. Communal Study Tables & Ergonomic Chairs ───────────────────────────
-  function buildStudyTable(name, tx, tz) {
+  function buildStudyTable(name, tx, tz, tIdx = 0) {
     const tableRoot = new BABYLON.TransformNode(name, scene);
     tableRoot.parent = root;
 
-    const tblL = 2.60; // Length along X
-    const tblW = 1.15; // Width along Z
+    const tblL = 2.80; // Length along Z (horizontal across the pavilion view)
+    const tblW = 1.00; // Width along X (depth into view)
     const tblH = 0.76;
     const topT = 0.04;
 
     // Tabletop
     const top = BABYLON.MeshBuilder.CreateBox(`${name}_top`, {
-      width: tblL,
+      width: tblW,
       height: topT,
-      depth: tblW,
+      depth: tblL,
     }, scene);
     top.parent = tableRoot;
     top.position = new BABYLON.Vector3(tx, tblH - topT / 2, tz);
@@ -368,9 +369,9 @@ export function buildOutdoorStudyArea(scene, parent) {
 
     // Steel Apron under top
     const apron = BABYLON.MeshBuilder.CreateBox(`${name}_apron`, {
-      width: tblL - 0.08,
+      width: tblW - 0.08,
       height: 0.05,
-      depth: tblW - 0.08,
+      depth: tblL - 0.08,
     }, scene);
     apron.parent = tableRoot;
     apron.position = new BABYLON.Vector3(tx, tblH - topT - 0.025, tz);
@@ -379,8 +380,8 @@ export function buildOutdoorStudyArea(scene, parent) {
     // 4 Legs
     const legW = 0.05;
     const legH = tblH - topT;
-    const legXOff = (tblL - 0.16) / 2;
-    const legZOff = (tblW - 0.14) / 2;
+    const legXOff = (tblW - 0.14) / 2;
+    const legZOff = (tblL - 0.16) / 2;
     [
       [-legXOff, -legZOff],
       [ legXOff, -legZOff],
@@ -400,51 +401,57 @@ export function buildOutdoorStudyArea(scene, parent) {
 
     // Central Stretcher beam
     const stretcher = BABYLON.MeshBuilder.CreateBox(`${name}_stretcher`, {
-      width: tblL - 0.20,
+      width: 0.04,
       height: 0.04,
-      depth: 0.04,
+      depth: tblL - 0.20,
     }, scene);
     stretcher.parent = tableRoot;
     stretcher.position = new BABYLON.Vector3(tx, 0.18, tz);
     stretcher.material = tableFrameMat;
 
     // ── Tabletop Accessories: Laptops, Books, Notebooks ──
-    // Laptop 1 (West end)
-    const lap1 = BABYLON.MeshBuilder.CreateBox(`${name}_laptop1_base`, { width: 0.22, height: 0.015, depth: 0.32 }, scene);
+    // Laptop 1 (West side, facing East)
+    const lap1 = BABYLON.MeshBuilder.CreateBox(`${name}_laptop1_base`, { width: 0.24, height: 0.015, depth: 0.32 }, scene);
     lap1.parent = tableRoot;
-    lap1.position = new BABYLON.Vector3(tx - 0.65, tblH + 0.008, tz - 0.22);
+    lap1.position = new BABYLON.Vector3(tx - 0.20, tblH + 0.008, tz - 0.65);
     lap1.material = laptopMat;
 
     const lap1Screen = BABYLON.MeshBuilder.CreateBox(`${name}_laptop1_screen`, { width: 0.012, height: 0.21, depth: 0.32 }, scene);
     lap1Screen.parent = tableRoot;
-    lap1Screen.position = new BABYLON.Vector3(tx - 0.76, tblH + 0.11, tz - 0.22);
-    lap1Screen.rotation.z = 0.22; // Open tilt
+    lap1Screen.position = new BABYLON.Vector3(tx - 0.20 + 0.11, tblH + 0.11, tz - 0.65);
+    lap1Screen.rotation.z = -0.22; // Open tilt facing West-side student
     lap1Screen.material = screenMat;
 
-    // Laptop 2 (East end)
-    const lap2 = BABYLON.MeshBuilder.CreateBox(`${name}_laptop2_base`, { width: 0.22, height: 0.015, depth: 0.32 }, scene);
-    lap2.parent = tableRoot;
-    lap2.position = new BABYLON.Vector3(tx + 0.65, tblH + 0.008, tz + 0.22);
-    lap2.material = laptopMat;
+    // Laptop 2 (East side, facing West) — on alternate tables for natural campus look
+    if (tIdx % 2 === 0) {
+      const lap2 = BABYLON.MeshBuilder.CreateBox(`${name}_laptop2_base`, { width: 0.24, height: 0.015, depth: 0.32 }, scene);
+      lap2.parent = tableRoot;
+      lap2.position = new BABYLON.Vector3(tx + 0.20, tblH + 0.008, tz + 0.65);
+      lap2.material = laptopMat;
 
-    const lap2Screen = BABYLON.MeshBuilder.CreateBox(`${name}_laptop2_screen`, { width: 0.012, height: 0.21, depth: 0.32 }, scene);
-    lap2Screen.parent = tableRoot;
-    lap2Screen.position = new BABYLON.Vector3(tx + 0.76, tblH + 0.11, tz + 0.22);
-    lap2Screen.rotation.z = -0.22;
-    lap2Screen.material = screenMat;
+      const lap2Screen = BABYLON.MeshBuilder.CreateBox(`${name}_laptop2_screen`, { width: 0.012, height: 0.21, depth: 0.32 }, scene);
+      lap2Screen.parent = tableRoot;
+      lap2Screen.position = new BABYLON.Vector3(tx + 0.20 - 0.11, tblH + 0.11, tz + 0.65);
+      lap2Screen.rotation.z = 0.22; // Open tilt facing East-side student
+      lap2Screen.material = screenMat;
+    }
 
     // Stacks of Hardcover Textbooks
+    const bookColorsForTable = [
+      [(tIdx * 2) % 4, (tIdx * 2 + 1) % 4],
+      [(tIdx * 2 + 2) % 4, (tIdx * 2 + 3) % 4, (tIdx + 1) % 4],
+    ];
     [
-      { x: tx - 0.50, z: tz + 0.25, books: [0, 1, 2], rot: 0.12 },
-      { x: tx + 0.45, z: tz - 0.22, books: [3, 0],    rot: -0.08 },
+      { x: tx - 0.15, z: tz + 0.50, books: bookColorsForTable[0], rot: 0.12 },
+      { x: tx + 0.15, z: tz - 0.25, books: bookColorsForTable[1], rot: -0.08 },
     ].forEach((stack, sIdx) => {
       let curY = tblH;
       stack.books.forEach((bMatIdx, bIdx) => {
         const bH = 0.038;
         const book = BABYLON.MeshBuilder.CreateBox(`${name}_book_${sIdx}_${bIdx}`, {
-          width: 0.26,
+          width: 0.20,
           height: bH,
-          depth: 0.20,
+          depth: 0.26,
         }, scene);
         book.parent = tableRoot;
         book.position = new BABYLON.Vector3(stack.x, curY + bH / 2, stack.z);
@@ -454,12 +461,12 @@ export function buildOutdoorStudyArea(scene, parent) {
 
         // White paper edge trim
         const pages = BABYLON.MeshBuilder.CreateBox(`${name}_pages_${sIdx}_${bIdx}`, {
-          width: 0.24,
+          width: 0.18,
           height: bH - 0.008,
-          depth: 0.18,
+          depth: 0.24,
         }, scene);
         pages.parent = book;
-        pages.position = new BABYLON.Vector3(0, 0, 0.005);
+        pages.position = new BABYLON.Vector3(0.005, 0, 0);
         pages.material = pageMat;
       });
     });
@@ -467,19 +474,19 @@ export function buildOutdoorStudyArea(scene, parent) {
     // Open study notebook
     const notebook = BABYLON.MeshBuilder.CreateBox(`${name}_notebook`, { width: 0.22, height: 0.008, depth: 0.28 }, scene);
     notebook.parent = tableRoot;
-    notebook.position = new BABYLON.Vector3(tx, tblH + 0.004, tz);
+    notebook.position = new BABYLON.Vector3(tx + 0.15, tblH + 0.004, tz + 0.15);
     notebook.rotation.y = -0.05;
     notebook.material = pageMat;
 
     // ── 6 Ergonomic Study Chairs ──
-    const chairOffsetsX = [-0.75, 0, 0.75];
-    // South side chairs (facing North toward table)
-    chairOffsetsX.forEach((cxOff, cIdx) => {
-      buildStudyChair(`${name}_chair_s_${cIdx}`, tx + cxOff, tz - (tblW / 2 + 0.32), 0);
+    const chairOffsetsZ = [-0.85, 0, 0.85];
+    // West side chairs (facing East toward table)
+    chairOffsetsZ.forEach((czOff, cIdx) => {
+      buildStudyChair(`${name}_chair_w_${cIdx}`, tx - (tblW / 2 + 0.32), tz + czOff, 0);
     });
-    // North side chairs (facing South toward table)
-    chairOffsetsX.forEach((cxOff, cIdx) => {
-      buildStudyChair(`${name}_chair_n_${cIdx}`, tx + cxOff, tz + (tblW / 2 + 0.32), Math.PI);
+    // East side chairs (facing West toward table)
+    chairOffsetsZ.forEach((czOff, cIdx) => {
+      buildStudyChair(`${name}_chair_e_${cIdx}`, tx + (tblW / 2 + 0.32), tz + czOff, Math.PI);
     });
 
     return tableRoot;
@@ -496,24 +503,24 @@ export function buildOutdoorStudyArea(scene, parent) {
     const seatD = 0.42;
 
     // Molded ergonomic seat pan
-    const pan = BABYLON.MeshBuilder.CreateBox(`${cName}_pan`, { width: seatW, height: 0.04, depth: seatD }, scene);
+    const pan = BABYLON.MeshBuilder.CreateBox(`${cName}_pan`, { width: seatD, height: 0.04, depth: seatW }, scene);
     pan.parent = chairRoot;
     pan.position = new BABYLON.Vector3(0, seatH, 0);
     pan.material = chairSeatMat;
     pan.checkCollisions = true;
 
     // Curved backrest
-    const back = BABYLON.MeshBuilder.CreateBox(`${cName}_back`, { width: seatW - 0.04, height: 0.36, depth: 0.04 }, scene);
+    const back = BABYLON.MeshBuilder.CreateBox(`${cName}_back`, { width: 0.04, height: 0.36, depth: seatW - 0.04 }, scene);
     back.parent = chairRoot;
-    back.position = new BABYLON.Vector3(0, seatH + 0.22, -seatD / 2 + 0.02);
-    back.rotation.x = 0.12; // Reclined ergonomic contour
+    back.position = new BABYLON.Vector3(-seatD / 2 + 0.02, seatH + 0.22, 0);
+    back.rotation.z = -0.12; // Reclined ergonomic contour
     back.material = chairSeatMat;
     back.checkCollisions = true;
 
     // Tubular Steel 4-Leg Frame
     const legThick = 0.028;
-    const legX = seatW / 2 - 0.04;
-    const legZ = seatD / 2 - 0.04;
+    const legX = seatD / 2 - 0.04;
+    const legZ = seatW / 2 - 0.04;
     [
       [-legX, -legZ],
       [ legX, -legZ],
@@ -532,9 +539,10 @@ export function buildOutdoorStudyArea(scene, parent) {
     });
   }
 
-  // Place Table 1 (West Bay, near entrance) & Table 2 (East Bay)
-  buildStudyTable('study_table_west', X_START + 2.80, MID_Z); // X = -14.53
-  buildStudyTable('study_table_east', X_END   - 2.80, MID_Z); // X = -10.13
+  // Place 4 Horizontal Study Tables along the right side wall
+  tableXs.forEach((tx, idx) => {
+    buildStudyTable(`study_table_${idx + 1}`, tx, MID_Z, idx);
+  });
 
   // ── 6. South Perimeter Retaining Planter Wall (As seen on Right of photo!) ──
   // Low maroon retaining wall separating pavilion floor from south campus greenery
