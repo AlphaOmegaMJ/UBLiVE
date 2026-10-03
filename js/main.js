@@ -615,17 +615,8 @@ async function init() {
       placeBookshelf(scene, scene._groundFloor, 13.5, 0, z, `bs_3_${i}_a`,  Math.PI / 2, shelfIdsEast[i]);
       placeBookshelf(scene, scene._groundFloor, 15.2, 0, z, `bs_3_${i}_b`, -Math.PI / 2, shelfIdsEast[i]);
     });
-
-    // 2. North General References & Periodicals Stacks (X: 2.5..4.5 and 5.5..7.5, Z: 21.0, 23.8, 26.6)
-    const zNorth = [21.0, 23.8, 26.6];
-    const shelfIdsNorth1 = ['shelf_1_4', 'shelf_1_8', 'shelf_1_12'];
-    const shelfIdsNorth2 = ['shelf_2_4', 'shelf_2_8', 'shelf_2_12'];
-    zNorth.forEach((z, i) => {
-      placeBookshelf(scene, scene._groundFloor, 2.5, 0, z, `bs_1_${i}_a`,  Math.PI / 2, shelfIdsNorth1[i]);
-      placeBookshelf(scene, scene._groundFloor, 4.5, 0, z, `bs_1_${i}_b`, -Math.PI / 2, shelfIdsNorth1[i]);
-      placeBookshelf(scene, scene._groundFloor, 5.5, 0, z, `bs_2_${i}_a`,  Math.PI / 2, shelfIdsNorth2[i]);
-      placeBookshelf(scene, scene._groundFloor, 7.5, 0, z, `bs_2_${i}_b`, -Math.PI / 2, shelfIdsNorth2[i]);
-    });
+    // (General References stacks with shelf_1_* and shelf_2_* are authentically constructed
+    // in referenceSection.js matching Photo 2, leaving the North promenade clear)
 
     // Register all interactive props with the Interaction Manager once loaded
     setTimeout(() => {
