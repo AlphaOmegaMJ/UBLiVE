@@ -28,7 +28,7 @@ export function buildGlassPartition(scene, parent) {
   const ewStart    = X_W_MID; // -11.33 (stops at concrete wall, leaving stairs completely open)
   const ewLen      = 11.8;
   const ewEnd      = ewStart + ewLen; // 0.47
-  const ewZ        = 9.0;
+  const ewZ        = iRoomEnd; // 10.65 (aligned with Internet Room depth & East Rooms south wall)
   const ewMullion  = 1.2;
   const ewDoorW    = 3.0;
   const doorStartX = -4.5;
@@ -97,11 +97,11 @@ export function buildGlassPartition(scene, parent) {
   mkLeaf('glass_door_partition_south', southEdge);
 
   // Dedicated Computer Room Glass Double Door Entrance directly in the glass pane
-  const compDoorW      = 2.4;
-  const compDoorStartX = -8.0;
-  const compDoorEndX   = compDoorStartX + compDoorW; // -5.6
-  const compDoorMidX   = (compDoorStartX + compDoorEndX) / 2; // -6.8
-  const compLeafW      = compDoorW / 2; // 1.2m per leaf
+  const compDoorW      = 2.2;
+  const compDoorStartX = -8.5;
+  const compDoorEndX   = compDoorStartX + compDoorW; // -6.3
+  const compDoorMidX   = (compDoorStartX + compDoorEndX) / 2; // -7.4
+  const compLeafW      = compDoorW / 2; // 1.1m per leaf
 
   // EW glass wall enclosing Computer Room (starts at X = -11.33 and goes east)
   buildGlassPanel(scene, parent, 'gp_ew_west_outer', ewStart,      ewZ, compDoorStartX, ewZ);
