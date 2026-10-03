@@ -1,23 +1,41 @@
 /**
- * referenceSection.js — Authentic UB LRC General References and Thesis Section.
+ * referenceSection.js — Authentic UB LRC Undergraduate Theses & General References Section.
  *
- * Faithfully recreates the real reference and thesis archives area
- * (user reference photos media_1791030613366.png & media_1791030618528.png):
- *   1. Overhead suspended signboards:
- *      - "GENERAL REFERENCES" (central stacks aisle)
- *      - "THESES (Undergraduate)" (thesis archives area)
- *   2. Rich dark mahogany divider counter / barrier wall along west walkway
- *      with acrylic tent signs ("PLEASE RETURN BOOKS HERE").
- *   3. Metal bookshelf end-caps with official laminated placards:
- *      - "THIS SECTION FOLLOWS OPEN SHELF SYSTEM" (with UB crest & guidelines)
- *      - Shelf classification ranges (Dewey decimal categories).
- *   4. Dedicated perimeter bookcases filled with uniform bound Undergraduate
- *      Theses & Dissertations (maroon hardcovers with gold spine bands).
- *   5. Reference study tables with UB maroon monobloc chairs, open laptops,
- *      spiral notebooks, water bottles, and stationery.
- *   6. Structural column fitted with official "OBSERVE SILENCE" plaque.
- *   7. White oscillating ceiling/orbital fans, wall-mounted split-type AC unit,
- *      and fluorescent ceiling troffers.
+ * Recreates the exact room captured in user reference photos
+ * (media_1791031791964.png & media_1791030618528.png):
+ *
+ * 1. The Thesis Wall (South Wall Z = 5.25, X: 1.0 -> 9.2):
+ *    - Continuous wall-to-wall dark mahogany bookcases (5 bays, 4 shelves each)
+ *      completely packed with uniform thick dark maroon hardbound Undergraduate Theses
+ *      with gold embossed foil bands and call number tags.
+ *    - Wall-mounted ductless split AC unit (upper-left) with green 22°C LED and conduit.
+ *
+ * 2. Large Tall Mahogany Enclosure Counter (Z = 9.8, H = 1.25m):
+ *    - Main horizontal counter across X: 1.2 -> 8.8.
+ *    - Left L-shaped return counter along X = 1.2 (Z: 6.0 -> 9.8).
+ *    - Acrylic tabletop signs: "REGISTRATION FOR BORROWING BOOKS HERE" and "PLEASE RETURN BOOKS HERE".
+ *    - Tabletop book return tray and consultation log binder.
+ *    - Inner consultation desk with reading student behind counter.
+ *
+ * 3. Front Study Tables & UB Maroon Monobloc Chairs (Z = 11.8):
+ *    - Warm orange-brown wooden study desk with open laptop (displaying UB research portal),
+ *      headphones, smartphone, spiral notebook, water flask, reference books, and pens.
+ *    - Ergonomic molded maroon/burgundy monobloc chairs.
+ *    - Secondary study desk to the right (X = 11.5).
+ *
+ * 4. Structural Column with "OBSERVE SILENCE" (X = 8.8, Z = 11.8):
+ *    - White square pillar with dark wood crown molding.
+ *    - Official "OBSERVE SILENCE" plaque with collegiate double border & advisory sheet.
+ *
+ * 5. Suspended Signboard "THESES (Undergraduate)":
+ *    - Suspended by thin steel rods right next to the pillar at X = 8.0, Z = 11.8.
+ *    - Suspended "GENERAL REFERENCES" sign above the metal stacks aisle at X = 12.5, Z = 13.0.
+ *
+ * 6. Architectural Details:
+ *    - Dark wood crown molding along the top perimeter of all walls and column capitals.
+ *    - Ceiling orbital oscillating wire-cage fans.
+ *    - Recessed fluorescent troffers with glowing warm-white diffusers.
+ *    - Off-white ceramic tile floor with subtle grout lines.
  */
 
 import { CH } from '../layout/anchors.js';
@@ -28,7 +46,7 @@ export function buildReferenceSection(scene, parent) {
 
   // ── Material Helpers ────────────────────────────────────────────────────────
   const mat = (name, r, g, b, { spec = 0.05, power = 16, emi = null, alpha = 1 } = {}) => {
-    const m = new BABYLON.StandardMaterial('mat_ref_' + name, scene);
+    const m = new BABYLON.StandardMaterial('mat_rs_' + name, scene);
     m.diffuseColor  = new BABYLON.Color3(r, g, b);
     m.specularColor = new BABYLON.Color3(spec, spec, spec);
     m.specularPower = power;
@@ -37,23 +55,24 @@ export function buildReferenceSection(scene, parent) {
     return m;
   };
 
-  const woodMahogany = mat('wood_mahogany', 0.38, 0.18, 0.10, { spec: 0.25, power: 36 });
-  const woodDark     = mat('wood_dark',     0.28, 0.13, 0.07, { spec: 0.18, power: 28 });
-  const woodTable    = mat('wood_table',    0.46, 0.25, 0.14, { spec: 0.22, power: 32 });
-  const maroonChair  = mat('maroon_chair',  0.44, 0.08, 0.12, { spec: 0.30, power: 40 });
-  const metalGrey    = mat('metal_grey',    0.35, 0.36, 0.38, { spec: 0.50, power: 48 });
-  const whitePlaster = mat('white_plaster', 0.94, 0.94, 0.92, { emi: [0.15, 0.15, 0.14] });
+  const woodMahogany = mat('wood_mahogany', 0.40, 0.18, 0.09, { spec: 0.28, power: 40 });
+  const woodDark     = mat('wood_dark',     0.28, 0.12, 0.06, { spec: 0.20, power: 28 });
+  const woodTable    = mat('wood_table',    0.68, 0.35, 0.16, { spec: 0.25, power: 36 }); // warm orange-brown oak/teak
+  const woodTrim     = mat('wood_trim',     0.32, 0.14, 0.07, { spec: 0.18, power: 32 }); // crown molding
+  const maroonChair  = mat('maroon_chair',  0.42, 0.07, 0.11, { spec: 0.35, power: 44 }); // UB burgundy monobloc
+  const metalGrey    = mat('metal_grey',    0.40, 0.41, 0.43, { spec: 0.50, power: 48 });
+  const whitePlaster = mat('white_plaster', 0.95, 0.95, 0.93, { emi: [0.18, 0.18, 0.17] });
   const whitePlastic = mat('white_plastic', 0.92, 0.92, 0.90, { spec: 0.40, power: 32 });
   const blackMat     = mat('black',         0.08, 0.08, 0.09, { spec: 0.30, power: 32 });
-  const thesisMaroon = mat('thesis_maroon', 0.40, 0.06, 0.10, { spec: 0.25, power: 32 });
-  const goldFoil     = mat('gold_foil',     0.82, 0.68, 0.24, { spec: 0.85, power: 64 });
-  const paperMat     = mat('paper',         0.96, 0.95, 0.92, { emi: [0.10, 0.10, 0.10] });
+  const thesisMaroon = mat('thesis_maroon', 0.38, 0.05, 0.08, { spec: 0.30, power: 36 }); // uniform burgundy hardbound
+  const goldFoil     = mat('gold_foil',     0.86, 0.70, 0.22, { spec: 0.90, power: 64, emi: [0.12, 0.10, 0.02] });
+  const paperMat     = mat('paper',         0.96, 0.95, 0.92, { emi: [0.12, 0.12, 0.11] });
   const trofferLight = mat('troffer_light', 1.00, 0.98, 0.92, { emi: [0.95, 0.95, 0.90] });
-  const screenGlow   = mat('screen_glow',   0.10, 0.18, 0.28, { emi: [0.12, 0.22, 0.35], spec: 0.6 });
+  const screenGlow   = mat('screen_glow',   0.12, 0.20, 0.32, { emi: [0.15, 0.25, 0.40], spec: 0.6 });
 
-  // ── Primitive Box Helper ───────────────────────────────────────────────────
+  // ── Primitive Box & Cylinder Helpers ────────────────────────────────────────
   const box = (name, w, h, d, x, y, z, m, coll = false, par = root) => {
-    const b = BABYLON.MeshBuilder.CreateBox('ref_' + name, { width: w, height: h, depth: d }, scene);
+    const b = BABYLON.MeshBuilder.CreateBox('rs_' + name, { width: w, height: h, depth: d }, scene);
     b.parent = par;
     b.position = new BABYLON.Vector3(x, y, z);
     b.material = m;
@@ -62,7 +81,7 @@ export function buildReferenceSection(scene, parent) {
   };
 
   const cyl = (name, dTop, dBot, h, x, y, z, m, coll = false, par = root, tess = 16) => {
-    const c = BABYLON.MeshBuilder.CreateCylinder('ref_' + name, {
+    const c = BABYLON.MeshBuilder.CreateCylinder('rs_' + name, {
       diameterTop: dTop, diameterBottom: dBot, height: h, tessellation: tess
     }, scene);
     c.parent = par;
@@ -72,34 +91,467 @@ export function buildReferenceSection(scene, parent) {
     return c;
   };
 
-  // ── Section Hitbox & Registration ──────────────────────────────────────────
+  // ── Section Hitbox & Quest Registration ─────────────────────────────────────
   const sectionTrigger = BABYLON.MeshBuilder.CreateBox('section_ref_trigger', {
-    width: 13.0, height: 2.8, depth: 10.5
+    width: 14.0, height: 2.8, depth: 11.0
   }, scene);
   sectionTrigger.parent = root;
-  sectionTrigger.position = new BABYLON.Vector3(7.0, 1.4, 8.0);
+  sectionTrigger.position = new BABYLON.Vector3(7.0, 1.4, 10.0);
   sectionTrigger.isVisible = false;
   sectionTrigger.checkCollisions = false;
   sectionTrigger.metadata = {
     type: 'section',
     id: 'section_reference',
-    label: 'General References & Thesis Section',
+    label: 'Undergraduate Theses & Reference Section',
   };
 
-  // ─── 1. Overhead Suspended Signboards ──────────────────────────────────────
-  const createSignboard = (name, title, subtitle, posX, posZ) => {
-    const signW = 1.95;
-    const signH = 0.44;
-    const signD = 0.04;
-    const signY = 2.40;
+  // ─── 1. The Back Wall & Wall-to-Wall Thesis Bookcases (South Wall Z = 5.25) ─
+  const buildThesisWall = () => {
+    const wallZ = 5.20;
+    const startX = 0.90;
+    const endX   = 9.40;
+    const wallW  = endX - startX; // 8.50m
+    const wallH  = CH;
 
-    const signBase = box(`${name}_board`, signW, signH, signD, posX, signY, posZ, whitePlaster);
+    // South interior room wall with crisp plaster finish
+    box('thesis_back_wall', wallW, wallH, 0.15, startX + wallW / 2, wallH / 2, wallZ - 0.075, whitePlaster, true);
 
-    // Dynamic Texture for high-resolution collegiate lettering
+    // Dark wood crown molding along the top of the wall (Y = 2.92m)
+    box('thesis_wall_cornice', wallW + 0.05, 0.12, 0.08, startX + wallW / 2, wallH - 0.06, wallZ + 0.02, woodTrim);
+    // Dark wood baseboard along floor (Y = 0.06m)
+    box('thesis_wall_baseboard', wallW + 0.05, 0.12, 0.04, startX + wallW / 2, 0.06, wallZ + 0.02, woodTrim);
+
+    // 4 Wide Connected Dark Mahogany Bookcase Bays
+    const numBays = 4;
+    const bayW = wallW / numBays; // ~2.12m
+    const caseH = 2.25;
+    const caseD = 0.36;
+
+    for (let b = 0; b < numBays; b++) {
+      const bx = startX + b * bayW + bayW / 2;
+      const bNode = new BABYLON.TransformNode(`thesis_bay_${b}`, scene);
+      bNode.parent = root;
+
+      // Outer frame
+      box(`bay_back_${b}`, bayW - 0.02, caseH, 0.02, bx, caseH / 2, wallZ + 0.01, woodDark, false, bNode);
+      box(`bay_top_${b}`, bayW, 0.04, caseD, bx, caseH - 0.02, wallZ + caseD / 2, woodMahogany, false, bNode);
+      box(`bay_bot_${b}`, bayW, 0.06, caseD, bx, 0.03, wallZ + caseD / 2, woodDark, false, bNode);
+      box(`bay_left_${b}`, 0.04, caseH, caseD, bx - bayW / 2 + 0.02, caseH / 2, wallZ + caseD / 2, woodDark, true, bNode);
+      box(`bay_right_${b}`, 0.04, caseH, caseD, bx + bayW / 2 - 0.02, caseH / 2, wallZ + caseD / 2, woodDark, true, bNode);
+
+      // Center vertical partition
+      box(`bay_mid_${b}`, 0.03, caseH, caseD - 0.02, bx, caseH / 2, wallZ + caseD / 2, woodDark, false, bNode);
+
+      // 4 Internal Horizontal Shelves per bay
+      const shelfY = [0.46, 0.92, 1.38, 1.84];
+      shelfY.forEach((sy, sIdx) => {
+        // Left & right shelf planks
+        box(`shelf_l_${b}_${sIdx}`, bayW / 2 - 0.04, 0.025, caseD - 0.02, bx - bayW / 4, sy, wallZ + caseD / 2, woodDark, true, bNode);
+        box(`shelf_r_${b}_${sIdx}`, bayW / 2 - 0.04, 0.025, caseD - 0.02, bx + bayW / 4, sy, wallZ + caseD / 2, woodDark, true, bNode);
+
+        // Pack each half-shelf with uniform thick dark maroon hardbound theses
+        const packHalf = (subX, isLeft) => {
+          const numBooks = 16;
+          const halfSpan = bayW / 2 - 0.08;
+          const bookThick = halfSpan / numBooks;
+          const bkZ = wallZ + caseD / 2;
+
+          for (let k = 0; k < numBooks; k++) {
+            const kx = subX - halfSpan / 2 + k * bookThick + bookThick / 2;
+            const bkH = 0.32 + ((k * 3) % 4) * 0.008; // 32cm tall hardcover thesis volume
+            const bkD = caseD - 0.06;
+
+            // Deep maroon/burgundy hardcover binding
+            box(`th_bk_${b}_${sIdx}_${isLeft ? 'l' : 'r'}_${k}`, bookThick * 0.92, bkH, bkD, kx, sy + bkH / 2 + 0.012, bkZ, thesisMaroon, false, bNode);
+
+            // Two gold foil embossed spine bands (facing North toward room)
+            const spineZ = bkZ + bkD / 2 + 0.001;
+            box(`th_gold1_${b}_${sIdx}_${isLeft ? 'l' : 'r'}_${k}`, bookThick * 0.90, 0.012, 0.003, kx, sy + bkH * 0.82, spineZ, goldFoil, false, bNode);
+            box(`th_gold2_${b}_${sIdx}_${isLeft ? 'l' : 'r'}_${k}`, bookThick * 0.90, 0.012, 0.003, kx, sy + bkH * 0.18, spineZ, goldFoil, false, bNode);
+          }
+        };
+
+        packHalf(bx - bayW / 4, true);
+        packHalf(bx + bayW / 4, false);
+      });
+    }
+
+    // Ductless Split Air Conditioner (AC Unit mounted upper-left on back wall)
+    const acX = 2.40;
+    const acY = 2.52;
+    const acW = 1.15;
+    const acH = 0.34;
+    const acD = 0.24;
+
+    const acUnit = box('split_ac_unit', acW, acH, acD, acX, acY, wallZ + acD / 2, whitePlastic, true);
+    // Front intake louvers
+    box('ac_louver_grid', acW * 0.88, acH * 0.40, 0.01, acX, acY + 0.06, wallZ + acD + 0.005, mat('ac_louver', 0.80, 0.82, 0.84));
+    // Bottom flap louver
+    box('ac_flap', acW * 0.86, 0.015, 0.04, acX, acY - acH / 2 + 0.03, wallZ + acD - 0.02, mat('ac_flap_mat', 0.88, 0.90, 0.92));
+    // Green LED digital temperature readout (22°C)
+    box('ac_display', 0.06, 0.03, 0.01, acX + 0.38, acY - 0.05, wallZ + acD + 0.005, mat('ac_temp_led', 0.1, 0.9, 0.2, { emi: [0.1, 0.9, 0.2] }));
+    // Insulated black/grey drainage conduit pipe running down to baseboard
+    cyl('ac_pipe_down', 0.04, 0.04, acY - 0.15, acX - acW / 2 - 0.04, (acY - 0.15) / 2, wallZ + 0.05, mat('ac_pipe', 0.25, 0.25, 0.26));
+  };
+  buildThesisWall();
+
+
+  // ─── 2. Large Tall Mahogany Enclosure Counter (Z = 9.80, H = 1.25m) ────────
+  // Recreates the authentic high wooden barrier seen in photo media_1791031791964.png
+  const buildEnclosureCounter = () => {
+    const counterH = 1.25; // Authentic chest-high wooden divider
+    const counterD = 0.38;
+    const mainStartX = 1.20;
+    const mainEndX   = 8.80;
+    const mainW = mainEndX - mainStartX; // 7.60m
+    const mainZ = 9.80;
+
+    const counterNode = new BABYLON.TransformNode('thesis_counter_node', scene);
+    counterNode.parent = root;
+
+    // A. Main Horizontal Counter Wall across X: 1.2 -> 8.8 at Z = 9.80
+    box('main_counter_body', mainW, counterH - 0.05, counterD - 0.04, mainStartX + mainW / 2, (counterH - 0.05) / 2, mainZ, woodMahogany, true, counterNode);
+    // Smooth mahogany countertop capping
+    box('main_counter_top', mainW + 0.06, 0.04, counterD + 0.04, mainStartX + mainW / 2, counterH - 0.02, mainZ, woodMahogany, true, counterNode);
+    // Dark recessed base molding
+    box('main_counter_kick', mainW, 0.12, counterD - 0.06, mainStartX + mainW / 2, 0.06, mainZ, woodDark, false, counterNode);
+
+    // B. Left Return Counter (Foreground-left in user photo, X = 1.20, Z: 5.6 -> 9.8)
+    const returnLen = mainZ - 5.60; // 4.20m
+    const returnZ = 5.60 + returnLen / 2;
+    box('return_counter_body', counterD - 0.04, counterH - 0.05, returnLen, mainStartX, (counterH - 0.05) / 2, returnZ, woodMahogany, true, counterNode);
+    box('return_counter_top', counterD + 0.04, 0.04, returnLen + 0.04, mainStartX, counterH - 0.02, returnZ, woodMahogany, true, counterNode);
+    box('return_counter_kick', counterD - 0.06, 0.12, returnLen, mainStartX, 0.06, returnZ, woodDark, false, counterNode);
+
+    // C. Tabletop Acrylic Tent Sign 1: "REGISTRATION FOR BORROWING BOOKS HERE"
+    const signX = 6.20;
+    const tentH = 0.18;
+    const tentW = 0.40;
+    const tentSign1 = box('tent_reg_wedge', tentW, tentH, 0.16, signX, counterH + tentH / 2, mainZ, whitePlastic, false, counterNode);
+
+    const dtReg = new BABYLON.DynamicTexture('dt_tent_reg', { width: 512, height: 256 }, scene, false);
+    const rCtx = dtReg.getContext();
+    rCtx.fillStyle = '#ffffff';
+    rCtx.fillRect(0, 0, 512, 256);
+    rCtx.fillStyle = '#7a1827';
+    rCtx.fillRect(0, 0, 512, 44);
+    rCtx.fillStyle = '#ffffff';
+    rCtx.font = 'bold 22px Arial, sans-serif';
+    rCtx.textAlign = 'center';
+    rCtx.fillText('UNIVERSITY OF BATANGAS - LRC', 256, 30);
+
+    rCtx.fillStyle = '#7a1827';
+    rCtx.font = 'bold 30px Arial, sans-serif';
+    rCtx.fillText('REGISTRATION FOR', 256, 105);
+    rCtx.fillText('BORROWING BOOKS HERE', 256, 148);
+
+    rCtx.fillStyle = '#333333';
+    rCtx.font = 'italic 20px Arial, sans-serif';
+    rCtx.fillText('Surrender Student ID & Sign Logbook', 256, 205);
+    dtReg.update();
+
+    const tentRegMat = new BABYLON.StandardMaterial('mat_tent_reg', scene);
+    tentRegMat.diffuseTexture = dtReg;
+    tentRegMat.emissiveColor = new BABYLON.Color3(0.2, 0.2, 0.2);
+
+    const tentFaceN = BABYLON.MeshBuilder.CreatePlane('tent_reg_face_n', { width: tentW, height: tentH }, scene);
+    tentFaceN.parent = tentSign1;
+    tentFaceN.position = new BABYLON.Vector3(0, 0, 0.081);
+    tentFaceN.material = tentRegMat;
+
+    // D. Tabletop Acrylic Tent Sign 2: "PLEASE RETURN BOOKS HERE"
+    const tentSign2 = box('tent_ret_wedge', tentW, tentH, 0.16, signX - 1.2, counterH + tentH / 2, mainZ, whitePlastic, false, counterNode);
+    const dtRet = new BABYLON.DynamicTexture('dt_tent_ret', { width: 512, height: 256 }, scene, false);
+    const retCtx = dtRet.getContext();
+    retCtx.fillStyle = '#ffffff';
+    retCtx.fillRect(0, 0, 512, 256);
+    retCtx.fillStyle = '#7a1827';
+    retCtx.fillRect(0, 0, 512, 44);
+    retCtx.fillStyle = '#ffffff';
+    retCtx.font = 'bold 22px Arial, sans-serif';
+    retCtx.textAlign = 'center';
+    retCtx.fillText('UNIVERSITY OF BATANGAS - LRC', 256, 30);
+
+    retCtx.fillStyle = '#7a1827';
+    retCtx.font = 'bold 34px Arial, sans-serif';
+    retCtx.fillText('PLEASE RETURN', 256, 110);
+    retCtx.fillText('BOOKS HERE', 256, 155);
+
+    retCtx.fillStyle = '#333333';
+    retCtx.font = 'italic 20px Arial, sans-serif';
+    retCtx.fillText('Do not re-shelve used materials', 256, 205);
+    dtRet.update();
+
+    const tentRetMat = new BABYLON.StandardMaterial('mat_tent_ret_mat', scene);
+    tentRetMat.diffuseTexture = dtRet;
+    tentRetMat.emissiveColor = new BABYLON.Color3(0.2, 0.2, 0.2);
+
+    const tentRetFaceN = BABYLON.MeshBuilder.CreatePlane('tent_ret_face_n', { width: tentW, height: tentH }, scene);
+    tentRetFaceN.parent = tentSign2;
+    tentRetFaceN.position = new BABYLON.Vector3(0, 0, 0.081);
+    tentRetFaceN.material = tentRetMat;
+
+    // Tabletop Book Return Stacks on Counter
+    const rColors = [
+      mat('ret_b1', 0.16, 0.28, 0.58),
+      mat('ret_b2', 0.58, 0.16, 0.14),
+      mat('ret_b3', 0.22, 0.50, 0.26),
+    ];
+    rColors.forEach((c, idx) => {
+      box(`ret_bk_${idx}`, 0.22, 0.038, 0.28, signX - 2.0, counterH + 0.02 + idx * 0.04, mainZ, c, false, counterNode);
+    });
+
+    // Sign-in Consultation Log Binder
+    box('consult_logbook', 0.28, 0.025, 0.36, signX + 0.8, counterH + 0.015, mainZ, mat('logbook', 0.18, 0.18, 0.20), false, counterNode);
+
+    // E. Inner Study & Consultation Area (Behind counter at Z = 7.60)
+    // Secondary desk where a student sits reading a thesis book (as seen in photo)
+    const inDeskX = 3.60;
+    const inDeskZ = 7.60;
+    box('inner_desk_top', 1.80, 0.04, 0.80, inDeskX, 0.72, inDeskZ, woodTable, true, counterNode);
+    // Tubular legs
+    cyl('in_leg_1', 0.04, 0.04, 0.70, inDeskX - 0.82, 0.35, inDeskZ - 0.34, metalGrey, false, counterNode);
+    cyl('in_leg_2', 0.04, 0.04, 0.70, inDeskX + 0.82, 0.35, inDeskZ - 0.34, metalGrey, false, counterNode);
+    cyl('in_leg_3', 0.04, 0.04, 0.70, inDeskX - 0.82, 0.35, inDeskZ + 0.34, metalGrey, false, counterNode);
+    cyl('in_leg_4', 0.04, 0.04, 0.70, inDeskX + 0.82, 0.35, inDeskZ + 0.34, metalGrey, false, counterNode);
+
+    // Open hardcover thesis book on inner desk
+    box('in_open_thesis_l', 0.20, 0.015, 0.28, inDeskX - 0.10, 0.75, inDeskZ, paperMat, false, counterNode);
+    box('in_open_thesis_r', 0.20, 0.015, 0.28, inDeskX + 0.10, 0.75, inDeskZ, paperMat, false, counterNode);
+    // Maroon monobloc chair tucked in
+    box('in_chair_seat', 0.44, 0.035, 0.42, inDeskX, 0.44, inDeskZ + 0.55, maroonChair, true, counterNode);
+    const inBack = box('in_chair_back', 0.44, 0.42, 0.03, inDeskX, 0.66, inDeskZ + 0.74, maroonChair, true, counterNode);
+    inBack.rotation.x = -0.12;
+  };
+  buildEnclosureCounter();
+
+
+  // ─── 3. Front Study Tables & Student Setups (Z = 11.80) ────────────────────
+  // Recreates the exact foreground table in photo media_1791031791964.png
+  const buildStudyAreaForeground = () => {
+    // A. Main Study Table 1 (X = 5.20, Z = 11.80)
+    const tX = 5.20;
+    const tZ = 11.80;
+    const tW = 2.40;
+    const tD = 0.90;
+    const tH = 0.74;
+
+    const tNode = new BABYLON.TransformNode('main_study_table_node', scene);
+    tNode.parent = root;
+
+    // Warm orange-brown wooden top (matching photo)
+    box('study_t1_top', tW, 0.04, tD, tX, tH - 0.02, tZ, woodTable, true, tNode);
+
+    // Sturdy dark metal tubular legs with floor pads
+    const legX = tW / 2 - 0.06;
+    const legZ = tD / 2 - 0.06;
+    const legH = tH - 0.04;
+    cyl('study_leg_1', 0.045, 0.045, legH, tX - legX, legH / 2, tZ - legZ, metalGrey, true, tNode);
+    cyl('study_leg_2', 0.045, 0.045, legH, tX + legX, legH / 2, tZ - legZ, metalGrey, true, tNode);
+    cyl('study_leg_3', 0.045, 0.045, legH, tX - legX, legH / 2, tZ + legZ, metalGrey, true, tNode);
+    cyl('study_leg_4', 0.045, 0.045, legH, tX + legX, legH / 2, tZ + legZ, metalGrey, true, tNode);
+
+    // Authentic UB Maroon Monobloc Chairs
+    // 2 chairs on south side (occupied by students facing south into the desk)
+    // 2 chairs on north side
+    const createMonoblocChair = (name, cx, cz, rotY) => {
+      const c = new BABYLON.TransformNode(name, scene);
+      c.parent = tNode;
+      c.position = new BABYLON.Vector3(cx, 0, cz);
+      c.rotation.y = rotY;
+
+      const seatH = 0.44;
+      // Ergonomic molded seat
+      box(`${name}_seat`, 0.44, 0.035, 0.42, 0, seatH, 0, maroonChair, true, c);
+      // Contoured backrest with subtle backward recline
+      const back = box(`${name}_back`, 0.44, 0.42, 0.03, 0, seatH + 0.22, 0.19, maroonChair, true, c);
+      back.rotation.x = -0.12;
+      // 4 molded plastic legs
+      const lH = seatH - 0.02;
+      cyl(`${name}_l1`, 0.025, 0.02, lH, -0.18, lH / 2, -0.16, maroonChair, true, c);
+      cyl(`${name}_l2`, 0.025, 0.02, lH,  0.18, lH / 2, -0.16, maroonChair, true, c);
+      cyl(`${name}_l3`, 0.025, 0.02, lH, -0.18, lH / 2,  0.16, maroonChair, true, c);
+      cyl(`${name}_l4`, 0.025, 0.02, lH,  0.18, lH / 2,  0.16, maroonChair, true, c);
+      return c;
+    };
+
+    // South chairs (where the 2 students sit in the photo)
+    createMonoblocChair('chair_stud_1', tX - 0.45, tZ + 0.65, Math.PI);
+    createMonoblocChair('chair_stud_2', tX + 0.45, tZ + 0.65, Math.PI);
+
+    // North chairs (opposite side)
+    createMonoblocChair('chair_opp_1', tX - 0.45, tZ - 0.65, 0);
+    createMonoblocChair('chair_opp_2', tX + 0.45, tZ - 0.65, 0);
+
+    // ── Detailed Student Study Equipment on Table 1 ──
+    // Student 1 Laptop (Open black laptop with glowing research catalog screen)
+    const lapX = tX - 0.35;
+    const lapZ = tZ + 0.08;
+    box('laptop_base', 0.32, 0.015, 0.24, lapX, tH + 0.008, lapZ, blackMat, false, tNode);
+    const lapScreen = box('laptop_screen_lid', 0.32, 0.22, 0.012, lapX, tH + 0.11, lapZ - 0.11, blackMat, false, tNode);
+    lapScreen.rotation.x = 0.24;
+    const lapDisplay = BABYLON.MeshBuilder.CreatePlane('laptop_display_glow', { width: 0.30, height: 0.20 }, scene);
+    lapDisplay.parent = lapScreen;
+    lapDisplay.position = new BABYLON.Vector3(0, 0, 0.007);
+    lapDisplay.material = screenGlow;
+
+    // White Wireless Earphones resting next to laptop
+    cyl('earphones_case', 0.05, 0.05, 0.025, lapX + 0.22, tH + 0.013, lapZ + 0.05, whitePlastic, false, tNode);
+
+    // Smartphone with screen facing up
+    box('smartphone', 0.075, 0.008, 0.15, lapX + 0.32, tH + 0.005, lapZ - 0.08, blackMat, false, tNode);
+
+    // Student 2 Study Setup (Open spiral notebook & stationery)
+    const nbX = tX + 0.42;
+    const nbZ = tZ + 0.05;
+    box('spiral_notebook', 0.24, 0.012, 0.32, nbX, tH + 0.006, nbZ, paperMat, false, tNode);
+    // Spiral coil binding along edge
+    cyl('notebook_coil', 0.012, 0.012, 0.32, nbX - 0.12, tH + 0.012, nbZ, metalGrey, false, tNode);
+
+    // Pens & highlighter
+    box('pen_blue', 0.01, 0.01, 0.14, nbX + 0.18, tH + 0.005, nbZ - 0.05, mat('pen_b', 0.12, 0.35, 0.85), false, tNode);
+    box('highlighter_yel', 0.015, 0.012, 0.12, nbX + 0.20, tH + 0.006, nbZ + 0.08, mat('hi_y', 0.95, 0.88, 0.15, { emi: [0.3, 0.3, 0.05] }), false, tNode);
+
+    // Water Tumbler / Flask
+    cyl('water_flask', 0.07, 0.07, 0.22, tX + 0.85, tH + 0.11, tZ - 0.15, mat('flask', 0.82, 0.84, 0.86, { spec: 0.8 }), false, tNode);
+
+    // Stack of Reference Textbooks with colorful bookmarks
+    box('tbk_1', 0.22, 0.045, 0.28, tX - 0.85, tH + 0.023, tZ, mat('tbk_maroon', 0.50, 0.10, 0.12), false, tNode);
+    box('tbk_2', 0.20, 0.040, 0.26, tX - 0.85, tH + 0.065, tZ, mat('tbk_blue', 0.15, 0.30, 0.60), false, tNode);
+
+
+    // B. Secondary Study Table 2 (To the right of the pillar, X = 11.40, Z = 11.80)
+    const t2X = 11.40;
+    const t2W = 1.90;
+    box('study_t2_top', t2W, 0.04, tD, t2X, tH - 0.02, tZ, woodTable, true, tNode);
+    cyl('study2_leg_1', 0.045, 0.045, legH, t2X - t2W / 2 + 0.06, legH / 2, tZ - legZ, metalGrey, true, tNode);
+    cyl('study2_leg_2', 0.045, 0.045, legH, t2X + t2W / 2 - 0.06, legH / 2, tZ - legZ, metalGrey, true, tNode);
+    cyl('study2_leg_3', 0.045, 0.045, legH, t2X - t2W / 2 + 0.06, legH / 2, tZ + legZ, metalGrey, true, tNode);
+    cyl('study2_leg_4', 0.045, 0.045, legH, t2X + t2W / 2 - 0.06, legH / 2, tZ + legZ, metalGrey, true, tNode);
+
+    createMonoblocChair('chair_t2_1', t2X - 0.40, tZ + 0.65, Math.PI);
+    createMonoblocChair('chair_t2_2', t2X + 0.40, tZ + 0.65, Math.PI);
+    createMonoblocChair('chair_t2_3', t2X - 0.40, tZ - 0.65, 0);
+    createMonoblocChair('chair_t2_4', t2X + 0.40, tZ - 0.65, 0);
+
+    // Study accessories on Table 2
+    box('t2_notebook', 0.22, 0.012, 0.28, t2X - 0.20, tH + 0.006, tZ, paperMat, false, tNode);
+    cyl('t2_tumbler', 0.065, 0.065, 0.20, t2X + 0.40, tH + 0.10, tZ - 0.10, mat('t2_flask', 0.3, 0.6, 0.5), false, tNode);
+  };
+  buildStudyAreaForeground();
+
+
+  // ─── 4. Structural Column with "OBSERVE SILENCE" (X = 8.80, Z = 11.80) ─────
+  const buildSilenceColumn = () => {
+    const colX = 8.80;
+    const colZ = 11.80;
+    const colW = 0.50;
+
+    // Square white plaster column extending from floor to ceiling
+    box('silence_pillar', colW, CH, colW, colX, CH / 2, colZ, whitePlaster, true);
+
+    // Dark wood crown molding wrapping around the top of the pillar (Y = 2.92m)
+    box('pillar_cornice', colW + 0.06, 0.12, colW + 0.06, colX, CH - 0.06, colZ, woodTrim);
+    // Dark wood baseboard wrapping column base (Y = 0.06m)
+    box('pillar_baseboard', colW + 0.04, 0.12, colW + 0.04, colX, 0.06, colZ, woodTrim);
+
+    // Official "OBSERVE SILENCE" Plaque (North face towards entrance promenade)
+    const plaqueW = 0.42;
+    const plaqueH = 0.26;
+    const plaqueY = 1.72;
+
+    const plaqueBase = box('plaque_silence_base', plaqueW, plaqueH, 0.015, colX, plaqueY, colZ + colW / 2 + 0.008, whitePlastic);
+
+    const dtSilence = new BABYLON.DynamicTexture('dt_silence_plaque_main', { width: 512, height: 320 }, scene, false);
+    const sCtx = dtSilence.getContext();
+    sCtx.fillStyle = '#ffffff';
+    sCtx.fillRect(0, 0, 512, 320);
+
+    // Bold double collegiate black border
+    sCtx.lineWidth = 12;
+    sCtx.strokeStyle = '#111111';
+    sCtx.strokeRect(6, 6, 500, 308);
+
+    sCtx.lineWidth = 3;
+    sCtx.strokeRect(16, 16, 480, 288);
+
+    sCtx.textAlign = 'center';
+    sCtx.textBaseline = 'middle';
+    sCtx.fillStyle = '#111111';
+    sCtx.font = 'bold 54px "Arial Black", Arial, sans-serif';
+    sCtx.fillText('OBSERVE', 256, 95);
+    sCtx.fillText('SILENCE', 256, 165);
+
+    sCtx.fillStyle = '#7a1827';
+    sCtx.font = 'bold 24px Arial, sans-serif';
+    sCtx.fillText('LIBRARY STUDY AREA', 256, 240);
+    dtSilence.update();
+
+    const silenceMat = new BABYLON.StandardMaterial('mat_silence_plaque_main', scene);
+    silenceMat.diffuseTexture = dtSilence;
+    silenceMat.emissiveColor = new BABYLON.Color3(0.2, 0.2, 0.2);
+
+    const silenceFace = BABYLON.MeshBuilder.CreatePlane('silence_face_mesh', { width: plaqueW - 0.01, height: plaqueH - 0.01 }, scene);
+    silenceFace.parent = plaqueBase;
+    silenceFace.position = new BABYLON.Vector3(0, 0, 0.009);
+    silenceFace.material = silenceMat;
+
+    // Blue & White Student Advisory Sheet Pinned Below Plaque
+    const sheetW = plaqueW;
+    const sheetH = 0.38;
+    const sheetBase = box('sheet_advisory_base', sheetW, sheetH, 0.012, colX, plaqueY - 0.35, colZ + colW / 2 + 0.007, paperMat);
+
+    const dtSheet = new BABYLON.DynamicTexture('dt_sheet_notice', { width: 512, height: 512 }, scene, false);
+    const shCtx = dtSheet.getContext();
+    shCtx.fillStyle = '#ffffff';
+    shCtx.fillRect(0, 0, 512, 512);
+
+    shCtx.fillStyle = '#1a4b8c'; // UB collegiate blue notice header
+    shCtx.fillRect(10, 10, 492, 60);
+
+    shCtx.fillStyle = '#ffffff';
+    shCtx.font = 'bold 28px Arial, sans-serif';
+    shCtx.textAlign = 'center';
+    shCtx.fillText('LIBRARY GUIDELINES', 256, 50);
+
+    shCtx.textAlign = 'left';
+    shCtx.fillStyle = '#222222';
+    shCtx.font = 'bold 22px Arial, sans-serif';
+    shCtx.fillText('• Quiet study & research area', 40, 120);
+    shCtx.fillText('• Silence mobile devices', 40, 175);
+    shCtx.fillText('• Do not re-shelve used books', 40, 230);
+    shCtx.fillText('• Present ID to borrow theses', 40, 285);
+    shCtx.fillText('• Strictly no food or drinks', 40, 340);
+
+    shCtx.fillStyle = '#7a1827';
+    shCtx.font = 'bold 22px Arial, sans-serif';
+    shCtx.textAlign = 'center';
+    shCtx.fillText('Learning Resource Center', 256, 430);
+    dtSheet.update();
+
+    const sheetMat = new BABYLON.StandardMaterial('mat_sheet_notice', scene);
+    sheetMat.diffuseTexture = dtSheet;
+    sheetMat.emissiveColor = new BABYLON.Color3(0.15, 0.15, 0.15);
+
+    const sheetFace = BABYLON.MeshBuilder.CreatePlane('sheet_face_mesh', { width: sheetW - 0.01, height: sheetH - 0.01 }, scene);
+    sheetFace.parent = sheetBase;
+    sheetFace.position = new BABYLON.Vector3(0, 0, 0.007);
+    sheetFace.material = sheetMat;
+  };
+  buildSilenceColumn();
+
+
+  // ─── 5. Suspended Overhead Signs ───────────────────────────────────────────
+  const createSignboard = (name, title, subtitle, posX, posZ, width = 1.80, height = 0.42) => {
+    const signY = 2.45;
+    const signD = 0.035;
+
+    const signBase = box(`${name}_board`, width, height, signD, posX, signY, posZ, whitePlaster);
+
     const dt = new BABYLON.DynamicTexture(`dt_sign_${name}`, { width: 1024, height: 256 }, scene, false);
     const ctx = dt.getContext();
 
-    // Background
+    // Clean white background
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, 1024, 256);
 
@@ -108,18 +560,18 @@ export function buildReferenceSection(scene, parent) {
     ctx.strokeStyle = '#7a1827';
     ctx.strokeRect(7, 7, 1010, 242);
 
-    // Gold Inner Accent Line
+    // Gold Inner Pinstripe
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#c49a18';
     ctx.strokeRect(18, 18, 988, 220);
 
-    // Title text
+    // Text
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#7a1827';
 
     if (subtitle) {
-      ctx.font = 'bold 70px "Arial Black", Arial, sans-serif';
+      ctx.font = 'bold 72px "Arial Black", Arial, sans-serif';
       ctx.fillText(title, 512, 95);
       ctx.font = 'bold 44px Arial, sans-serif';
       ctx.fillStyle = '#9c1c30';
@@ -135,509 +587,78 @@ export function buildReferenceSection(scene, parent) {
     signMat.specularColor = new BABYLON.Color3(0.1, 0.1, 0.1);
     signMat.emissiveColor = new BABYLON.Color3(0.2, 0.2, 0.2);
 
-    // Front face
-    const frontPlane = BABYLON.MeshBuilder.CreatePlane(`${name}_front`, { width: signW - 0.01, height: signH - 0.01 }, scene);
+    // Front face (facing North toward entrance)
+    const frontPlane = BABYLON.MeshBuilder.CreatePlane(`${name}_front`, { width: width - 0.01, height: height - 0.01 }, scene);
     frontPlane.parent = signBase;
-    frontPlane.position = new BABYLON.Vector3(0, 0, -signD / 2 - 0.002);
+    frontPlane.position = new BABYLON.Vector3(0, 0, signD / 2 + 0.002);
     frontPlane.material = signMat;
 
-    // Back face (rotated 180° around Y so readable from both north and south)
-    const backPlane = BABYLON.MeshBuilder.CreatePlane(`${name}_back`, { width: signW - 0.01, height: signH - 0.01 }, scene);
+    // Back face (facing South)
+    const backPlane = BABYLON.MeshBuilder.CreatePlane(`${name}_back`, { width: width - 0.01, height: height - 0.01 }, scene);
     backPlane.parent = signBase;
-    backPlane.position = new BABYLON.Vector3(0, 0, signD / 2 + 0.002);
+    backPlane.position = new BABYLON.Vector3(0, 0, -signD / 2 - 0.002);
     backPlane.rotation.y = Math.PI;
     backPlane.material = signMat;
 
-    // Suspension steel wire rods reaching ceiling
-    const rodH = CH - (signY + signH / 2);
-    const rodY = signY + signH / 2 + rodH / 2;
-    cyl(`${name}_rod_l`, 0.015, 0.015, rodH, posX - signW * 0.38, rodY, posZ, metalGrey);
-    cyl(`${name}_rod_r`, 0.015, 0.015, rodH, posX + signW * 0.38, rodY, posZ, metalGrey);
+    // Thin steel wire suspension rods reaching ceiling (Y = 3.0m)
+    const rodH = CH - (signY + height / 2);
+    const rodY = signY + height / 2 + rodH / 2;
+    cyl(`${name}_rod_l`, 0.015, 0.015, rodH, posX - width * 0.38, rodY, posZ, metalGrey);
+    cyl(`${name}_rod_r`, 0.015, 0.015, rodH, posX + width * 0.38, rodY, posZ, metalGrey);
   };
 
-  // Sign 1: GENERAL REFERENCES (Central stacks aisle)
-  createSignboard('gen_ref', 'GENERAL REFERENCES', null, 5.0, 13.0);
+  // Sign A: "THESES (Undergraduate)" suspended right next to the pillar at X = 7.90, Z = 11.80
+  createSignboard('theses_main', 'THESES', '(Undergraduate)', 7.80, 11.80, 1.45, 0.38);
 
-  // Sign 2: THESES (Undergraduate) (Theses & dissertation archive aisle)
-  createSignboard('theses', 'THESES', '(Undergraduate)', 9.0, 13.0);
-
-
-  // ─── 2. Wooden Divider Counter / Barrier Wall ──────────────────────────────
-  // Authentic mahogany counter separating the main west walkway from stacks
-  const buildDividerCounter = () => {
-    const counterX = 0.55;
-    const counterH = 1.05;
-    const counterD = 0.46;
-
-    // Segment A (South): Z 4.0 to 7.8 (Length 3.8m)
-    const lenA = 3.8;
-    const zA = 4.0 + lenA / 2; // 5.9
-    // Main body
-    box('counter_a_body', counterD - 0.06, counterH - 0.04, lenA, counterX, (counterH - 0.04) / 2, zA, woodDark, true);
-    // Beveled counter top
-    box('counter_a_top', counterD, 0.04, lenA + 0.04, counterX, counterH - 0.02, zA, woodMahogany, true);
-    // Base kickboard
-    box('counter_a_kick', counterD - 0.04, 0.10, lenA, counterX, 0.05, zA, blackMat);
-
-    // Segment B (North): Z 9.2 to 13.4 (Length 4.2m)
-    // Leaves a generous 1.4m wide entryway between Z 7.8 and 9.2 for comfortable player walking!
-    const lenB = 4.2;
-    const zB = 9.2 + lenB / 2; // 11.3
-    box('counter_b_body', counterD - 0.06, counterH - 0.04, lenB, counterX, (counterH - 0.04) / 2, zB, woodDark, true);
-    box('counter_b_top', counterD, 0.04, lenB + 0.04, counterX, counterH - 0.02, zB, woodMahogany, true);
-    box('counter_b_kick', counterD - 0.04, 0.10, lenB, counterX, 0.05, zB, blackMat);
-
-    // Tabletop Acrylic Tent Sign: "PLEASE RETURN BOOKS HERE" (Photo media_1791030613366.png)
-    const signZ = 10.5;
-    const tentH = 0.16;
-    const tentW = 0.32;
-    const tentSign = box('return_tent_wedge', 0.14, tentH, tentW, counterX, counterH + tentH / 2, signZ, whitePlastic);
-
-    const tentDT = new BABYLON.DynamicTexture('dt_tent_return', { width: 512, height: 256 }, scene, false);
-    const tCtx = tentDT.getContext();
-    tCtx.fillStyle = '#ffffff';
-    tCtx.fillRect(0, 0, 512, 256);
-    tCtx.fillStyle = '#7a1827';
-    tCtx.fillRect(0, 0, 512, 48);
-    tCtx.fillStyle = '#ffffff';
-    tCtx.font = 'bold 24px Arial, sans-serif';
-    tCtx.textAlign = 'center';
-    tCtx.fillText('UNIVERSITY OF BATANGAS', 256, 32);
-
-    tCtx.fillStyle = '#7a1827';
-    tCtx.font = 'bold 36px Arial, sans-serif';
-    tCtx.fillText('PLEASE RETURN', 256, 110);
-    tCtx.fillText('BOOKS HERE', 256, 158);
-
-    tCtx.fillStyle = '#333333';
-    tCtx.font = 'italic 20px Arial, sans-serif';
-    tCtx.fillText('Library staff will re-shelve used materials', 256, 210);
-    tentDT.update();
-
-    const tentMat = new BABYLON.StandardMaterial('mat_tent_return', scene);
-    tentMat.diffuseTexture = tentDT;
-    tentMat.emissiveColor = new BABYLON.Color3(0.2, 0.2, 0.2);
-
-    const tentFaceWest = BABYLON.MeshBuilder.CreatePlane('tent_face_w', { width: tentW, height: tentH }, scene);
-    tentFaceWest.parent = tentSign;
-    tentFaceWest.position = new BABYLON.Vector3(-0.071, 0, 0);
-    tentFaceWest.rotation.y = -Math.PI / 2;
-    tentFaceWest.material = tentMat;
-
-    const tentFaceEast = BABYLON.MeshBuilder.CreatePlane('tent_face_e', { width: tentW, height: tentH }, scene);
-    tentFaceEast.parent = tentSign;
-    tentFaceEast.position = new BABYLON.Vector3(0.071, 0, 0);
-    tentFaceEast.rotation.y = Math.PI / 2;
-    tentFaceEast.material = tentMat;
-
-    // Small stack of returned books resting on the counter
-    const rColors = [
-      mat('ret_bk1', 0.15, 0.28, 0.55),
-      mat('ret_bk2', 0.55, 0.18, 0.12),
-      mat('ret_bk3', 0.20, 0.48, 0.25),
-    ];
-    rColors.forEach((c, idx) => {
-      box(`ret_book_${idx}`, 0.22, 0.035, 0.28, counterX, counterH + 0.02 + idx * 0.038, signZ + 0.45 + (idx % 2) * 0.02, c);
-    });
-  };
-  buildDividerCounter();
+  // Sign B: "GENERAL REFERENCES" suspended above the metal stacks aisle at X = 12.50, Z = 13.00
+  createSignboard('gen_ref_main', 'GENERAL REFERENCES', null, 12.50, 13.00, 1.95, 0.44);
 
 
-  // ─── 3. Open Shelf System End-Cap Signs on Metal Bookshelves ───────────────
-  // Replicates the authentic UB laminate signs seen in media_1791030613366.png
-  const buildOpenShelfEndCaps = () => {
-    // Generate the official "THIS SECTION FOLLOWS OPEN SHELF SYSTEM" dynamic texture
-    const dtOpenShelf = new BABYLON.DynamicTexture('dt_open_shelf', { width: 512, height: 768 }, scene, false);
-    const ctx = dtOpenShelf.getContext();
-
-    // White background
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, 512, 768);
-
-    // Maroon header banner
-    ctx.fillStyle = '#7a1827';
-    ctx.fillRect(16, 16, 480, 110);
-
-    // Gold UB trim line
-    ctx.fillStyle = '#c49a18';
-    ctx.fillRect(16, 126, 480, 8);
-
-    // Header text
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 28px Arial, sans-serif';
-    ctx.fillText('UNIVERSITY OF BATANGAS', 256, 58);
-    ctx.font = 'bold 22px Arial, sans-serif';
-    ctx.fillText('LEARNING RESOURCE CENTER', 256, 96);
-
-    // Golden book / badge emblem
-    ctx.fillStyle = '#c49a18';
-    ctx.beginPath();
-    ctx.arc(256, 195, 42, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#7a1827';
-    ctx.font = 'bold 36px Arial, sans-serif';
-    ctx.fillText('UB', 256, 206);
-
-    // Notice title
-    ctx.fillStyle = '#7a1827';
-    ctx.font = 'bold 30px "Arial Black", Arial, sans-serif';
-    ctx.fillText('THIS SECTION FOLLOWS', 256, 280);
-    ctx.font = 'bold 36px "Arial Black", Arial, sans-serif';
-    ctx.fillStyle = '#a61c32';
-    ctx.fillText('OPEN SHELF SYSTEM', 256, 325);
-
-    // Horizontal divider
-    ctx.strokeStyle = '#dddddd';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(40, 355);
-    ctx.lineTo(472, 355);
-    ctx.stroke();
-
-    // Guidelines bullet points
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#222222';
-    ctx.font = 'bold 22px Arial, sans-serif';
-    ctx.fillText('• Free shelf browsing permitted', 50, 400);
-    ctx.fillText('• Handle reference materials with care', 50, 445);
-    ctx.fillText('• Do not re-shelve after use', 50, 490);
-    ctx.fillText('• Place used books on return desk', 50, 535);
-    ctx.fillText('• Strictly library use only for theses', 50, 580);
-
-    // Footer notice box
-    ctx.fillStyle = '#f8f4ec';
-    ctx.fillRect(36, 620, 440, 110);
-    ctx.strokeStyle = '#c49a18';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(36, 620, 440, 110);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#7a1827';
-    ctx.font = 'bold 22px Arial, sans-serif';
-    ctx.fillText('GENERAL REFERENCES & THESIS', 256, 658);
-    ctx.font = 'italic 18px Arial, sans-serif';
-    ctx.fillStyle = '#444444';
-    ctx.fillText('Surrender Student ID when consulting items', 256, 695);
-
-    dtOpenShelf.update();
-
-    const openShelfMat = new BABYLON.StandardMaterial('mat_open_shelf_placard', scene);
-    openShelfMat.diffuseTexture = dtOpenShelf;
-    openShelfMat.specularColor = new BABYLON.Color3(0.1, 0.1, 0.1);
-    openShelfMat.emissiveColor = new BABYLON.Color3(0.15, 0.15, 0.15);
-
-    // Shelf columns North end-cap positions: X in [2, 4, 6, 8, 10, 12], Z = 12.85
-    const shelfX = [2.0, 4.0, 6.0, 8.0, 10.0, 12.0];
-    shelfX.forEach((x, i) => {
-      // White backing plate mounted flush to outer end frame of bookshelf
-      const placard = box(`shelf_cap_${i}`, 0.44, 0.64, 0.015, x, 1.35, 12.86, whitePlastic);
-      const face = BABYLON.MeshBuilder.CreatePlane(`shelf_cap_face_${i}`, { width: 0.43, height: 0.63 }, scene);
-      face.parent = placard;
-      face.position = new BABYLON.Vector3(0, 0, 0.009);
-      face.material = openShelfMat;
-    });
-  };
-  buildOpenShelfEndCaps();
-
-
-  // ─── 4. Dedicated Perimeter Theses Bookcases ───────────────────────────────
-  // Authentic dark wood bookcases along east perimeter wall with uniform maroon thesis volumes
-  const buildThesisBookcases = () => {
-    const caseW = 1.35;
-    const caseH = 2.10;
-    const caseD = 0.36;
-    const caseX = 13.30; // East perimeter wall
-
-    const zPositions = [3.2, 5.0, 6.8];
-
-    zPositions.forEach((cz, cIdx) => {
-      const bc = new BABYLON.TransformNode(`thesis_case_${cIdx}`, scene);
-      bc.parent = root;
-
-      // Outer frame
-      box(`bc_${cIdx}_back`, caseW, caseH, 0.02, caseX, caseH / 2, cz, woodDark, true, bc);
-      box(`bc_${cIdx}_left`, 0.03, caseH, caseD, caseX, caseH / 2, cz - caseW / 2 + 0.015, woodDark, true, bc);
-      box(`bc_${cIdx}_right`, 0.03, caseH, caseD, caseX, caseH / 2, cz + caseW / 2 - 0.015, woodDark, true, bc);
-      box(`bc_${cIdx}_top`, caseD, 0.03, caseW, caseX - caseD / 2 + 0.015, caseH, cz, woodMahogany, true, bc);
-      box(`bc_${cIdx}_bot`, caseD, 0.04, caseW, caseX - caseD / 2 + 0.015, 0.02, cz, woodDark, true, bc);
-
-      // 4 Internal horizontal shelves
-      const shelfHeights = [0.44, 0.86, 1.28, 1.70];
-      shelfHeights.forEach((sy, sIdx) => {
-        box(`bc_${cIdx}_shelf_${sIdx}`, caseD - 0.02, 0.025, caseW - 0.06, caseX - (caseD - 0.02) / 2, sy, cz, woodDark, true, bc);
-
-        // Populate shelf with uniform dark maroon hardbound Undergraduate Theses
-        const numBooks = 14;
-        const bookW = (caseW - 0.12) / numBooks;
-        const startZ = cz - caseW / 2 + 0.06 + bookW / 2;
-
-        for (let b = 0; b < numBooks; b++) {
-          const bkZ = startZ + b * bookW;
-          const bkH = 0.28 + ((b * 7) % 5) * 0.01;
-          const bkD = caseD - 0.08;
-          const bkX = caseX - bkD / 2 - 0.02;
-
-          // Main thesis block (maroon hardbound)
-          box(`thesis_${cIdx}_${sIdx}_${b}`, bkD, bkH, bookW * 0.90, bkX, sy + bkH / 2 + 0.012, bkZ, thesisMaroon, false, bc);
-
-          // Gold embossed spine bands (2 thin stripes on each thesis spine)
-          const spineX = bkX - bkD / 2 - 0.001;
-          box(`gold_band_top_${cIdx}_${sIdx}_${b}`, 0.004, 0.012, bookW * 0.88, spineX, sy + bkH * 0.82, bkZ, goldFoil, false, bc);
-          box(`gold_band_bot_${cIdx}_${sIdx}_${b}`, 0.004, 0.012, bookW * 0.88, spineX, sy + bkH * 0.20, bkZ, goldFoil, false, bc);
-        }
-      });
-    });
-  };
-  buildThesisBookcases();
-
-
-  // ─── 5. Reference Study Tables & Maroon Monobloc Chairs ───────────────────
-  // Recreates the study desk setup seen in user photo media_1791030618528.png
-  const buildStudyDesks = () => {
-    const tablePositions = [
-      { x: 5.0, z: 2.1 },
-      { x: 9.0, z: 2.1 },
+  // ─── 6. Ceiling Climate Fixtures & Lighting ────────────────────────────────
+  const buildCeilingFixtures = () => {
+    // Oscillating Orbital Ceiling Fans (Wire cage with angled blades)
+    const fanCoords = [
+      { x: 5.20, z: 10.50 },
+      { x: 9.50, z: 9.50 },
     ];
 
-    tablePositions.forEach((tp, tIdx) => {
-      const tbl = new BABYLON.TransformNode(`study_table_${tIdx}`, scene);
-      tbl.parent = root;
+    fanCoords.forEach((fp, fIdx) => {
+      const fNode = new BABYLON.TransformNode(`fan_node_${fIdx}`, scene);
+      fNode.parent = root;
 
-      const tW = 1.70;
-      const tD = 0.90;
-      const tH = 0.74;
-
-      // Tabletop with rich wood grain finish
-      box(`tbl_${tIdx}_top`, tW, 0.04, tD, tp.x, tH - 0.02, tp.z, woodTable, true, tbl);
-
-      // Tubular dark grey metal legs
-      const legR = 0.025;
-      const legH = tH - 0.04;
-      const legXOff = tW / 2 - 0.06;
-      const legZOff = tD / 2 - 0.06;
-
-      cyl(`tbl_${tIdx}_leg_1`, legR * 2, legR * 2, legH, tp.x - legXOff, legH / 2, tp.z - legZOff, metalGrey, true, tbl);
-      cyl(`tbl_${tIdx}_leg_2`, legR * 2, legR * 2, legH, tp.x + legXOff, legH / 2, tp.z - legZOff, metalGrey, true, tbl);
-      cyl(`tbl_${tIdx}_leg_3`, legR * 2, legR * 2, legH, tp.x - legXOff, legH / 2, tp.z + legZOff, metalGrey, true, tbl);
-      cyl(`tbl_${tIdx}_leg_4`, legR * 2, legR * 2, legH, tp.x + legXOff, legH / 2, tp.z + legZOff, metalGrey, true, tbl);
-
-      // Authentic UB Maroon Monobloc Chairs
-      const chairOffsets = [
-        { dx: -0.45, dz: -0.65, rotY: 0 },
-        { dx:  0.45, dz: -0.65, rotY: 0 },
-        { dx: -0.45, dz:  0.65, rotY: Math.PI },
-        { dx:  0.45, dz:  0.65, rotY: Math.PI },
-      ];
-
-      chairOffsets.forEach((co, cIdx) => {
-        const chair = new BABYLON.TransformNode(`chair_${tIdx}_${cIdx}`, scene);
-        chair.parent = tbl;
-        chair.position = new BABYLON.Vector3(tp.x + co.dx, 0, tp.z + co.dz);
-        chair.rotation.y = co.rotY;
-
-        const seatH = 0.44;
-        // Seat
-        box(`c_seat_${tIdx}_${cIdx}`, 0.44, 0.035, 0.42, 0, seatH, 0, maroonChair, true, chair);
-        // Backrest (slanted slightly)
-        const back = box(`c_back_${tIdx}_${cIdx}`, 0.44, 0.42, 0.03, 0, seatH + 0.22, 0.19, maroonChair, true, chair);
-        back.rotation.x = -0.12;
-        // 4 Legs
-        const cLegH = seatH - 0.02;
-        cyl(`c_leg1_${tIdx}_${cIdx}`, 0.025, 0.02, cLegH, -0.18, cLegH / 2, -0.16, maroonChair, true, chair);
-        cyl(`c_leg2_${tIdx}_${cIdx}`, 0.025, 0.02, cLegH,  0.18, cLegH / 2, -0.16, maroonChair, true, chair);
-        cyl(`c_leg3_${tIdx}_${cIdx}`, 0.025, 0.02, cLegH, -0.18, cLegH / 2,  0.16, maroonChair, true, chair);
-        cyl(`c_leg4_${tIdx}_${cIdx}`, 0.025, 0.02, cLegH,  0.18, cLegH / 2,  0.16, maroonChair, true, chair);
-      });
-
-      // Study props on Table 1 (Photo media_1791030618528.png)
-      if (tIdx === 0) {
-        // Open Laptop
-        const lapX = tp.x - 0.40;
-        const lapZ = tp.z;
-        box('lap_base', 0.32, 0.015, 0.24, lapX, tH + 0.008, lapZ, blackMat, false, tbl);
-        const screen = box('lap_screen', 0.32, 0.22, 0.012, lapX, tH + 0.11, lapZ + 0.11, blackMat, false, tbl);
-        screen.rotation.x = -0.22;
-        // Glowing LCD panel
-        const screenPanel = BABYLON.MeshBuilder.CreatePlane('lap_panel', { width: 0.30, height: 0.20 }, scene);
-        screenPanel.parent = screen;
-        screenPanel.position = new BABYLON.Vector3(0, 0, -0.007);
-        screenPanel.material = screenGlow;
-
-        // Open Spiral Research Notebook
-        box('spiral_notebook', 0.22, 0.012, 0.28, tp.x + 0.15, tH + 0.006, lapZ + 0.05, paperMat, false, tbl);
-
-        // Water Tumbler / Thermal Flask
-        cyl('water_bottle', 0.07, 0.07, 0.22, tp.x + 0.45, tH + 0.11, lapZ - 0.15, metalGrey, false, tbl);
-
-        // Stacks of reference research volumes with paper bookmarks
-        box('ref_volume_1', 0.24, 0.045, 0.30, tp.x + 0.40, tH + 0.023, lapZ + 0.15, mat('ref_bk_blue', 0.12, 0.24, 0.52), false, tbl);
-        box('ref_volume_2', 0.22, 0.042, 0.28, tp.x + 0.40, tH + 0.067, lapZ + 0.15, mat('ref_bk_red', 0.58, 0.14, 0.15), false, tbl);
-      }
-    });
-  };
-  buildStudyDesks();
-
-
-  // ─── 6. Architectural Pillar with "OBSERVE SILENCE" Plaque ─────────────────
-  // Authentic structural column as seen in media_1791030613366.png
-  const buildPillarWithSilencePlaque = () => {
-    const colX = 0.55;
-    const colZ = 13.65;
-    const colW = 0.42;
-
-    // Square white plaster column to ceiling
-    box('col_silence', colW, CH, colW, colX, CH / 2, colZ, whitePlaster, true);
-
-    // Official "OBSERVE SILENCE" Plaque (Facing North towards lobby/promenade)
-    const plaqueW = 0.38;
-    const plaqueH = 0.24;
-    const plaqueY = 1.72;
-
-    const plaqueBase = box('plaque_silence_base', plaqueW, plaqueH, 0.015, colX, plaqueY, colZ + colW / 2 + 0.008, whitePlastic);
-
-    const dtSilence = new BABYLON.DynamicTexture('dt_silence_plaque', { width: 512, height: 320 }, scene, false);
-    const sCtx = dtSilence.getContext();
-    sCtx.fillStyle = '#ffffff';
-    sCtx.fillRect(0, 0, 512, 320);
-
-    // Bold collegiate double black border
-    sCtx.lineWidth = 10;
-    sCtx.strokeStyle = '#111111';
-    sCtx.strokeRect(6, 6, 500, 308);
-
-    sCtx.lineWidth = 3;
-    sCtx.strokeRect(16, 16, 480, 288);
-
-    // Text: OBSERVE SILENCE
-    sCtx.textAlign = 'center';
-    sCtx.textBaseline = 'middle';
-    sCtx.fillStyle = '#111111';
-    sCtx.font = 'bold 52px "Arial Black", Arial, sans-serif';
-    sCtx.fillText('OBSERVE', 256, 100);
-    sCtx.fillText('SILENCE', 256, 170);
-
-    // Subtext
-    sCtx.fillStyle = '#7a1827';
-    sCtx.font = 'bold 22px Arial, sans-serif';
-    sCtx.fillText('LIBRARY STUDY AREA', 256, 240);
-    dtSilence.update();
-
-    const silenceMat = new BABYLON.StandardMaterial('mat_silence_plaque', scene);
-    silenceMat.diffuseTexture = dtSilence;
-    silenceMat.emissiveColor = new BABYLON.Color3(0.2, 0.2, 0.2);
-
-    const silenceFace = BABYLON.MeshBuilder.CreatePlane('silence_face', { width: plaqueW - 0.01, height: plaqueH - 0.01 }, scene);
-    silenceFace.parent = plaqueBase;
-    silenceFace.position = new BABYLON.Vector3(0, 0, 0.009);
-    silenceFace.material = silenceMat;
-
-    // Student advisory bulletin board pinned below plaque
-    const bulletinBase = box('bulletin_base', plaqueW, 0.40, 0.012, colX, plaqueY - 0.36, colZ + colW / 2 + 0.007, paperMat);
-    const dtBulletin = new BABYLON.DynamicTexture('dt_bulletin', { width: 512, height: 512 }, scene, false);
-    const bCtx = dtBulletin.getContext();
-    bCtx.fillStyle = '#faf8f2';
-    bCtx.fillRect(0, 0, 512, 512);
-    bCtx.lineWidth = 4;
-    bCtx.strokeStyle = '#c49a18';
-    bCtx.strokeRect(4, 4, 504, 504);
-    bCtx.fillStyle = '#7a1827';
-    bCtx.font = 'bold 30px Arial, sans-serif';
-    bCtx.textAlign = 'center';
-    bCtx.fillText('LIBRARY ADVISORY', 256, 50);
-    bCtx.textAlign = 'left';
-    bCtx.fillStyle = '#222222';
-    bCtx.font = '22px Arial, sans-serif';
-    bCtx.fillText('1. Turn mobile phones to silent', 40, 120);
-    bCtx.fillText('2. No food or open drinks inside', 40, 180);
-    bCtx.fillText('3. Log out after using terminals', 40, 240);
-    bCtx.fillText('4. Return reference books to counter', 40, 300);
-    bCtx.fillText('5. Academic consultations: loc 703', 40, 360);
-    bCtx.fillStyle = '#7a1827';
-    bCtx.font = 'bold 22px Arial, sans-serif';
-    bCtx.textAlign = 'center';
-    bCtx.fillText('University of Batangas LRC', 256, 450);
-    dtBulletin.update();
-
-    const bulletinMat = new BABYLON.StandardMaterial('mat_bulletin', scene);
-    bulletinMat.diffuseTexture = dtBulletin;
-    bulletinMat.emissiveColor = new BABYLON.Color3(0.15, 0.15, 0.15);
-
-    const bulletinFace = BABYLON.MeshBuilder.CreatePlane('bulletin_face', { width: plaqueW - 0.01, height: 0.39 }, scene);
-    bulletinFace.parent = bulletinBase;
-    bulletinFace.position = new BABYLON.Vector3(0, 0, 0.007);
-    bulletinFace.material = bulletinMat;
-  };
-  buildPillarWithSilencePlaque();
-
-
-  // ─── 7. Ceiling Orbital Fans & Split AC Climate Unit ───────────────────────
-  const buildClimateFixtures = () => {
-    // Orbital oscillating ceiling fans (Photos media_1791030613366.png & media_1791030618528.png)
-    const fanPositions = [
-      { x: 5.0, z: 8.0 },
-      { x: 9.0, z: 8.0 },
-    ];
-
-    fanPositions.forEach((fp, fIdx) => {
-      const fanNode = new BABYLON.TransformNode(`fan_${fIdx}`, scene);
-      fanNode.parent = root;
-
-      const fanY = 2.65;
-      // Ceiling mount bracket & drop rod
-      cyl(`fan_rod_${fIdx}`, 0.03, 0.03, 0.35, fp.x, CH - 0.175, fp.z, whitePlastic, false, fanNode);
-      // Motor housing sphere/cylinder
-      cyl(`fan_motor_${fIdx}`, 0.18, 0.18, 0.12, fp.x, fanY, fp.z, whitePlastic, false, fanNode);
+      const fY = 2.65;
+      // Drop rod & ceiling mount
+      cyl(`fan_rod_${fIdx}`, 0.03, 0.03, 0.35, fp.x, CH - 0.175, fp.z, whitePlastic, false, fNode);
+      // Motor sphere/cylinder
+      cyl(`fan_motor_${fIdx}`, 0.18, 0.18, 0.12, fp.x, fY, fp.z, whitePlastic, false, fNode);
       // Outer circular wire cage
-      cyl(`fan_cage_${fIdx}`, 0.52, 0.52, 0.06, fp.x, fanY - 0.06, fp.z, mat(`fan_wire_${fIdx}`, 0.95, 0.95, 0.95, { spec: 0.5 }), false, fanNode, 24);
-      // Central blade hub
-      cyl(`fan_hub_${fIdx}`, 0.08, 0.08, 0.04, fp.x, fanY - 0.06, fp.z, mat(`fan_hub_mat_${fIdx}`, 0.4, 0.4, 0.45), false, fanNode);
-      // 3 angled fan blades
+      cyl(`fan_cage_${fIdx}`, 0.52, 0.52, 0.06, fp.x, fY - 0.06, fp.z, mat(`fan_cage_mat_${fIdx}`, 0.92, 0.92, 0.92, { spec: 0.5 }), false, fNode, 24);
+      // Central blade hub & 3 angled blades
+      cyl(`fan_hub_${fIdx}`, 0.08, 0.08, 0.04, fp.x, fY - 0.06, fp.z, mat(`fan_hub_${fIdx}`, 0.35, 0.35, 0.40), false, fNode);
       for (let b = 0; b < 3; b++) {
-        const blade = box(`blade_${fIdx}_${b}`, 0.20, 0.01, 0.06, fp.x, fanY - 0.06, fp.z, mat(`fan_blade_${fIdx}`, 0.85, 0.88, 0.90), false, fanNode);
+        const blade = box(`fan_blade_${fIdx}_${b}`, 0.20, 0.01, 0.06, fp.x, fY - 0.06, fp.z, mat(`fan_bl_${fIdx}`, 0.85, 0.88, 0.90), false, fNode);
         blade.rotation.y = (b * Math.PI * 2) / 3;
       }
     });
 
-    // Wall-mounted Split AC Unit (High on east wall beam)
-    const acX = 13.44;
-    const acZ = 5.5;
-    const acY = 2.50;
-    const acW = 1.05;
-    const acH = 0.34;
-    const acD = 0.24;
+    // Recessed Fluorescent Ceiling Troffers with Glowing Diffusers
+    const trofferCoords = [
+      { x: 4.5, z: 7.5 },
+      { x: 7.5, z: 7.5 },
+      { x: 4.5, z: 11.8 },
+      { x: 7.5, z: 11.8 },
+      { x: 11.5, z: 7.5 },
+      { x: 11.5, z: 11.8 },
+    ];
 
-    const acBody = box('ac_split_unit', acD, acH, acW, acX - acD / 2, acY, acZ, whitePlastic, true);
-    // Front intake air grille
-    box('ac_grille', 0.01, acH * 0.40, acW * 0.88, acX - acD - 0.005, acY + 0.06, acZ, mat('ac_grille_mat', 0.78, 0.80, 0.82));
-    // Bottom louver / air flap
-    box('ac_louver', 0.04, 0.015, acW * 0.86, acX - acD * 0.75, acY - acH / 2 + 0.03, acZ, mat('ac_louver_mat', 0.88, 0.90, 0.92));
-    // LED display (Green 22°C glow)
-    box('ac_led', 0.01, 0.03, 0.06, acX - acD - 0.005, acY - 0.04, acZ + 0.35, mat('ac_led_mat', 0.1, 0.9, 0.2, { emi: [0.1, 0.9, 0.2] }));
-
-    // Insulated conduit line dropping down along the wall
-    cyl('ac_pipe_v', 0.04, 0.04, acY - 0.20, acX - 0.03, (acY - 0.20) / 2, acZ + acW / 2 + 0.05, whitePlastic);
+    trofferCoords.forEach((tc, tIdx) => {
+      // Sheet metal bezel
+      box(`troffer_bz_${tIdx}`, 0.64, 0.02, 1.24, tc.x, CH - 0.01, tc.z, metalGrey);
+      // Glowing diffuser
+      box(`troffer_df_${tIdx}`, 0.56, 0.01, 1.16, tc.x, CH - 0.02, tc.z, trofferLight);
+    });
   };
-  buildClimateFixtures();
-
-
-  // ─── 8. Recessed Ceiling Light Troffers ─────────────────────────────────────
-  // Fluorescent troffers aligned with aisles and desks (Y = 2.98m)
-  const trofferCoords = [
-    { x: 5.0, z: 4.0 },
-    { x: 5.0, z: 8.0 },
-    { x: 5.0, z: 12.0 },
-    { x: 9.0, z: 4.0 },
-    { x: 9.0, z: 8.0 },
-    { x: 9.0, z: 12.0 },
-  ];
-
-  trofferCoords.forEach((tc, tIdx) => {
-    // Metal bezel recessed into ceiling
-    box(`troffer_bezel_${tIdx}`, 0.64, 0.02, 1.24, tc.x, CH - 0.01, tc.z, metalGrey);
-    // Glowing diffuser panel
-    box(`troffer_diffuser_${tIdx}`, 0.56, 0.01, 1.16, tc.x, CH - 0.02, tc.z, trofferLight);
-  });
+  buildCeilingFixtures();
 
   return root;
 }

@@ -39,10 +39,10 @@ const NPCS = [
     z: 14.5,
     speed: 1.15,
     waypoints: [
-      { x: 5.0, z: 14.5, pause: 2.0 }, // North Stacks Promenade
-      { x: 5.0, z: 2.5,  pause: 2.0 }, // Center aisle between bookshelf stacks 1 & 2
-      { x: 9.0, z: 2.5,  pause: 1.5 }, // South cross-aisle
-      { x: 9.0, z: 14.5, pause: 2.0 }, // North aisle return
+      { x: 5.0,  z: 14.5, pause: 2.0 }, // Promenade outside Thesis Section
+      { x: 8.8,  z: 14.5, pause: 2.0 }, // Near Silence Pillar & Thesis Consultation Desk
+      { x: 12.0, z: 14.5, pause: 2.0 }, // Near General Reference & Graduate Stacks
+      { x: 8.8,  z: 14.5, pause: 1.5 }, // Return promenade
     ],
   },
 ];

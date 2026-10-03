@@ -607,26 +607,24 @@ async function init() {
     // Place Wheeled Book Return Cart (Demco Style with book stacks)
     buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-4.5, 0, 14.5), 0, 'book_return_cart');
 
-    // Bookshelf array in the southeast ground floor area (Z: 4..12, X: 2..12)
-    // Bound directly to catalog shelf IDs
-    const zRows = [4, 8, 12];
-
-    // Column pair 1: X=2 vs X=4
-    zRows.forEach(z => {
-      placeBookshelf(scene, scene._groundFloor, 2, 0, z, `bs_1_${z}_a`,  Math.PI / 2, `shelf_1_${z}`);
-      placeBookshelf(scene, scene._groundFloor, 4, 0, z, `bs_1_${z}_b`, -Math.PI / 2, `shelf_1_${z}`);
+    // Bookshelf array matching the official UB blueprint (groundfloor.png):
+    // 1. East Wing / Graduate Collection Stacks (X: 13.5 vs 15.2, Z: 5.5, 8.2, 10.8)
+    const zEast = [5.5, 8.2, 10.8];
+    const shelfIdsEast = ['shelf_3_4', 'shelf_3_8', 'shelf_3_12'];
+    zEast.forEach((z, i) => {
+      placeBookshelf(scene, scene._groundFloor, 13.5, 0, z, `bs_3_${i}_a`,  Math.PI / 2, shelfIdsEast[i]);
+      placeBookshelf(scene, scene._groundFloor, 15.2, 0, z, `bs_3_${i}_b`, -Math.PI / 2, shelfIdsEast[i]);
     });
 
-    // Column pair 2: X=6 vs X=8
-    zRows.forEach(z => {
-      placeBookshelf(scene, scene._groundFloor, 6, 0, z, `bs_2_${z}_a`,  Math.PI / 2, `shelf_2_${z}`);
-      placeBookshelf(scene, scene._groundFloor, 8, 0, z, `bs_2_${z}_b`, -Math.PI / 2, `shelf_2_${z}`);
-    });
-
-    // Column pair 3: X=10 vs X=12
-    zRows.forEach(z => {
-      placeBookshelf(scene, scene._groundFloor, 10, 0, z, `bs_3_${z}_a`,  Math.PI / 2, `shelf_3_${z}`);
-      placeBookshelf(scene, scene._groundFloor, 12, 0, z, `bs_3_${z}_b`, -Math.PI / 2, `shelf_3_${z}`);
+    // 2. North General References & Periodicals Stacks (X: 2.5..4.5 and 5.5..7.5, Z: 21.0, 23.8, 26.6)
+    const zNorth = [21.0, 23.8, 26.6];
+    const shelfIdsNorth1 = ['shelf_1_4', 'shelf_1_8', 'shelf_1_12'];
+    const shelfIdsNorth2 = ['shelf_2_4', 'shelf_2_8', 'shelf_2_12'];
+    zNorth.forEach((z, i) => {
+      placeBookshelf(scene, scene._groundFloor, 2.5, 0, z, `bs_1_${i}_a`,  Math.PI / 2, shelfIdsNorth1[i]);
+      placeBookshelf(scene, scene._groundFloor, 4.5, 0, z, `bs_1_${i}_b`, -Math.PI / 2, shelfIdsNorth1[i]);
+      placeBookshelf(scene, scene._groundFloor, 5.5, 0, z, `bs_2_${i}_a`,  Math.PI / 2, shelfIdsNorth2[i]);
+      placeBookshelf(scene, scene._groundFloor, 7.5, 0, z, `bs_2_${i}_b`, -Math.PI / 2, shelfIdsNorth2[i]);
     });
 
     // Register all interactive props with the Interaction Manager once loaded
