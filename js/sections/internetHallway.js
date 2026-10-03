@@ -200,65 +200,7 @@ export function buildInternetHallway(scene, parent) {
     box('coffee_mag_1', 0.22, 0.01, 0.28, tblX - 0.05, 0.155, tblZ - 0.15, mat('mag_c1', 0.85, 0.25, 0.20), false, loungeNode);
     box('coffee_mag_2', 0.20, 0.01, 0.26, tblX + 0.02, 0.155, tblZ + 0.15, mat('mag_c2', 0.20, 0.45, 0.75), false, loungeNode);
 
-    // F. Seated Nursing Student on the Sofa (Photo 1)
-    // Seated at X = -4.85, Z = 14.15, facing West into the corridor (rotY = -Math.PI / 2)
-    const sNode = new BABYLON.TransformNode('seated_nurse_lounge', scene);
-    sNode.parent = loungeNode;
-    sNode.position = new BABYLON.Vector3(-4.85, 0, 14.15);
-    sNode.rotation.y = -Math.PI / 2;
 
-    const whiteUniform  = mat('nurse_white_uniform', 0.96, 0.96, 0.97, { spec: 0.2 });
-    const maroonTrimMat = mat('nurse_maroon_trim',   0.50, 0.08, 0.12);
-    const whiteTights   = mat('nurse_white_tights',  0.92, 0.92, 0.94);
-    const skinMat       = mat('nurse_skin',          0.82, 0.65, 0.52);
-    const hairMat       = mat('nurse_hair_dark',     0.08, 0.06, 0.05);
-
-    // Seated legs in white tights
-    box('nl_thigh_l', 0.11, 0.10, 0.36, -0.08, 0.40, 0.12, whiteTights, false, sNode);
-    box('nl_thigh_r', 0.11, 0.10, 0.36,  0.08, 0.40, 0.12, whiteTights, false, sNode);
-    box('nl_shin_l',  0.09, 0.38, 0.09, -0.08, 0.19, 0.26, whiteTights, false, sNode);
-    box('nl_shin_r',  0.09, 0.38, 0.09,  0.08, 0.19, 0.26, whiteTights, false, sNode);
-    // Dark nursing shoes
-    box('nl_shoe_l', 0.10, 0.06, 0.16, -0.08, 0.03, 0.30, blackSteel, false, sNode);
-    box('nl_shoe_r', 0.10, 0.06, 0.16,  0.08, 0.03, 0.30, blackSteel, false, sNode);
-
-    // White clinical dress uniform torso
-    box('nl_torso', 0.34, 0.42, 0.20, 0, 0.64, 0, whiteUniform, false, sNode);
-    // Maroon epaulets / collar trim (authentic UB College of Nursing uniform)
-    box('nl_collar', 0.22, 0.04, 0.06, 0, 0.83, 0.08, maroonTrimMat, false, sNode);
-    box('nl_ep_l',   0.08, 0.02, 0.12, -0.16, 0.83, 0, maroonTrimMat, false, sNode);
-    box('nl_ep_r',   0.08, 0.02, 0.12,  0.16, 0.83, 0, maroonTrimMat, false, sNode);
-
-    // Neck & Head
-    cyl('nl_neck', 0.08, 0.08, 0.07, 0, 0.87, 0.02, skinMat, false, sNode);
-    const nHead = BABYLON.MeshBuilder.CreateSphere('nl_head', { diameterX: 0.18, diameterY: 0.20, diameterZ: 0.18 }, scene);
-    nHead.parent = sNode;
-    nHead.position = new BABYLON.Vector3(0, 0.98, 0.03);
-    nHead.material = skinMat;
-    nHead.rotation.x = 0.28; // Tilted looking down at tablet
-
-    // Dark hair in professional bun
-    const nHair = BABYLON.MeshBuilder.CreateSphere('nl_hair', { diameterX: 0.19, diameterY: 0.15, diameterZ: 0.19 }, scene);
-    nHair.parent = sNode;
-    nHair.position = new BABYLON.Vector3(0, 1.04, 0.01);
-    nHair.material = hairMat;
-    const nBun = BABYLON.MeshBuilder.CreateSphere('nl_bun', { diameter: 0.10 }, scene);
-    nBun.parent = sNode;
-    nBun.position = new BABYLON.Vector3(0, 1.05, -0.09);
-    nBun.material = hairMat;
-
-    // Arms resting on lap holding mobile tablet/phone (Photo 1)
-    box('nl_arm_l', 0.08, 0.08, 0.26, -0.18, 0.65, 0.10, whiteUniform, false, sNode);
-    box('nl_arm_r', 0.08, 0.08, 0.26,  0.18, 0.65, 0.10, whiteUniform, false, sNode);
-    box('nl_hand_l', 0.07, 0.04, 0.10, -0.09, 0.52, 0.24, skinMat, false, sNode);
-    box('nl_hand_r', 0.07, 0.04, 0.10,  0.09, 0.52, 0.24, skinMat, false, sNode);
-    const tablet = box('nl_tablet', 0.14, 0.008, 0.22, 0, 0.53, 0.25, blackSteel, false, sNode);
-    tablet.rotation.x = -0.35;
-    const tabScreen = BABYLON.MeshBuilder.CreatePlane('nl_tab_screen', { width: 0.13, height: 0.20 }, scene);
-    tabScreen.parent = tablet;
-    tabScreen.position = new BABYLON.Vector3(0, 0.005, 0);
-    tabScreen.rotation.x = Math.PI / 2;
-    tabScreen.material = mat('tab_glow', 0.2, 0.5, 0.8, { emi: [0.3, 0.6, 0.9] });
   };
   buildTwoToneLoungeArea();
 
@@ -472,76 +414,7 @@ export function buildInternetHallway(scene, parent) {
   };
   buildInternetRoomDoor();
 
-  // ─── 5. Entering CICT Student (Walking into Internet Room, Photo 1) ─────────
-  const buildEnteringCICTStudent = () => {
-    // Walking toward door at X = -7.25, Z = 11.10, facing South (rotY = 0)
-    const cictNode = new BABYLON.TransformNode('cict_student_node', scene);
-    cictNode.parent = root;
-    cictNode.position = new BABYLON.Vector3(-7.25, 0, 11.10);
-    cictNode.rotation.y = 0; // Walking South into the room
 
-    const cictShirtMat = mat('cict_black_shirt', 0.10, 0.10, 0.11);
-    const jeanMat      = mat('cict_jeans',       0.16, 0.22, 0.36, { spec: 0.15 });
-    const shoeMat      = mat('cict_shoes',       0.18, 0.14, 0.12);
-    const skinMat      = mat('cict_skin',        0.82, 0.65, 0.52);
-    const hairMat      = mat('cict_hair',        0.08, 0.06, 0.05);
-
-    // Walking stride legs (one leg forward, one leg back)
-    box('cict_thigh_l', 0.12, 0.42, 0.12, -0.09, 0.62, 0.10, jeanMat, false, cictNode);
-    box('cict_shin_l',  0.11, 0.42, 0.11, -0.09, 0.22, 0.16, jeanMat, false, cictNode);
-    box('cict_shoe_l',  0.12, 0.07, 0.20, -0.09, 0.035, 0.22, shoeMat, false, cictNode);
-
-    box('cict_thigh_r', 0.12, 0.42, 0.12,  0.09, 0.62, -0.08, jeanMat, false, cictNode);
-    box('cict_shin_r',  0.11, 0.42, 0.11,  0.09, 0.22, -0.14, jeanMat, false, cictNode);
-    box('cict_shoe_r',  0.12, 0.07, 0.20,  0.09, 0.035, -0.16, shoeMat, false, cictNode);
-
-    // Torso in black T-shirt
-    const torso = box('cict_torso', 0.38, 0.46, 0.22, 0, 1.05, 0, cictShirtMat, false, cictNode);
-
-    // Back Graphic: Bold white "CICT" lettering across upper back (Photo 1)
-    const dtCICT = new BABYLON.DynamicTexture('dt_cict_back', { width: 512, height: 256 }, scene, false);
-    const cCtx = dtCICT.getContext();
-    cCtx.fillStyle = '#101011';
-    cCtx.fillRect(0, 0, 512, 256);
-
-    cCtx.fillStyle = '#ffd700';
-    cCtx.beginPath();
-    cCtx.arc(256, 50, 18, 0, Math.PI * 2);
-    cCtx.fill();
-
-    cCtx.fillStyle = '#ffffff';
-    cCtx.font = '900 110px "Arial Black", Arial, sans-serif';
-    cCtx.textAlign = 'center';
-    cCtx.textBaseline = 'middle';
-    cCtx.fillText('CICT', 256, 140);
-    dtCICT.update();
-
-    const cictDecalMat = makeUnlitSignMat('cict_back_decal', dtCICT);
-    const cictPlane = BABYLON.MeshBuilder.CreatePlane('cict_back_plane', { width: 0.36, height: 0.30 }, scene);
-    cictPlane.parent = torso;
-    cictPlane.position = new BABYLON.Vector3(0, 0.05, -0.112);
-    cictPlane.material = cictDecalMat;
-
-    // Neck & Head
-    cyl('cict_neck', 0.09, 0.09, 0.08, 0, 1.30, 0.01, skinMat, false, cictNode);
-    const cHead = BABYLON.MeshBuilder.CreateSphere('cict_head', { diameterX: 0.19, diameterY: 0.21, diameterZ: 0.19 }, scene);
-    cHead.parent = cictNode;
-    cHead.position = new BABYLON.Vector3(0, 1.42, 0.01);
-    cHead.material = skinMat;
-
-    const cHair = BABYLON.MeshBuilder.CreateSphere('cict_hair', { diameterX: 0.20, diameterY: 0.15, diameterZ: 0.20 }, scene);
-    cHair.parent = cictNode;
-    cHair.position = new BABYLON.Vector3(0, 1.48, -0.01);
-    cHair.material = hairMat;
-
-    // Arms swinging in stride
-    box('cict_arm_l', 0.09, 0.32, 0.09, -0.22, 1.05, 0.10, cictShirtMat, false, cictNode);
-    box('cict_hand_l', 0.08, 0.12, 0.05, -0.22, 0.85, 0.16, skinMat, false, cictNode);
-    box('cict_arm_r', 0.09, 0.32, 0.09, 0.22, 1.05, -0.08, cictShirtMat, false, cictNode);
-    box('cict_hand_r', 0.08, 0.12, 0.05, 0.22, 0.85, -0.12, skinMat, false, cictNode);
-    box('cict_binder', 0.02, 0.28, 0.22, 0.24, 0.85, -0.12, paperMat, false, cictNode);
-  };
-  buildEnteringCICTStudent();
 
   // ─── 6. Right Side: Plant, Consultation Desk & Periodical Racks (Photo 1) ───
   const buildRightSideFeatures = () => {
@@ -747,15 +620,7 @@ export function buildInternetHallway(scene, parent) {
       cyl(`in_chair_leg_4_${sIdx}`, 0.02, 0.02, 0.44, chX + 0.16, 0.22, chZ + 0.15, metalGrey, false, intNode);
     });
 
-    // Seated Student Inside Internet Room (Visible through door opening in Photo 1)
-    const stNode = new BABYLON.TransformNode('seated_student_inside', scene);
-    stNode.parent = intNode;
-    stNode.position = new BABYLON.Vector3(-7.00, 0, 8.80 + 0.38);
 
-    const stSkin = mat('in_st_skin', 0.82, 0.65, 0.52);
-    box('in_st_torso', 0.34, 0.40, 0.20, 0, 0.64, 0, mat('in_st_white', 0.94, 0.94, 0.96), false, stNode);
-    box('in_st_head',  0.18, 0.18, 0.18, 0, 0.94, 0, stSkin, false, stNode);
-    box('in_st_hair',  0.19, 0.10, 0.19, 0, 1.02, 0, mat('in_st_hair', 0.1, 0.08, 0.06), false, stNode);
   };
   buildInternetRoomVisibleInterior();
 
