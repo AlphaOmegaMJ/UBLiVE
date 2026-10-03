@@ -96,40 +96,7 @@ export function buildGlassPartition(scene, parent) {
   mkLeaf('glass_door_partition_north', northEdge);
   mkLeaf('glass_door_partition_south', southEdge);
 
-  // Dedicated Computer Room Glass Double Door Entrance directly in the glass pane
-  const compDoorW      = 2.2;
-  const compDoorStartX = -8.5;
-  const compDoorEndX   = compDoorStartX + compDoorW; // -6.3
-  const compDoorMidX   = (compDoorStartX + compDoorEndX) / 2; // -7.4
-  const compLeafW      = compDoorW / 2; // 1.1m per leaf
-
-  // EW glass wall enclosing Computer Room (starts at X = -11.33 and goes east)
-  buildGlassPanel(scene, parent, 'gp_ew_west_outer', ewStart,      ewZ, compDoorStartX, ewZ);
-  buildGlassPanel(scene, parent, 'gp_ew_east',       compDoorEndX, ewZ, ewEnd,          ewZ);
-
-  const mkSt = (stName, w, h, d, cx, cy, cz) => {
-    const b = BABYLON.MeshBuilder.CreateBox(stName, { width: w, height: h, depth: d }, scene);
-    b.parent   = parent;
-    b.position = new BABYLON.Vector3(cx, cy, cz);
-    b.material = steelMat;
-    b.checkCollisions = true;
-    return b;
-  };
-
-  // Computer Room Entrance Portal Frame (Open Walkthrough Entrance)
-  mkSt('gp_comp_jamb_w', fwSt, CH, fwSt, compDoorStartX, CH / 2, ewZ);
-  mkSt('gp_comp_jamb_e', fwSt, CH, fwSt, compDoorEndX,   CH / 2, ewZ);
-  mkSt('gp_comp_hdr',    compDoorW + fwSt * 2, fwSt, fwSt, compDoorMidX, ewDoorH, ewZ);
-
-  // Lintel glass above Computer Room entrance opening
-  const compLint = BABYLON.MeshBuilder.CreateBox('gp_comp_lintel',
-    { width: compDoorW, height: ewLintelH, depth: pThick }, scene);
-  compLint.parent   = parent;
-  compLint.position = new BABYLON.Vector3(compDoorMidX, ewDoorH + ewLintelH / 2, ewZ);
-  compLint.material = glassMat;
-  compLint.checkCollisions = false;
-
-  mkSt('gp_comp_lint_top', compDoorW, fwSt, fwSt, compDoorMidX, CH - fwSt / 2, ewZ);
+  // Computer Room entrance and back partition wall (Z = 10.65) are authentically built in internetHallway.js
 }
 
 export function buildGlassDoor(scene, parent) {

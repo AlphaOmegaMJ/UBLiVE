@@ -28,6 +28,7 @@ let _labelRoot = null;
 export function initWallLabels(scene, parent) {
   _labelRoot = new BABYLON.TransformNode('wallLabelsRoot', scene);
   _labelRoot.parent = parent;
+  _labelRoot.setEnabled(false);
 
   scene.actionManager = scene.actionManager || new BABYLON.ActionManager(scene);
   scene.actionManager.registerAction(

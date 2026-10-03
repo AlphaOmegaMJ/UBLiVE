@@ -366,17 +366,65 @@ export function buildInternetHallway(scene, parent) {
   };
   buildRollUpBanner();
 
-  // ─── 4. "INTERNET ROOM" Door Sign & Aluminum Sliding Portal (Photo 1) ───────
-  const buildInternetRoomDoor = () => {
-    const doorMidX = -7.35;
-    const doorZ    = 10.65;
-    const signY    = 2.60;
+  // ─── 4. Full Internet Room Partition Wall & Entrance Portal (Z = 10.65, Photo 1) ───
+  const buildInternetRoomWallAndDoor = () => {
+    const wallNode = new BABYLON.TransformNode('internet_wall_node', scene);
+    wallNode.parent = root;
+
+    const wallZ     = 10.65;
+    const wallXW    = -11.33; // West edge
+    const wallXE    = -4.50;  // East edge
+    const wallW     = wallXE - wallXW; // 6.83m
+    const wallMidX  = (wallXW + wallXE) / 2; // -7.915
+
+    const doorMidX  = -7.35;
+    const doorW     = 2.10;
+    const doorH     = 2.45;
+    const doorStartX= doorMidX - doorW / 2; // -8.40
+    const doorEndX  = doorMidX + doorW / 2; // -6.30
+
+    const glassMat = mat('glass_internet_wall', 0.90, 0.95, 1.00, { alpha: 0.18, spec: 0.8 });
+    const woodMat  = woodTrim;
+
+    // A. Bottom Mahogany Base Rail (Kickplate along entire back wall)
+    box('iw_base_w', doorStartX - wallXW, 0.10, 0.08, (wallXW + doorStartX) / 2, 0.05, wallZ, woodMat, true, wallNode);
+    box('iw_base_e', wallXE - doorEndX,   0.10, 0.08, (doorEndX + wallXE) / 2,   0.05, wallZ, woodMat, true, wallNode);
+
+    // B. West Glass Panel Section (from X = -11.33 to -8.40, height Y = 0.10 -> 2.45)
+    const westPaneW = doorStartX - wallXW; // 2.93m
+    const westMidX  = (wallXW + doorStartX) / 2;
+    box('iw_glass_w', westPaneW, doorH - 0.10, 0.02, westMidX, 0.10 + (doorH - 0.10) / 2, wallZ, glassMat, true, wallNode);
+
+    // Vertical rectangular mullions on west pane
+    box('iw_mul_w1', 0.06, doorH, 0.08, wallXW, doorH / 2, wallZ, woodMat, true, wallNode);
+    box('iw_mul_w2', 0.06, doorH, 0.08, westMidX, doorH / 2, wallZ, woodMat, false, wallNode);
+
+    // C. East Glass Panel Section (from X = -6.30 to -4.50, height Y = 0.10 -> 2.45)
+    const eastPaneW = wallXE - doorEndX; // 1.80m
+    const eastMidX  = (doorEndX + wallXE) / 2;
+    box('iw_glass_e', eastPaneW, doorH - 0.10, 0.02, eastMidX, 0.10 + (doorH - 0.10) / 2, wallZ, glassMat, true, wallNode);
+
+    // Vertical rectangular mullions on east pane
+    box('iw_mul_e1', 0.06, doorH, 0.08, eastMidX, doorH / 2, wallZ, woodMat, false, wallNode);
+    box('iw_mul_e2', 0.06, doorH, 0.08, wallXE, doorH / 2, wallZ, woodMat, true, wallNode);
+
+    // D. Entrance Portal Frame (Jambs & Transom Header Beam at Y = 2.45m)
+    box('iw_door_jamb_l', 0.08, doorH, 0.08, doorStartX, doorH / 2, wallZ, woodMat, true, wallNode);
+    box('iw_door_jamb_r', 0.08, doorH, 0.08, doorEndX,   doorH / 2, wallZ, woodMat, true, wallNode);
+    box('iw_door_transom_bar', wallW, 0.06, 0.08, wallMidX, doorH + 0.03, wallZ, woodMat, true, wallNode);
+
+    // E. Upper Transom Glass Section (Y = 2.48m -> 3.20m, height 0.72m)
+    box('iw_transom_glass', wallW, CH - (doorH + 0.06), 0.02, wallMidX, doorH + 0.06 + (CH - doorH - 0.06) / 2, wallZ, glassMat, true, wallNode);
+    box('iw_transom_post_l', 0.06, CH - (doorH + 0.06), 0.08, doorStartX, doorH + 0.06 + (CH - doorH - 0.06) / 2, wallZ, woodMat, false, wallNode);
+    box('iw_transom_post_r', 0.06, CH - (doorH + 0.06), 0.08, doorEndX,   doorH + 0.06 + (CH - doorH - 0.06) / 2, wallZ, woodMat, false, wallNode);
+
+    // F. Crimson Red Acrylic Signboard directly above door opening
+    const signY    = 2.65;
     const signW    = 0.95;
     const signH    = 0.20;
     const signD    = 0.015;
 
-    // Crimson Red Acrylic Signboard directly above the door opening
-    box('door_sign_base', signW, signH, signD, doorMidX, signY, doorZ, mat('red_acrylic', 0.78, 0.10, 0.16));
+    box('door_sign_base', signW, signH, signD, doorMidX, signY, wallZ, mat('red_acrylic', 0.78, 0.10, 0.16));
 
     const dtDoor = new BABYLON.DynamicTexture('dt_door_internet', { width: 512, height: 128 }, scene, false);
     const dCtx = dtDoor.getContext();
@@ -395,24 +443,23 @@ export function buildInternetHallway(scene, parent) {
     dtDoor.update();
 
     const doorSignMat = makeUnlitSignMat('door_sign', dtDoor);
-    plane('door_sign_front', signW - 0.01, signH - 0.01, doorMidX, signY, doorZ + signD / 2 + 0.002, Math.PI, doorSignMat);
-    plane('door_sign_back',  signW - 0.01, signH - 0.01, doorMidX, signY, doorZ - signD / 2 - 0.002, 0,       doorSignMat);
+    plane('door_sign_front', signW - 0.01, signH - 0.01, doorMidX, signY, wallZ + signD / 2 + 0.002, Math.PI, doorSignMat);
+    plane('door_sign_back',  signW - 0.01, signH - 0.01, doorMidX, signY, wallZ - signD / 2 - 0.002, 0,       doorSignMat);
 
-    // Aluminum sliding door leaf slid open to the left (matching Photo 1!)
+    // G. Aluminum Sliding Door Leaf (slid open to the left, matching Photo 1!)
     const doorLeafW = 1.10;
-    const doorLeafH = 2.45;
-    const slidDoorX = doorMidX - 0.60; // Slid open to left behind left pane
-    const glassDoorMat = mat('glass_sliding', 0.90, 0.95, 1.00, { alpha: 0.20, spec: 0.8 });
-    const alumMat = mat('alum_frame', 0.82, 0.84, 0.86, { spec: 0.6 });
+    const doorLeafH = 2.42;
+    const slidDoorX = doorMidX - 0.60;
+    const alumMat   = mat('alum_frame', 0.82, 0.84, 0.86, { spec: 0.6 });
 
-    box('sliding_glass_leaf', doorLeafW, doorLeafH, 0.02, slidDoorX, doorLeafH / 2, doorZ + 0.02, glassDoorMat);
-    box('sliding_frame_t', doorLeafW, 0.04, 0.03, slidDoorX, doorLeafH - 0.02, doorZ + 0.02, alumMat);
-    box('sliding_frame_b', doorLeafW, 0.08, 0.03, slidDoorX, 0.04, doorZ + 0.02, alumMat);
-    box('sliding_frame_l', 0.04, doorLeafH, 0.03, slidDoorX - doorLeafW / 2 + 0.02, doorLeafH / 2, doorZ + 0.02, alumMat);
-    box('sliding_frame_r', 0.04, doorLeafH, 0.03, slidDoorX + doorLeafW / 2 - 0.02, doorLeafH / 2, doorZ + 0.02, alumMat);
-    cyl('sliding_handle', 0.025, 0.025, 0.40, slidDoorX + doorLeafW / 2 - 0.08, 1.10, doorZ + 0.04, alumMat);
+    box('sliding_glass_leaf', doorLeafW, doorLeafH, 0.02, slidDoorX, doorLeafH / 2, wallZ + 0.02, glassMat);
+    box('sliding_frame_t', doorLeafW, 0.04, 0.03, slidDoorX, doorLeafH - 0.02, wallZ + 0.02, alumMat);
+    box('sliding_frame_b', doorLeafW, 0.08, 0.03, slidDoorX, 0.04, wallZ + 0.02, alumMat);
+    box('sliding_frame_l', 0.04, doorLeafH, 0.03, slidDoorX - doorLeafW / 2 + 0.02, doorLeafH / 2, wallZ + 0.02, alumMat);
+    box('sliding_frame_r', 0.04, doorLeafH, 0.03, slidDoorX + doorLeafW / 2 - 0.02, doorLeafH / 2, wallZ + 0.02, alumMat);
+    cyl('sliding_handle', 0.025, 0.025, 0.40, slidDoorX + doorLeafW / 2 - 0.08, 1.10, wallZ + 0.04, alumMat);
   };
-  buildInternetRoomDoor();
+  buildInternetRoomWallAndDoor();
 
 
 
