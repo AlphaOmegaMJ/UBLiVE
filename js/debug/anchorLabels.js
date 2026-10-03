@@ -261,7 +261,8 @@ export function buildAnchorLabels(scene, floorNode) {
     makePartitionLabel(scene, root, partition);
   }
 
-  // L key toggles all labels
+  // Hidden by default; L key toggles all labels
+  root.setEnabled(false);
   scene.actionManager = scene.actionManager || new BABYLON.ActionManager(scene);
   scene.actionManager.registerAction(
     new BABYLON.ExecuteCodeAction(

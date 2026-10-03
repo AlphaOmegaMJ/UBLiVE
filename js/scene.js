@@ -13,11 +13,12 @@ import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPar
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js';
 import { buildInternetRoom }               from './sections/internetRoom.js';
+import { buildInternetHallway }            from './sections/internetHallway.js?v=11.22';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=11.21';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=11.22';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js';
 
@@ -90,6 +91,7 @@ export async function createScene(engine, canvas) {
   buildGlassPartition(scene, groundFloor);
   buildGlassDoor(scene, groundFloor);
   buildInternetRoom(scene, groundFloor);
+  buildInternetHallway(scene, groundFloor);
   buildNorthEastRooms(scene, groundFloor);
   buildNorthWestRoom(scene, groundFloor);
   buildSouthWestRoom(scene, groundFloor);

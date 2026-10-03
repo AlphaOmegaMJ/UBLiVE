@@ -604,8 +604,8 @@ async function init() {
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-15.27, 0, 13.55), Math.PI, 'opac_kiosk_lobby');
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(0.5, 0, 8.0), Math.PI * 0.5, 'opac_kiosk_stacks');
 
-    // Place Wheeled Book Return Cart (Demco Style with book stacks)
-    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-4.5, 0, 14.5), 0, 'book_return_cart');
+    // Place Wheeled Book Return Cart (Demco Style with book stacks) near Circulation Desk
+    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-12.5, 0, 19.5), 0, 'book_return_cart');
 
     // Bookshelf array matching the official UB blueprint (groundfloor.png):
     // 1. East Wing / Graduate Collection Stacks (X: 13.5 vs 15.2, Z: 5.5, 8.2, 10.8)
@@ -644,8 +644,7 @@ async function init() {
       });
     });
 
-    // Lounge Area: 1 Main Couch in back facing player + 2 Side Couches + Glass Coffee Table (Over 3 meters from adjusted glass pane)
-    buildLoungeSet(scene, scene._groundFloor, new BABYLON.Vector3(-8.5, 0, 13.5), Math.PI / 2);
+    // (Authentic two-tone yellow/brown lounge area and Internet Room corridor constructed in internetHallway.js)
 
     // Philippine Cyber Nook / Computer Shop (8 Station PCs in South-West Room)
     initCyberCafeSection(scene, scene._groundFloor);
