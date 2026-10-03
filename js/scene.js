@@ -17,7 +17,7 @@ import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js';
-import { buildReferenceSection }         from './sections/referenceSection.js';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=11.20';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js';
 
