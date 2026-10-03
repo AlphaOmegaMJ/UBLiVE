@@ -12,7 +12,7 @@ import { CH } from './anchors.js';
 export const C = {
   floor:   new BABYLON.Color3(0.78, 0.72, 0.62),
   ceiling: new BABYLON.Color3(1.0, 1.0, 1.0),
-  wall:    new BABYLON.Color3(0.80, 0.78, 0.70),
+  wall:    new BABYLON.Color3(0.94, 0.94, 0.93),
   stair:   new BABYLON.Color3(0.62, 0.54, 0.44),
   marker:  new BABYLON.Color3(0.14, 0.55, 0.82),
 };

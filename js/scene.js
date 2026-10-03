@@ -9,18 +9,18 @@ import { buildStaircase, buildLibraryStairs } from './layout/staircase.js';
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
-import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.28';
+import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.29';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js';
 import { buildInternetRoom }               from './sections/internetRoom.js';
-import { buildInternetHallway }            from './sections/internetHallway.js?v=11.28';
+import { buildInternetHallway }            from './sections/internetHallway.js?v=11.29';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
-import { buildEastRooms }                from './sections/eastRooms.js?v=11.28';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=11.28';
+import { buildEastRooms }                from './sections/eastRooms.js?v=11.29';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=11.29';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
-import { initWallLabels }                 from './layout/walls.js?v=11.28';
+import { initWallLabels }                 from './layout/walls.js?v=11.29';
 
 export { buildInteriorWalls };
 
@@ -113,11 +113,11 @@ export async function createScene(engine, canvas) {
 
 function buildLighting(scene) {
   const hemi = new BABYLON.HemisphericLight('hemi', new BABYLON.Vector3(0, 1, 0), scene);
-  hemi.intensity   = 0.7;
-  hemi.diffuse     = new BABYLON.Color3(0.96, 0.92, 0.88);
-  hemi.groundColor = new BABYLON.Color3(0.45, 0.42, 0.38);
+  hemi.intensity   = 0.85;
+  hemi.diffuse     = new BABYLON.Color3(0.98, 0.96, 0.94);
+  hemi.groundColor = new BABYLON.Color3(0.60, 0.58, 0.55);
 
   const sun = new BABYLON.DirectionalLight('sun', new BABYLON.Vector3(0.2, -1, 0.3), scene);
   sun.position  = new BABYLON.Vector3(0, 14, 0);
-  sun.intensity = 0.55;
+  sun.intensity = 0.60;
 }

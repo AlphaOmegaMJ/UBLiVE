@@ -8,28 +8,28 @@ const TARGET_HEIGHT = 1.78; // metres (authentic adult humanoid scale)
 const NPCS = [
   {
     file: 'librarian_v2.glb',
-    name: 'Mrs. Paulita A. Javier', // Chief Librarian (Lobby & Circulation Promenade)
-    x: -7.5,
-    z: 17.5,
+    name: 'Mrs. Paulita A. Javier', // Chief Librarian (Chief Circulation Desk)
+    x: -9.5,
+    z: 20.5,
     speed: 1.15,
     waypoints: [
-      { x: -7.5, z: 17.5, pause: 2.0 }, // Near Chief Circulation Desk
-      { x: -5.0, z: 17.5, pause: 1.5 }, // Front lobby promenade
-      { x: -5.0, z: 15.5, pause: 2.0 }, // Central open corridor
-      { x: -7.5, z: 15.5, pause: 1.5 }, // West lobby walkway
+      { x: -9.5, z: 20.5, pause: 3.0 }, // Behind Chief Circulation Counter
+      { x: -8.0, z: 20.5, pause: 2.0 }, // Side of circulation counter
+      { x: -8.0, z: 18.5, pause: 2.0 }, // Counter approach walkway
+      { x: -9.5, z: 18.5, pause: 2.0 }, // Staff consultation area
     ],
   },
   {
     file: 'librarian_female2_v2.glb',
-    name: 'Ms. Honey Grace D. Magpantay', // Technical Services Librarian (Digital Commons)
-    x: -3.0,
-    z: 7.10,
+    name: 'Ms. Honey Grace D. Magpantay', // Technical Services Librarian
+    x: 10.5,
+    z: 22.0,
     speed: 1.15,
     waypoints: [
-      { x: -3.0,  z: 7.10, pause: 1.5 }, // East side of Digital Commons
-      { x: -6.5,  z: 7.10, pause: 1.0 }, // Center aisle
-      { x: -10.0, z: 7.10, pause: 1.5 }, // West side near OPAC
-      { x: -6.5,  z: 7.10, pause: 1.0 }, // Center return
+      { x: 10.5, z: 22.0, pause: 2.5 }, // Technical Services Office
+      { x: 12.0, z: 22.0, pause: 2.0 }, // Cataloging station
+      { x: 12.0, z: 20.5, pause: 2.5 }, // Reference consultation
+      { x: 10.5, z: 20.5, pause: 2.0 }, // Archive desk
     ],
   },
   {

@@ -18,7 +18,7 @@ const DOOR_W = 1.0;
 const DOOR_H = 2.2;
 
 export function buildEastRooms(scene, parent) {
-  const divMat  = mkMat(scene, C.wall, 'er_div');
+  const divMat  = mkMat(scene, new BABYLON.Color3(0.94, 0.94, 0.93), 'er_div');
   const woodTrimMat = mkMat(scene, [0.30, 0.13, 0.06], 'er_wood_trim');
 
   // ── West Wall (Behind the Lounge Sofa, X = -4.50, Z: 10.65 -> 18.00) ────────
@@ -92,13 +92,57 @@ export function buildEastRooms(scene, parent) {
   const certFrame = BABYLON.MeshBuilder.CreateBox('er_w_cert_frame', { width: 0.03, height: 0.65, depth: 0.50 }, scene);
   certFrame.parent = parent;
   certFrame.position = new BABYLON.Vector3(X_W - 0.06, 2.65, 15.20);
-  certFrame.material = mkMat(scene, [0.75, 0.60, 0.20], 'er_cert_gold');
+  certFrame.material = mkMat(scene, [0.38, 0.18, 0.08], 'er_cert_frame'); // Dark mahogany frame
+
+  const dtCert = new BABYLON.DynamicTexture('dt_cert_doc', { width: 512, height: 640 }, scene, false);
+  const cCtx = dtCert.getContext();
+  cCtx.fillStyle = '#faf8f2';
+  cCtx.fillRect(0, 0, 512, 640);
+  // Gold double border
+  cCtx.strokeStyle = '#c5a03e';
+  cCtx.lineWidth = 8;
+  cCtx.strokeRect(16, 16, 480, 608);
+  cCtx.lineWidth = 2;
+  cCtx.strokeRect(28, 28, 456, 584);
+  // Header
+  cCtx.fillStyle = '#101014';
+  cCtx.font = 'bold 24px Georgia, serif';
+  cCtx.textAlign = 'center';
+  cCtx.fillText('UNIVERSITY OF BATANGAS', 256, 90);
+  cCtx.font = 'italic 18px Georgia, serif';
+  cCtx.fillText('Learning Resource Center', 256, 120);
+  // Certificate Title
+  cCtx.fillStyle = '#8a1828';
+  cCtx.font = 'bold 30px Georgia, serif';
+  cCtx.fillText('CERTIFICATE OF ACCREDITATION', 256, 190);
+  // Text lines
+  cCtx.fillStyle = '#333338';
+  cCtx.font = '16px Georgia, serif';
+  cCtx.fillText('PAASCU Level IV Re-Accredited Status', 256, 260);
+  cCtx.fillText('Granted in recognition of academic excellence', 256, 300);
+  cCtx.fillText('and exceptional learning facilities.', 256, 330);
+  // Gold rosette seal
+  cCtx.fillStyle = '#d4af37';
+  cCtx.beginPath();
+  cCtx.arc(256, 450, 44, 0, Math.PI * 2);
+  cCtx.fill();
+  cCtx.fillStyle = '#8a1828';
+  cCtx.font = 'bold 15px sans-serif';
+  cCtx.fillText('UB SEAL', 256, 455);
+  dtCert.update();
+
+  const certMat = new BABYLON.StandardMaterial('mat_cert_unlit', scene);
+  certMat.diffuseTexture = dtCert;
+  certMat.emissiveTexture = dtCert;
+  certMat.emissiveColor = new BABYLON.Color3(1, 1, 1);
+  certMat.disableLighting = true;
+  certMat.backFaceCulling = false;
 
   const certFace = BABYLON.MeshBuilder.CreatePlane('er_w_cert_face', { width: 0.44, height: 0.59 }, scene);
   certFace.parent = parent;
   certFace.position = new BABYLON.Vector3(X_W - 0.08, 2.65, 15.20);
-  certFace.rotation.y = -Math.PI / 2;
-  certFace.material = mkMat(scene, [0.96, 0.95, 0.92], 'er_cert_doc');
+  certFace.rotation.y = Math.PI / 2; // FACES WEST INTO CORRIDOR!
+  certFace.material = certMat;
 
   // Dark wood crown molding along the top
   const crown = BABYLON.MeshBuilder.CreateBox('er_w_crown', { width: 0.12, height: 0.12, depth: wLen }, scene);

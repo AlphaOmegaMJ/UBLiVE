@@ -618,19 +618,21 @@ export function buildInternetHallway(scene, parent) {
     // Dark mahogany crown molding along all ceiling perimeters (Photo 1)
     // Wall West (X = -11.33, Z: 10.65 -> 18.0)
     box('hw_molding_w', 0.08, 0.12, 7.35, -11.33, CH - 0.06, 14.32, woodTrim);
+    box('hw_band_w',    0.04, 0.04, 7.35, -11.33, CH - 0.35, 14.32, woodTrim);
     // South ceiling beam over entrance portal (Z = 10.65)
     box('hw_molding_s', 6.83, 0.12, 0.08, -7.915, CH - 0.06, 10.65, woodTrim);
+    box('hw_band_s',    6.83, 0.04, 0.04, -7.915, CH - 0.35, 10.65, woodTrim);
 
     // Recessed Fluorescent Ceiling Troffers (Photo 1)
     const troffers = [
-      { x: -6.20, z: 12.00 },
-      { x: -9.20, z: 12.00 },
-      { x: -6.20, z: 15.00 },
-      { x: -9.20, z: 15.00 },
+      { x: -6.40, z: 12.00 },
+      { x: -9.00, z: 12.00 },
+      { x: -6.40, z: 15.00 },
+      { x: -9.00, z: 15.00 },
     ];
     troffers.forEach((tc, tIdx) => {
-      box(`hw_troffer_bz_${tIdx}`, 0.64, 0.02, 1.24, tc.x, CH - 0.01, tc.z, metalGrey);
-      box(`hw_troffer_df_${tIdx}`, 0.56, 0.01, 1.16, tc.x, CH - 0.02, tc.z, trofferLight);
+      box(`hw_troffer_bz_${tIdx}`, 0.68, 0.03, 1.28, tc.x, CH - 0.015, tc.z, woodTrim);
+      box(`hw_troffer_df_${tIdx}`, 0.56, 0.015, 1.16, tc.x, CH - 0.025, tc.z, trofferLight);
     });
   };
   buildCeilingAndMolding();

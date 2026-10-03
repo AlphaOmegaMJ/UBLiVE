@@ -56,9 +56,9 @@ export function buildGlassPartition(scene, parent) {
   steelMat.specularColor = new BABYLON.Color3(0.95, 0.95, 0.95);
   steelMat.specularPower = 64;
 
-  // Concrete Walls Beside Both Staircases & Glass Partitions for Central Hallway
+  // Concrete Walls Beside Both Staircases & Corridor West Wall
   vWall(scene, parent, 'stair_concrete_wall_south', px, Z_PART_S, 10.75,    mkMat(scene, C.wall, 'stair_concrete_wall_south'));
-  buildGlassPanel(scene, parent, 'gp_south',        px, 10.75,     px, southEdge);
+  vWall(scene, parent, 'stair_wall_south_corridor', px, 10.75,    southEdge, mkMat(scene, C.wall, 'stair_wall_south_corridor'));
   buildGlassPanel(scene, parent, 'gp_north',        px, northEdge, px, Z_NWR_S);
   vWall(scene, parent, 'stair_concrete_wall_north', px, Z_NWR_S,  Z_N_WALL, mkMat(scene, C.wall, 'stair_concrete_wall_north'));
 
