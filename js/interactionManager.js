@@ -24,6 +24,7 @@ export class InteractionManager {
     this._nearNPC = null;
     this._nearObject = null;
     this._dialogueOpen = false;
+    this._lastCloseTime = 0;
     this._miniGame = new MiniGame(quest, null);
 
     this.opacSystem = null;
@@ -56,8 +57,7 @@ export class InteractionManager {
       const targetNPC = this.npcs.find(n =>
         n.root === mesh ||
         (mesh.isDescendantOf && mesh.isDescendantOf(n.root)) ||
-        (n.collider && (mesh === n.collider || mesh.isDescendantOf(n.collider))) ||
-        mesh.metadata?.type === 'npc'
+        (n.collider && (mesh === n.collider || (mesh.isDescendantOf && mesh.isDescendantOf(n.collider))))
       );
 
       if (targetNPC) {
@@ -132,6 +132,16 @@ export class InteractionManager {
         }
       }
 
+      // Auto-recovery: if dialogue is marked open but overlay element does not exist (and not in WebXR)
+      if (this._dialogueOpen && !document.getElementById('dialogue-overlay') && !this.scene?._vrManager?.isInXR()) {
+        this._dialogueOpen = false;
+        this.npcs.forEach(n => {
+          if (n.isInteracting && typeof n.endInteraction === 'function') {
+            n.endInteraction();
+          }
+        });
+      }
+
       // Update active targets and prompts
       if (this._dialogueOpen || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen) {
         hideInteractPrompt();
@@ -181,6 +191,11 @@ export class InteractionManager {
   _setupKeyListener() {
     window.addEventListener('keydown', e => {
       if (e.code === 'KeyE' || e.key?.toLowerCase() === 'e') {
+        // Debounce: prevent rapid reopening within 250ms of closing
+        if (performance.now() - this._lastCloseTime < 250) {
+          return;
+        }
+
         if (this._dialogueOpen) {
           const closeBtn = document.getElementById('dialogue-close-btn');
           if (closeBtn) closeBtn.click();
@@ -250,6 +265,7 @@ export class InteractionManager {
 
   _onNPCInteract() {
     if (this._dialogueOpen) return;
+    if (performance.now() - this._lastCloseTime < 250) return;
     this._dialogueOpen = true;
     hideInteractPrompt();
 
@@ -258,21 +274,20 @@ export class InteractionManager {
       activeNPC.startInteraction(this.player.position);
     }
 
-    setTimeout(() => {
-      showLibrarianDialogue(
-        activeNPC?.name ?? 'Library Staff',
-        this.quest,
-        this._miniGame,
-        this.scene,
-        this.circulationSystem,
-        () => {
-          this._dialogueOpen = false;
-          if (activeNPC && typeof activeNPC.endInteraction === 'function') {
-            activeNPC.endInteraction();
-          }
+    showLibrarianDialogue(
+      activeNPC?.name ?? 'Library Staff',
+      this.quest,
+      this._miniGame,
+      this.scene,
+      this.circulationSystem,
+      () => {
+        this._dialogueOpen = false;
+        this._lastCloseTime = performance.now();
+        if (activeNPC && typeof activeNPC.endInteraction === 'function') {
+          activeNPC.endInteraction();
         }
-      );
-    }, 350);
+      }
+    );
   }
 }
 
@@ -420,43 +435,56 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
   `;
   document.body.appendChild(overlay);
 
+  let isClosed = false;
+  const cleanupAndClose = (callback) => {
+    if (isClosed) return;
+    isClosed = true;
+    window.removeEventListener('keydown', keyHandler);
+    if (overlay.parentNode) {
+      overlay.remove();
+    }
+    if (isIntroQuest) quest.completeCurrentQuest(0);
+    if (typeof callback === 'function') {
+      callback();
+    }
+    onClose();
+  };
+
+  function keyHandler(e) {
+    if (e.code === 'KeyE' || e.key?.toLowerCase() === 'e' || e.code === 'Escape' || e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      cleanupAndClose();
+    }
+  }
+  window.addEventListener('keydown', keyHandler);
+
+  document.getElementById('dialogue-close-btn')?.addEventListener('click', () => cleanupAndClose());
+
   if (heldBook) {
     document.getElementById('dialogue-borrow-btn')?.addEventListener('click', () => {
-      overlay.remove();
-      circulationSystem?.startBorrowWorkflow(speakerName);
-      onClose();
+      cleanupAndClose(() => {
+        circulationSystem?.startBorrowWorkflow(speakerName);
+      });
     });
   }
 
   if (showGameBtn) {
     document.getElementById('dialogue-minigame-btn')?.addEventListener('click', async () => {
-      overlay.remove();
-      await miniGame.start(linkedGame, result => {
-        import('./ui.js').then(({ showFeedback }) => {
-          if (result.forced) return;
-          if (result.passed) {
-            const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
-            quest.completeCurrentQuest(xp);
-            showFeedback(`✅ Quest complete! +${xp} XP`, 'success', 4000);
-          } else {
-            showFeedback(`❌ Score: ${result.score}/${result.total} — try again!`, 'error', 3800);
-          }
+      cleanupAndClose(async () => {
+        await miniGame.start(linkedGame, result => {
+          import('./ui.js').then(({ showFeedback }) => {
+            if (result.forced) return;
+            if (result.passed) {
+              const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
+              quest.completeCurrentQuest(xp);
+              showFeedback(`✅ Quest complete! +${xp} XP`, 'success', 4000);
+            } else {
+              showFeedback(`❌ Score: ${result.score}/${result.total} — try again!`, 'error', 3800);
+            }
+          });
         });
       });
-      onClose();
     });
   }
-
-  const close = () => {
-    overlay.remove();
-    if (isIntroQuest) quest.completeCurrentQuest(0);
-    onClose();
-  };
-
-  document.getElementById('dialogue-close-btn')?.addEventListener('click', close);
-
-  function keyHandler(e) {
-    if (e.code === 'KeyE') { close(); window.removeEventListener('keydown', keyHandler); }
-  }
-  window.addEventListener('keydown', keyHandler);
 }

@@ -67,20 +67,48 @@ export class NPCController {
     // Displacement vector for physics collision movement
     this._moveVec = new BABYLON.Vector3(0, 0, 0);
 
-    // Start idle by default
-    if (this.animIdle) this.animIdle.start(true, 1.0);
+    // Animation state machine
+    this._animState = null;
+    this.playAnimation('idle');
 
     if (this.waypoints.length > 1) {
       this._startPatrolLoop();
     }
   }
 
+  playAnimation(state) {
+    if (this._animState === state) return;
+    this._animState = state;
+
+    if (state === 'walk') {
+      if (this.animIdle) {
+        this.animIdle.stop();
+        this.animIdle.reset();
+      }
+      if (this.animWalk) {
+        this.animWalk.stop();
+        this.animWalk.reset();
+        this.animWalk.start(true, 1.0);
+      }
+    } else { // 'idle'
+      if (this.animWalk) {
+        this.animWalk.stop();
+        this.animWalk.reset();
+      }
+      if (this.animIdle) {
+        this.animIdle.stop();
+        this.animIdle.reset();
+        this.animIdle.start(true, 1.0);
+      }
+    }
+  }
+
   startInteraction(playerPos) {
     this.isInteracting = true;
-    this._interactingPlayerPos = playerPos || null;
+    this._interactingPlayerPos = playerPos ? new BABYLON.Vector3(playerPos.x, playerPos.y, playerPos.z) : null;
 
-    // Immediately stop walking animation
-    if (this.animWalk?.isPlaying) this.animWalk.stop();
+    // Immediately switch to idle animation
+    this.playAnimation('idle');
 
     if (playerPos) {
       const pos = this.collider.position;
@@ -91,18 +119,13 @@ export class NPCController {
       // Immediately face the player directly
       this.collider.rotation.y = this.targetRotationY;
     }
-
-    // Stand in natural, respectful Idle pose (hands resting calmly at sides)
-    if (this.animIdle && !this.animIdle.isPlaying) {
-      this.animIdle.start(true, 1.0);
-    }
   }
 
   endInteraction() {
     this.isInteracting = false;
     this._interactingPlayerPos = null;
-    this.pauseTimer = 1.0; // brief pause before resuming walking
-    if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
+    this.pauseTimer = 0.8; // brief pause before resuming walking
+    this.playAnimation('idle');
   }
 
   _startPatrolLoop() {
@@ -112,8 +135,7 @@ export class NPCController {
 
       if (this.isInteracting) {
         // Stop movement and firmly face the player while interacting
-        if (this.animWalk?.isPlaying) this.animWalk.stop();
-        if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
+        this.playAnimation('idle');
 
         if (this._interactingPlayerPos) {
           const pos = this.collider.position;
@@ -140,8 +162,7 @@ export class NPCController {
 
       if (this.pauseTimer > 0) {
         this.pauseTimer -= dt;
-        if (this.animWalk?.isPlaying) this.animWalk.stop();
-        if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
+        this.playAnimation('idle');
         return;
       }
 
@@ -158,8 +179,7 @@ export class NPCController {
       if (dist < 0.35) {
         this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
         this.pauseTimer = target.pause || 1.0;
-        if (this.animWalk?.isPlaying) this.animWalk.stop();
-        if (this.animIdle && !this.animIdle.isPlaying) this.animIdle.start(true, 1.0);
+        this.playAnimation('idle');
       } else {
         const step = Math.min(dist, this.speed * dt);
         const dirX = dx / dist;
@@ -193,6 +213,7 @@ export class NPCController {
           // Obstacle directly ahead — safely cycle to next waypoint
           this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
           this.pauseTimer = 0.5;
+          this.playAnimation('idle');
           return;
         }
 
@@ -242,11 +263,8 @@ export class NPCController {
           );
         }
 
-        // 5. Play Walk animation smoothly
-        if (this.animWalk && !this.animWalk.isPlaying) {
-          this.animIdle?.stop();
-          this.animWalk.start(true, 1.0);
-        }
+        // 5. Play Walk animation cleanly
+        this.playAnimation('walk');
       }
     });
   }

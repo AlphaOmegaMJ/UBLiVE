@@ -17,6 +17,7 @@ import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js';
+import { buildReferenceSection }         from './sections/referenceSection.js';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js';
 
@@ -93,6 +94,7 @@ export async function createScene(engine, canvas) {
   buildNorthWestRoom(scene, groundFloor);
   buildSouthWestRoom(scene, groundFloor);
   buildEastRooms(scene, groundFloor);
+  buildReferenceSection(scene, groundFloor);
   buildYellowPartition(scene, groundFloor);
   buildAnchorLabels(scene, groundFloor);
 

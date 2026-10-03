@@ -87,10 +87,17 @@ export const SE_CORNER_ROOM = {
   skip: ['north', 'south', 'east', 'west'],
 };
 
+export const GENERAL_REFERENCES = {
+  id: 'section_reference', varName: 'GENERAL_REFERENCES', label: 'General References & Thesis',
+  x: 7.00, z: 8.00, width: 12.00, depth: 10.00,
+  skip: ['north', 'south', 'east', 'west'],
+};
+
 // -- Master list (used by debug overlay and scene wiring) ---------------------
 
 export const ROOMS = [
   NW_ROOM, NORTH_ENTRY,
   SW_ROOM, DISCUSSION_ROOM_1, INTERNET_ROOM,
   NE_ROOM_1, NE_ROOM_2, SE_CORNER_ROOM,
+  GENERAL_REFERENCES,
 ];
