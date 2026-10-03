@@ -66,7 +66,7 @@ export const INTERNET_ROOM = {
 // -- North-east rooms ---------------------------------------------------------
 
 export const NE_ROOM_1 = {
-  id: 'ne_room_1', varName: 'NE_ROOM_1', label: 'NE Room 1',
+  id: 'ne_room_1', varName: 'NE_ROOM_1', label: 'Technical Room',
   x: 10.55, z: 23.96, width: 5.96, depth: 10.11,
   // x1=7.57  x2=13.53  z1=18.90  z2=29.01
   // walls built by buildNorthEastRooms()

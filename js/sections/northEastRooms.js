@@ -10,6 +10,7 @@
 
 import { BW, V1X, Z_N_WALL, Z_NWR_S } from '../layout/anchors.js';
 import { C, mkMat, hWall, vWall, buildGlassPanel } from '../layout/walls.js';
+import { buildTechnicalRoom } from './technicalRoom.js';
 
 const X_E_WALL = BW / 2;            //  17.33
 const X_NE_W   = V1X;               //   7.57  west edge of NE zone
@@ -24,11 +25,11 @@ export function buildNorthEastRooms(scene, parent) {
   // Solid wall from north wall down to split point
   vWall(scene, parent, 'ne_w_wall_solid', X_NE_W, Z_SPLIT, Z_N_WALL, wallMat);
 
-  // Glass + wood frame from split point to south face (1 m mullion spacing)
-  buildGlassPanel(scene, parent, 'ne_w_glass', X_NE_W, Z_NE_S, X_NE_W, Z_SPLIT);
+  // Technical Room (formerly NE Room 1): storefront, door with sign, interior & furniture
+  buildTechnicalRoom(scene, parent);
 
-  // Remaining walls
-  buildGlassPanel(scene, parent, 'ne_s_wall', X_NE_W, Z_NE_S, X_E_WALL, Z_NE_S);
+  // Remaining walls for Room 2 and SE corner room
+  buildGlassPanel(scene, parent, 'ne_s_wall', X_NE_DIV, Z_NE_S, X_E_WALL, Z_NE_S);
   vWall(scene, parent, 'ne_div',    X_NE_DIV, Z_NE_S,   Z_N_WALL, wallMat);
   hWall(scene, parent, 'se_rm_s',   X_NE_DIV, X_E_WALL,  Z_SE_S,  wallMat);
   vWall(scene, parent, 'se_rm_w',   X_NE_DIV, Z_SE_S,   Z_NE_S,  wallMat);
