@@ -19,23 +19,31 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
   ceilMat.emissiveColor = C.ceiling;
 
   function mkGridFloorMat(panelId, uTiles, vTiles) {
-    const res = 256;
+    const res = 512;
     const tex = new BABYLON.DynamicTexture(`gridTex_${suffix}_${panelId}`, { width: res, height: res }, scene, false);
     const ctx = tex.getContext();
-    ctx.fillStyle = '#ffffff';
+    // High-gloss polished porcelain tile surface (Photo 1)
+    ctx.fillStyle = '#f4f5f8';
     ctx.fillRect(0, 0, res, res);
-    ctx.fillStyle = '#cccccc';
-    ctx.fillRect(0, 0, res, 1);   // top edge line
-    ctx.fillRect(0, 0, 1, res);   // left edge line
+    // Subtle ceramic tile inner body
+    ctx.fillStyle = '#fbfbfe';
+    ctx.fillRect(5, 5, res - 10, res - 10);
+    // Authentic ceramic tile grout lines (clean distinct gray seams)
+    ctx.fillStyle = '#a8aaaf';
+    ctx.fillRect(0, 0, res, 5);         // top edge line
+    ctx.fillRect(0, 0, 5, res);         // left edge line
+    ctx.fillRect(res - 5, 0, 5, res);   // right edge line
+    ctx.fillRect(0, res - 5, res, 5);   // bottom edge line
     tex.update();
-    tex.uScale = uTiles;
-    tex.vScale = vTiles;
+    // Realistic 0.6m x 0.6m ceramic tile scale
+    tex.uScale = uTiles * 1.6;
+    tex.vScale = vTiles * 1.6;
     tex.wrapU  = BABYLON.Texture.WRAP_ADDRESSMODE;
     tex.wrapV  = BABYLON.Texture.WRAP_ADDRESSMODE;
     const mat = new BABYLON.StandardMaterial(`gridFloorMat_${suffix}_${panelId}`, scene);
     mat.diffuseTexture = tex;
-    mat.specularColor  = new BABYLON.Color3(0.05, 0.05, 0.05);
-    mat.specularPower  = 128;
+    mat.specularColor  = new BABYLON.Color3(0.30, 0.30, 0.32);
+    mat.specularPower  = 48;
     return mat;
   }
 
