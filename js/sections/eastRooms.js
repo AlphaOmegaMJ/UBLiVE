@@ -21,14 +21,16 @@ export function buildEastRooms(scene, parent) {
   const divMat  = mkMat(scene, C.wall, 'er_div');
   const woodTrimMat = mkMat(scene, [0.30, 0.13, 0.06], 'er_wood_trim');
 
-  // ── West Wall (Behind the Lounge Sofa, X = -4.50, Z: 10.65 -> 15.65) ────────
+  // ── West Wall (Behind the Lounge Sofa, X = -4.50, Z: 10.65 -> 18.00) ────────
   // Matches Photo 1: lower solid wainscoting (Y=0->0.9m), middle glass window panels
   // with dark wood frames (Y=0.9->2.2m), and upper solid wall (Y=2.2->CH) with crown molding.
+  // Extends to Z = 18.00 to provide a continuous, seamless corridor wall past the viewer.
+  const Z_CORR_N  = 18.00;
   const wainscotH = 0.90;
   const windowH   = 1.30;
   const upperH    = CH - (wainscotH + windowH);
-  const wLen      = Z_N - Z_S;
-  const wMidZ     = (Z_S + Z_N) / 2;
+  const wLen      = Z_CORR_N - Z_S;
+  const wMidZ     = (Z_S + Z_CORR_N) / 2;
 
   // Lower solid wainscot
   const lowWall = BABYLON.MeshBuilder.CreateBox('er_w_lower', { width: 0.10, height: wainscotH, depth: wLen }, scene);
@@ -50,7 +52,7 @@ export function buildEastRooms(scene, parent) {
   sill.material = woodTrimMat;
 
   // Middle glass panel with dark wood mullions
-  buildGlassPanel(scene, parent, 'er_w', X_W, Z_S, X_W, Z_N);
+  buildGlassPanel(scene, parent, 'er_w', X_W, Z_S, X_W, Z_CORR_N);
 
   // Upper solid wall (Y = 2.20m to CH)
   const upWall = BABYLON.MeshBuilder.CreateBox('er_w_upper', { width: 0.10, height: upperH, depth: wLen }, scene);
@@ -64,6 +66,26 @@ export function buildEastRooms(scene, parent) {
   crown.parent = parent;
   crown.position = new BABYLON.Vector3(X_W, CH - 0.06, wMidZ);
   crown.material = woodTrimMat;
+
+  // Interior Computer Desks inside East Room (Visible through the glass windows, matching Photo 1)
+  const mkOfficeDesk = (name, dx, dz) => {
+    const dDesk = BABYLON.MeshBuilder.CreateBox(name + '_desk', { width: 1.20, height: 0.74, depth: 0.70 }, scene);
+    dDesk.parent = parent;
+    dDesk.position = new BABYLON.Vector3(dx, 0.37, dz);
+    dDesk.material = woodTrimMat;
+
+    const dMon = BABYLON.MeshBuilder.CreateBox(name + '_mon', { width: 0.50, height: 0.35, depth: 0.04 }, scene);
+    dMon.parent = parent;
+    dMon.position = new BABYLON.Vector3(dx, 0.95, dz);
+    dMon.material = mkMat(scene, [0.12, 0.12, 0.14], name + '_mon_mat');
+
+    const dChair = BABYLON.MeshBuilder.CreateBox(name + '_chair', { width: 0.45, height: 0.85, depth: 0.45 }, scene);
+    dChair.parent = parent;
+    dChair.position = new BABYLON.Vector3(dx + 0.50, 0.425, dz);
+    dChair.material = mkMat(scene, [0.15, 0.15, 0.18], name + '_chair_mat');
+  };
+  mkOfficeDesk('er_desk_1', X_W + 1.00, 12.60);
+  mkOfficeDesk('er_desk_2', X_W + 1.00, 14.60);
 
   // ── East Wall (at x=0.47) ──────────────────────────────────────────────────
   buildGlassPanel(scene, parent, 'er_e', X_E, Z_S, X_E, Z_N);
