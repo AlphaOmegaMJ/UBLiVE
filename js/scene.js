@@ -9,18 +9,18 @@ import { buildStaircase, buildLibraryStairs } from './layout/staircase.js';
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
-import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.26';
+import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.28';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js';
 import { buildInternetRoom }               from './sections/internetRoom.js';
-import { buildInternetHallway }            from './sections/internetHallway.js?v=11.26';
+import { buildInternetHallway }            from './sections/internetHallway.js?v=11.28';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
-import { buildEastRooms }                from './sections/eastRooms.js?v=11.26';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=11.23';
+import { buildEastRooms }                from './sections/eastRooms.js?v=11.28';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=11.28';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
-import { initWallLabels }                 from './layout/walls.js?v=11.26';
+import { initWallLabels }                 from './layout/walls.js?v=11.28';
 
 export { buildInteriorWalls };
 
