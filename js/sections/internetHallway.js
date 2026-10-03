@@ -635,41 +635,7 @@ export function buildInternetHallway(scene, parent) {
   };
   buildCeilingAndMolding();
 
-  // ─── 8. Interior Features Visible Through Internet Room Glass (Photo 1) ─────
-  const buildInternetRoomVisibleInterior = () => {
-    const intNode = new BABYLON.TransformNode('internet_interior_visible', scene);
-    intNode.parent = root;
 
-    // Workstation carrels with monitors & red chairs visible through door & glass
-    const stations = [
-      { x: -7.00, z: 8.80 },
-      { x: -7.80, z: 8.80 },
-      { x: -8.60, z: 8.80 },
-      { x: -6.20, z: 7.20 },
-      { x: -7.00, z: 7.20 },
-      { x: -7.80, z: 7.20 },
-    ];
-
-    stations.forEach((st, sIdx) => {
-      // Desk
-      box(`in_desk_${sIdx}`, 0.72, 0.72, 0.55, st.x, 0.36, st.z, woodTrim, false, intNode);
-      // Flat monitor
-      box(`in_mon_${sIdx}`, 0.44, 0.30, 0.03, st.x, 0.88, st.z - 0.15, blackSteel, false, intNode);
-      box(`in_mon_scr_${sIdx}`, 0.40, 0.26, 0.01, st.x, 0.88, st.z - 0.13, mat(`in_scr_${sIdx}`, 0.15, 0.35, 0.60, { emi: [0.15, 0.35, 0.60] }), false, intNode);
-      // Red molded plastic student chair (Photo 1)
-      const chX = st.x;
-      const chZ = st.z + 0.38;
-      box(`in_chair_seat_${sIdx}`, 0.42, 0.04, 0.40, chX, 0.44, chZ, redChairMat, false, intNode);
-      box(`in_chair_back_${sIdx}`, 0.40, 0.38, 0.04, chX, 0.65, chZ + 0.18, redChairMat, false, intNode);
-      cyl(`in_chair_leg_1_${sIdx}`, 0.02, 0.02, 0.44, chX - 0.16, 0.22, chZ - 0.15, metalGrey, false, intNode);
-      cyl(`in_chair_leg_2_${sIdx}`, 0.02, 0.02, 0.44, chX + 0.16, 0.22, chZ - 0.15, metalGrey, false, intNode);
-      cyl(`in_chair_leg_3_${sIdx}`, 0.02, 0.02, 0.44, chX - 0.16, 0.22, chZ + 0.15, metalGrey, false, intNode);
-      cyl(`in_chair_leg_4_${sIdx}`, 0.02, 0.02, 0.44, chX + 0.16, 0.22, chZ + 0.15, metalGrey, false, intNode);
-    });
-
-
-  };
-  buildInternetRoomVisibleInterior();
 
   return root;
 }
