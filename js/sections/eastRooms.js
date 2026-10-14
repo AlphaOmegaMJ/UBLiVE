@@ -7,13 +7,13 @@
  */
 
 import { CH, X_W_MID, Z_PART_S, INTERNET_ROOM_DEPTH } from '../layout/anchors.js';
-import { C, mkMat, buildGlassPanel, vWall } from '../layout/walls.js';
+import { C, mkMat, buildGlassPanel, vWall, hWall } from '../layout/walls.js';
 
-const X_W   = -4.50;                             // West wall flush behind corridor lounge sofa
+const X_W   = -7.50;                             // West wall flush behind corridor lounge sofa (authentic 3.8m corridor)
 const X_E   = X_W_MID + 11.8;                    //  0.47 east end of EW wall
 const Z_S   = Z_PART_S + INTERNET_ROOM_DEPTH;    // 10.65 south (aligned with Internet Room wall)
 const Z_N   = 15.65;                              // north wall
-const X_DIV = (X_W + X_E) / 2;                   // -2.015 centre divider
+const X_DIV = (X_W + X_E) / 2;                   // -3.515 centre divider
 const DOOR_W = 1.0;
 const DOOR_H = 2.2;
 
@@ -167,19 +167,22 @@ export function buildEastRooms(scene, parent) {
     dChair.position = new BABYLON.Vector3(dx + 0.50, 0.425, dz);
     dChair.material = mkMat(scene, [0.15, 0.15, 0.18], name + '_chair_mat');
   };
-  mkOfficeDesk('er_desk_1', X_W + 1.00, 12.60);
-  mkOfficeDesk('er_desk_2', X_W + 1.00, 14.60);
+  mkOfficeDesk('er_desk_1', X_W + 1.40, 12.60);
+  mkOfficeDesk('er_desk_2', X_W + 1.40, 14.60);
+
+  // ── South Wall (Separating East Rooms from Internet Room at Z=10.65) ────────
+  hWall(scene, parent, 'er_south_wall', X_W, X_E, Z_S, divMat);
 
   // ── East Wall (at x=0.47) ──────────────────────────────────────────────────
   buildGlassPanel(scene, parent, 'er_e', X_E, Z_S, X_E, Z_N);
 
-  // ── Centre Divider (Solid wall north-south at X_DIV = -2.015) ───────────────
+  // ── Centre Divider (Solid wall north-south at X_DIV = -3.515) ───────────────
   vWall(scene, parent, 'er_div', X_DIV, Z_S, Z_N, divMat);
 
-  // ── North Wall: Sub-Room 1 (Inside room only: X: -4.40 -> -2.015) ───────────
-  // Kept inside the room (X >= -4.40) so it never protrudes into the corridor
-  const c1 = (-4.40 + X_DIV) / 2;
-  buildGlassPanel(scene, parent, 'er_n1_w', -4.40,            Z_N, c1 - DOOR_W / 2, Z_N);
+  // ── North Wall: Sub-Room 1 (Inside room only: X: -7.40 -> -3.515) ───────────
+  // Kept inside the room (X >= -7.40) so it never protrudes into the corridor
+  const c1 = (X_W + 0.10 + X_DIV) / 2;
+  buildGlassPanel(scene, parent, 'er_n1_w', X_W + 0.10,        Z_N, c1 - DOOR_W / 2, Z_N);
   buildGlassPanel(scene, parent, 'er_n1_e', c1 + DOOR_W / 2,  Z_N, X_DIV,           Z_N);
 
   // ── North Wall: Sub-Room 2 (East half, X: -2.015 -> 0.47) ──────────────────

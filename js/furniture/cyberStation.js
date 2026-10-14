@@ -263,8 +263,8 @@ export function initCyberCafeSection(scene, groundFloor) {
   };
 
   // Build Pod 1 (Foreground Center) and Pod 2 (Rear Center) along room axis (West -> East)
-  buildRoundCarrelPod(-6.40, 7.60, '1');
-  buildRoundCarrelPod(-3.20, 7.60, '2');
+  buildRoundCarrelPod(-5.80, 7.80, '1');
+  buildRoundCarrelPod(-2.20, 7.80, '2');
 
   // ─── 3. Perimeter Numbered Carrels along South Wall (Photo 2 Right Side) ─────
   const buildSouthWallCarrelRow = () => {
@@ -272,7 +272,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     rowNode.parent = root;
 
     const wallZ   = 5.15; // Desk back against wall at Z = 5.15
-    const deskW   = 0.85;
+    const deskW   = 0.82;
     const deskD   = 0.65;
     const deskH   = 0.74;
     const divH    = 0.52; // Divider top at Y = 1.26m
@@ -281,7 +281,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     // Carrels numbered 9 through 16:
     // Carrel 9 is closest to the camera/entrance on the West, increasing towards East
     const carrelNumbers = [9, 10, 11, 12, 13, 14, 15, 16];
-    const startX = -8.95;
+    const startX = -8.40;
 
     carrelNumbers.forEach((num, idx) => {
       const cx = startX + idx * deskW;
@@ -345,8 +345,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     leftNode.parent = root;
 
     // A. Single-sided Carrel #19 on West/North Wall (Photo 2 Left)
-    const c19X = -9.80;
-    const c19Z = 9.80;
+    const c19X = -10.10;
+    const c19Z = 9.60;
     box('c19_desk', 0.85, 0.03, 0.65, c19X, 0.74 - 0.015, c19Z, darkWood, true, leftNode);
     box('c19_div',  0.03, 0.52, 0.65, c19X + 0.425, 0.74 + 0.26, c19Z, darkWood, true, leftNode);
 
@@ -387,8 +387,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     addMoldedPodChair('spare_ch_2', c19X + 0.90, c19Z - 0.45, 0.2, grayPlastic, leftNode);
 
     // B. Vintage Multi-Drawer Library Card Catalog Cabinet (Photo 2 background left)
-    const ccX = -10.20;
-    const ccZ = 7.40;
+    const ccX = -10.95;
+    const ccZ = 7.60;
     const ccW = 0.50; // along X
     const ccD = 1.30; // along Z (against West wall)
     const ccH = 1.45;
@@ -425,7 +425,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     const eastNode = new BABYLON.TransformNode('east_wall_node', scene);
     eastNode.parent = root;
 
-    const wallX = -0.50; // Far East boundary of the Internet Room
+    const wallX = 0.47; // Far East boundary of the Internet Room
     const zMin  = 5.15;
     const zMax  = 10.65;
     const wallLen = zMax - zMin; // 5.50m
@@ -442,7 +442,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     // A. Large 4-Pane Window looking into Book Stacks (Photo 2 Center Background)
     const winW = 2.40;
     const winH = 1.30;
-    const winZ = 8.30;
+    const winZ = 8.10;
     const winY = 1.80;
 
     // Window frame outer border
@@ -459,8 +459,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     box('win_glass', 0.02, winH - 0.04, winW - 0.04, wallX - 0.06, winY, winZ, glassClear, false, eastNode);
 
     // B. Tall Standing Floor Air Conditioner (AC Tower, Photo 2 Far Right Corner)
-    const acX = wallX - 0.40;
-    const acZ = 5.60;
+    const acX = wallX - 0.35;
+    const acZ = 5.65;
     const acW = 0.55;
     const acD = 0.45;
     const acH = 1.90;
@@ -509,16 +509,16 @@ export function initCyberCafeSection(scene, groundFloor) {
       }
     };
 
-    addCeilingFan('fan_pod_1', -6.40, 7.60);
-    addCeilingFan('fan_pod_2', -3.20, 7.60);
+    addCeilingFan('fan_pod_1', -5.80, 7.80);
+    addCeilingFan('fan_pod_2', -2.20, 7.80);
 
     // Recessed Fluorescent Troffers in Ceiling (Photo 2)
     const troffers = [
-      { x: -4.80, z: 7.60 }, // Centered between the two ceiling fans (Photo 2)
-      { x: -7.50, z: 6.20 },
-      { x: -4.00, z: 6.20 },
-      { x: -7.50, z: 9.00 },
-      { x: -4.00, z: 9.00 },
+      { x: -4.00, z: 7.80 }, // Centered between the two ceiling fans (Photo 2)
+      { x: -6.80, z: 6.40 },
+      { x: -3.40, z: 6.40 },
+      { x: -6.80, z: 9.20 },
+      { x: -3.40, z: 9.20 },
     ];
     troffers.forEach((tc, tIdx) => {
       box(`ir_troffer_bz_${tIdx}`, 1.24, 0.02, 0.64, tc.x, CH - 0.01, tc.z, silverMetal);
@@ -526,8 +526,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     });
 
     // Dark mahogany crown molding along south wall ceiling perimeter
-    box('ir_molding_s', 8.50, 0.12, 0.08, -5.50, CH - 0.06, 5.15 + 0.04, woodTrim);
-    box('ir_band_s',    8.50, 0.04, 0.04, -5.50, CH - 0.35, 5.15 + 0.02, woodTrim);
+    box('ir_molding_s', 11.80, 0.12, 0.08, -5.43, CH - 0.06, 5.15 + 0.04, woodTrim);
+    box('ir_band_s',    11.80, 0.04, 0.04, -5.43, CH - 0.35, 5.15 + 0.02, woodTrim);
   };
   buildCeilingAndFans();
 

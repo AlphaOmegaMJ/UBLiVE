@@ -57,9 +57,9 @@ export const DISCUSSION_ROOM_1 = {
 
 export const INTERNET_ROOM = {
   id: 'internet_room', varName: 'INTERNET_ROOM', label: 'Internet Room',
-  x: -14.33, z: 7.90, width: 6.00, depth: 5.50,
-  // x1=-17.33  x2=-11.33  z1=5.15  z2=10.65
-  // section trigger only — no dedicated walls
+  x: -5.43, z: 7.90, width: 11.80, depth: 5.50,
+  // x1=-11.33  x2=0.47  z1=5.15  z2=10.65
+  // section trigger only — dedicated walls built in cyberStation & internetHallway
   skip: ['north', 'south', 'east', 'west'],
 };
 

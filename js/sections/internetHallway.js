@@ -110,19 +110,19 @@ export function buildInternetHallway(scene, parent) {
   };
 
   // ─── 1. Authentic Two-Tone Lounge Furniture (Photo 1) ──────────────────────
-  // Sits along the east wall of the corridor (er_w at X = -4.50, facing West into the hallway)
+  // Sits along the east wall of the corridor (er_w at X = -7.50, facing West into the hallway)
   const buildTwoToneLoungeArea = () => {
     const loungeNode = new BABYLON.TransformNode('lounge_area_node', scene);
     loungeNode.parent = root;
 
-    // A. Main Couch Bench (along X = -4.50 from Z = 12.80 to 15.20)
+    // A. Main Couch Bench (along X = -7.50 from Z = 12.80 to 15.20)
     const sofaLen = 2.40;
     const sofaZ = 14.00;
     const seatD = 0.75;
     const seatH = 0.40;
     const backH = 0.42;
     const backD = 0.20;
-    const sofaX = -4.50 - seatD / 2; // -4.875
+    const sofaX = -7.50 - seatD / 2; // -7.875
 
     // Chocolate brown seat cushion
     box('sofa_main_seat', seatD, seatH, sofaLen, sofaX, seatH / 2, sofaZ, brownLeather, true, loungeNode);
@@ -130,14 +130,14 @@ export function buildInternetHallway(scene, parent) {
     // Yellow accent trim piping running along bottom base rim
     box('sofa_main_trim_b', seatD + 0.02, 0.08, sofaLen + 0.02, sofaX, 0.04, sofaZ, yellowTrim, false, loungeNode);
 
-    // Golden mustard yellow backrest cushion (against east wall at X = -4.50)
-    const backX = -4.50 - backD / 2;
+    // Golden mustard yellow backrest cushion (against east wall at X = -7.50)
+    const backX = -7.50 - backD / 2; // -7.60
     box('sofa_main_back', backD, backH, sofaLen, backX, seatH + backH / 2, sofaZ, yellowLeather, true, loungeNode);
 
     // B. Foreground L-Return (Ottoman extension at North end, Z = 15.20 -> 16.05)
-    // Extends westward into the room from X = -4.50 to X = -5.90
-    const retW = 1.40;
-    const retX = -4.50 - retW / 2; // -5.20
+    // Extends westward into the room from X = -7.50 to X = -8.60
+    const retW = 1.10;
+    const retX = -7.50 - retW / 2; // -8.05
     const retZ = 15.625;
     const retD = 0.85;
 
@@ -145,21 +145,21 @@ export function buildInternetHallway(scene, parent) {
     box('sofa_ret_trim', retW + 0.02, 0.08, retD + 0.02, retX, 0.04, retZ, yellowTrim, false, loungeNode);
 
     // Rounded outer corner transition block
-    cyl('sofa_ret_round', retD * 0.95, retD * 0.95, seatH, -5.85, seatH / 2, retZ, brownLeather, false, loungeNode, 18);
-    cyl('sofa_ret_round_trim', retD * 0.97, retD * 0.97, 0.08, -5.85, 0.04, retZ, yellowTrim, false, loungeNode, 18);
+    cyl('sofa_ret_round', retD * 0.95, retD * 0.95, seatH, -8.55, seatH / 2, retZ, brownLeather, false, loungeNode, 18);
+    cyl('sofa_ret_round_trim', retD * 0.97, retD * 0.97, 0.08, -8.55, 0.04, retZ, yellowTrim, false, loungeNode, 18);
 
     // C. Standalone Matching Lounge Armchair / Cube Seat (Photo 1)
-    // Positioned past the couch towards the back wall at X = -4.85, Z = 12.30
-    const armX = -4.85;
+    // Positioned past the couch towards the back wall at X = -7.875, Z = 12.30
+    const armX = -7.875;
     const armZ = 12.30;
     const cubeW = 0.75;
     const cubeD = 0.75;
     box('arm_cube_seat', cubeD, seatH, cubeW, armX, seatH / 2, armZ, brownLeather, true, loungeNode);
     box('arm_cube_trim', cubeD + 0.02, 0.08, cubeW + 0.02, armX, 0.04, armZ, yellowTrim, false, loungeNode);
-    box('arm_cube_back', backD, backH, cubeW, -4.50 - backD / 2, seatH + backH / 2, armZ, yellowLeather, true, loungeNode);
+    box('arm_cube_back', backD, backH, cubeW, -7.50 - backD / 2, seatH + backH / 2, armZ, yellowLeather, true, loungeNode);
 
     // D. Left Corner Slanted Magazine Rack (Between Armchair & Knowledge Rack)
-    const lmrX = -4.75;
+    const lmrX = -7.80;
     const lmrZ = 11.25;
     const lmrW = 0.65;
     const lmrH = 1.40;
@@ -173,11 +173,11 @@ export function buildInternetHallway(scene, parent) {
     }
 
     // E. Low Black Rectangular Glass-Top Coffee Table (Photo 1)
-    // Centered in front of the sofa at X = -5.80, Z = 13.90
-    const tblX = -5.80;
+    // Centered in front of the sofa at X = -8.65, Z = 13.90
+    const tblX = -8.65;
     const tblZ = 13.90;
-    const tblW = 0.60; // depth along X
-    const tblL = 1.10; // length along Z
+    const tblW = 0.50; // depth along X
+    const tblL = 1.05; // length along Z
     const tblH = 0.40;
 
     // Tinted tempered smoke glass top
@@ -199,21 +199,19 @@ export function buildInternetHallway(scene, parent) {
     box('coffee_low_shelf', tblW - 0.08, 0.015, tblL - 0.08, tblX, 0.14, tblZ, blackSteel, false, loungeNode);
     box('coffee_mag_1', 0.22, 0.01, 0.28, tblX - 0.05, 0.155, tblZ - 0.15, mat('mag_c1', 0.85, 0.25, 0.20), false, loungeNode);
     box('coffee_mag_2', 0.20, 0.01, 0.26, tblX + 0.02, 0.155, tblZ + 0.15, mat('mag_c2', 0.20, 0.45, 0.75), false, loungeNode);
-
-
   };
   buildTwoToneLoungeArea();
 
   // ─── 2. "Knowledge Resource Collection" Metal Display Rack (Photo 1) ────────
-  // Positioned along back wall, left of door at X = -5.65, Z = 10.85, facing NORTH towards camera
+  // Positioned along back wall, left of door at X = -8.05, Z = 10.85, facing NORTH towards camera
   const buildKnowledgeResourceRack = () => {
     const rackNode = new BABYLON.TransformNode('rack_knowledge_node', scene);
     rackNode.parent = root;
 
-    const rX = -5.65;
+    const rX = -8.05;
     const rZ = 10.85;
-    const rW = 1.15; // along X (facing North)
-    const rD = 0.42;
+    const rW = 0.95; // along X (facing North)
+    const rD = 0.40;
     const rH = 1.65;
 
     // Upright steel posts
@@ -304,9 +302,9 @@ export function buildInternetHallway(scene, parent) {
     const bNode = new BABYLON.TransformNode('banner_rollup_node', scene);
     bNode.parent = root;
 
-    const bX = -6.45;
+    const bX = -8.58;
     const bZ = 10.85;
-    const bW = 0.65;
+    const bW = 0.45;
     const bH = 1.85;
 
     // Aluminum cassette base
@@ -373,15 +371,15 @@ export function buildInternetHallway(scene, parent) {
 
     const wallZ     = 10.65;
     const wallXW    = -11.33; // West edge
-    const wallXE    = -4.50;  // East edge
-    const wallW     = wallXE - wallXW; // 6.83m
-    const wallMidX  = (wallXW + wallXE) / 2; // -7.915
+    const wallXE    = -7.50;  // East edge (flush with east corridor wall)
+    const wallW     = wallXE - wallXW; // 3.83m
+    const wallMidX  = (wallXW + wallXE) / 2; // -9.415
 
-    const doorMidX  = -7.35;
-    const doorW     = 2.10;
+    const doorMidX  = -9.45;
+    const doorW     = 1.60;
     const doorH     = 2.45;
-    const doorStartX= doorMidX - doorW / 2; // -8.40
-    const doorEndX  = doorMidX + doorW / 2; // -6.30
+    const doorStartX= doorMidX - doorW / 2; // -10.25
+    const doorEndX  = doorMidX + doorW / 2; // -8.65
 
     const glassMat = mat('glass_internet_wall', 0.90, 0.95, 1.00, { alpha: 0.18, spec: 0.8 });
     const woodMat  = woodTrim;
@@ -390,8 +388,8 @@ export function buildInternetHallway(scene, parent) {
     box('iw_base_w', doorStartX - wallXW, 0.10, 0.08, (wallXW + doorStartX) / 2, 0.05, wallZ, woodMat, true, wallNode);
     box('iw_base_e', wallXE - doorEndX,   0.10, 0.08, (doorEndX + wallXE) / 2,   0.05, wallZ, woodMat, true, wallNode);
 
-    // B. West Glass Panel Section (from X = -11.33 to -8.40, height Y = 0.10 -> 2.45)
-    const westPaneW = doorStartX - wallXW; // 2.93m
+    // B. West Glass Panel Section (from X = -11.33 to -10.25, height Y = 0.10 -> 2.45)
+    const westPaneW = doorStartX - wallXW; // 1.08m
     const westMidX  = (wallXW + doorStartX) / 2;
     box('iw_glass_w', westPaneW, doorH - 0.10, 0.02, westMidX, 0.10 + (doorH - 0.10) / 2, wallZ, glassMat, true, wallNode);
 
@@ -399,8 +397,8 @@ export function buildInternetHallway(scene, parent) {
     box('iw_mul_w1', 0.06, doorH, 0.08, wallXW, doorH / 2, wallZ, woodMat, true, wallNode);
     box('iw_mul_w2', 0.06, doorH, 0.08, westMidX, doorH / 2, wallZ, woodMat, false, wallNode);
 
-    // C. East Glass Panel Section (from X = -6.30 to -4.50, height Y = 0.10 -> 2.45)
-    const eastPaneW = wallXE - doorEndX; // 1.80m
+    // C. East Glass Panel Section (from X = -8.65 to -7.50, height Y = 0.10 -> 2.45)
+    const eastPaneW = wallXE - doorEndX; // 1.15m
     const eastMidX  = (doorEndX + wallXE) / 2;
     box('iw_glass_e', eastPaneW, doorH - 0.10, 0.02, eastMidX, 0.10 + (doorH - 0.10) / 2, wallZ, glassMat, true, wallNode);
 
@@ -447,9 +445,9 @@ export function buildInternetHallway(scene, parent) {
     plane('door_sign_back',  signW - 0.01, signH - 0.01, doorMidX, signY, wallZ - signD / 2 - 0.002, 0,       doorSignMat);
 
     // G. Aluminum Sliding Door Leaf (slid open to the left, matching Photo 1!)
-    const doorLeafW = 1.10;
+    const doorLeafW = 0.90;
     const doorLeafH = 2.42;
-    const slidDoorX = doorMidX - 0.60;
+    const slidDoorX = doorMidX - 0.50;
     const alumMat   = mat('alum_frame', 0.82, 0.84, 0.86, { spec: 0.6 });
 
     box('sliding_glass_leaf', doorLeafW, doorLeafH, 0.02, slidDoorX, doorLeafH / 2, wallZ + 0.02, glassMat);
@@ -468,7 +466,7 @@ export function buildInternetHallway(scene, parent) {
     // A. Potted Plant Beside Door Frame (Photo 1)
     const plNode = new BABYLON.TransformNode('potted_plant_node', scene);
     plNode.parent = root;
-    const ptX = -8.60;
+    const ptX = -10.55;
     const ptZ = 10.85;
 
     cyl('pot_body', 0.28, 0.22, 0.36, ptX, 0.18, ptZ, whitePlastic, true, plNode, 18);
@@ -491,11 +489,11 @@ export function buildInternetHallway(scene, parent) {
     // B. Consultation / Service Desk (Photo 1 behind plant)
     const dkNode = new BABYLON.TransformNode('consult_desk_node', scene);
     dkNode.parent = root;
-    const dkX = -9.45;
-    const dkZ = 10.95;
-    const dkW = 1.20;
+    const dkX = -10.75;
+    const dkZ = 11.35;
+    const dkW = 0.90;
     const dkH = 0.74;
-    const dkD = 0.50;
+    const dkD = 0.45;
 
     box('consult_base', dkW, dkH, dkD, dkX, dkH / 2, dkZ, woodTrim, true, dkNode);
     box('consult_top',  dkW + 0.04, 0.03, dkD + 0.04, dkX, dkH + 0.015, dkZ, whitePlastic, true, dkNode);
@@ -506,9 +504,9 @@ export function buildInternetHallway(scene, parent) {
     const prNode = new BABYLON.TransformNode('rack_periodical_node', scene);
     prNode.parent = root;
 
-    const pX = -9.85;
-    const pZ = 11.90;
-    const pW = 1.35;
+    const pX = -10.70;
+    const pZ = 12.20;
+    const pW = 1.05;
     const pD = 0.40;
     const pH = 1.70;
 
@@ -574,7 +572,7 @@ export function buildInternetHallway(scene, parent) {
     // D. Right Foreground Magazine Display Rack (Photo 1 Foreground Right)
     const fgNode = new BABYLON.TransformNode('rack_fg_right_node', scene);
     fgNode.parent = root;
-    fgNode.position = new BABYLON.Vector3(-10.85, 0, 14.20);
+    fgNode.position = new BABYLON.Vector3(-10.75, 0, 14.20);
     fgNode.rotation.y = Math.PI / 12;
 
     const fgW = 0.95;
@@ -598,10 +596,10 @@ export function buildInternetHallway(scene, parent) {
 
   // ─── 7. Ceiling Fan, Troffers & Dark Mahogany Crown Molding (Photo 1) ───────
   const buildCeilingAndMolding = () => {
-    // Hallway oscillating ceiling fan with wire cage (Photo 1 center ceiling)
+    // Hallway oscillating ceiling fan with wire cage centered overhead (Photo 1)
     const fanNode = new BABYLON.TransformNode('fan_hallway_node', scene);
     fanNode.parent = root;
-    const fX = -7.70;
+    const fX = -9.45;
     const fZ = 13.50;
     const fY = 2.70;
 
@@ -619,16 +617,14 @@ export function buildInternetHallway(scene, parent) {
     // Wall West (X = -11.33, Z: 10.65 -> 18.0)
     box('hw_molding_w', 0.08, 0.12, 7.35, -11.33, CH - 0.06, 14.32, woodTrim);
     box('hw_band_w',    0.04, 0.04, 7.35, -11.33, CH - 0.35, 14.32, woodTrim);
-    // South ceiling beam over entrance portal (Z = 10.65)
-    box('hw_molding_s', 6.83, 0.12, 0.08, -7.915, CH - 0.06, 10.65, woodTrim);
-    box('hw_band_s',    6.83, 0.04, 0.04, -7.915, CH - 0.35, 10.65, woodTrim);
+    // South ceiling beam over entrance portal (Z = 10.65, span 3.83m from -11.33 to -7.50)
+    box('hw_molding_s', 3.83, 0.12, 0.08, -9.415, CH - 0.06, 10.65, woodTrim);
+    box('hw_band_s',    3.83, 0.04, 0.04, -9.415, CH - 0.35, 10.65, woodTrim);
 
-    // Recessed Fluorescent Ceiling Troffers (Photo 1)
+    // Recessed Fluorescent Ceiling Troffers (Photo 1 centered down hallway)
     const troffers = [
-      { x: -6.40, z: 12.00 },
-      { x: -9.00, z: 12.00 },
-      { x: -6.40, z: 15.00 },
-      { x: -9.00, z: 15.00 },
+      { x: -9.45, z: 12.20 },
+      { x: -9.45, z: 14.80 },
     ];
     troffers.forEach((tc, tIdx) => {
       box(`hw_troffer_bz_${tIdx}`, 0.68, 0.03, 1.28, tc.x, CH - 0.015, tc.z, woodTrim);
