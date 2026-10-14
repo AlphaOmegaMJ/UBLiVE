@@ -27,12 +27,12 @@ export function buildEastRooms(scene, parent) {
   // Matches Photo 1: lower solid wainscoting (Y=0->0.9m), middle glass window panels
   // with dark wood frames (Y=0.9->2.2m), and upper solid wall (Y=2.2->CH) with crown molding.
   // Extends to Z = 18.00 to provide a continuous, seamless corridor wall past the viewer.
-  const Z_CORR_N  = 18.00;
+  const Z_CORR_N  = Z_N; // 15.65 (authentic 5.00m depth from groundfloor.png)
   const wainscotH = 0.90;
   const windowH   = 1.30;
   const upperH    = CH - (wainscotH + windowH);
-  const wLen      = Z_CORR_N - Z_S;
-  const wMidZ     = (Z_S + Z_CORR_N) / 2;
+  const wLen      = Z_CORR_N - Z_S; // 5.00m
+  const wMidZ     = (Z_S + Z_CORR_N) / 2; // 13.15m
   const cFaceX    = X_W - 0.05; // -7.55 (corridor face of wall)
 
   // Lower solid wainscot
@@ -75,7 +75,7 @@ export function buildEastRooms(scene, parent) {
   winTopRail.material = woodTrimMat;
 
   // Rectangular vertical mullions spaced along the window
-  const mullionSpacing = 1.40;
+  const mullionSpacing = 1.25;
   for (let mz = Z_S; mz <= Z_CORR_N + 0.01; mz += mullionSpacing) {
     const mul = BABYLON.MeshBuilder.CreateBox(`er_w_mul_${Math.round(mz * 10)}`,
       { width: 0.06, height: windowH, depth: 0.08 }, scene);
@@ -94,7 +94,7 @@ export function buildEastRooms(scene, parent) {
   // Framed Award / Certificate on upper wall (Photo 1 upper left)
   const certFrame = BABYLON.MeshBuilder.CreateBox('er_w_cert_frame', { width: 0.03, height: 0.65, depth: 0.50 }, scene);
   certFrame.parent = parent;
-  certFrame.position = new BABYLON.Vector3(X_W - 0.06, 2.65, 15.20);
+  certFrame.position = new BABYLON.Vector3(X_W - 0.06, 2.65, 14.00);
   certFrame.material = woodTrimMat; // Dark mahogany frame
 
   const dtCert = new BABYLON.DynamicTexture('dt_cert_doc', { width: 512, height: 640 }, scene, false);
@@ -143,7 +143,7 @@ export function buildEastRooms(scene, parent) {
 
   const certFace = BABYLON.MeshBuilder.CreatePlane('er_w_cert_face', { width: 0.44, height: 0.59 }, scene);
   certFace.parent = parent;
-  certFace.position = new BABYLON.Vector3(X_W - 0.08, 2.65, 15.20);
+  certFace.position = new BABYLON.Vector3(X_W - 0.08, 2.65, 14.00);
   certFace.rotation.y = Math.PI / 2; // FACES WEST INTO CORRIDOR!
   certFace.material = certMat;
 
@@ -169,15 +169,15 @@ export function buildEastRooms(scene, parent) {
     const dMon = BABYLON.MeshBuilder.CreateBox(name + '_mon', { width: 0.50, height: 0.35, depth: 0.04 }, scene);
     dMon.parent = parent;
     dMon.position = new BABYLON.Vector3(dx, 0.95, dz);
-    dMon.material = mkMat(scene, [0.12, 0.12, 0.14], name + '_mon_mat');
+    dMon.material = mkMat(scene, new BABYLON.Color3(0.12, 0.12, 0.14), name + '_mon_mat');
 
     const dChair = BABYLON.MeshBuilder.CreateBox(name + '_chair', { width: 0.45, height: 0.85, depth: 0.45 }, scene);
     dChair.parent = parent;
     dChair.position = new BABYLON.Vector3(dx + 0.50, 0.425, dz);
-    dChair.material = mkMat(scene, [0.15, 0.15, 0.18], name + '_chair_mat');
+    dChair.material = mkMat(scene, new BABYLON.Color3(0.15, 0.15, 0.18), name + '_chair_mat');
   };
-  mkOfficeDesk('er_desk_1', X_W + 1.40, 12.60);
-  mkOfficeDesk('er_desk_2', X_W + 1.40, 14.60);
+  mkOfficeDesk('er_desk_1', X_W + 1.40, 12.00);
+  mkOfficeDesk('er_desk_2', X_W + 1.40, 14.00);
 
   // ── South Wall (Separating East Rooms from Internet Room at Z=10.65) ────────
   hWall(scene, parent, 'er_south_wall', X_W, X_E, Z_S, divMat);

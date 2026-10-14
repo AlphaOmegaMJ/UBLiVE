@@ -125,6 +125,7 @@ export class InteractionManager {
       let nearestObj = null;
       let nearestObjDist = OBJECT_RADIUS;
       for (const obj of this.interactiveObjects) {
+        if (inSouthCorridor && obj.type === 'circulation_desk') continue; // Never show circulation desk in south corridor
         const op = obj.position || (obj.mesh ? obj.mesh.getAbsolutePosition() : null);
         if (!op) continue;
         const dist = Math.hypot(pp.x - op.x, pp.z - op.z);

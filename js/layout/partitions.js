@@ -62,9 +62,11 @@ export function buildGlassPartition(scene, parent) {
 
   // Authentic dark mahogany crown molding & double trim on corridor west wall (Photo 1)
   // Wall east face is at px + 0.11 = -11.22. Trims must protrude into corridor (X >= -11.20)
-  const cLen = southEdge - 10.75;
-  const cMidZ = (10.75 + southEdge) / 2;
-  const cFaceX = px + 0.11; // -11.22
+  const cZStart = 10.65;
+  const cZEnd   = 15.65; // Authentic 5.00m corridor depth from groundfloor.png
+  const cLen    = cZEnd - cZStart; // 5.00m
+  const cMidZ   = (cZStart + cZEnd) / 2; // 13.15m
+  const cFaceX  = px + 0.11; // -11.22
 
   // Dark mahogany crown molding along ceiling
   const cMolding = BABYLON.MeshBuilder.CreateBox('hw_w_crown_molding', { width: 0.10, height: 0.12, depth: cLen }, scene);
@@ -76,7 +78,7 @@ export function buildGlassPartition(scene, parent) {
   const cBand = BABYLON.MeshBuilder.CreateBox('hw_w_band_trim', { width: 0.06, height: 0.04, depth: cLen }, scene);
   cBand.parent = parent;
   cBand.position = new BABYLON.Vector3(cFaceX + 0.02, CH - 0.35, cMidZ);
-  cBand.material = woodMat;
+  cBand.material = woodTrimMat || woodMat;
 
   // Dark wood baseboard along bottom
   const cBase = BABYLON.MeshBuilder.CreateBox('hw_w_baseboard', { width: 0.08, height: 0.10, depth: cLen }, scene);
@@ -91,7 +93,7 @@ export function buildGlassPartition(scene, parent) {
   cSill.material = woodMat;
 
   // Authentic interior door on west corridor wall (Photo 1 background right)
-  const drZ = 13.60;
+  const drZ = 13.15;
   const drW = 1.00;
   const drH = 2.20;
   const drFrame = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_frame', { width: 0.08, height: drH + 0.08, depth: drW + 0.12 }, scene);
@@ -139,7 +141,7 @@ export function buildGlassPartition(scene, parent) {
     const l = BABYLON.MeshBuilder.CreateBox(name,
       { width: halfW, height: doorH, depth: pThick }, scene);
     l.parent        = parent;
-    l.position      = new BABYLON.Vector3(px + halfW / 2, doorH / 2, cz);
+    l.position      = new BABYLON.Vector3(px - halfW / 2, doorH / 2, cz);
     l.material      = glassMat;
     l.checkCollisions = false;
   };

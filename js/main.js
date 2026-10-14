@@ -15,14 +15,14 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.32';
+import { createScene }           from './scene.js?v=11.33';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.20';
-import { InteractionManager }    from './interactionManager.js?v=11.32';
+import { InteractionManager }    from './interactionManager.js?v=11.33';
 import { Minimap }               from './minimap.js?v=11.20';
 import { MiniGame }              from './miniGame.js?v=11.20';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=11.32';
+import { initLibrarian }         from './npc/librarian.js?v=11.33';
 import { initDesk }              from './furniture/desk.js?v=11.20';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.20';
