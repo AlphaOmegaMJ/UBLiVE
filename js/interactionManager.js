@@ -110,8 +110,10 @@ export class InteractionManager {
       // Find nearest NPC
       let nearestNPC = null;
       let nearestNPCDist = NPC_RADIUS;
+      const inSouthCorridor = pp.x <= -7.2 && pp.x >= -11.5 && pp.z < 18.5;
       for (const npc of this.npcs) {
         const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
+        if (inSouthCorridor && np.z >= 19.5) continue; // Prevent circulation desk prompts bleeding into south corridor
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (dist < nearestNPCDist) {
           nearestNPCDist = dist;

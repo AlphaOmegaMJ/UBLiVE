@@ -47,9 +47,9 @@ export function buildGlassPartition(scene, parent) {
   glassMat.backFaceCulling = false;
 
   const woodMat = new BABYLON.StandardMaterial('mat_wood_partition_frame', scene);
-  woodMat.diffuseColor  = new BABYLON.Color3(0.55, 0.35, 0.18);
-  woodMat.specularColor = new BABYLON.Color3(0.10, 0.08, 0.05);
-  woodMat.specularPower = 16;
+  woodMat.diffuseColor  = new BABYLON.Color3(0.35, 0.16, 0.08);
+  woodMat.specularColor = new BABYLON.Color3(0.20, 0.12, 0.08);
+  woodMat.specularPower = 32;
 
   const steelMat = new BABYLON.StandardMaterial('mat_ew_steel', scene);
   steelMat.diffuseColor  = new BABYLON.Color3(0.75, 0.75, 0.78);
@@ -61,35 +61,52 @@ export function buildGlassPartition(scene, parent) {
   vWall(scene, parent, 'stair_wall_south_corridor', px, 10.75,    southEdge, mkMat(scene, C.wall, 'stair_wall_south_corridor'));
 
   // Authentic dark mahogany crown molding & double trim on corridor west wall (Photo 1)
+  // Wall east face is at px + 0.11 = -11.22. Trims must protrude into corridor (X >= -11.20)
   const cLen = southEdge - 10.75;
   const cMidZ = (10.75 + southEdge) / 2;
-  const cMolding = BABYLON.MeshBuilder.CreateBox('hw_w_crown_molding', { width: 0.08, height: 0.12, depth: cLen }, scene);
+  const cFaceX = px + 0.11; // -11.22
+
+  // Dark mahogany crown molding along ceiling
+  const cMolding = BABYLON.MeshBuilder.CreateBox('hw_w_crown_molding', { width: 0.10, height: 0.12, depth: cLen }, scene);
   cMolding.parent = parent;
-  cMolding.position = new BABYLON.Vector3(px + 0.04, CH - 0.06, cMidZ);
+  cMolding.position = new BABYLON.Vector3(cFaceX + 0.04, CH - 0.06, cMidZ);
   cMolding.material = woodMat;
 
-  const cBand = BABYLON.MeshBuilder.CreateBox('hw_w_band_trim', { width: 0.04, height: 0.04, depth: cLen }, scene);
+  // Secondary decorative wood trim band ~30cm below ceiling
+  const cBand = BABYLON.MeshBuilder.CreateBox('hw_w_band_trim', { width: 0.06, height: 0.04, depth: cLen }, scene);
   cBand.parent = parent;
-  cBand.position = new BABYLON.Vector3(px + 0.02, CH - 0.35, cMidZ);
+  cBand.position = new BABYLON.Vector3(cFaceX + 0.02, CH - 0.35, cMidZ);
   cBand.material = woodMat;
+
+  // Dark wood baseboard along bottom
+  const cBase = BABYLON.MeshBuilder.CreateBox('hw_w_baseboard', { width: 0.08, height: 0.10, depth: cLen }, scene);
+  cBase.parent = parent;
+  cBase.position = new BABYLON.Vector3(cFaceX + 0.03, 0.05, cMidZ);
+  cBase.material = woodMat;
+
+  // Dark wood chair rail / sill at Y = 0.90m
+  const cSill = BABYLON.MeshBuilder.CreateBox('hw_w_chair_rail', { width: 0.08, height: 0.04, depth: cLen }, scene);
+  cSill.parent = parent;
+  cSill.position = new BABYLON.Vector3(cFaceX + 0.03, 0.90, cMidZ);
+  cSill.material = woodMat;
 
   // Authentic interior door on west corridor wall (Photo 1 background right)
   const drZ = 13.60;
   const drW = 1.00;
   const drH = 2.20;
-  const drFrame = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_frame', { width: 0.10, height: drH + 0.06, depth: drW + 0.12 }, scene);
+  const drFrame = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_frame', { width: 0.08, height: drH + 0.08, depth: drW + 0.12 }, scene);
   drFrame.parent = parent;
-  drFrame.position = new BABYLON.Vector3(px + 0.02, drH / 2 + 0.03, drZ);
+  drFrame.position = new BABYLON.Vector3(cFaceX + 0.03, drH / 2 + 0.04, drZ);
   drFrame.material = woodMat;
 
   const drLeaf = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_leaf', { width: 0.04, height: drH, depth: drW }, scene);
   drLeaf.parent = parent;
-  drLeaf.position = new BABYLON.Vector3(px + 0.02, drH / 2, drZ);
-  drLeaf.material = mkMat(scene, new BABYLON.Color3(0.38, 0.18, 0.10), 'dr_leaf_wood');
+  drLeaf.position = new BABYLON.Vector3(cFaceX + 0.02, drH / 2, drZ);
+  drLeaf.material = mkMat(scene, new BABYLON.Color3(0.35, 0.15, 0.08), 'dr_leaf_wood');
 
-  const drHandle = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_handle', { width: 0.08, height: 0.03, depth: 0.14 }, scene);
+  const drHandle = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_handle', { width: 0.06, height: 0.03, depth: 0.14 }, scene);
   drHandle.parent = parent;
-  drHandle.position = new BABYLON.Vector3(px + 0.06, 1.05, drZ - 0.35);
+  drHandle.position = new BABYLON.Vector3(cFaceX + 0.06, 1.05, drZ - 0.35);
   drHandle.material = mkMat(scene, new BABYLON.Color3(0.85, 0.70, 0.25), 'dr_handle_brass');
 
   buildGlassPanel(scene, parent, 'gp_north',        px, northEdge, px, Z_NWR_S);
