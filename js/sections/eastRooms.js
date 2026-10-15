@@ -189,10 +189,9 @@ export function buildEastRooms(scene, parent) {
   vWall(scene, parent, 'er_div', X_DIV, Z_S, Z_N, divMat);
 
   // ── North Wall: Sub-Room 1 (Inside room only: X: -7.40 -> -3.515) ───────────
-  // Kept inside the room (X >= -7.40) so it never protrudes into the corridor
-  const c1 = (X_W + 0.10 + X_DIV) / 2;
-  buildGlassPanel(scene, parent, 'er_n1_w', X_W + 0.10,        Z_N, c1 - DOOR_W / 2, Z_N);
-  buildGlassPanel(scene, parent, 'er_n1_e', c1 + DOOR_W / 2,  Z_N, X_DIV,           Z_N);
+  // Solid wall partition with door opening matching blueprint groundfloor.png
+  hWall(scene, parent, 'er_n1_w', X_W + 0.10, c1 - DOOR_W / 2, Z_N, divMat);
+  hWall(scene, parent, 'er_n1_e', c1 + DOOR_W / 2, X_DIV, Z_N, divMat);
 
   // ── North Wall: Sub-Room 2 (East half, X: -2.015 -> 0.47) ──────────────────
   const c2 = (X_DIV + X_E) / 2;
@@ -206,15 +205,15 @@ export function buildEastRooms(scene, parent) {
   glassMat.alpha           = 0.15;
   glassMat.backFaceCulling = false;
 
-  const mkLintel = (name, cx) => {
+  const mkLintel = (name, cx, mat) => {
     const l = BABYLON.MeshBuilder.CreateBox(name, {
-      width: DOOR_W, height: lintelH, depth: 0.08,
+      width: DOOR_W, height: lintelH, depth: 0.10,
     }, scene);
     l.parent   = parent;
     l.position = new BABYLON.Vector3(cx, DOOR_H + lintelH / 2, Z_N);
-    l.material = glassMat;
+    l.material = mat;
     l.checkCollisions = true;
   };
-  mkLintel('er_n1_lintel', c1);
-  mkLintel('er_n2_lintel', c2);
+  mkLintel('er_n1_lintel', c1, divMat);
+  mkLintel('er_n2_lintel', c2, glassMat);
 }

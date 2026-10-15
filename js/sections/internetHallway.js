@@ -519,6 +519,64 @@ export function buildInternetHallway(scene, parent) {
     box('sliding_frame_l', 0.04, doorLeafH, 0.03, slidDoorX - doorLeafW / 2 + 0.02, doorLeafH / 2, wallZ + 0.02, alumMat);
     box('sliding_frame_r', 0.04, doorLeafH, 0.03, slidDoorX + doorLeafW / 2 - 0.02, doorLeafH / 2, wallZ + 0.02, alumMat);
     cyl('sliding_handle', 0.025, 0.025, 0.40, slidDoorX + doorLeafW / 2 - 0.08, 1.10, wallZ + 0.04, alumMat);
+
+    // H. Visible Internet Room Interior through Doorway (matching Photo 1)
+    // Directly visible through open doorway at Z in [8.50, 9.80], X in [-10.15, -8.65]
+    const interiorNode = new BABYLON.TransformNode('door_visible_interior_node', scene);
+    interiorNode.parent = root;
+
+    const mkVisibleCarrel = (name, cx, cz, rotY, screenColor = [0.18, 0.50, 0.90]) => {
+      const cNode = new BABYLON.TransformNode('vis_carrel_' + name, scene);
+      cNode.parent = interiorNode;
+      cNode.position = new BABYLON.Vector3(cx, 0, cz);
+      cNode.rotation.y = rotY;
+
+      const dW = 0.85, dD = 0.60, dH = 0.74, divH = 0.48;
+      // Dark mahogany carrel desk & dividers
+      box(name + '_dtop', dW, 0.03, dD, 0, dH - 0.015, 0, woodTrim, true, cNode);
+      box(name + '_dback', dW, dH, 0.02, 0, dH / 2, -dD / 2 + 0.01, woodTrim, false, cNode);
+      box(name + '_ddiv_l', 0.03, dH + divH, dD, -dW / 2 + 0.015, (dH + divH) / 2, 0, woodTrim, false, cNode);
+      box(name + '_ddiv_r', 0.03, dH + divH, dD,  dW / 2 - 0.015, (dH + divH) / 2, 0, woodTrim, false, cNode);
+
+      // Desktop LCD monitor with luminous blue screen (Photo 1)
+      const monMat = mat('vis_mon_' + name, 0.12, 0.12, 0.14, { spec: 0.4 });
+      const scrMat = mat('vis_scr_' + name, screenColor[0], screenColor[1], screenColor[2], {
+        emi: [screenColor[0] * 1.2, screenColor[1] * 1.2, screenColor[2] * 1.2],
+        spec: 0.6
+      });
+      box(name + '_mbase', 0.20, 0.015, 0.15, 0, dH + 0.008, -0.05, monMat, false, cNode);
+      box(name + '_mpole', 0.03, 0.18, 0.03, 0, dH + 0.10, -0.08, monMat, false, cNode);
+      box(name + '_mbody', 0.52, 0.32, 0.03, 0, dH + 0.26, -0.06, monMat, false, cNode);
+      box(name + '_mface', 0.48, 0.28, 0.008, 0, dH + 0.26, -0.045, scrMat, false, cNode);
+
+      // Keyboard & mouse
+      box(name + '_kbd', 0.42, 0.012, 0.14, 0, dH + 0.006, 0.15, monMat, false, cNode);
+      box(name + '_mouse', 0.05, 0.02, 0.09, 0.25, dH + 0.01, 0.15, monMat, false, cNode);
+
+      // Burgundy / Red library chair tucked under desk (Photo 1)
+      const chairRed = mat('vis_ch_red_' + name, 0.62, 0.12, 0.16, { spec: 0.2 });
+      const chY = 0.44;
+      box(name + '_cseat', 0.42, 0.04, 0.40, 0, chY, 0.38, chairRed, false, cNode);
+      box(name + '_cback', 0.42, 0.38, 0.03, 0, chY + 0.20, 0.56, chairRed, false, cNode);
+      cyl(name + '_cleg_1', 0.02, 0.02, chY, -0.17, chY / 2, 0.22, metalGrey, false, cNode);
+      cyl(name + '_cleg_2', 0.02, 0.02, chY,  0.17, chY / 2, 0.22, metalGrey, false, cNode);
+      cyl(name + '_cleg_3', 0.02, 0.02, chY, -0.17, chY / 2, 0.52, metalGrey, false, cNode);
+      cyl(name + '_cleg_4', 0.02, 0.02, chY,  0.17, chY / 2, 0.52, metalGrey, false, cNode);
+    };
+
+    // Station 1: West side inside doorway (visible through glass & door)
+    mkVisibleCarrel('door_w', -9.85, 9.60, 0, [0.15, 0.52, 0.88]);
+    // Station 2: Center-East inside doorway (directly in view through open sliding door)
+    mkVisibleCarrel('door_c', -8.95, 9.60, 0, [0.18, 0.55, 0.92]);
+    // Station 3: Deep workstation row facing camera/entrance
+    mkVisibleCarrel('door_deep', -9.40, 8.20, 0, [0.12, 0.48, 0.85]);
+
+    // Ceiling fluorescent troffer inside lab casting soft downlight
+    const labLight = new BABYLON.PointLight('ir_door_point_light', new BABYLON.Vector3(-9.40, 3.0, 9.20), scene);
+    labLight.intensity = 0.50;
+    labLight.range     = 6.0;
+    labLight.diffuse   = new BABYLON.Color3(0.95, 0.96, 1.0);
+    labLight.specular  = new BABYLON.Color3(0.40, 0.40, 0.45);
   };
   buildInternetRoomWallAndDoor();
 
@@ -676,11 +734,19 @@ export function buildInternetHallway(scene, parent) {
     cyl('fan_hw_motor', 0.22, 0.22, 0.14, fX, fY,         fZ, whitePlastic, false, fanNode);
     // Wire safety cage outer ring
     cyl('fan_hw_cage',  0.60, 0.60, 0.08, fX, fY - 0.07,  fZ, mat('fan_cage_hw', 0.90, 0.92, 0.94, { spec: 0.5 }), false, fanNode, 24);
-    cyl('fan_hw_hub',   0.10, 0.10, 0.04, fX, fY - 0.07,  fZ, mat('fan_hub_hw',  0.40, 0.40, 0.45), false, fanNode);
+
+    const bladesNode = new BABYLON.TransformNode('fan_blades_node', scene);
+    bladesNode.parent = fanNode;
+    bladesNode.position = new BABYLON.Vector3(fX, fY - 0.07, fZ);
+
+    cyl('fan_hw_hub',   0.10, 0.10, 0.04, 0, 0, 0, mat('fan_hub_hw', 0.40, 0.40, 0.45), false, bladesNode);
     for (let b = 0; b < 3; b++) {
-      const blade = box(`fan_hw_bl_${b}`, 0.24, 0.01, 0.07, fX, fY - 0.07, fZ, mat('fan_hw_bl', 0.92, 0.94, 0.96), false, fanNode);
+      const blade = box(`fan_hw_bl_${b}`, 0.24, 0.01, 0.07, 0, 0, 0, mat('fan_hw_bl', 0.92, 0.94, 0.96), false, bladesNode);
       blade.rotation.y = (b * Math.PI * 2) / 3;
     }
+    scene.onBeforeRenderObservable.add(() => {
+      bladesNode.rotation.y += 0.035;
+    });
 
     // B. Dark mahogany crown molding along all ceiling perimeters (Photo 1)
     // Wall West (X = -11.33, Z: 10.65 -> 15.65, length 5.00m)

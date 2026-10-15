@@ -4,23 +4,23 @@
  */
 
 import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
-import { buildFloorShell, buildSlabBand } from './layout/floors.js';
+import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=11.34';
 import { buildStaircase, buildLibraryStairs } from './layout/staircase.js';
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
-import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.33';
+import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.34';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js';
-import { buildInternetRoom }               from './sections/internetRoom.js?v=11.33';
-import { buildInternetHallway }            from './sections/internetHallway.js?v=11.33';
+import { buildInternetRoom }               from './sections/internetRoom.js?v=11.34';
+import { buildInternetHallway }            from './sections/internetHallway.js?v=11.34';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
-import { buildEastRooms }                from './sections/eastRooms.js?v=11.33';
+import { buildEastRooms }                from './sections/eastRooms.js?v=11.34';
 import { buildReferenceSection }         from './sections/referenceSection.js?v=11.31';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
-import { initWallLabels }                 from './layout/walls.js?v=11.31';
+import { initWallLabels }                 from './layout/walls.js?v=11.34';
 
 export { buildInteriorWalls };
 
@@ -113,11 +113,11 @@ export async function createScene(engine, canvas) {
 
 function buildLighting(scene) {
   const hemi = new BABYLON.HemisphericLight('hemi', new BABYLON.Vector3(0, 1, 0), scene);
-  hemi.intensity   = 0.85;
-  hemi.diffuse     = new BABYLON.Color3(0.98, 0.96, 0.94);
-  hemi.groundColor = new BABYLON.Color3(0.60, 0.58, 0.55);
+  hemi.intensity   = 0.65;
+  hemi.diffuse     = new BABYLON.Color3(0.96, 0.95, 0.93);
+  hemi.groundColor = new BABYLON.Color3(0.42, 0.40, 0.38);
 
   const sun = new BABYLON.DirectionalLight('sun', new BABYLON.Vector3(0.2, -1, 0.3), scene);
   sun.position  = new BABYLON.Vector3(0, 14, 0);
-  sun.intensity = 0.60;
+  sun.intensity = 0.25;
 }

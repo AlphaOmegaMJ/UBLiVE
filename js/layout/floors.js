@@ -16,24 +16,26 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
   const wallMat    = mkMat(scene, C.wall, 'wall_' + suffix);
   const extWallMat = mkMat(scene, new BABYLON.Color3(0.76, 0.52, 0.38), 'ext_wall_' + suffix);
   const ceilMat    = mkMat(scene, C.ceiling, 'ceil_'  + suffix);
-  ceilMat.emissiveColor = C.ceiling;
+  ceilMat.diffuseColor  = C.ceiling;
+  ceilMat.emissiveColor = new BABYLON.Color3(0.06, 0.06, 0.06);
+  ceilMat.specularColor = new BABYLON.Color3(0.04, 0.04, 0.04);
 
   function mkGridFloorMat(panelId, uTiles, vTiles) {
-    const res = 512;
+    const res = 1024;
     const tex = new BABYLON.DynamicTexture(`gridTex_${suffix}_${panelId}`, { width: res, height: res }, scene, false);
     const ctx = tex.getContext();
     // High-gloss polished porcelain tile surface (Photo 1)
-    ctx.fillStyle = '#f4f5f8';
+    ctx.fillStyle = '#f3f4f7';
     ctx.fillRect(0, 0, res, res);
     // Subtle ceramic tile inner body
     ctx.fillStyle = '#fbfbfe';
-    ctx.fillRect(5, 5, res - 10, res - 10);
+    ctx.fillRect(6, 6, res - 12, res - 12);
     // Authentic ceramic tile grout lines (clean distinct gray seams)
-    ctx.fillStyle = '#a8aaaf';
-    ctx.fillRect(0, 0, res, 5);         // top edge line
-    ctx.fillRect(0, 0, 5, res);         // left edge line
-    ctx.fillRect(res - 5, 0, 5, res);   // right edge line
-    ctx.fillRect(0, res - 5, res, 5);   // bottom edge line
+    ctx.fillStyle = '#a4a7ae';
+    ctx.fillRect(0, 0, res, 6);         // top edge line
+    ctx.fillRect(0, 0, 6, res);         // left edge line
+    ctx.fillRect(res - 6, 0, 6, res);   // right edge line
+    ctx.fillRect(0, res - 6, res, 6);   // bottom edge line
     tex.update();
     // Realistic 0.6m x 0.6m ceramic tile scale
     tex.uScale = uTiles * 1.6;
@@ -42,8 +44,9 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
     tex.wrapV  = BABYLON.Texture.WRAP_ADDRESSMODE;
     const mat = new BABYLON.StandardMaterial(`gridFloorMat_${suffix}_${panelId}`, scene);
     mat.diffuseTexture = tex;
-    mat.specularColor  = new BABYLON.Color3(0.30, 0.30, 0.32);
-    mat.specularPower  = 48;
+    mat.specularColor  = new BABYLON.Color3(0.65, 0.65, 0.68);
+    mat.specularPower  = 64;
+    mat.maxSimultaneousLights = 8;
     return mat;
   }
 
