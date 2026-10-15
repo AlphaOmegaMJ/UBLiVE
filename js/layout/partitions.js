@@ -92,24 +92,7 @@ export function buildGlassPartition(scene, parent) {
   cSill.position = new BABYLON.Vector3(cFaceX + 0.03, 0.90, cMidZ);
   cSill.material = woodMat;
 
-  // Authentic interior door on west corridor wall (Photo 1 background right)
-  const drZ = 13.15;
-  const drW = 1.00;
-  const drH = 2.20;
-  const drFrame = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_frame', { width: 0.08, height: drH + 0.08, depth: drW + 0.12 }, scene);
-  drFrame.parent = parent;
-  drFrame.position = new BABYLON.Vector3(cFaceX + 0.03, drH / 2 + 0.04, drZ);
-  drFrame.material = woodMat;
-
-  const drLeaf = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_leaf', { width: 0.04, height: drH, depth: drW }, scene);
-  drLeaf.parent = parent;
-  drLeaf.position = new BABYLON.Vector3(cFaceX + 0.02, drH / 2, drZ);
-  drLeaf.material = mkMat(scene, new BABYLON.Color3(0.35, 0.15, 0.08), 'dr_leaf_wood');
-
-  const drHandle = BABYLON.MeshBuilder.CreateBox('corridor_w_dr_handle', { width: 0.06, height: 0.03, depth: 0.14 }, scene);
-  drHandle.parent = parent;
-  drHandle.position = new BABYLON.Vector3(cFaceX + 0.06, 1.05, drZ - 0.35);
-  drHandle.material = mkMat(scene, new BABYLON.Color3(0.85, 0.70, 0.25), 'dr_handle_brass');
+  // Clean continuous west corridor wall matching Photo 1 (no interior door)
 
   buildGlassPanel(scene, parent, 'gp_north',        px, northEdge, px, Z_NWR_S);
   vWall(scene, parent, 'stair_concrete_wall_north', px, Z_NWR_S,  Z_N_WALL, mkMat(scene, C.wall, 'stair_concrete_wall_north'));

@@ -9,11 +9,11 @@
 import { CH, X_W_MID, Z_PART_S, INTERNET_ROOM_DEPTH } from '../layout/anchors.js';
 import { C, mkMat, buildGlassPanel, vWall, hWall } from '../layout/walls.js';
 
-const X_W   = -6.20;                             // West wall flush behind corridor lounge sofa (spacious 5.13m corridor)
+const X_W   = -5.33;                             // West wall flush behind corridor lounge sofa (expansive 6.00m corridor)
 const X_E   = X_W_MID + 11.8;                    //  0.47 east end of EW wall
 const Z_S   = Z_PART_S + INTERNET_ROOM_DEPTH;    // 10.65 south (aligned with Internet Room wall)
 const Z_N   = 15.65;                              // north wall
-const X_DIV = (X_W + X_E) / 2;                   // -2.865 centre divider
+const X_DIV = (X_W + X_E) / 2;                   // -2.43 centre divider
 const DOOR_W = 1.0;
 const DOOR_H = 2.2;
 
