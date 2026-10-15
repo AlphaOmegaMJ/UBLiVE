@@ -9,11 +9,11 @@
 import { CH, X_W_MID, Z_PART_S, INTERNET_ROOM_DEPTH } from '../layout/anchors.js';
 import { C, mkMat, buildGlassPanel, vWall, hWall } from '../layout/walls.js';
 
-const X_W   = -7.50;                             // West wall flush behind corridor lounge sofa (authentic 3.8m corridor)
+const X_W   = -6.20;                             // West wall flush behind corridor lounge sofa (spacious 5.13m corridor)
 const X_E   = X_W_MID + 11.8;                    //  0.47 east end of EW wall
 const Z_S   = Z_PART_S + INTERNET_ROOM_DEPTH;    // 10.65 south (aligned with Internet Room wall)
 const Z_N   = 15.65;                              // north wall
-const X_DIV = (X_W + X_E) / 2;                   // -3.515 centre divider
+const X_DIV = (X_W + X_E) / 2;                   // -2.865 centre divider
 const DOOR_W = 1.0;
 const DOOR_H = 2.2;
 
@@ -23,17 +23,17 @@ export function buildEastRooms(scene, parent) {
   woodTrimMat.specularColor = new BABYLON.Color3(0.20, 0.12, 0.08);
   woodTrimMat.specularPower = 32;
 
-  // ── West Wall (Behind the Lounge Sofa, X = -7.50, Z: 10.65 -> 18.00) ────────
+  // ── West Wall (Behind the Lounge Sofa, X = -6.20, Z: 10.65 -> 18.00) ────────
   // Matches Photo 1: lower solid wainscoting (Y=0->0.9m), middle glass window panels
   // with dark wood frames (Y=0.9->2.2m), and upper solid wall (Y=2.2->CH) with crown molding.
   // Extends to Z = 18.00 to provide a continuous, seamless corridor wall past the viewer.
-  const Z_CORR_N  = Z_N; // 15.65 (authentic 5.00m depth from groundfloor.png)
+  const Z_CORR_N  = 18.00; // Continuous corridor wall past the viewer
   const wainscotH = 0.90;
   const windowH   = 1.30;
   const upperH    = CH - (wainscotH + windowH);
-  const wLen      = Z_CORR_N - Z_S; // 5.00m
-  const wMidZ     = (Z_S + Z_CORR_N) / 2; // 13.15m
-  const cFaceX    = X_W - 0.05; // -7.55 (corridor face of wall)
+  const wLen      = Z_CORR_N - Z_S; // 7.35m
+  const wMidZ     = (Z_S + Z_CORR_N) / 2; // 14.325m
+  const cFaceX    = X_W - 0.05; // -6.25 (corridor face of wall)
 
   // Lower solid wainscot
   const lowWall = BABYLON.MeshBuilder.CreateBox('er_w_lower', { width: 0.10, height: wainscotH, depth: wLen }, scene);

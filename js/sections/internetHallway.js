@@ -2,43 +2,45 @@
  * internetHallway.js — Authentic UB LRC Internet Room Corridor & Lounge Area.
  *
  * Faithfully reproduces user reference photo (media_1791988392848_cba79dc2.png):
- * 1. Corridor Proportions matching groundfloor.png blueprint:
+ * 1. Spacious Corridor Proportions matching authentic library photo (media_1792056550220_e20cb165.png):
  *    - Length: Exactly 5.00m from Z = 10.65 (Internet Room glass entrance) to Z = 15.65 (corridor mouth into lobby).
- *    - Width: 3.83m from X = -11.33 (West staircase wall) to X = -7.50 (East office wall).
+ *    - Width: 5.13m from X = -11.33 (West staircase wall) to X = -6.20 (East office wall) — 8.55 tiles across.
+ *    - Walkway: Over 3.2m of completely open, unobstructed floor space between sofa coffee table and right wall racks.
  *
- * 2. Two-Tone Chocolate Brown & Golden Mustard Yellow Lounge Furniture (Left Side, X = -7.50):
+ * 2. Two-Tone Chocolate Brown & Golden Mustard Yellow Lounge Furniture (Left Side, X = -6.20):
  *    - Foreground Curved L-Return / Ottoman (Z = 14.85 to 15.65) extending into immediate foreground
  *      with chocolate brown leather seat cushion, rounded outer corner block, and golden-yellow base piping.
  *    - Main 3-Seater Sofa Bench (Z = 12.65 to 14.85): chocolate brown leather seat, golden mustard-yellow
  *      segmented backrest cushions against East wall, and yellow base trim piping.
- *    - Low Black Rectangular Coffee Table (Z = 13.75, X = -8.65) with smoke tempered glass top, black steel tubular frame,
+ *    - Low Black Rectangular Coffee Table (Z = 13.75, X = -7.40) with smoke tempered glass top, black steel tubular frame,
  *      lower magazine shelf holding colorful publications.
- *    - Standalone Matching Lounge Armchair Cube at Z = 11.85, X = -7.85.
- *    - Corner Slanted Metal Magazine Display Rack at Z = 11.00, X = -7.80.
+ *    - Standalone Matching Lounge Armchair Cube at Z = 11.85, X = -6.59.
+ *    - Corner Slanted Metal Magazine Display Rack at Z = 11.00, X = -6.55.
  *
  * 3. Right Side Periodical Displays & Props (West Side, X = -11.33 to -9.60):
- *    - Wide 3-Tier White Library Periodical Shelf (Z = 12.60, X = -10.60) facing North towards camera with labeled royal blue headers:
+ *    - Wide 3-Tier White Library Periodical Shelf (Z = 12.60, X = -10.45) facing North towards camera with labeled royal blue headers:
  *      • Top Tier: "NURSING AND MIDWIFERY" with 4 colorful medical & nursing textbooks displayed face-out.
  *      • Middle Tier: "EDUCATION" with 4 colorful education textbooks displayed face-out.
  *      • Bottom Tier: "PSYCHOLOGY" with 4 colorful psychology textbooks displayed face-out.
- *    - Foreground Slanted Periodical Display Rack (Z = 14.60 to 15.65, X = -10.60) with 4 tiers of colorful journals and magazines.
- *    - White ceramic potted tropical plant (Z = 10.90, X = -10.50) beside door frame.
- *    - Consultation / Reception Desk (Z = 11.40, X = -10.70) with dark mahogany base, white top, and glass privacy riser.
+ *    - Foreground Slanted Periodical Display Rack (Z = 14.10 to 15.60, X = -11.05) mounted FLUSH along West wall
+ *      with 4 tiers of colorful journals and magazines facing inward (+X) so the central aisle remains completely open!
+ *    - White ceramic potted tropical plant (Z = 10.90, X = -9.95) beside door frame.
+ *    - Consultation / Reception Desk (Z = 11.40, X = -10.55) with dark mahogany base, white top, and glass privacy riser.
  *
  * 4. Internet Room Entrance & Signage (Back Wall, Z = 10.65):
- *    - Full glass partition across 3.83m width with dark mahogany framing, kickplate, and transom panels.
- *    - Central sliding glass door leaf slid open to the left.
- *    - Prominent Crimson Red Acrylic Sign "INTERNET ROOM" in bold white capital letters directly over the door opening.
- *    - "Knowledge Resource Collection" 4-tier slanted metal rack (Z = 10.85, X = -8.05) with prominent blue signboard.
- *    - Roll-up standing banner stand (Z = 10.85, X = -8.68) with LRC branding.
+ *    - Full glass partition across 5.13m width with dark mahogany framing, kickplate, and transom panels.
+ *    - Central sliding glass door leaf slid open to the left at X = -9.20.
+ *    - Prominent Crimson Red Acrylic Sign "INTERNET ROOM" in bold white capital letters directly over the door opening at X = -8.75.
+ *    - "Knowledge Resource Collection" 4-tier slanted metal rack (Z = 10.85, X = -6.85) with prominent blue signboard.
+ *    - Roll-up standing banner stand (Z = 10.85, X = -7.60) with LRC branding.
  *    - Visible interior: Computer carrels, monitors with blue desktop glow, keyboards, and red chairs inside the lab.
  *
  * 5. Ceiling Troffers & Collegiate Lighting:
- *    - 4 Recessed Fluorescent Troffers in 2 longitudinal rows (X = -8.50 and X = -10.30):
+ *    - 4 Recessed Fluorescent Troffers in 2 longitudinal rows (X = -7.50 and X = -10.00):
  *      LUMINOUS, GLOWING WHITE DIFFUSERS with dual fluorescent tube shadows and fine prismatic ribbing,
  *      framed by thin dark mahogany perimeter bezels (NO solid brown blocks!).
  *    - Two warm fluorescent point lights casting authentic specular gleam on floor tiles, sofa leather, and metal racks.
- *    - Oscillating circular wire-cage ceiling fan centered overhead at X = -9.45, Z = 13.25, Y = 2.75m.
+ *    - Oscillating circular wire-cage ceiling fan centered overhead at X = -8.75, Z = 13.25, Y = 2.75m.
  *    - High-gloss polished porcelain tile floor overlay (60cm x 60cm tiles, crisp grout, specular sheen).
  *
  * 6. STRICT CONSTRAINT: Zero humanoid student meshes or avatars anywhere in corridor or lab.
@@ -114,10 +116,12 @@ export function buildInternetHallway(scene, parent) {
 
   // ─── 1. Polished Porcelain Tile Corridor Floor Overlay (Photo 1) ───────────
   // Spans exact 5.00m blueprint length from Z = 10.65 to 15.65 across width 3.83m
+  // ─── 1. Polished Porcelain Tile Corridor Floor Overlay (Photo 1) ───────────
+  // Spans exact 5.00m blueprint length from Z = 10.65 to 15.65 across spacious width 5.13m
   const buildPolishedTileFloor = () => {
-    const floorW = 3.83; // spans X from -11.33 to -7.50
+    const floorW = 5.13; // spans X from -11.33 to -6.20
     const floorD = 5.10; // spans Z from 10.65 to 15.75
-    const floorX = -9.415;
+    const floorX = -8.765;
     const floorZ = 13.20;
 
     const res = 1024;
@@ -140,7 +144,7 @@ export function buildInternetHallway(scene, parent) {
     fCtx.fillRect(0, res - 6, res, 6);
     dtFloor.update();
 
-    // Authentic 0.60m x 0.60m ceramic tile scale
+    // Authentic 0.60m x 0.60m ceramic tile scale (8.5 tiles across matching Photo 1)
     dtFloor.uScale = floorW / 0.60;
     dtFloor.vScale = floorD / 0.60;
     dtFloor.wrapU  = BABYLON.Texture.WRAP_ADDRESSMODE;
@@ -162,20 +166,21 @@ export function buildInternetHallway(scene, parent) {
   buildPolishedTileFloor();
 
   // ─── 2. Authentic Two-Tone Lounge Furniture (Photo 1) ──────────────────────
-  // Arranged along the east wall (X = -7.50) from Z = 11.00 to 15.65
+  // Arranged along the east wall (X = -6.20) from Z = 11.00 to 15.65
   const buildTwoToneLoungeArea = () => {
     const loungeNode = new BABYLON.TransformNode('lounge_area_node', scene);
     loungeNode.parent = root;
 
-    const seatH = 0.42; // standard library lounge seat height
-    const backH = 0.46; // backrest height
-    const backD = 0.20; // backrest cushion depth
+    const wallX = -6.20; // East corridor wall face
+    const seatH = 0.42;  // standard library lounge seat height
+    const backH = 0.46;  // backrest height
+    const backD = 0.20;  // backrest cushion depth
 
-    // A. Main Couch Bench (along X = -7.50 from Z = 12.65 to 14.85, length 2.20m)
+    // A. Main Couch Bench (along X = -6.20 from Z = 12.65 to 14.85, length 2.20m)
     const sofaLen = 2.20;
     const sofaZ   = 13.75;
     const seatD   = 0.78;
-    const sofaX   = -7.50 - seatD / 2; // -7.89
+    const sofaX   = wallX - seatD / 2; // -6.59
 
     // Chocolate brown seat cushion
     box('sofa_main_seat', seatD, seatH, sofaLen, sofaX, seatH / 2, sofaZ, brownLeather, true, loungeNode);
@@ -183,8 +188,8 @@ export function buildInternetHallway(scene, parent) {
     // Yellow accent trim piping running along bottom base rim
     box('sofa_main_trim_b', seatD + 0.02, 0.08, sofaLen + 0.02, sofaX, 0.04, sofaZ, yellowTrim, false, loungeNode);
 
-    // Golden mustard yellow backrest cushion (against east wall at X = -7.50)
-    const backX = -7.50 - backD / 2; // -7.60
+    // Golden mustard yellow backrest cushion (against east wall at X = -6.20)
+    const backX = wallX - backD / 2; // -6.30
     box('sofa_main_back', backD, backH, sofaLen, backX, seatH + backH / 2, sofaZ, yellowLeather, true, loungeNode);
 
     // Segmented cushion vertical seams on backrest (3 cushions)
@@ -194,9 +199,9 @@ export function buildInternetHallway(scene, parent) {
     }
 
     // B. Foreground L-Return (Ottoman extension at corridor mouth, Z = 14.85 -> 15.65)
-    // Extends westward into the corridor from X = -7.50 to X = -8.60 (Photo 1 bottom-left)
+    // Extends westward into the corridor from X = -6.20 to X = -7.30 (Photo 1 bottom-left)
     const retW = 1.10;
-    const retX = -7.50 - retW / 2; // -8.05
+    const retX = wallX - retW / 2; // -6.75
     const retZ = 15.25;
     const retD = 0.80;
 
@@ -204,13 +209,13 @@ export function buildInternetHallway(scene, parent) {
     box('sofa_ret_trim', retW + 0.02, 0.08, retD + 0.02, retX, 0.04, retZ, yellowTrim, false, loungeNode);
 
     // Generous rounded outer corner transition block (Photo 1 bottom-left corner)
-    const roundX = -7.50 - retW + retD * 0.35; // -8.32
+    const roundX = wallX - retW + retD * 0.35; // -7.02
     cyl('sofa_ret_round', retD * 0.90, retD * 0.90, seatH, roundX, seatH / 2, retZ, brownLeather, false, loungeNode, 24);
     cyl('sofa_ret_round_trim', retD * 0.92, retD * 0.92, 0.08, roundX, 0.04, retZ, yellowTrim, false, loungeNode, 24);
 
     // C. Low Black Rectangular Glass-Top Coffee Table (Photo 1)
-    // Centered in front of the sofa bench at X = -8.65, Z = 13.75
-    const tblX = -8.65;
+    // Centered in front of the sofa bench at X = -7.40, Z = 13.75
+    const tblX = -7.40;
     const tblZ = 13.75;
     const tblW = 0.55; // depth along X
     const tblL = 1.10; // length along Z
@@ -241,17 +246,17 @@ export function buildInternetHallway(scene, parent) {
     box('coffee_mag_2', 0.20, 0.012, 0.26, tblX + 0.04, 0.165, tblZ + 0.18, mat('mag_c2', 0.18, 0.45, 0.80), false, loungeNode);
 
     // D. Standalone Matching Lounge Armchair / Cube Seat (Photo 1)
-    // Positioned past the sofa towards the back wall at X = -7.85, Z = 11.85
-    const armX  = -7.85;
+    // Positioned past the sofa towards the back wall at X = -6.59, Z = 11.85
+    const armX  = -6.59;
     const armZ  = 11.85;
     const cubeW = 0.78; // depth along X
     const cubeL = 0.70; // length along Z
     box('arm_cube_seat', cubeW, seatH, cubeL, armX, seatH / 2, armZ, brownLeather, true, loungeNode);
     box('arm_cube_trim', cubeW + 0.02, 0.08, cubeL + 0.02, armX, 0.04, armZ, yellowTrim, false, loungeNode);
-    box('arm_cube_back', backD, backH, cubeL, -7.50 - backD / 2, seatH + backH / 2, armZ, yellowLeather, true, loungeNode);
+    box('arm_cube_back', backD, backH, cubeL, wallX - backD / 2, seatH + backH / 2, armZ, yellowLeather, true, loungeNode);
 
     // E. Left Corner Slanted Magazine Display Rack (Photo 1, between armchair & Knowledge Rack)
-    const lmrX = -7.80;
+    const lmrX = -6.55;
     const lmrZ = 11.00;
     const lmrW = 0.65;
     const lmrH = 1.45;
@@ -272,9 +277,9 @@ export function buildInternetHallway(scene, parent) {
     const rackNode = new BABYLON.TransformNode('rack_knowledge_node', scene);
     rackNode.parent = root;
 
-    const rX = -8.05;
+    const rX = -6.85;
     const rZ = 10.85;
-    const rW = 1.00; // along X (facing North)
+    const rW = 0.95; // along X (facing North)
     const rD = 0.42;
     const rH = 1.68;
 
@@ -366,7 +371,7 @@ export function buildInternetHallway(scene, parent) {
     const bNode = new BABYLON.TransformNode('banner_rollup_node', scene);
     bNode.parent = root;
 
-    const bX = -8.68;
+    const bX = -7.60;
     const bZ = 10.85;
     const bW = 0.48;
     const bH = 1.90;
@@ -434,15 +439,15 @@ export function buildInternetHallway(scene, parent) {
 
     const wallZ     = 10.65;
     const wallXW    = -11.33; // West edge
-    const wallXE    = -7.50;  // East edge (flush with east corridor wall)
-    const wallW     = wallXE - wallXW; // 3.83m
-    const wallMidX  = (wallXW + wallXE) / 2; // -9.415
+    const wallXE    = -6.20;  // East edge (flush with east corridor wall)
+    const wallW     = wallXE - wallXW; // 5.13m
+    const wallMidX  = (wallXW + wallXE) / 2; // -8.765
 
-    const doorMidX  = -9.40;
-    const doorW     = 1.50;
+    const doorMidX  = -8.75;
+    const doorW     = 1.60;
     const doorH     = 2.45;
-    const doorStartX= doorMidX - doorW / 2; // -10.15
-    const doorEndX  = doorMidX + doorW / 2; // -8.65
+    const doorStartX= doorMidX - doorW / 2; // -9.55
+    const doorEndX  = doorMidX + doorW / 2; // -7.95
 
     const glassMat = mat('glass_internet_wall', 0.90, 0.95, 1.00, { alpha: 0.16, spec: 0.85 });
     const woodMat  = woodTrim;
@@ -451,8 +456,8 @@ export function buildInternetHallway(scene, parent) {
     box('iw_base_w', doorStartX - wallXW, 0.10, 0.08, (wallXW + doorStartX) / 2, 0.05, wallZ, woodMat, true, wallNode);
     box('iw_base_e', wallXE - doorEndX,   0.10, 0.08, (doorEndX + wallXE) / 2,   0.05, wallZ, woodMat, true, wallNode);
 
-    // B. West Glass Panel Section (from X = -11.33 to -10.15, height Y = 0.10 -> 2.45)
-    const westPaneW = doorStartX - wallXW; // 1.18m
+    // B. West Glass Panel Section (from X = -11.33 to -9.55, height Y = 0.10 -> 2.45)
+    const westPaneW = doorStartX - wallXW; // 1.78m
     const westMidX  = (wallXW + doorStartX) / 2;
     box('iw_glass_w', westPaneW, doorH - 0.10, 0.02, westMidX, 0.10 + (doorH - 0.10) / 2, wallZ, glassMat, true, wallNode);
 
@@ -460,8 +465,8 @@ export function buildInternetHallway(scene, parent) {
     box('iw_mul_w1', 0.06, doorH, 0.08, wallXW, doorH / 2, wallZ, woodMat, true, wallNode);
     box('iw_mul_w2', 0.06, doorH, 0.08, westMidX, doorH / 2, wallZ, woodMat, false, wallNode);
 
-    // C. East Glass Panel Section (from X = -8.65 to -7.50, height Y = 0.10 -> 2.45)
-    const eastPaneW = wallXE - doorEndX; // 1.15m
+    // C. East Glass Panel Section (from X = -7.95 to -6.20, height Y = 0.10 -> 2.45)
+    const eastPaneW = wallXE - doorEndX; // 1.75m
     const eastMidX  = (doorEndX + wallXE) / 2;
     box('iw_glass_e', eastPaneW, doorH - 0.10, 0.02, eastMidX, 0.10 + (doorH - 0.10) / 2, wallZ, glassMat, true, wallNode);
 
@@ -521,7 +526,7 @@ export function buildInternetHallway(scene, parent) {
     cyl('sliding_handle', 0.025, 0.025, 0.40, slidDoorX + doorLeafW / 2 - 0.08, 1.10, wallZ + 0.04, alumMat);
 
     // H. Visible Internet Room Interior through Doorway (matching Photo 1)
-    // Directly visible through open doorway at Z in [8.50, 9.80], X in [-10.15, -8.65]
+    // Directly visible through open doorway at Z in [8.50, 9.80], X in [-9.55, -7.95]
     const interiorNode = new BABYLON.TransformNode('door_visible_interior_node', scene);
     interiorNode.parent = root;
 
@@ -565,14 +570,14 @@ export function buildInternetHallway(scene, parent) {
     };
 
     // Station 1: West side inside doorway (visible through glass & door)
-    mkVisibleCarrel('door_w', -9.85, 9.60, 0, [0.15, 0.52, 0.88]);
+    mkVisibleCarrel('door_w', -9.20, 9.50, 0, [0.15, 0.52, 0.88]);
     // Station 2: Center-East inside doorway (directly in view through open sliding door)
-    mkVisibleCarrel('door_c', -8.95, 9.60, 0, [0.18, 0.55, 0.92]);
+    mkVisibleCarrel('door_c', -8.30, 9.50, 0, [0.18, 0.55, 0.92]);
     // Station 3: Deep workstation row facing camera/entrance
-    mkVisibleCarrel('door_deep', -9.40, 8.20, 0, [0.12, 0.48, 0.85]);
+    mkVisibleCarrel('door_deep', -8.75, 8.20, 0, [0.12, 0.48, 0.85]);
 
     // Ceiling fluorescent troffer inside lab casting soft downlight
-    const labLight = new BABYLON.PointLight('ir_door_point_light', new BABYLON.Vector3(-9.40, 3.0, 9.20), scene);
+    const labLight = new BABYLON.PointLight('ir_door_point_light', new BABYLON.Vector3(-8.75, 3.0, 9.20), scene);
     labLight.intensity = 0.50;
     labLight.range     = 6.0;
     labLight.diffuse   = new BABYLON.Color3(0.95, 0.96, 1.0);
@@ -585,7 +590,7 @@ export function buildInternetHallway(scene, parent) {
     // A. Potted Indoor Plant Beside Door Frame (Photo 1)
     const plNode = new BABYLON.TransformNode('potted_plant_node', scene);
     plNode.parent = root;
-    const ptX = -10.50;
+    const ptX = -9.95;
     const ptZ = 10.90;
 
     cyl('pot_body', 0.30, 0.24, 0.38, ptX, 0.19, ptZ, whitePlastic, true, plNode, 24);
@@ -608,7 +613,7 @@ export function buildInternetHallway(scene, parent) {
     // B. Consultation / Service Desk (Photo 1 behind plant)
     const dkNode = new BABYLON.TransformNode('consult_desk_node', scene);
     dkNode.parent = root;
-    const dkX = -10.70;
+    const dkX = -10.55;
     const dkZ = 11.40;
     const dkW = 0.95;
     const dkH = 0.74;
@@ -623,10 +628,10 @@ export function buildInternetHallway(scene, parent) {
     const prNode = new BABYLON.TransformNode('rack_periodical_node', scene);
     prNode.parent = root;
 
-    const pX = -10.60;
+    const pX = -10.45;
     const pZ = 12.60;
-    const pW = 1.55; // wide multi-compartment library shelf
-    const pD = 0.45;
+    const pW = 1.40; // wide multi-compartment library shelf
+    const pD = 0.42;
     const pH = 1.75;
 
     // Solid white powder-coated side panels and back
@@ -666,7 +671,7 @@ export function buildInternetHallway(scene, parent) {
       mat('nc_4', 0.78, 0.22, 0.26),
     ];
     for (let k = 0; k < 4; k++) {
-      const bx = pX - pW / 2 + 0.22 + k * ((pW - 0.44) / 3);
+      const bx = pX - pW / 2 + 0.20 + k * ((pW - 0.40) / 3);
       box(`pr_nbk_${k}`, 0.22, 0.28, 0.025, bx, 1.48, pZ + 0.08, nurseCovers[k], false, prNode);
     }
 
@@ -680,7 +685,7 @@ export function buildInternetHallway(scene, parent) {
       mat('ec_4', 0.88, 0.42, 0.20),
     ];
     for (let k = 0; k < 4; k++) {
-      const bx = pX - pW / 2 + 0.22 + k * ((pW - 0.44) / 3);
+      const bx = pX - pW / 2 + 0.20 + k * ((pW - 0.40) / 3);
       box(`pr_ebk_${k}`, 0.22, 0.26, 0.025, bx, 0.94, pZ + 0.08, eduCovers[k], false, prNode);
     }
 
@@ -688,34 +693,41 @@ export function buildInternetHallway(scene, parent) {
     makeHdr('PSYCHOLOGY', 'psy', 0.54);
     box('pr_sh_3', pW - 0.08, 0.02, pD * 0.75, pX, 0.26, pZ, whitePlastic, false, prNode);
     for (let k = 0; k < 4; k++) {
-      const bx = pX - pW / 2 + 0.22 + k * ((pW - 0.44) / 3);
+      const bx = pX - pW / 2 + 0.20 + k * ((pW - 0.40) / 3);
       box(`pr_pbk_${k}`, 0.22, 0.24, 0.025, bx, 0.40, pZ + 0.08, mat(`pc_${k}`, 0.30 + k * 0.15, 0.42, 0.65 - k * 0.10), false, prNode);
     }
 
     // D. Right Foreground Magazine Display Rack (Photo 1 Foreground Right)
-    // Sits FLUSH along the right wall from Z = 14.60 to 15.65, leaving central walkway completely open
+    // Sits FLUSH along the right wall from Z = 14.10 to 15.60, facing INWARD to corridor (+X)
+    // Leaving the entire central walkway (3.3m wide) completely open and unobstructed!
     const fgNode = new BABYLON.TransformNode('rack_fg_right_node', scene);
     fgNode.parent = root;
 
-    const fgX = -10.60;
-    const fgZ = 14.90;
-    const fgW = 1.55;
-    const fgH = 1.70;
-    const fgD = 0.45;
+    const fgX = -11.05; // hugged against the right wall (face at -10.90)
+    const fgZ = 14.85; // centered in foreground (Z: 14.10 -> 15.60)
+    const fgD = 0.30;  // depth along X into corridor
+    const fgL = 1.50;  // length along Z
+    const fgH = 1.65;  // height
 
-    // Solid white powder-coated side frames
-    box('fg_side_l', 0.04, fgH, fgD, fgX - fgW / 2 + 0.02, fgH / 2, fgZ, whitePlastic, true, fgNode);
-    box('fg_side_r', 0.04, fgH, fgD, fgX + fgW / 2 - 0.02, fgH / 2, fgZ, whitePlastic, true, fgNode);
-    box('fg_back',   fgW,   fgH, 0.02, fgX,                fgH / 2, fgZ - fgD / 2 + 0.01, whitePlastic, false, fgNode);
+    // Slender side frames at South and North ends of the rack
+    box('fg_side_s', fgD, fgH, 0.035, fgX, fgH / 2, fgZ - fgL / 2 + 0.0175, metalGrey, true, fgNode);
+    box('fg_side_n', fgD, fgH, 0.035, fgX, fgH / 2, fgZ + fgL / 2 - 0.0175, metalGrey, true, fgNode);
+    // Back support rail along west wall
+    box('fg_back_t', 0.02, 0.03, fgL, fgX - fgD / 2 + 0.01, fgH - 0.05, fgZ, metalGrey, false, fgNode);
+    box('fg_back_b', 0.02, 0.03, fgL, fgX - fgD / 2 + 0.01, 0.10,        fgZ, metalGrey, false, fgNode);
 
+    // 4 Slanted magazine display shelves running North-South, tilted facing +X (into corridor)
     for (let s = 0; s < 4; s++) {
       const sy = 0.32 + s * 0.36;
-      const sh = box(`fg_sh_${s}`, fgW - 0.08, 0.02, fgD * 0.75, fgX, sy, fgZ + 0.05, metalGrey, false, fgNode);
-      sh.rotation.x = -0.25;
-      box(`fg_lip_${s}`, fgW - 0.08, 0.04, 0.015, fgX, sy + 0.02, fgZ - fgD * 0.30, metalGrey, false, fgNode);
+      const sh = box(`fg_sh_${s}`, fgD * 0.85, 0.02, fgL - 0.07, fgX, sy, fgZ, metalGrey, false, fgNode);
+      sh.rotation.z = 0.25; // tilted down towards corridor (+X)
+      box(`fg_lip_${s}`, 0.015, 0.04, fgL - 0.07, fgX + fgD * 0.38, sy + 0.02, fgZ, metalGrey, false, fgNode);
+
+      // 4 colorful journals/magazines displayed per shelf along Z
       for (let m = 0; m < 4; m++) {
-        const mx = fgX - fgW / 2 + 0.22 + m * ((fgW - 0.44) / 3);
-        box(`fg_mag_${s}_${m}`, 0.22, 0.28, 0.02, mx, sy + 0.13, fgZ - 0.05, mat(`fg_m_${s}_${m}`, 0.25 + m * 0.20, 0.55 - s * 0.08, 0.65), false, fgNode);
+        const mz = fgZ - fgL / 2 + 0.20 + m * ((fgL - 0.40) / 3);
+        const mag = box(`fg_mag_${s}_${m}`, 0.02, 0.28, 0.22, fgX + 0.02, sy + 0.12, mz, mat(`fg_m_${s}_${m}`, 0.25 + m * 0.20, 0.55 - s * 0.08, 0.65), false, fgNode);
+        mag.rotation.z = 0.25;
       }
     }
   };
@@ -726,7 +738,7 @@ export function buildInternetHallway(scene, parent) {
     // A. Hallway oscillating ceiling fan with wire cage centered overhead (Photo 1)
     const fanNode = new BABYLON.TransformNode('fan_hallway_node', scene);
     fanNode.parent = root;
-    const fX = -9.45;
+    const fX = -8.75;
     const fZ = 13.25;
     const fY = 2.75;
 
@@ -752,9 +764,9 @@ export function buildInternetHallway(scene, parent) {
     // Wall West (X = -11.33, Z: 10.65 -> 15.65, length 5.00m)
     box('hw_molding_w', 0.10, 0.12, 5.00, -11.33, CH - 0.06, 13.15, woodTrim);
     box('hw_band_w',    0.06, 0.04, 5.00, -11.33, CH - 0.35, 13.15, woodTrim);
-    // South ceiling beam over entrance portal (Z = 10.65, span 3.83m from -11.33 to -7.50)
-    box('hw_molding_s', 3.83, 0.12, 0.10, -9.415, CH - 0.06, 10.65, woodTrim);
-    box('hw_band_s',    3.83, 0.04, 0.06, -9.415, CH - 0.35, 10.65, woodTrim);
+    // South ceiling beam over entrance portal (Z = 10.65, span 5.13m from -11.33 to -6.20)
+    box('hw_molding_s', 5.13, 0.12, 0.10, -8.765, CH - 0.06, 10.65, woodTrim);
+    box('hw_band_s',    5.13, 0.04, 0.06, -8.765, CH - 0.35, 10.65, woodTrim);
 
     // C. 4 Recessed Fluorescent Ceiling Troffers in 2 Longitudinal Rows (Photo 1)
     // TRUE LUMINOUS GLOWING WHITE DIFFUSERS with thin perimeter mahogany frames (NO solid brown blocks!)
@@ -787,12 +799,12 @@ export function buildInternetHallway(scene, parent) {
     trofferDiffMat.disableLighting = true;
     trofferDiffMat.backFaceCulling = false;
 
-    // 4 Troffer positions matching Photo 1 (left row & right row across 5.0m corridor)
+    // 4 Troffer positions matching Photo 1 (left row & right row across 5.13m corridor)
     const troffers = [
-      { x: -8.50,  z: 12.00 }, // Left rear
-      { x: -8.50,  z: 14.40 }, // Left foreground
-      { x: -10.30, z: 12.00 }, // Right rear
-      { x: -10.30, z: 14.40 }, // Right foreground
+      { x: -7.50,  z: 12.00 }, // Left rear
+      { x: -7.50,  z: 14.40 }, // Left foreground
+      { x: -10.00, z: 12.00 }, // Right rear
+      { x: -10.00, z: 14.40 }, // Right foreground
     ];
 
     troffers.forEach((tc, tIdx) => {
@@ -814,13 +826,13 @@ export function buildInternetHallway(scene, parent) {
 
     // D. Soft Warm Fluorescent Corridor Point Lights
     // Cast authentic specular highlights onto the polished porcelain tiles, leather couch, and metal racks
-    const light1 = new BABYLON.PointLight('ih_point_light_1', new BABYLON.Vector3(-9.45, 3.0, 12.0), scene);
+    const light1 = new BABYLON.PointLight('ih_point_light_1', new BABYLON.Vector3(-8.75, 3.0, 12.0), scene);
     light1.intensity = 0.65;
     light1.range     = 7.0;
     light1.diffuse   = new BABYLON.Color3(1.0, 0.98, 0.92);
     light1.specular  = new BABYLON.Color3(0.55, 0.55, 0.52);
 
-    const light2 = new BABYLON.PointLight('ih_point_light_2', new BABYLON.Vector3(-9.45, 3.0, 14.4), scene);
+    const light2 = new BABYLON.PointLight('ih_point_light_2', new BABYLON.Vector3(-8.75, 3.0, 14.4), scene);
     light2.intensity = 0.65;
     light2.range     = 7.0;
     light2.diffuse   = new BABYLON.Color3(1.0, 0.98, 0.92);
