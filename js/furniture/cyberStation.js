@@ -1,68 +1,63 @@
 /**
- * cyberStation.js — Spacious & Authentic University of Batangas Internet Room (Computer Lab).
+ * cyberStation.js — Authentic & Spacious University of Batangas Internet Room (Computer Lab).
  *
- * Fully expanded and spacious layout ("malawak", open walking aisles) faithfully reproducing
- * reference photo 1 (media_1792074376456_d9a1a080.png) & photo 2 (media_1792074390110_3e3a5396.png):
+ * Faithfully reproduces user photo 1 (media_1792074376456_d9a1a080.png)
+ * and photo 2 (media_1792074390110_3e3a5396.png):
  *
- * 1. Spacious Geometry & Proportions:
- *    - Expanded Room Dimensions: 13.80m wide (X: -11.33 to 2.47) x 7.00m deep (Z: 3.65 to 10.65).
- *    - High-gloss white porcelain ceramic tile floor (0.60m x 0.60m tiles, exactly 23 x 12 full tiles).
- *    - Generous main central walking aisle: over 2.0m of completely open clearance between the
- *      center pods and south wall carrels.
+ * 1. Geometry & Room Boundaries:
+ *    - Room spans X: -11.33 to 0.47 (11.80m width) and Z: 5.15 to 10.65 (5.50m depth).
+ *    - High-gloss white porcelain ceramic floor tiles (0.60m x 0.60m with gray grout seams).
  *
- * 2. Entrance Corridor & Clear Walking Runway:
- *    - Entering through the sliding glass door at X = -8.33, Z = 10.65:
- *      Walking path is 100% unobstructed with an open sightline stretching all the way East.
+ * 2. South Wall Computer Carrels (Photo 1 Right Side - Carrels 9 through 16):
+ *    - Mounted directly along the South Wall (Z = 5.15), fully visible from the room.
+ *    - Continuous row of dark mahogany cubicles with white rectangular badges ("9" to "16").
+ *    - Widescreen LCD monitors, keyboards, optical mice, CPU towers.
+ *    - Solid dark wood library chairs with black padded leather cushions and vertical slats.
  *
- * 3. Structural Column / Pillar (Photo 1 & Photo 2):
- *    - Shifted to X = -9.20, Z = 9.20 on the LEFT edge of the aisle.
- *    - Wrapped with dark mahogany crown molding and secondary decorative wood trim band.
- *    - West face has dual light switch gang box with vertical conduit running to ceiling.
- *    - Clipped blue networking cabling at ceiling corner.
+ * 3. Two Center 4-Station Round Carrel Pods (Photo 1 & Photo 2 Center):
+ *    - Pod 1 (X = -5.80, Z = 8.40) & Pod 2 (X = -2.20, Z = 8.40).
+ *    - Scaled to authentic 1.30m diameter compact collegiate pods (radius = 0.65m).
+ *    - 4 curved arched vertical privacy divider fins and under-desk PC enclosures.
+ *    - Chairs tucked closely at 0.68m, leaving a generous 1.80m+ wide open walking aisle
+ *      between the pods and the South wall carrels.
+ *    - 2.30m of open walking clearance between Pod 1 and Pod 2.
  *
- * 4. Glass-Top Logbook Reception Desk (Photo 2 Foreground Right):
- *    - Positioned at X = -6.60, Z = 10.15 flush against the entrance glass partition.
- *    - Modern frosted/clear glass tabletop with beveled edge and tubular chrome metal frame.
- *    - Green acrylic desktop standee: "PLEASE LOG IN ON THE LOGBOOK BEFORE USING THE COMPUTER".
- *    - Open student logbook ledger with lined column ruling and ballpoint pen.
- *
- * 5. West Wall 6-Station Computer Carrels & Solid Brown Door (Photo 2):
- *    - Row of 6 dark mahogany cubicles along West wall (X = -11.33, Z: 5.20 to 9.40).
+ * 4. West Wall 6-Station Computer Carrels & Solid Brown Door (Photo 2):
+ *    - Row of 6 dark mahogany cubicles along West wall (X = -11.33, Z: 6.20 to 9.80).
  *    - White rectangular number badges "1" through "6".
  *    - Carrel 5 monitor features luminous Windows 10 default blue desktop wallpaper!
  *    - Grey ergonomic molded monobloc chairs with vertical cutout slots.
  *    - Framed paper wall notices ("SILENCE PLEASE", "NO FOOD & DRINK ALLOWED").
- *    - Solid dark mahogany interior door at Z = 4.30 with lever handle and switch conduit.
+ *    - Solid dark mahogany interior door at Z = 5.60 with lever handle and switch conduit.
  *
- * 6. North-West Nook Behind Pillar (Photo 1 Left):
+ * 5. Glass-Top Logbook Reception Desk (Photo 2 Foreground Right):
+ *    - Positioned at X = -6.80, Z = 10.15 flush against the north glass partition.
+ *    - Modern frosted/clear glass tabletop with beveled edge and tubular chrome metal frame.
+ *    - Green acrylic desktop standee: "PLEASE LOG IN ON THE LOGBOOK BEFORE USING THE COMPUTER".
+ *    - Open student logbook ledger with lined column ruling and ballpoint pen.
+ *
+ * 6. Structural Column / Pillar (Photo 1 & Photo 2):
+ *    - Positioned at X = -9.20, Z = 9.20 on the LEFT edge of the aisle.
+ *    - West face has dual light switch gang box with vertical conduit running to ceiling.
+ *    - Wrapped with dark mahogany crown molding and secondary decorative wood trim band.
+ *    - Clipped blue networking cabling at ceiling corner.
+ *
+ * 7. North-West Nook Behind Pillar (Photo 1 Left):
  *    - Carrel #19 against North wall with white number badge.
  *    - Black cylindrical wastebasket on floor beside Carrel 19.
  *    - Vintage multi-drawer wooden card catalog cabinet (48 drawers with brass pulls).
  *
- * 7. Two Center 4-Station Round Carrel Pods (Photo 1 & Photo 2 Center):
- *    - Pod 1 (foreground at X = -5.50, Z = 7.50) & Pod 2 (background at X = -1.50, Z = 7.50).
- *    - Authentic 1.40m diameter round cherry/mahogany tables (compact collegiate scale).
- *    - 4 curved arched vertical privacy divider fins and under-desk PC tower enclosures.
- *    - 4 workstations per pod with LCD monitors, keyboards, mice, and OPAC kiosks.
- *    - Molded ergonomic plastic monobloc chairs (Burgundy/Maroon and Grey) tucked neatly at 0.72m.
- *    - Over 2.6m of open walking clearance between Pod 1 and Pod 2.
- *
- * 8. Perimeter Numbered Carrels along South Wall (Photo 1 Right Side):
- *    - Row of dark mahogany study carrels facing South (into wall at Z = 3.65).
- *    - Number badges "9", "10", "11", "12", "13", "14", "15", "16".
- *    - Solid dark wood library chairs with black padded leather cushions and vertical slats.
- *
- * 9. East Wall & Stacks Window (Photo 1 Background):
+ * 8. East Wall & Stacks Window (Photo 1 Background):
  *    - 4-pane rectangular window looking into adjacent book stacks.
  *    - Tall white vertical floor-standing air conditioner (AC tower) with louvers and LED display.
  *    - Electrical breaker boxes and CCTV dome camera.
  *
- * 10. Ceiling & Fixtures:
- *     - Two oscillating ceiling fans with wire safety cages above Pod 1 and Pod 2.
- *     - Recessed fluorescent troffers with soft diffused collegiate lighting.
- *     - Dark mahogany crown molding along all perimeter walls.
+ * 9. Ceiling & Fixtures:
+ *    - Two oscillating ceiling fans with wire safety cages above Pod 1 and Pod 2.
+ *    - Recessed fluorescent troffers with soft diffused collegiate lighting.
+ *    - Dark mahogany crown molding along all perimeter walls.
  *
- * 11. STRICT CONSTRAINTS: Zero humanoid student meshes or avatars. Clean, spacious collegiate space.
+ * 10. STRICT CONSTRAINTS: Zero humanoid student meshes or avatars. Clean, spacious collegiate space.
  */
 
 import { CH } from '../layout/anchors.js';
@@ -71,15 +66,15 @@ export function initCyberCafeSection(scene, groundFloor) {
   const root = new BABYLON.TransformNode('internet_room_interior_root', scene);
   if (groundFloor) root.parent = groundFloor;
 
-  // ── Spacious Room Boundaries (7.00m depth x 13.80m width) ───────────────────
+  // ── Room Boundaries ────────────────────────────────────────────────────────
   const ROOM_X_MIN = -11.33;
-  const ROOM_X_MAX =   2.47;
-  const ROOM_Z_MIN =   3.65;
+  const ROOM_X_MAX =   0.47;
+  const ROOM_Z_MIN =   5.15;
   const ROOM_Z_MAX =  10.65;
-  const ROOM_WIDTH = ROOM_X_MAX - ROOM_X_MIN; // 13.80m (23 full 0.60m tiles)
-  const ROOM_DEPTH = ROOM_Z_MAX - ROOM_Z_MIN; //  7.00m (~12 full 0.60m tiles)
-  const ROOM_MID_X = (ROOM_X_MIN + ROOM_X_MAX) / 2; // -4.43m
-  const ROOM_MID_Z = (ROOM_Z_MIN + ROOM_Z_MAX) / 2; //  7.15m
+  const ROOM_WIDTH = ROOM_X_MAX - ROOM_X_MIN; // 11.80m
+  const ROOM_DEPTH = ROOM_Z_MAX - ROOM_Z_MIN; //  5.50m
+  const ROOM_MID_X = (ROOM_X_MIN + ROOM_X_MAX) / 2; // -5.43m
+  const ROOM_MID_Z = (ROOM_Z_MIN + ROOM_Z_MAX) / 2; //  7.90m
 
   // ── Material Helpers ────────────────────────────────────────────────────────
   const mat = (name, r, g, b, { spec = 0.08, power = 24, emi = null, alpha = 1 } = {}) => {
@@ -129,7 +124,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     return c;
   };
 
-  // ─── 0. Expansive Polished White Ceramic Floor Tiles (Photo 1 & Photo 2) ───
+  // ─── 0. Polished White Ceramic Floor Tiles (Photo 1 & Photo 2) ──────────────
   const buildRoomFloor = () => {
     const floorNode = new BABYLON.TransformNode('ir_floor_node', scene);
     floorNode.parent = root;
@@ -178,15 +173,15 @@ export function initCyberCafeSection(scene, groundFloor) {
     const wallNode = new BABYLON.TransformNode('ir_walls_node', scene);
     wallNode.parent = root;
 
-    // A. South Solid Wall (Z = ROOM_Z_MIN = 3.65)
-    box('south_wall', ROOM_WIDTH, CH, 0.20, ROOM_MID_X, CH / 2, ROOM_Z_MIN - 0.10, wallWhite, true, wallNode);
+    // A. South Solid Wall (Z = 5.15) — Front Face sits at Z = 5.15
+    // Baseboard, crown molding & secondary trim band along the South Wall
     box('south_baseboard', ROOM_WIDTH, 0.10, 0.06, ROOM_MID_X, 0.05, ROOM_Z_MIN + 0.03, woodTrim, false, wallNode);
     box('south_crown',     ROOM_WIDTH, 0.12, 0.08, ROOM_MID_X, CH - 0.06, ROOM_Z_MIN + 0.04, woodTrim, false, wallNode);
     box('south_band',      ROOM_WIDTH, 0.04, 0.04, ROOM_MID_X, CH - 0.35, ROOM_Z_MIN + 0.02, woodTrim, false, wallNode);
 
     // B. North Wall from X = -5.33 to ROOM_X_MAX (Solid dividing wall to rear rooms)
-    const northSolidW = ROOM_X_MAX - (-5.33); // 7.80m
-    const northMidX   = (-5.33 + ROOM_X_MAX) / 2; // -1.43m
+    const northSolidW = ROOM_X_MAX - (-5.33); // 5.80m
+    const northMidX   = (-5.33 + ROOM_X_MAX) / 2; // -2.43m
     box('north_solid_wall', northSolidW, CH, 0.20, northMidX, CH / 2, ROOM_Z_MAX + 0.10, wallWhite, true, wallNode);
     box('north_crown',      northSolidW, 0.12, 0.08, northMidX, CH - 0.06, ROOM_Z_MAX - 0.04, woodTrim, false, wallNode);
     box('north_band',       northSolidW, 0.04, 0.04, northMidX, CH - 0.35, ROOM_Z_MAX - 0.02, woodTrim, false, wallNode);
@@ -246,13 +241,11 @@ export function initCyberCafeSection(scene, groundFloor) {
     chNode.rotation.y = rotY;
 
     const seatY = 0.44;
-    // Molded plastic contoured seat (checkCollisions = false for smooth navigation)
     box(name + '_seat', 0.42, 0.035, 0.40, 0, seatY, 0, chairMat, false, chNode);
-    // Ergonomic backrest with authentic vertical cutout slot (Photo 1 & 2)
     box(name + '_back_l', 0.14, 0.38, 0.025, -0.13, seatY + 0.20, -0.18, chairMat, false, chNode);
     box(name + '_back_r', 0.14, 0.38, 0.025,  0.13, seatY + 0.20, -0.18, chairMat, false, chNode);
     box(name + '_back_t', 0.42, 0.07, 0.025,  0,     seatY + 0.35, -0.18, chairMat, false, chNode);
-    // 4 tubular steel legs
+
     cyl(name + '_leg_fl', 0.02, 0.02, seatY, -0.17, seatY / 2,  0.15, silverMetal, false, chNode);
     cyl(name + '_leg_fr', 0.02, 0.02, seatY,  0.17, seatY / 2,  0.15, silverMetal, false, chNode);
     cyl(name + '_leg_bl', 0.02, 0.02, seatY, -0.17, seatY / 2, -0.15, silverMetal, false, chNode);
@@ -270,13 +263,11 @@ export function initCyberCafeSection(scene, groundFloor) {
     box(name + '_wseat', 0.42, 0.03, 0.40, 0, seatY - 0.015, 0, darkWood, false, wchNode);
     box(name + '_cush',  0.40, 0.035, 0.38, 0, seatY + 0.018, 0, chairLeather, false, wchNode);
 
-    // 4 solid wooden legs
     box(name + '_leg_fl', 0.035, seatY, 0.035, -0.17, seatY / 2,  0.16, darkWood, false, wchNode);
     box(name + '_leg_fr', 0.035, seatY, 0.035,  0.17, seatY / 2,  0.16, darkWood, false, wchNode);
     box(name + '_leg_bl', 0.035, 0.82,  0.035, -0.17, 0.82 / 2,   -0.16, darkWood, false, wchNode);
     box(name + '_leg_br', 0.035, 0.82,  0.035,  0.17, 0.82 / 2,   -0.16, darkWood, false, wchNode);
 
-    // Backrest with horizontal rails & vertical slats (Photo 1)
     box(name + '_back_top', 0.42, 0.05, 0.025, 0, 0.80, -0.16, darkWood, false, wchNode);
     box(name + '_back_mid', 0.42, 0.035, 0.025, 0, 0.63, -0.16, darkWood, false, wchNode);
     for (let s = -1; s <= 1; s++) {
@@ -289,12 +280,11 @@ export function initCyberCafeSection(scene, groundFloor) {
     const colNode = new BABYLON.TransformNode('pillar_node', scene);
     colNode.parent = root;
 
-    // Sits gracefully on the left edge of the aisle, keeping the entrance runway wide open!
+    // Sits on the left edge of the aisle, keeping the entrance path wide open
     const pX = -9.20;
     const pZ = 9.20;
-    const pSize = 0.55;
+    const pSize = 0.50;
 
-    // Solid white column floor to ceiling
     box('column_main', pSize, CH, pSize, pX, CH / 2, pZ, wallWhite, true, colNode);
 
     // Dark mahogany crown molding wrapping around top
@@ -303,24 +293,21 @@ export function initCyberCafeSection(scene, groundFloor) {
     box('col_molding_e', 0.04, 0.12, pSize + 0.08, pX + pSize / 2 + 0.02, CH - 0.06, pZ, woodTrim, false, colNode);
     box('col_molding_w', 0.04, 0.12, pSize + 0.08, pX - pSize / 2 - 0.02, CH - 0.06, pZ, woodTrim, false, colNode);
 
-    // Secondary decorative wood trim band ~30cm below ceiling (Photo 1)
     const bandY = CH - 0.35;
     box('col_band_n', pSize + 0.05, 0.04, 0.025, pX, bandY, pZ + pSize / 2 + 0.012, woodTrim, false, colNode);
     box('col_band_s', pSize + 0.05, 0.04, 0.025, pX, bandY, pZ - pSize / 2 - 0.012, woodTrim, false, colNode);
     box('col_band_e', 0.025, 0.04, pSize + 0.05, pX + pSize / 2 + 0.012, bandY, pZ, woodTrim, false, colNode);
     box('col_band_w', 0.025, 0.04, pSize + 0.05, pX - pSize / 2 - 0.012, bandY, pZ, woodTrim, false, colNode);
 
-    // Dual light switch gang box on the WEST FACE (facing entrance view in Photo 1)
+    // Dual light switch gang box on the WEST FACE (Photo 1)
     const swY = 1.35;
     const faceX = pX - pSize / 2 - 0.008;
     box('col_switch_plate', 0.015, 0.14, 0.20, faceX, swY, pZ, whiteEnamel, false, colNode);
     box('col_sw_1', 0.01, 0.05, 0.03, faceX - 0.008, swY, pZ - 0.04, mat('sw1', 0.88, 0.85, 0.78), false, colNode);
     box('col_sw_2', 0.01, 0.05, 0.03, faceX - 0.008, swY, pZ + 0.04, mat('sw2', 0.88, 0.85, 0.78), false, colNode);
 
-    // Vertical white conduit going straight up from switches to ceiling (Photo 1)
     cyl('col_conduit', 0.02, 0.02, CH - (swY + 0.07), faceX - 0.005, swY + 0.07 + (CH - swY - 0.07) / 2, pZ, whiteEnamel, false, colNode);
 
-    // Blue network cabling bundle neatly clipped at ceiling (Photo 1)
     const cableMat = mat('net_cables', 0.10, 0.35, 0.80);
     box('col_cables', 0.04, 0.04, 0.35, pX - pSize / 2 - 0.02, CH - 0.08, pZ, cableMat, false, colNode);
   };
@@ -331,8 +318,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     const deskNode = new BABYLON.TransformNode('logbook_desk_node', scene);
     deskNode.parent = root;
 
-    // Sits flush against the glass partition wall to the East of the sliding door
-    const dX = -6.60;
+    // Sits flush against the glass partition wall to the East of the door opening
+    const dX = -6.80;
     const dZ = 10.15;
     const dW = 1.10;
     const dD = 0.50;
@@ -340,10 +327,8 @@ export function initCyberCafeSection(scene, groundFloor) {
 
     deskNode.position = new BABYLON.Vector3(dX, 0, dZ);
 
-    // 1. Frosted / Clear Glass Tabletop (Photo 2)
     box('lb_glass_top', dW, 0.015, dD, 0, dH - 0.0075, 0, glassClear, true, deskNode);
 
-    // 2. Tubular Metal Frame Under Glass & 4 Legs (Photo 2)
     const frameMat = silverMetal;
     box('lb_frame_f', dW - 0.04, 0.025, 0.025, 0, dH - 0.025,  dD / 2 - 0.025, frameMat, false, deskNode);
     box('lb_frame_b', dW - 0.04, 0.025, 0.025, 0, dH - 0.025, -dD / 2 + 0.025, frameMat, false, deskNode);
@@ -356,7 +341,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     cyl('lb_leg_bl', legR * 2, legR * 2, dH - 0.015, -dW / 2 + 0.035, (dH - 0.015) / 2, -dD / 2 + 0.035, frameMat, false, deskNode);
     cyl('lb_leg_br', legR * 2, legR * 2, dH - 0.015,  dW / 2 - 0.035, (dH - 0.015) / 2, -dD / 2 + 0.035, frameMat, false, deskNode);
 
-    // 3. Green Acrylic Standee Sign: "PLEASE LOG IN ON THE LOGBOOK BEFORE USING THE COMPUTER" (Photo 2)
+    // Green Acrylic Standee Sign (Photo 2)
     const signW = 0.26;
     const signH = 0.16;
     const dtSign = new BABYLON.DynamicTexture('dt_logbook_sign', { width: 512, height: 320 }, scene, false);
@@ -369,7 +354,6 @@ export function initCyberCafeSection(scene, groundFloor) {
     sCtx.strokeStyle = '#ffffff';
     sCtx.strokeRect(10, 10, 492, 300);
 
-    // Book & pencil graphic icon
     sCtx.fillStyle = '#ffffff';
     sCtx.fillRect(36, 110, 80, 100);
     sCtx.fillStyle = '#0f7b3e';
@@ -412,7 +396,7 @@ export function initCyberCafeSection(scene, groundFloor) {
 
     box('lb_sign_base', signW, 0.008, 0.10, -0.22, dH + 0.004, -0.05, glassClear, false, deskNode);
 
-    // 4. Open Student Logbook Ledger Notebook (Photo 2)
+    // Open Student Logbook Ledger Notebook (Photo 2)
     const dtBook = new BABYLON.DynamicTexture('dt_logbook_pages', { width: 512, height: 384 }, scene, false);
     const bCtx = dtBook.getContext();
     bCtx.fillStyle = '#f8f8fa';
@@ -450,7 +434,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     box('lb_book_cover', 0.34, 0.006, 0.24, 0.16, dH + 0.003, 0.02, mat('lb_cover', 0.15, 0.12, 0.10), false, deskNode);
     cyl('lb_pen', 0.008, 0.008, 0.14, 0.36, dH + 0.005, 0.05, mat('lb_pen_m', 0.1, 0.2, 0.6), false, deskNode);
 
-    // 5. Reception Desk Chair
+    // Reception Desk Chair
     const chMat = mat('lb_chair_m', 0.65, 0.45, 0.25, { spec: 0.2 });
     addMoldedPodChair('lb_chair', 0, 0.38, Math.PI, chMat, deskNode);
   };
@@ -462,10 +446,10 @@ export function initCyberCafeSection(scene, groundFloor) {
     westNode.parent = root;
 
     const wallX = ROOM_X_MIN; // -11.33
-    const cW    = 0.68; // carrel width along Z
+    const cW    = 0.60; // carrel width along Z
     const cD    = 0.55; // carrel depth along X
     const cH    = 0.74; // desktop height
-    const divH  = 0.52; // divider height
+    const divH  = 0.50; // divider height
     const carrelStartX = wallX + cD / 2; // -11.055
 
     // Windows 10 Default Blue Screen (Carrel 5)
@@ -522,8 +506,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     win10Mat.emissiveColor   = new BABYLON.Color3(0.20, 0.60, 0.98);
     win10Mat.disableLighting = true;
 
-    // Row of 6 Carrels along West Wall: Z from 5.30 to 9.20
-    const carrelZList = [5.40, 6.15, 6.90, 7.65, 8.40, 9.15];
+    // Row of 6 Carrels along West Wall: Z from 6.30 to 9.70
+    const carrelZList = [6.40, 7.05, 7.70, 8.35, 9.00, 9.65];
     const carrelNums  = [1, 2, 3, 4, 5, 6];
 
     carrelNums.forEach((num, idx) => {
@@ -540,7 +524,6 @@ export function initCyberCafeSection(scene, groundFloor) {
         box(`wc_div_n_${num}`, cD + 0.04, cH + divH, 0.025, 0.02, (cH + divH) / 2, cW / 2 - 0.012, darkWood, true, cNode);
       }
 
-      // White Number Badge
       const dtBadge = new BABYLON.DynamicTexture(`dt_wnum_${num}`, { width: 128, height: 128 }, scene, false);
       const bCtx = dtBadge.getContext();
       bCtx.fillStyle = '#ffffff';
@@ -569,8 +552,7 @@ export function initCyberCafeSection(scene, groundFloor) {
       const scr = (num === 5) ? win10Mat : null;
       addComputerSetup(`wc_st_${num}`, -0.04, cH, 0, -Math.PI / 2, cNode, scr);
 
-      // Grey monobloc chair tucked closely in front
-      addMoldedPodChair(`wc_ch_${num}`, carrelStartX + cD / 2 + 0.32, cz, -Math.PI / 2, grayPlastic, westNode);
+      addMoldedPodChair(`wc_ch_${num}`, carrelStartX + cD / 2 + 0.30, cz, -Math.PI / 2, grayPlastic, westNode);
     });
 
     // Wall Notices above Carrels 3 & 4 (Photo 2)
@@ -604,7 +586,7 @@ export function initCyberCafeSection(scene, groundFloor) {
 
     const pNotice1 = BABYLON.MeshBuilder.CreatePlane('p_notice_silence', { width: 0.32, height: 0.32 }, scene);
     pNotice1.parent = westNode;
-    pNotice1.position = new BABYLON.Vector3(noticeX, noticeY, 7.30);
+    pNotice1.position = new BABYLON.Vector3(noticeX, noticeY, 7.70);
     pNotice1.rotation.y = Math.PI / 2;
     pNotice1.material = n1Mat;
 
@@ -643,14 +625,14 @@ export function initCyberCafeSection(scene, groundFloor) {
 
     const pNotice2 = BABYLON.MeshBuilder.CreatePlane('p_notice_nofood', { width: 0.32, height: 0.32 }, scene);
     pNotice2.parent = westNode;
-    pNotice2.position = new BABYLON.Vector3(noticeX, noticeY, 7.80);
+    pNotice2.position = new BABYLON.Vector3(noticeX, noticeY, 8.25);
     pNotice2.rotation.y = Math.PI / 2;
     pNotice2.material = n2Mat;
 
-    cyl('w_corner_conduit', 0.02, 0.02, CH, wallX + 0.03, CH / 2, 4.90, silverMetal, false, westNode);
+    cyl('w_corner_conduit', 0.02, 0.02, CH, wallX + 0.03, CH / 2, 5.95, silverMetal, false, westNode);
 
-    // Solid Brown Wooden Door (Photo 2 Left at Z = 4.30)
-    const doorZ = 4.30;
+    // Solid Brown Wooden Door (Photo 2 Left at Z = 5.60)
+    const doorZ = 5.60;
     const doorW = 0.88;
     const doorH = 2.15;
     const doorFrameW = 0.05;
@@ -680,7 +662,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     const cW = 0.80;
     const cD = 0.55;
     const cH = 0.74;
-    const divH = 0.52;
+    const divH = 0.50;
 
     box('c19_desk', cW, 0.03, cD, c19X, cH - 0.015, c19Z, darkWood, true, nwNode);
     box('c19_back', cW, cH, 0.02, c19X, cH / 2, c19Z + cD / 2 - 0.01, darkWood, false, nwNode);
@@ -716,7 +698,6 @@ export function initCyberCafeSection(scene, groundFloor) {
     addComputerSetup('c19', c19X, cH, c19Z, Math.PI, nwNode);
     addMoldedPodChair('c19_ch', c19X, c19Z - 0.42, Math.PI, maroonPlastic, nwNode);
 
-    // Black cylindrical wastebasket on floor beside Carrel 19 (Photo 1)
     cyl('wastebasket', 0.26, 0.20, 0.36, c19X + cW / 2 + 0.20, 0.18, c19Z - 0.30, blackPlastic, false, nwNode, 18);
 
     // Vintage Multi-Drawer Library Card Catalog Cabinet against wall (Photo 1 Background Left)
@@ -753,72 +734,65 @@ export function initCyberCafeSection(scene, groundFloor) {
     podNode.parent = root;
     podNode.position = new BABYLON.Vector3(px, 0, pz);
 
-    const radius = 0.70; // Authentic 1.40m diameter compact collegiate study pod
+    const radius = 0.65; // Authentic 1.30m diameter compact collegiate study pod
     const tableH = 0.74;
 
-    // Round wooden table surface
     cyl(`pod_table_${podId}`, radius * 2, radius * 2, 0.04, 0, tableH - 0.02, 0, cherryWood, true, podNode, 32);
-    // Sturdy central cylindrical pedestal
-    cyl(`pod_base_${podId}`, 0.40, 0.40, tableH - 0.04, 0, (tableH - 0.04) / 2, 0, cherryWood, true, podNode, 24);
+    cyl(`pod_base_${podId}`, 0.38, 0.38, tableH - 0.04, 0, (tableH - 0.04) / 2, 0, cherryWood, true, podNode, 24);
 
-    // 4 Curved Radial Vertical Dividers (radiating at 0, 90, 180, 270 deg)
     const finThick = 0.025;
-    const finH     = 0.50; // Rises to Y = 1.24m in center
+    const finH     = 0.48; // Rises to Y = 1.22m in center
     for (let i = 0; i < 4; i++) {
       const angle = (i * Math.PI) / 2;
       const fNode = new BABYLON.TransformNode(`pod_fin_node_${podId}_${i}`, scene);
       fNode.parent = podNode;
       fNode.rotation.y = angle;
 
-      // Inner tall fin segment
-      box(`pod_fin_in_${podId}_${i}`, 0.32, finH, finThick, 0.18, tableH + finH / 2, 0, cherryWood, true, fNode);
-      // Outer tapered curved fin segment
-      box(`pod_fin_out_${podId}_${i}`, 0.34, finH * 0.70, finThick, 0.50, tableH + (finH * 0.70) / 2, 0, cherryWood, true, fNode);
-
-      // Under-desk vertical box panel enclosure for PC tower / privacy (Photo 1 & 2)
-      box(`pod_under_${podId}_${i}`, 0.46, tableH - 0.04, 0.025, 0.35, (tableH - 0.04) / 2, 0, cherryWood, true, fNode);
+      box(`pod_fin_in_${podId}_${i}`, 0.30, finH, finThick, 0.17, tableH + finH / 2, 0, cherryWood, true, fNode);
+      box(`pod_fin_out_${podId}_${i}`, 0.32, finH * 0.70, finThick, 0.48, tableH + (finH * 0.70) / 2, 0, cherryWood, true, fNode);
+      box(`pod_under_${podId}_${i}`, 0.44, tableH - 0.04, 0.025, 0.32, (tableH - 0.04) / 2, 0, cherryWood, true, fNode);
     }
 
-    // 4 Computer Workstations + Chairs (one at each quadrant: 45, 135, 225, 315 deg)
     const chairColors = (podId === '1')
-      ? [maroonPlastic, maroonPlastic, grayPlastic, grayPlastic] // Two Burgundy on West (Photo 2)
+      ? [maroonPlastic, maroonPlastic, grayPlastic, grayPlastic]
       : [grayPlastic, maroonPlastic, grayPlastic, maroonPlastic];
 
     for (let q = 0; q < 4; q++) {
       const qAngle = (q * Math.PI) / 2 + Math.PI / 4;
-      const compDist = 0.42;
+      const compDist = 0.40;
       const cx = Math.sin(qAngle) * compDist;
       const cz = Math.cos(qAngle) * compDist;
       addComputerSetup(`pod_${podId}_st_${q}`, cx, tableH, cz, qAngle + Math.PI, podNode);
 
-      // Tucked closely under table wedges at 0.72m
-      const chairDist = 0.72;
+      const chairDist = 0.68;
       const chX = Math.sin(qAngle) * chairDist;
       const chZ = Math.cos(qAngle) * chairDist;
       addMoldedPodChair(`pod_${podId}_ch_${q}`, chX, chZ, qAngle, chairColors[q], podNode);
     }
   };
 
-  // Build Pod 1 (Foreground Center) and Pod 2 (Rear Center)
-  // Distance between pod centers = 4.0m, yielding 2.6m of clear open space between them!
-  buildRoundCarrelPod(-5.50, 7.50, '1');
-  buildRoundCarrelPod(-1.50, 7.50, '2');
+  // Build Pod 1 and Pod 2 shifted towards North at Z = 8.40
+  // Leaves 1.80m+ of wide open floor clearance to the South Wall Carrels!
+  buildRoundCarrelPod(-5.80, 8.40, '1');
+  buildRoundCarrelPod(-2.20, 8.40, '2');
 
   // ─── 7. Perimeter Numbered Carrels along South Wall (Photo 1 Right Side) ───
+  // Prominently placed right against South Wall at Z = 5.15, fully visible!
   const buildSouthWallCarrelRow = () => {
     const rowNode = new BABYLON.TransformNode('south_carrel_row_node', scene);
     rowNode.parent = root;
 
-    const wallZ   = ROOM_Z_MIN; // Z = 3.65 (expanded south boundary)
+    const wallZ   = ROOM_Z_MIN; // Z = 5.15 (authentic South wall face)
     const deskW   = 0.82;
-    const deskD   = 0.60;
+    const deskD   = 0.55;
     const deskH   = 0.74;
-    const divH    = 0.52;
-    const deskCZ  = wallZ + deskD / 2; // 3.95m
+    const divH    = 0.50;
+    const deskCZ  = wallZ + deskD / 2; // 5.425m
 
     // Carrels numbered 9 through 16:
+    // Spans from X = -8.00 to -1.44 along the South wall
     const carrelNumbers = [9, 10, 11, 12, 13, 14, 15, 16];
-    const startX = -7.50; // Starts with plenty of open space near West entrance
+    const startX = -8.00;
 
     carrelNumbers.forEach((num, idx) => {
       const cx = startX + idx * deskW;
@@ -826,15 +800,19 @@ export function initCyberCafeSection(scene, groundFloor) {
       cNode.parent = rowNode;
       cNode.position = new BABYLON.Vector3(cx, 0, deskCZ);
 
+      // Desktop surface
       box(`c_desk_${num}`, deskW - 0.04, 0.03, deskD, 0, deskH - 0.015, 0, darkWood, true, cNode);
+      // Back panel against South wall
       box(`c_back_${num}`, deskW - 0.04, deskH, 0.02, 0, deskH / 2, -deskD / 2 + 0.01, darkWood, false, cNode);
 
+      // Left divider partition
       box(`c_div_l_${num}`, 0.025, deskH + divH, deskD + 0.04, -deskW / 2 + 0.012, (deskH + divH) / 2, 0.02, darkWood, true, cNode);
+      // Right divider partition on last unit
       if (idx === carrelNumbers.length - 1) {
         box(`c_div_r_${num}`, 0.025, deskH + divH, deskD + 0.04, deskW / 2 - 0.012, (deskH + divH) / 2, 0.02, darkWood, true, cNode);
       }
 
-      // Authentic White Rectangular Number Badge (Photo 1)
+      // Authentic White Rectangular Number Badge mounted on top of divider (Photo 1)
       const numBadgeW = 0.12;
       const numBadgeH = 0.08;
       const dtBadge = new BABYLON.DynamicTexture(`dt_cnum_${num}`, { width: 128, height: 128 }, scene, false);
@@ -853,19 +831,21 @@ export function initCyberCafeSection(scene, groundFloor) {
 
       const badgeMat = new BABYLON.StandardMaterial(`mat_nbadge_${num}`, scene);
       badgeMat.diffuseTexture  = dtBadge;
-      badgeMat.emissiveColor   = new BABYLON.Color3(0.9, 0.9, 0.9);
+      badgeMat.emissiveColor   = new BABYLON.Color3(0.95, 0.95, 0.95);
       badgeMat.disableLighting = true;
 
+      // Badge faces North-West into the walkway so it is clearly legible
       const badgePlane = BABYLON.MeshBuilder.CreatePlane(`badge_p_${num}`, { width: numBadgeW, height: numBadgeH }, scene);
       badgePlane.parent = cNode;
       badgePlane.position = new BABYLON.Vector3(-deskW / 2 + 0.03, deskH + divH - 0.05, deskD / 2);
       badgePlane.rotation.y = Math.PI - 0.35;
       badgePlane.material = badgeMat;
 
+      // Computer setup on desk (facing South into wall, screen visible from room)
       addComputerSetup(`wc_${num}`, 0, deskH, -0.05, 0, cNode);
 
-      // Solid wood study chair tucked neatly in front
-      addWoodStudyChair(`wc_ch_${num}`, cx, deskCZ + deskD / 2 + 0.30, 0, rowNode);
+      // Authentic solid wood library chair with black padded cushion & vertical slats (Photo 1)
+      addWoodStudyChair(`wc_ch_${num}`, cx, deskCZ + deskD / 2 + 0.28, 0, rowNode);
     });
   };
   buildSouthWallCarrelRow();
@@ -875,9 +855,9 @@ export function initCyberCafeSection(scene, groundFloor) {
     const eastNode = new BABYLON.TransformNode('east_wall_node', scene);
     eastNode.parent = root;
 
-    const wallX   = ROOM_X_MAX; // 2.47m
-    const wallLen = ROOM_DEPTH; // 7.00m
-    const midZ    = ROOM_MID_Z; // 7.15m
+    const wallX   = ROOM_X_MAX; // 0.47m
+    const wallLen = ROOM_DEPTH; // 5.50m
+    const midZ    = ROOM_MID_Z; // 7.90m
 
     // Solid white wall floor to ceiling
     box('ir_east_wall', 0.20, CH, wallLen, wallX, CH / 2, midZ, wallWhite, true, eastNode);
@@ -889,7 +869,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     // A. Large 4-Pane Window looking into Book Stacks (Photo 1 Center Background)
     const winW = 2.40;
     const winH = 1.30;
-    const winZ = 7.50;
+    const winZ = 8.10;
     const winY = 1.80;
 
     box('win_frame_t', 0.10, 0.06, winW + 0.08, wallX - 0.06, winY + winH / 2, winZ, woodTrim, false, eastNode);
@@ -903,7 +883,7 @@ export function initCyberCafeSection(scene, groundFloor) {
 
     // B. Tall Standing Floor Air Conditioner (AC Tower, Photo 1 Far Right Corner)
     const acX = wallX - 0.35;
-    const acZ = 4.40;
+    const acZ = 5.65;
     const acW = 0.55;
     const acD = 0.45;
     const acH = 1.90;
@@ -923,8 +903,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     }
 
     // Electrical breaker / junction boxes (Photo 1)
-    box('elec_box_1', 0.04, 0.24, 0.18, wallX - 0.04, 1.85, 5.20, mat('elec_b1', 0.68, 0.70, 0.72), false, eastNode);
-    box('elec_box_2', 0.04, 0.18, 0.14, wallX - 0.04, 1.55, 5.20, mat('elec_b2', 0.68, 0.70, 0.72), false, eastNode);
+    box('elec_box_1', 0.04, 0.24, 0.18, wallX - 0.04, 1.85, 6.20, mat('elec_b1', 0.68, 0.70, 0.72), false, eastNode);
+    box('elec_box_2', 0.04, 0.18, 0.14, wallX - 0.04, 1.55, 6.20, mat('elec_b2', 0.68, 0.70, 0.72), false, eastNode);
 
     // Security CCTV camera
     cyl('ir_cctv_base', 0.10, 0.10, 0.04, wallX - 0.10, CH - 0.15, ROOM_Z_MAX - 0.15, whiteEnamel, false, eastNode);
@@ -950,18 +930,16 @@ export function initCyberCafeSection(scene, groundFloor) {
       }
     };
 
-    addCeilingFan('fan_pod_1', -5.50, 7.50);
-    addCeilingFan('fan_pod_2', -1.50, 7.50);
+    addCeilingFan('fan_pod_1', -5.80, 8.40);
+    addCeilingFan('fan_pod_2', -2.20, 8.40);
 
     // Recessed Fluorescent Troffers in Ceiling (Photo 1 & Photo 2)
     const troffers = [
-      { x: -3.50, z: 7.50 }, // Centered between ceiling fans
-      { x: -7.50, z: 5.50 },
-      { x: -3.50, z: 5.50 },
-      { x:  0.50, z: 5.50 },
-      { x: -7.50, z: 9.00 },
-      { x: -3.50, z: 9.00 },
-      { x:  0.50, z: 9.00 },
+      { x: -4.00, z: 8.40 }, // Centered between ceiling fans
+      { x: -6.80, z: 6.40 },
+      { x: -3.40, z: 6.40 },
+      { x: -6.80, z: 9.60 },
+      { x: -3.40, z: 9.60 },
     ];
     troffers.forEach((tc, tIdx) => {
       box(`ir_troffer_bz_${tIdx}`, 1.24, 0.02, 0.64, tc.x, CH - 0.01, tc.z, silverMetal);
@@ -970,6 +948,6 @@ export function initCyberCafeSection(scene, groundFloor) {
   };
   buildCeilingAndFans();
 
-  console.log('[CyberStation] Successfully initialized spacious UB Internet Room (13.80m x 7.00m).');
+  console.log('[CyberStation] Successfully initialized authentic UB Internet Room with prominent South Carrel row.');
   return root;
 }
