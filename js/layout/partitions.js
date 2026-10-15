@@ -78,7 +78,7 @@ export function buildGlassPartition(scene, parent) {
   const cBand = BABYLON.MeshBuilder.CreateBox('hw_w_band_trim', { width: 0.06, height: 0.04, depth: cLen }, scene);
   cBand.parent = parent;
   cBand.position = new BABYLON.Vector3(cFaceX + 0.02, CH - 0.35, cMidZ);
-  cBand.material = woodTrimMat || woodMat;
+  cBand.material = woodMat;
 
   // Dark wood baseboard along bottom
   const cBase = BABYLON.MeshBuilder.CreateBox('hw_w_baseboard', { width: 0.08, height: 0.10, depth: cLen }, scene);
