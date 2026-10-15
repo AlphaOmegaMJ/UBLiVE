@@ -190,6 +190,7 @@ export function buildEastRooms(scene, parent) {
 
   // ── North Wall: Sub-Room 1 (Inside room only: X: -7.40 -> -3.515) ───────────
   // Solid wall partition with door opening matching blueprint groundfloor.png
+  const c1 = (X_W + 0.10 + X_DIV) / 2;
   hWall(scene, parent, 'er_n1_w', X_W + 0.10, c1 - DOOR_W / 2, Z_N, divMat);
   hWall(scene, parent, 'er_n1_e', c1 + DOOR_W / 2, X_DIV, Z_N, divMat);
 
