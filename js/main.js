@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.41';
+import { createScene }           from './scene.js?v=11.42';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.20';
 import { InteractionManager }    from './interactionManager.js?v=11.34';
@@ -27,7 +27,7 @@ import { initDesk }              from './furniture/desk.js?v=11.20';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.20';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
-import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.41';
+import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.42';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.20';
 import { settingsManager }       from './systems/settingsManager.js?v=11.20';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
@@ -600,9 +600,9 @@ async function init() {
     // Place Grand Chief Circulation Counter (high-fidelity custom model)
     initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-10, 0, 21), Math.PI * 0.5);
 
-    // Place OPAC Pedestal Kiosks in Lobby Entrance (against the wood-sill partition wall) and Stacks Entrance
+    // Place OPAC Pedestal Kiosks in Lobby Entrance (against the wood-sill partition wall) and Stacks Entrance Promenade
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-15.27, 0, 13.55), Math.PI, 'opac_kiosk_lobby');
-    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(0.5, 0, 8.0), Math.PI * 0.5, 'opac_kiosk_stacks');
+    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(3.5, 0, 14.0), Math.PI * 0.5, 'opac_kiosk_stacks');
 
     // Place Wheeled Book Return Cart (Demco Style with book stacks) near Circulation Desk
     buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-12.5, 0, 19.5), 0, 'book_return_cart');
