@@ -303,14 +303,14 @@ export function initCyberCafeSection(scene, groundFloor) {
     }
   };
 
-  // ─── 2. Structural Column / Pillar (Shifted to Left Edge: X = -9.20, Z = 9.20) ─
+  // ─── 2. Structural Column / Pillar (Right Side of Doorway: X = -5.60, Z = 9.25) ─
   const buildCentralPillar = () => {
     const colNode = new BABYLON.TransformNode('pillar_node', scene);
     colNode.parent = root;
 
-    // Sits on the left edge of the aisle, keeping the entrance path wide open
-    const pX = -9.20;
-    const pZ = 9.20;
+    // Sits on the right (East) side of the entrance doorway near the logbook desk
+    const pX = -5.60;
+    const pZ = 9.25;
     const pSize = 0.50;
 
     box('column_main', pSize, CH - 0.01, pSize, pX, (CH - 0.01) / 2, pZ, wallWhite, true, colNode);
@@ -322,31 +322,31 @@ export function initCyberCafeSection(scene, groundFloor) {
     box('col_molding_e', 0.05, 0.10, pSize + 0.10, pX + pSize / 2 + 0.025, colCrownY, pZ, woodTrim, false, colNode);
     box('col_molding_w', 0.05, 0.10, pSize + 0.10, pX - pSize / 2 - 0.025, colCrownY, pZ, woodTrim, false, colNode);
 
-    // Authentic Side-by-Side Beige Utility Switch Boxes on South Face (Front-Right Face in Photo 1 View)
+    // Authentic Side-by-Side Beige Utility Switch Boxes on West Face (Facing Doorway / Photo 1 View)
     const swY   = 1.38;
-    const faceZ = pZ - pSize / 2; // 8.95m (South face facing the viewer in Photo 1 angle)
+    const faceX = pX - pSize / 2; // -5.85m (West face facing straight towards viewer looking East)
     const swBeigeMat  = mat('sw_beige_box', 0.84, 0.80, 0.65, { spec: 0.25 });
     const swBorderMat = mat('sw_border_dk', 0.55, 0.50, 0.38);
     const swRockerMat = mat('sw_rocker_wh', 0.94, 0.92, 0.86);
 
-    [-0.052, 0.052].forEach((xOff, idx) => {
-      const bx = pX + xOff;
+    [-0.052, 0.052].forEach((zOff, idx) => {
+      const bz = pZ + zOff;
       // Outer utility box housing
-      box(`col_sw_box_${idx}`, 0.085, 0.135, 0.028, bx, swY, faceZ - 0.014, swBeigeMat, false, colNode);
+      box(`col_sw_box_${idx}`, 0.028, 0.135, 0.085, faceX - 0.014, swY, bz, swBeigeMat, false, colNode);
       // Inner recessed trim ring
-      box(`col_sw_rim_${idx}`, 0.062, 0.105, 0.006, bx, swY, faceZ - 0.029, swBorderMat, false, colNode);
+      box(`col_sw_rim_${idx}`, 0.006, 0.105, 0.062, faceX - 0.029, swY, bz, swBorderMat, false, colNode);
       // Upper & lower rocker switch buttons
-      box(`col_sw_btn_t_${idx}`, 0.042, 0.036, 0.008, bx, swY + 0.022, faceZ - 0.033, swRockerMat, false, colNode);
-      box(`col_sw_btn_b_${idx}`, 0.042, 0.036, 0.008, bx, swY - 0.022, faceZ - 0.033, swRockerMat, false, colNode);
+      box(`col_sw_btn_t_${idx}`, 0.008, 0.036, 0.042, faceX - 0.033, swY + 0.022, bz, swRockerMat, false, colNode);
+      box(`col_sw_btn_b_${idx}`, 0.008, 0.036, 0.042, faceX - 0.033, swY - 0.022, bz, swRockerMat, false, colNode);
     });
 
-    // Vertical white PVC twin conduit channel running straight up pillar South face center to crown molding (Photo 1)
+    // Vertical white PVC twin conduit channel running straight up pillar West face center to crown molding (Photo 1)
     const condTopY = CH - 0.10;
     const condBotY = swY + 0.068;
     const condH    = condTopY - condBotY;
-    box('col_conduit_channel_l', 0.018, condH, 0.018, pX - 0.010, condBotY + condH / 2, faceZ - 0.009, whiteEnamel, false, colNode);
-    box('col_conduit_channel_r', 0.018, condH, 0.018, pX + 0.010, condBotY + condH / 2, faceZ - 0.009, whiteEnamel, false, colNode);
-    box('col_conduit_seam',      0.003, condH, 0.020, pX,         condBotY + condH / 2, faceZ - 0.010, swBorderMat, false, colNode);
+    box('col_conduit_channel_l', 0.018, condH, 0.018, faceX - 0.009, condBotY + condH / 2, pZ - 0.010, whiteEnamel, false, colNode);
+    box('col_conduit_channel_r', 0.018, condH, 0.018, faceX - 0.009, condBotY + condH / 2, pZ + 0.010, whiteEnamel, false, colNode);
+    box('col_conduit_seam',      0.020, condH, 0.003, faceX - 0.010, condBotY + condH / 2, pZ,         swBorderMat, false, colNode);
 
     // Blue networking CAT6 cable bundle descending at ceiling corner (Photo 1 Top-Left)
     const cableMat = mat('net_cables', 0.14, 0.38, 0.78);
@@ -359,8 +359,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     const deskNode = new BABYLON.TransformNode('logbook_desk_node', scene);
     deskNode.parent = root;
 
-    // Sits flush near the glass partition wall to the East of the door opening
-    const dX = -6.80;
+    // Sits flush near the glass partition wall between the doorway (-7.48) and the pillar (-5.85)
+    const dX = -6.85;
     const dZ = 10.05;
     const dW = 1.15;
     const dD = 0.54;
@@ -900,10 +900,10 @@ export function initCyberCafeSection(scene, groundFloor) {
     }
   };
 
-  // Build Pod 1 and Pod 2 shifted towards North at Z = 8.40
-  // Leaves 1.80m+ of wide open floor clearance to the South Wall Carrels!
-  buildRoundCarrelPod(-5.80, 8.40, '1');
-  buildRoundCarrelPod(-2.20, 8.40, '2');
+  // Build Pod 1 and Pod 2 cleanly East of the pillar (-5.60, 9.25) at Z = 8.30
+  // Leaves 1.70m+ of wide open floor clearance to the South Wall Carrels and around the pillar!
+  buildRoundCarrelPod(-4.00, 8.30, '1');
+  buildRoundCarrelPod(-1.60, 8.30, '2');
 
   // ─── 7. Perimeter Numbered Carrels along South Wall (Photo 1 Right Side) ───
   // Prominently placed right against South Wall at Z = 5.15, fully visible!
@@ -1316,8 +1316,8 @@ export function initCyberCafeSection(scene, groundFloor) {
       fanBladesToSpin.push(rotorNode);
     };
 
-    addCeilingFan('fan_pod_1', -5.80, 8.40);
-    addCeilingFan('fan_pod_2', -2.20, 8.40);
+    addCeilingFan('fan_pod_1', -4.00, 8.30);
+    addCeilingFan('fan_pod_2', -1.60, 8.30);
 
     scene.onBeforeRenderObservable.add(() => {
       const dt = scene.getEngine().getDeltaTime() * 0.001;
@@ -1329,10 +1329,10 @@ export function initCyberCafeSection(scene, groundFloor) {
     // Dark Mahogany-Framed Recessed Fluorescent Troffers in Ceiling (Photo 1 & Photo 2)
     // In both photos, the ceiling lights have prominent dark brown wooden perimeter frames!
     const troffers = [
-      { x: -4.00, z: 8.40 }, // Centered between ceiling fans (Photo 1 Top Center)
-      { x: -7.40, z: 8.40 }, // West-Center ceiling troffer (Photo 2 Top Center)
+      { x: -2.80, z: 8.30 }, // Centered between ceiling fans (Photo 1 Top Center)
+      { x: -7.40, z: 8.30 }, // West-Center ceiling troffer (Photo 2 Top Center)
       { x: -6.80, z: 6.35 },
-      { x: -3.20, z: 6.35 },
+      { x: -2.80, z: 6.35 },
       { x: -9.60, z: 7.40 },
     ];
     const tubeGlow = mat('ir_tube_glow', 1.0, 1.0, 1.0, { emi: [1.0, 1.0, 0.98] });
