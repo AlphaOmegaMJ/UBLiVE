@@ -354,14 +354,14 @@ export function initCyberCafeSection(scene, groundFloor) {
   };
   buildCentralPillar();
 
-  // ─── 3. Glass-Top Logbook Reception Desk (Photo 2 Foreground Right) ─────────
+  // ─── 3. Glass-Top Logbook Reception Desk (Visible Through Right Glass Partition) ─
   const buildLogbookReceptionDesk = () => {
     const deskNode = new BABYLON.TransformNode('logbook_desk_node', scene);
     deskNode.parent = root;
 
-    // Sits flush near the glass partition wall between the doorway (-7.48) and the pillar (-5.85)
-    const dX = -6.85;
-    const dZ = 10.05;
+    // Sits directly behind the right (West) glass partition & white potted plant (matching media_1792145966376_ae02cc57.png)
+    const dX = -9.85;
+    const dZ = 10.02;
     const dW = 1.15;
     const dD = 0.54;
     const dH = 0.75;
@@ -400,9 +400,9 @@ export function initCyberCafeSection(scene, groundFloor) {
     box('lb_leg_bl', 0.035, legH, 0.035, -dW / 2 + 0.035, legH / 2, -dD / 2 + 0.035, frameMat, false, deskNode);
     box('lb_leg_br', 0.035, legH, 0.035,  dW / 2 - 0.035, legH / 2, -dD / 2 + 0.035, frameMat, false, deskNode);
 
-    // Green-Bordered Desktop Standee Sign (Photo 2 Foreground Right)
-    const signW = 0.25;
-    const signH = 0.17;
+    // Green-Bordered Desktop Standee Sign (Visible through glass in hallway & inside room)
+    const signW = 0.26;
+    const signH = 0.18;
     const dtSign = new BABYLON.DynamicTexture('dt_logbook_sign', { width: 512, height: 350 }, scene, false);
     const sCtx = dtSign.getContext();
 
@@ -457,16 +457,22 @@ export function initCyberCafeSection(scene, groundFloor) {
     signMat.disableLighting = true;
     signMat.backFaceCulling = false;
 
-    const signBox = box('lb_sign_stand', signW + 0.015, signH + 0.015, 0.015, -0.32, dH + signH / 2 + 0.01, -0.08, mat('lb_sframe', 0.12, 0.42, 0.22), false, deskNode);
-    signBox.rotation.x = 0.20;
-    signBox.rotation.y = -0.15;
+    const signBox = box('lb_sign_stand', signW + 0.015, signH + 0.015, 0.015, 0.24, dH + signH / 2 + 0.01, 0.02, mat('lb_sframe', 0.12, 0.42, 0.22), false, deskNode);
+    signBox.rotation.x = 0.12;
+    signBox.rotation.y = 0.18;
 
     const signPlane = BABYLON.MeshBuilder.CreatePlane('lb_sign_face', { width: signW, height: signH }, scene);
     signPlane.parent = signBox;
     signPlane.position = new BABYLON.Vector3(0, 0, -0.009);
     signPlane.material = signMat;
 
-    box('lb_sign_base', signW + 0.02, 0.012, 0.09, -0.32, dH + 0.006, -0.08, whiteEnamel, false, deskNode);
+    const signPlaneNorth = BABYLON.MeshBuilder.CreatePlane('lb_sign_face_n', { width: signW, height: signH }, scene);
+    signPlaneNorth.parent = signBox;
+    signPlaneNorth.position = new BABYLON.Vector3(0, 0, 0.009);
+    signPlaneNorth.rotation.y = Math.PI;
+    signPlaneNorth.material = signMat;
+
+    box('lb_sign_base', signW + 0.02, 0.012, 0.09, 0.24, dH + 0.006, 0.02, whiteEnamel, false, deskNode);
 
     // Open Student Logbook Ledger Notebook (Photo 2)
     const dtBook = new BABYLON.DynamicTexture('dt_logbook_pages', { width: 512, height: 384 }, scene, false);
@@ -776,13 +782,13 @@ export function initCyberCafeSection(scene, groundFloor) {
   };
   buildWestWallCarrelRow();
 
-  // ─── 5. North-West Nook Behind Pillar (Photo 1 Left — Strictly West of Doorway X = -9.18) ───
+  // ─── 5. North Nook Behind Pillar & NW Card Catalog ─────────────────────────
   const buildNorthWestArea = () => {
     const nwNode = new BABYLON.TransformNode('nw_area_node', scene);
     nwNode.parent = root;
 
-    // Study Carrel #19 sits behind the West glass partition (X = -9.90, safely West of doorway X = -9.18!)
-    const c19X = -9.90;
+    // Study Carrel #19 sits behind the East glass partition (X = -6.75, safely East of doorway X = -7.48)
+    const c19X = -6.75;
     const c19Z = 10.18;
     const cW   = 0.78;
     const cD   = 0.54;
@@ -825,8 +831,8 @@ export function initCyberCafeSection(scene, groundFloor) {
     addMoldedPodChair('c19_ch', c19X, c19Z - 0.42, Math.PI, maroonPlastic, nwNode);
 
     // Black cylindrical wastebasket next to Carrel #19 (Photo 1 Foreground Left)
-    cyl('wastebasket_rim', 0.25, 0.24, 0.025, -9.42, 0.33, 9.85, blackPlastic, false, nwNode, 20);
-    cyl('wastebasket', 0.24, 0.18, 0.34, -9.42, 0.17, 9.85, blackPlastic, false, nwNode, 20);
+    cyl('wastebasket_rim', 0.25, 0.24, 0.025, -6.22, 0.33, 9.85, blackPlastic, false, nwNode, 20);
+    cyl('wastebasket', 0.24, 0.18, 0.34, -6.22, 0.17, 9.85, blackPlastic, false, nwNode, 20);
 
     // Vintage Multi-Drawer Library Card Catalog Cabinet in NW corner (Photo 1 Background Left)
     const ccX = -10.76;
@@ -900,10 +906,10 @@ export function initCyberCafeSection(scene, groundFloor) {
     }
   };
 
-  // Build Pod 1 and Pod 2 cleanly East of the pillar (-5.60, 9.25) at Z = 8.30
-  // Leaves 1.70m+ of wide open floor clearance to the South Wall Carrels and around the pillar!
-  buildRoundCarrelPod(-4.00, 8.30, '1');
-  buildRoundCarrelPod(-1.60, 8.30, '2');
+  // Build Pod 1 at (-7.55, 7.80) so its curved wood divider & monitors are visible through the open doorway
+  // while leaving 2.20m of wide open entrance foyer, and Pod 2 at (-3.20, 8.10) in the East half!
+  buildRoundCarrelPod(-7.55, 7.80, '1');
+  buildRoundCarrelPod(-3.20, 8.10, '2');
 
   // ─── 7. Perimeter Numbered Carrels along South Wall (Photo 1 Right Side) ───
   // Prominently placed right against South Wall at Z = 5.15, fully visible!
@@ -930,9 +936,9 @@ export function initCyberCafeSection(scene, groundFloor) {
     addWoodStudyChair('sw_ch', swCornerX - 0.05, deskCZ + deskD / 2 + 0.26, 0, rowNode);
 
     // Carrels numbered 9 through 16:
-    // Spans from X = -8.00 to -1.44 along the South wall
+    // Spans from X = -8.80 to -2.24 along the South wall so Carrels 9 & 10 are visible through the open doorway!
     const carrelNumbers = [9, 10, 11, 12, 13, 14, 15, 16];
-    const startX = -8.00;
+    const startX = -8.80;
 
     carrelNumbers.forEach((num, idx) => {
       const cx = startX + idx * deskW;
@@ -1316,8 +1322,8 @@ export function initCyberCafeSection(scene, groundFloor) {
       fanBladesToSpin.push(rotorNode);
     };
 
-    addCeilingFan('fan_pod_1', -4.00, 8.30);
-    addCeilingFan('fan_pod_2', -1.60, 8.30);
+    addCeilingFan('fan_pod_1', -7.55, 7.80);
+    addCeilingFan('fan_pod_2', -3.20, 8.10);
 
     scene.onBeforeRenderObservable.add(() => {
       const dt = scene.getEngine().getDeltaTime() * 0.001;

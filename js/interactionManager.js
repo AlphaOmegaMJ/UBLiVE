@@ -110,10 +110,10 @@ export class InteractionManager {
       // Find nearest NPC
       let nearestNPC = null;
       let nearestNPCDist = NPC_RADIUS;
-      const inSouthCorridor = pp.x <= -7.2 && pp.x >= -11.5 && pp.z < 18.5;
+      const inSouthCorridor = pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
         const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
-        if (inSouthCorridor && np.z >= 19.5) continue; // Prevent circulation desk prompts bleeding into south corridor
+        if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue; // Prevent prompts bleeding through corridor walls
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (dist < nearestNPCDist) {
           nearestNPCDist = dist;
@@ -128,6 +128,7 @@ export class InteractionManager {
         if (inSouthCorridor && obj.type === 'circulation_desk') continue; // Never show circulation desk in south corridor
         const op = obj.position || (obj.mesh ? obj.mesh.getAbsolutePosition() : null);
         if (!op) continue;
+        if (inSouthCorridor && (op.z >= 19.35 || op.x > -5.2)) continue;
         const dist = Math.hypot(pp.x - op.x, pp.z - op.z);
         if (dist < nearestObjDist) {
           nearestObjDist = dist;

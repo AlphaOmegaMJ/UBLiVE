@@ -63,9 +63,9 @@ export function buildGlassPartition(scene, parent) {
   // Authentic dark mahogany crown molding & double trim on corridor west wall (Photo 1)
   // Wall east face is at px + 0.11 = -11.22. Trims must protrude into corridor (X >= -11.20)
   const cZStart = 10.65;
-  const cZEnd   = 15.65; // Authentic 5.00m corridor depth from groundfloor.png
-  const cLen    = cZEnd - cZStart; // 5.00m
-  const cMidZ   = (cZStart + cZEnd) / 2; // 13.15m
+  const cZEnd   = southEdge; // Continuous along full corridor west wall to 18.01
+  const cLen    = cZEnd - cZStart;
+  const cMidZ   = (cZStart + cZEnd) / 2;
   const cFaceX  = px + 0.11; // -11.22
 
   // Dark mahogany crown molding along ceiling
