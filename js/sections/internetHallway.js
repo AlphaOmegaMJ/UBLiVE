@@ -513,10 +513,10 @@ export function buildInternetHallway(scene, parent) {
     plane('door_sign_front', signW - 0.01, signH - 0.01, doorMidX, signY, wallZ + signD / 2 + 0.002, Math.PI, doorSignMat);
     plane('door_sign_back',  signW - 0.01, signH - 0.01, doorMidX, signY, wallZ - signD / 2 - 0.002, 0,       doorSignMat);
 
-    // G. Aluminum Sliding Door Leaf (slid open to the left, matching Photo 1)
+    // G. Aluminum Sliding Door Leaf (slid completely open to the left of doorway X = -9.18)
     const doorLeafW = 0.92;
     const doorLeafH = 2.42;
-    const slidDoorX = doorMidX - 0.45;
+    const slidDoorX = doorStartX - doorLeafW / 2 + 0.06; // -9.58 (completely clear of the doorway opening!)
     const alumMat   = mat('alum_frame', 0.82, 0.84, 0.86, { spec: 0.6 });
 
     box('sliding_glass_leaf', doorLeafW, doorLeafH, 0.02, slidDoorX, doorLeafH / 2, wallZ + 0.02, glassMat);

@@ -774,71 +774,62 @@ export function initCyberCafeSection(scene, groundFloor) {
   };
   buildWestWallCarrelRow();
 
-  // ─── 5. North-West Nook Behind Pillar (Photo 1 Left) ────────────────────────
+  // ─── 5. North-West Nook Behind Pillar (Photo 1 Left — Strictly West of Doorway X = -9.18) ───
   const buildNorthWestArea = () => {
     const nwNode = new BABYLON.TransformNode('nw_area_node', scene);
     nwNode.parent = root;
 
-    // North-West Study Carrels #17, #18, #19 along North wall/partition (Photo 1 Left)
-    const cW = 0.78;
-    const cD = 0.54;
-    const cH = 0.74;
+    // Study Carrel #19 sits behind the West glass partition (X = -9.90, safely West of doorway X = -9.18!)
+    const c19X = -9.90;
+    const c19Z = 10.18;
+    const cW   = 0.78;
+    const cD   = 0.54;
+    const cH   = 0.74;
     const divH = 0.50;
-    const nwCarrelZ = 10.18;
-    const nwCarrels = [
-      { num: 19, x: -9.85, chairMat: maroonPlastic },
-      { num: 18, x: -9.07, chairMat: grayPlastic },
-      { num: 17, x: -8.29, chairMat: maroonPlastic },
-    ];
 
-    nwCarrels.forEach((cfg, idx) => {
-      const cx = cfg.x;
-      box(`c${cfg.num}_desk`, cW - 0.025, 0.03, cD, cx, cH - 0.015, nwCarrelZ, darkWood, true, nwNode);
-      box(`c${cfg.num}_tray`, 0.46, 0.018, 0.26, cx, cH - 0.085, nwCarrelZ - 0.06, darkWood, false, nwNode);
-      box(`c${cfg.num}_back`, cW - 0.025, cH + divH, 0.02, cx, (cH + divH) / 2, nwCarrelZ + cD / 2 - 0.01, darkWood, false, nwNode);
-      box(`c${cfg.num}_div_l`, 0.025, cH + divH, cD, cx - cW / 2 + 0.012, (cH + divH) / 2, nwCarrelZ, darkWood, true, nwNode);
-      if (idx === nwCarrels.length - 1) {
-        box(`c${cfg.num}_div_r`, 0.025, cH + divH, cD, cx + cW / 2 - 0.012, (cH + divH) / 2, nwCarrelZ, darkWood, true, nwNode);
-      }
+    box('c19_desk',  cW - 0.025, 0.03, cD, c19X, cH - 0.015, c19Z, darkWood, true, nwNode);
+    box('c19_tray',  0.46, 0.018, 0.26, c19X, cH - 0.085, c19Z - 0.06, darkWood, false, nwNode);
+    box('c19_back',  cW - 0.025, cH + divH, 0.02, c19X, (cH + divH) / 2, c19Z + cD / 2 - 0.01, darkWood, false, nwNode);
+    box('c19_div_l', 0.025, cH + divH, cD, c19X - cW / 2 + 0.012, (cH + divH) / 2, c19Z, darkWood, true, nwNode);
+    box('c19_div_r', 0.025, cH + divH, cD, c19X + cW / 2 - 0.012, (cH + divH) / 2, c19Z, darkWood, true, nwNode);
 
-      // White number badge on outer divider edge (Photo 1 clearly shows "19")
-      const dtN = new BABYLON.DynamicTexture(`dt_cnum_${cfg.num}`, { width: 128, height: 128 }, scene, false);
-      const ctxN = dtN.getContext();
-      ctxN.fillStyle = '#ffffff';
-      ctxN.fillRect(0, 0, 128, 128);
-      ctxN.strokeStyle = '#202024';
-      ctxN.lineWidth = 6;
-      ctxN.strokeRect(4, 4, 120, 120);
-      ctxN.fillStyle = '#101014';
-      ctxN.font = '900 68px "Arial Black", Arial, sans-serif';
-      ctxN.textAlign = 'center';
-      ctxN.textBaseline = 'middle';
-      ctxN.fillText(String(cfg.num), 64, 64);
-      dtN.update();
+    // White number badge "19" on outer divider edge (Photo 1)
+    const dt19 = new BABYLON.DynamicTexture('dt_cnum_19', { width: 128, height: 128 }, scene, false);
+    const ctx19 = dt19.getContext();
+    ctx19.fillStyle = '#ffffff';
+    ctx19.fillRect(0, 0, 128, 128);
+    ctx19.strokeStyle = '#202024';
+    ctx19.lineWidth = 6;
+    ctx19.strokeRect(4, 4, 120, 120);
+    ctx19.fillStyle = '#101014';
+    ctx19.font = '900 68px "Arial Black", Arial, sans-serif';
+    ctx19.textAlign = 'center';
+    ctx19.textBaseline = 'middle';
+    ctx19.fillText('19', 64, 64);
+    dt19.update();
 
-      const mN = new BABYLON.StandardMaterial(`mat_nbadge_${cfg.num}`, scene);
-      mN.diffuseTexture  = dtN;
-      mN.emissiveColor   = new BABYLON.Color3(0.92, 0.92, 0.92);
-      mN.disableLighting = true;
+    const m19 = new BABYLON.StandardMaterial('mat_nbadge_19', scene);
+    m19.diffuseTexture  = dt19;
+    m19.emissiveColor   = new BABYLON.Color3(0.92, 0.92, 0.92);
+    m19.disableLighting = true;
 
-      const bN = BABYLON.MeshBuilder.CreatePlane(`badge_p_${cfg.num}`, { width: 0.11, height: 0.075 }, scene);
-      bN.parent = nwNode;
-      bN.position = new BABYLON.Vector3(cx + cW / 2 - 0.02, cH + divH - 0.05, nwCarrelZ - cD / 2 - 0.005);
-      bN.rotation.y = Math.PI;
-      bN.material = mN;
+    const b19 = BABYLON.MeshBuilder.CreatePlane('badge_p_19', { width: 0.11, height: 0.075 }, scene);
+    b19.parent = nwNode;
+    b19.position = new BABYLON.Vector3(c19X + cW / 2 - 0.02, cH + divH - 0.05, c19Z - cD / 2 - 0.005);
+    b19.rotation.y = Math.PI;
+    b19.material = m19;
 
-      addComputerSetup(`c${cfg.num}`, cx, cH, nwCarrelZ + 0.04, Math.PI, nwNode);
-      addMoldedPodChair(`c${cfg.num}_ch`, cx, nwCarrelZ - 0.42, Math.PI, cfg.chairMat, nwNode);
-    });
+    addComputerSetup('c19', c19X, cH, c19Z + 0.04, Math.PI, nwNode);
+    addMoldedPodChair('c19_ch', c19X, c19Z - 0.42, Math.PI, maroonPlastic, nwNode);
 
     // Black cylindrical wastebasket next to Carrel #19 (Photo 1 Foreground Left)
-    cyl('wastebasket_rim', 0.25, 0.24, 0.025, -9.35, 0.33, 9.72, blackPlastic, false, nwNode, 20);
-    cyl('wastebasket', 0.24, 0.18, 0.34, -9.35, 0.17, 9.72, blackPlastic, false, nwNode, 20);
+    cyl('wastebasket_rim', 0.25, 0.24, 0.025, -9.42, 0.33, 9.85, blackPlastic, false, nwNode, 20);
+    cyl('wastebasket', 0.24, 0.18, 0.34, -9.42, 0.17, 9.85, blackPlastic, false, nwNode, 20);
 
     // Vintage Multi-Drawer Library Card Catalog Cabinet in NW corner (Photo 1 Background Left)
-    const ccX = -10.74;
+    const ccX = -10.76;
     const ccZ = 10.30;
-    const ccW = 0.88;
+    const ccW = 0.84;
     const ccD = 0.42;
     const ccH = 1.42;
 
