@@ -1676,9 +1676,19 @@ body {
   color: #fff9e6;
   backdrop-filter: blur(14px);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), 0 0 20px rgba(230, 190, 88, 0.45);
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
   z-index: 200;
   animation: pulse-interact 1.8s ease-in-out infinite;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+#interact-prompt:hover {
+  transform: translateX(-50%) scale(1.08);
+  box-shadow: 0 10px 32px rgba(123, 17, 39, 0.9), 0 0 28px rgba(245, 197, 66, 0.75);
+}
+#interact-prompt:active {
+  transform: translateX(-50%) scale(0.96);
 }
 #interact-prompt kbd {
   display: inline-block;

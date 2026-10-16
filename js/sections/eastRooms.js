@@ -23,47 +23,36 @@ export function buildEastRooms(scene, parent) {
   woodTrimMat.specularColor = new BABYLON.Color3(0.20, 0.12, 0.08);
   woodTrimMat.specularPower = 32;
 
-  // ── West Wall (Behind the Lounge Sofa, X = -5.33, Z: 10.65 -> 18.80) ────────
-  // Matches authentic hallway photo (media_1792145966376_ae02cc57.png):
-  // - Rear section (Z = 10.65 -> 12.60, behind metal racks): solid cream-white wall
-  // - Middle window section (Z = 12.60 -> 16.60, above yellow sofa): 4-bay dark mahogany
-  //   window with dark-tinted reflective glass (Y = 0.90 -> 2.20m)
-  // - Foreground section (Z = 16.60 -> 18.80): solid wall enclosing study area chairs
-  const Z_CORR_N  = 18.80; // Extends continuously past viewer to enclose study hall chairs
+  // ── West Wall (Behind the Lounge Sofa, X = -5.33, Z: 10.65 -> 15.65) ────────
+  // Ends flush at Z_N = 15.65 so the passageway into the main lobby, circulation desk,
+  // and study hall is completely open and unobstructed!
+  const Z_CORR_N  = Z_N; // Exactly 15.65m (authentic corridor opening into lobby)
   const wainscotH = 0.90;
   const windowH   = 1.30;
   const upperH    = CH - (wainscotH + windowH);
-  const wLen      = Z_CORR_N - Z_S; // 8.15m
-  const wMidZ     = (Z_S + Z_CORR_N) / 2; // 14.725m
+  const wLen      = Z_CORR_N - Z_S; // 5.00m
+  const wMidZ     = (Z_S + Z_CORR_N) / 2; // 13.15m
   const cFaceX    = X_W - 0.05; // -5.38 (corridor face of wall)
 
-  const winZStart = 12.60;
-  const winZEnd   = 16.60;
-  const winSpan   = winZEnd - winZStart; // 4.00m (4 bays of 1.00m)
-  const winMidZ   = (winZStart + winZEnd) / 2; // 14.60m
+  const winZStart = 12.05;
+  const winZEnd   = Z_CORR_N; // 15.65m
+  const winSpan   = winZEnd - winZStart; // 3.60m (4 bays of 0.90m)
+  const winMidZ   = (winZStart + winZEnd) / 2; // 13.85m
 
-  // Lower solid wainscot (full length Z = 10.65 -> 18.80)
+  // Lower solid wainscot (full length Z = 10.65 -> 15.65)
   const lowWall = BABYLON.MeshBuilder.CreateBox('er_w_lower', { width: 0.10, height: wainscotH, depth: wLen }, scene);
   lowWall.parent = parent;
   lowWall.position = new BABYLON.Vector3(X_W, wainscotH / 2, wMidZ);
   lowWall.material = divMat;
   lowWall.checkCollisions = true;
 
-  // Solid middle wall south of window (Z = 10.65 -> 12.60, behind grey metal rack & Knowledge rack)
-  const rearSolidLen = winZStart - Z_S; // 1.95m
+  // Solid middle wall south of window (Z = 10.65 -> 12.05, behind grey metal rack & Knowledge rack)
+  const rearSolidLen = winZStart - Z_S; // 1.40m
   const rearSolidWall = BABYLON.MeshBuilder.CreateBox('er_w_mid_rear', { width: 0.10, height: windowH, depth: rearSolidLen }, scene);
   rearSolidWall.parent = parent;
   rearSolidWall.position = new BABYLON.Vector3(X_W, wainscotH + windowH / 2, (Z_S + winZStart) / 2);
   rearSolidWall.material = divMat;
   rearSolidWall.checkCollisions = true;
-
-  // Solid middle wall north of window (Z = 16.60 -> 18.80, foreground enclosure)
-  const fgSolidLen = Z_CORR_N - winZEnd; // 2.20m
-  const fgSolidWall = BABYLON.MeshBuilder.CreateBox('er_w_mid_fg', { width: 0.10, height: windowH, depth: fgSolidLen }, scene);
-  fgSolidWall.parent = parent;
-  fgSolidWall.position = new BABYLON.Vector3(X_W, wainscotH + windowH / 2, (winZEnd + Z_CORR_N) / 2);
-  fgSolidWall.material = divMat;
-  fgSolidWall.checkCollisions = true;
 
   // Dark wood baseboard (protruding into corridor)
   const baseboard = BABYLON.MeshBuilder.CreateBox('er_w_baseboard', { width: 0.08, height: 0.10, depth: wLen }, scene);
@@ -77,7 +66,7 @@ export function buildEastRooms(scene, parent) {
   sill.position = new BABYLON.Vector3(cFaceX - 0.035, wainscotH, wMidZ);
   sill.material = woodTrimMat;
 
-  // Middle 4-bay window with authentic dark-tinted reflective glass (Z = 12.60 -> 16.60)
+  // Middle 4-bay window with authentic dark-tinted reflective glass (Z = 12.05 -> 15.65)
   const windowGlassMat = new BABYLON.StandardMaterial('mat_er_w_glass', scene);
   windowGlassMat.diffuseColor    = new BABYLON.Color3(0.08, 0.10, 0.12);
   windowGlassMat.specularColor   = new BABYLON.Color3(0.88, 0.90, 0.94);
@@ -93,13 +82,13 @@ export function buildEastRooms(scene, parent) {
 
   // Window top header rail
   const winTopRail = BABYLON.MeshBuilder.CreateBox('er_w_win_top',
-    { width: 0.09, height: 0.055, depth: winSpan + 0.10 }, scene);
+    { width: 0.09, height: 0.055, depth: winSpan + 0.06 }, scene);
   winTopRail.parent = parent;
   winTopRail.position = new BABYLON.Vector3(cFaceX - 0.035, wainscotH + windowH, winMidZ);
   winTopRail.material = woodTrimMat;
 
-  // 5 Rectangular vertical dark mahogany mullions dividing window into 4 bays of 1.00m
-  const mullionSpacing = 1.00;
+  // 5 Rectangular vertical dark mahogany mullions dividing window into 4 bays of 0.90m
+  const mullionSpacing = 0.90;
   for (let mz = winZStart; mz <= winZEnd + 0.01; mz += mullionSpacing) {
     const mul = BABYLON.MeshBuilder.CreateBox(`er_w_mul_${Math.round(mz * 10)}`,
       { width: 0.08, height: windowH + 0.04, depth: 0.09 }, scene);
@@ -108,7 +97,7 @@ export function buildEastRooms(scene, parent) {
     mul.material = woodTrimMat;
   }
 
-  // Upper solid wall (Y = 2.20m to CH, full length Z = 10.65 -> 18.80)
+  // Upper solid wall (Y = 2.20m to CH, full length Z = 10.65 -> 15.65)
   const upWall = BABYLON.MeshBuilder.CreateBox('er_w_upper', { width: 0.10, height: upperH, depth: wLen }, scene);
   upWall.parent = parent;
   upWall.position = new BABYLON.Vector3(X_W, wainscotH + windowH + upperH / 2, wMidZ);
@@ -118,7 +107,7 @@ export function buildEastRooms(scene, parent) {
   // Framed Award / Certificate on upper wall (Photo 1 upper left above window)
   const certFrame = BABYLON.MeshBuilder.CreateBox('er_w_cert_frame', { width: 0.03, height: 0.65, depth: 0.50 }, scene);
   certFrame.parent = parent;
-  certFrame.position = new BABYLON.Vector3(X_W - 0.06, 2.62, 15.10);
+  certFrame.position = new BABYLON.Vector3(X_W - 0.06, 2.62, 13.85);
   certFrame.material = woodTrimMat; // Dark mahogany frame
 
   const dtCert = new BABYLON.DynamicTexture('dt_cert_doc', { width: 512, height: 640 }, scene, false);

@@ -123,7 +123,7 @@ export function showSectionInfo(label, desc, onClose) {
 
 export function updateQuestUI(questState) {
   if (!questAreas) return;
-  const { visitedSections } = questState;
+  const visitedSections = Array.isArray(questState?.visitedSections) ? questState.visitedSections : [];
   const total   = Object.keys(ALL_LABELS).length;
   const visited = visitedSections.length;
   const pct     = total > 0 ? Math.round((visited / total) * 100) : 0;

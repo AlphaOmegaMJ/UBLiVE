@@ -4,8 +4,8 @@
  * across NPCs, OPAC terminals, Bookshelves, Return Carts, and Circulation Desks.
  */
 
-import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js';
-import { MiniGame } from './miniGame.js';
+import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=11.49';
+import { MiniGame } from './miniGame.js?v=11.49';
 
 const SECTION_RADIUS = 5.0;
 const NPC_RADIUS     = 3.6;
@@ -24,6 +24,7 @@ export class InteractionManager {
     this._nearNPC = null;
     this._nearObject = null;
     this._dialogueOpen = false;
+    this._dialogueOpening = false;
     this._lastCloseTime = 0;
     this._miniGame = new MiniGame(quest, null);
 
@@ -89,6 +90,16 @@ export class InteractionManager {
           return;
         }
         this._handleObjectInteraction(meta);
+        return;
+      }
+
+      // 3. If standing in front of an NPC (e.g. across the Circulation Desk) and clicking the counter/monitor
+      if (this._nearNPC && !this._dialogueOpen) {
+        const hitPos = hit.pickedPoint || mesh.getAbsolutePosition();
+        const np = this._nearNPC.collider ? this._nearNPC.collider.position : this._nearNPC.root.getAbsolutePosition();
+        if (hitPos && Math.hypot(hitPos.x - np.x, hitPos.z - np.z) < 2.5) {
+          this._onNPCInteract();
+        }
       }
     });
   }
@@ -136,8 +147,8 @@ export class InteractionManager {
         }
       }
 
-      // Auto-recovery: if dialogue is marked open but overlay element does not exist (and not in WebXR)
-      if (this._dialogueOpen && !document.getElementById('dialogue-overlay') && !this.scene?._vrManager?.isInXR()) {
+      // Auto-recovery: if dialogue is marked open (and not currently opening asynchronously) but overlay element does not exist
+      if (this._dialogueOpen && !this._dialogueOpening && !document.getElementById('dialogue-overlay') && !this.scene?._vrManager?.isInXR()) {
         this._dialogueOpen = false;
         this.npcs.forEach(n => {
           if (n.isInteracting && typeof n.endInteraction === 'function') {
@@ -147,7 +158,7 @@ export class InteractionManager {
       }
 
       // Update active targets and prompts
-      if (this._dialogueOpen || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen) {
+      if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen) {
         hideInteractPrompt();
         return;
       }
@@ -193,37 +204,79 @@ export class InteractionManager {
     });
   }
 
-  _setupKeyListener() {
-    window.addEventListener('keydown', e => {
-      if (e.code === 'KeyE' || e.key?.toLowerCase() === 'e') {
-        // Debounce: prevent rapid reopening within 250ms of closing
-        if (performance.now() - this._lastCloseTime < 250) {
-          return;
-        }
+  _triggerActiveInteraction() {
+    // Debounce: prevent rapid reopening within 250ms of closing
+    if (performance.now() - this._lastCloseTime < 250) {
+      return;
+    }
 
-        if (this._dialogueOpen) {
-          const closeBtn = document.getElementById('dialogue-close-btn');
-          if (closeBtn) closeBtn.click();
-          return;
-        }
+    if (this._dialogueOpen) {
+      const closeBtn = document.getElementById('dialogue-close-btn');
+      if (closeBtn) closeBtn.click();
+      return;
+    }
 
-        if (this.opacSystem?.isOpen) {
-          this.opacSystem.close();
-          return;
-        }
+    if (this.opacSystem?.isOpen) {
+      this.opacSystem.close();
+      return;
+    }
 
-        if (this.shelfBrowser?.isOpen) {
-          this.shelfBrowser.close();
-          return;
-        }
+    if (this.shelfBrowser?.isOpen) {
+      this.shelfBrowser.close();
+      return;
+    }
 
-        if (this._nearNPC) {
-          this._onNPCInteract();
-        } else if (this._nearObject) {
-          this._handleObjectInteraction(this._nearObject);
+    if (this._nearNPC) {
+      this._onNPCInteract();
+      return;
+    }
+
+    if (this._nearObject) {
+      this._handleObjectInteraction(this._nearObject);
+      return;
+    }
+
+    // Fallback proximity check in case E was pressed right on the boundary
+    const pp = this.player?.position;
+    if (pp && this.npcs?.length) {
+      let bestNPC = null;
+      let bestDist = NPC_RADIUS + 0.8;
+      const inSouthCorridor = pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
+      for (const npc of this.npcs) {
+        const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
+        if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue;
+        const d = Math.hypot(pp.x - np.x, pp.z - np.z);
+        if (d < bestDist) {
+          bestDist = d;
+          bestNPC = npc;
         }
       }
+      if (bestNPC) {
+        this._nearNPC = bestNPC;
+        this._npcNear = true;
+        this._onNPCInteract();
+      }
+    }
+  }
+
+  _setupKeyListener() {
+    window.addEventListener('keydown', e => {
+      if (e.repeat) return;
+      if (e.code === 'KeyE' || e.key?.toLowerCase() === 'e') {
+        e.preventDefault();
+        this._triggerActiveInteraction();
+      }
     });
+
+    // Also allow clicking directly on the on-screen [E] prompt badge!
+    const promptEl = document.getElementById('interact-prompt');
+    if (promptEl) {
+      promptEl.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        this._triggerActiveInteraction();
+      });
+    }
   }
 
   _handleObjectInteraction(meta) {
@@ -276,10 +329,16 @@ export class InteractionManager {
   }
 
   _onNPCInteract() {
-    if (this._dialogueOpen) return;
+    if (this._dialogueOpen || this._dialogueOpening) return;
     if (performance.now() - this._lastCloseTime < 250) return;
     this._dialogueOpen = true;
+    this._dialogueOpening = true;
     hideInteractPrompt();
+
+    // Release pointer lock so the player can see and use their mouse cursor in the dialogue
+    if (document.pointerLockElement && document.exitPointerLock) {
+      try { document.exitPointerLock(); } catch (_) {}
+    }
 
     const activeNPC = this._nearNPC;
     if (activeNPC && typeof activeNPC.startInteraction === 'function') {
@@ -293,25 +352,44 @@ export class InteractionManager {
       this.scene,
       this.circulationSystem,
       () => {
+        this._dialogueOpening = false;
+      },
+      () => {
+        this._dialogueOpening = false;
         this._dialogueOpen = false;
         this._lastCloseTime = performance.now();
         if (activeNPC && typeof activeNPC.endInteraction === 'function') {
           activeNPC.endInteraction();
         }
       }
-    );
+    ).catch(err => {
+      console.error('[InteractionManager] Dialogue error:', err);
+      this._dialogueOpening = false;
+      this._dialogueOpen = false;
+    });
   }
 }
 
 // ─── Librarian Dialogue ───────────────────────────────────────────────────────
-async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circulationSystem, onClose) {
-  const progress    = quest.getProgress();
-  const activeQuest = quest.getActiveQuest?.();
-  const heldBook    = circulationSystem?.getHeldBook?.();
+async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circulationSystem, onReady, onClose) {
+  let progress = { visited: 0, totalSections: 20, completedQuestCount: 0, totalQuestCount: 10, completed: false };
+  try {
+    if (quest?.getProgress) progress = quest.getProgress();
+  } catch (e) {
+    console.warn('[InteractionManager] quest.getProgress fallback:', e);
+  }
 
-  const linkedGame = activeQuest && !activeQuest.completed
-    ? await miniGame.getGameForQuest(activeQuest.id)
-    : null;
+  const activeQuest = quest?.getActiveQuest?.() || null;
+  const heldBook    = circulationSystem?.getHeldBook?.() || null;
+
+  let linkedGame = null;
+  try {
+    if (activeQuest && !activeQuest.completed && miniGame?.getGameForQuest) {
+      linkedGame = await miniGame.getGameForQuest(activeQuest.id);
+    }
+  } catch (e) {
+    console.warn('[InteractionManager] miniGame.getGameForQuest fallback:', e);
+  }
 
   const isIntroQuest = activeQuest?.type === 'main_quest_intro';
   const showGameBtn  = Boolean(linkedGame) && !isIntroQuest;
@@ -393,6 +471,7 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
 
   // ── WebXR In-VR Dialogue ──
   if (scene?._vrManager?.isInXR()) {
+    onReady?.();
     scene._vrManager.ui.showDialogue(
       speakerName,
       speakerRole,
@@ -446,8 +525,10 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
     </div>
   `;
   document.body.appendChild(overlay);
+  onReady?.();
 
   let isClosed = false;
+  const openedAt = performance.now();
   const cleanupAndClose = (callback) => {
     if (isClosed) return;
     isClosed = true;
@@ -463,13 +544,27 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
   };
 
   function keyHandler(e) {
+    if (e.repeat) return;
+    if (performance.now() - openedAt < 280) return;
     if (e.code === 'KeyE' || e.key?.toLowerCase() === 'e' || e.code === 'Escape' || e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
       cleanupAndClose();
     }
   }
-  window.addEventListener('keydown', keyHandler);
+
+  // Slightly delay key listener to ensure the key event that opened the modal does not immediately close it
+  setTimeout(() => {
+    if (!isClosed) {
+      window.addEventListener('keydown', keyHandler);
+    }
+  }, 100);
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      cleanupAndClose();
+    }
+  });
 
   document.getElementById('dialogue-close-btn')?.addEventListener('click', () => cleanupAndClose());
 

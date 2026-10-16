@@ -104,6 +104,9 @@ export class QuestSystem {
     const activeQuest = this.getActiveQuest();
     if (!activeQuest) return;
 
+    if (!Array.isArray(this._state.completedQuests)) {
+      this._state.completedQuests = [];
+    }
     activeQuest.completed = true;
     if (!this._state.completedQuests.includes(activeQuest.id)) {
       this._state.completedQuests.push(activeQuest.id);
@@ -142,6 +145,9 @@ export class QuestSystem {
   }
 
   markSectionVisited(id) {
+    if (!Array.isArray(this._state.visitedSections)) {
+      this._state.visitedSections = [];
+    }
     if (!this._state.visitedSections.includes(id)) {
       this._state.visitedSections.push(id);
       this._state.lastUpdated = Date.now();
@@ -153,7 +159,8 @@ export class QuestSystem {
   }
 
   _checkCompletion() {
-    if (this._state.visitedSections.length >= ALL_SECTIONS.length && !this._state.completed) {
+    const visitedSections = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
+    if (visitedSections.length >= ALL_SECTIONS.length && !this._state.completed) {
       this._state.completed = true;
       this._save();
       setTimeout(() => {
@@ -164,24 +171,26 @@ export class QuestSystem {
   }
 
   getProgress() {
-    const visitedCount = this._state.visitedSections.length;
+    const visitedArr   = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
+    const completedArr = Array.isArray(this._state.completedQuests) ? this._state.completedQuests : [];
+    const visitedCount = visitedArr.length;
     const allDone = this._allQuests.length > 0 && this._allQuests.every(q => q.completed);
     return {
       totalXP:             this._state.totalXP || 0,
-      completedQuestCount: this._state.completedQuests.length,
+      completedQuestCount: completedArr.length,
       totalQuestCount:     this._allQuests.length || 10,
-      questsCompleted:     this._state.completedQuests,
+      questsCompleted:     completedArr,
       visitedSections:     visitedCount,
       visited:             visitedCount,
       totalSections:       ALL_SECTIONS.length,
-      sections:            ALL_SECTIONS.map(id => ({ id, visited: this._state.visitedSections.includes(id) })),
+      sections:            ALL_SECTIONS.map(id => ({ id, visited: visitedArr.includes(id) })),
       currentQuestId:      this._activeQuestId,
-      completed:           allDone || this._state.completed,
+      completed:           Boolean(allDone || this._state.completed),
     };
   }
 
   isSectionVisited(id) {
-    return this._state.visitedSections.includes(id);
+    return Array.isArray(this._state.visitedSections) && this._state.visitedSections.includes(id);
   }
 
   awardXP(amount, reason = '') {
@@ -225,7 +234,14 @@ export class QuestSystem {
   _load() {
     try {
       const raw = localStorage.getItem('ublive_quest');
-      return raw ? JSON.parse(raw) : this._fresh();
+      if (!raw) return this._fresh();
+      const parsed = JSON.parse(raw) || {};
+      return {
+        ...this._fresh(),
+        ...parsed,
+        visitedSections: Array.isArray(parsed.visitedSections) ? parsed.visitedSections : [],
+        completedQuests: Array.isArray(parsed.completedQuests) ? parsed.completedQuests : [],
+      };
     } catch (_) {
       return this._fresh();
     }
@@ -246,8 +262,15 @@ export class QuestSystem {
       if (!remoteState) return;
 
       this._state = {
+        ...this._fresh(),
         ...this._state,
         ...remoteState,
+        visitedSections: Array.isArray(remoteState.visitedSections)
+          ? remoteState.visitedSections
+          : (Array.isArray(this._state.visitedSections) ? this._state.visitedSections : []),
+        completedQuests: Array.isArray(remoteState.completedQuests)
+          ? remoteState.completedQuests
+          : (Array.isArray(this._state.completedQuests) ? this._state.completedQuests : []),
         lastUpdated: Date.now(),
       };
       this._save();

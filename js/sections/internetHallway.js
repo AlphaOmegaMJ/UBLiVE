@@ -105,12 +105,12 @@ export function buildInternetHallway(scene, parent) {
   };
 
   // ─── 1. Continuous Polished Porcelain Tile Corridor Floor Overlay ───────────
-  // Spans Z = 10.65 to 18.80 across 6.00m width so no beige floor ever shows in foreground
+  // Spans Z = 10.65 to 15.65 across 6.00m width (authentic corridor length)
   const buildPolishedTileFloor = () => {
     const floorW = 6.00; // spans X from -11.33 to -5.33
-    const floorD = 8.15; // spans Z from 10.65 to 18.80
+    const floorD = 5.00; // spans Z from 10.65 to 15.65 cleanly
     const floorX = -8.33;
-    const floorZ = 14.725;
+    const floorZ = 13.15;
 
     const res = 1024;
     const dtFloor = new BABYLON.DynamicTexture('dt_ih_floor', { width: res, height: res }, scene, false);
@@ -154,7 +154,7 @@ export function buildInternetHallway(scene, parent) {
   buildPolishedTileFloor();
 
   // ─── 2. Authentic Two-Tone Lounge Furniture & Left Slotted-Steel Rack ───────
-  // Arranged along the east wall (X = -5.33) from Z = 11.20 to 16.95
+  // Arranged along the east wall (X = -5.33) from Z = 11.20 to 15.60
   const buildTwoToneLoungeArea = () => {
     const loungeNode = new BABYLON.TransformNode('lounge_area_node', scene);
     loungeNode.parent = root;
@@ -164,9 +164,9 @@ export function buildInternetHallway(scene, parent) {
     const backH = 0.46;  // backrest height (reaches Y = 0.88m right under window sill)
     const backD = 0.20;  // backrest cushion depth
 
-    // A. Main 3-Seater Couch Bench (along X = -5.33 from Z = 13.20 to 15.80, length 2.60m)
-    const sofaLen = 2.60;
-    const sofaZ   = 14.50;
+    // A. Main 3-Seater Couch Bench (along X = -5.33 from Z = 12.95 to 15.05, length 2.10m)
+    const sofaLen = 2.10;
+    const sofaZ   = 14.00;
     const seatD   = 0.80;
     const sofaX   = wallX - seatD / 2; // -5.73
 
@@ -186,11 +186,11 @@ export function buildInternetHallway(scene, parent) {
       box(`sofa_seam_${c}`, backD + 0.01, backH, 0.02, backX, seatH + backH / 2, cz, woodTrim, false, loungeNode);
     }
 
-    // B. Foreground Curved L-Return / Ottoman (Z = 15.80 -> 16.90, bottom-left foreground of photo)
-    const retW = 1.25;
-    const retX = wallX - retW / 2; // -5.955
-    const retZ = 16.35;
-    const retD = 1.10;
+    // B. Foreground Curved L-Return / Ottoman (Z = 15.05 -> 15.60, bottom-left foreground of photo)
+    const retW = 0.95;
+    const retX = wallX - retW / 2;
+    const retZ = 15.325;
+    const retD = 0.55;
 
     box('sofa_ret_seat', retW, seatH, retD, retX, seatH / 2, retZ, brownLeather, true, loungeNode);
     box('sofa_ret_trim', retW + 0.02, 0.08, retD + 0.02, retX, 0.04, retZ, yellowTrim, false, loungeNode);
@@ -200,11 +200,11 @@ export function buildInternetHallway(scene, parent) {
     cyl('sofa_ret_round', retD * 0.94, retD * 0.94, seatH, roundX, seatH / 2, retZ, brownLeather, false, loungeNode, 28);
     cyl('sofa_ret_round_trim', retD * 0.96, retD * 0.96, 0.08, roundX, 0.04, retZ, yellowTrim, false, loungeNode, 28);
 
-    // C. Low Black Rectangular Smoke-Glass Coffee Table (Centered in front of sofa at X = -6.58, Z = 14.50)
+    // C. Low Black Rectangular Smoke-Glass Coffee Table (Centered in front of sofa at X = -6.58, Z = 14.00)
     const tblX = -6.58;
-    const tblZ = 14.50;
+    const tblZ = 14.00;
     const tblW = 0.58; // depth along X
-    const tblL = 1.35; // length along Z
+    const tblL = 1.20; // length along Z
     const tblH = 0.42;
 
     const glassMat = mat('glass_smoke', 0.10, 0.13, 0.16, { spec: 0.92, power: 64, alpha: 0.48 });
@@ -697,19 +697,19 @@ export function buildInternetHallway(scene, parent) {
       bk.rotation.x = 0.16;
     }
 
-    // D. Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (Z = 14.30 -> 16.20)
+    // D. Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (Z = 14.20 -> 15.50)
     // Open corner angle-iron posts (NO solid north/south side slabs!) facing inward (+X)
     const fgNode = new BABYLON.TransformNode('rack_fg_right_node', scene);
     fgNode.parent = root;
 
     const fgX = -10.95; // hugged against the right wall
-    const fgZ = 15.25;  // spans Z = 14.30 -> 16.20
+    const fgZ = 14.85;  // spans Z = 14.20 -> 15.50 (cleanly inside hallway before lobby mouth)
     const fgD = 0.34;   // depth along X into corridor
-    const fgL = 1.90;   // length along Z
+    const fgL = 1.30;   // length along Z
     const fgH = 1.72;   // height
 
-    // 6 Slender open-frame slotted-angle steel posts (South, Center, North pairs)
-    [-fgL / 2 + 0.02, 0, fgL / 2 - 0.02].forEach((zOff, zIdx) => {
+    // Slender open-frame slotted-angle steel posts (South and North pairs)
+    [-fgL / 2 + 0.02, fgL / 2 - 0.02].forEach((zOff, zIdx) => {
       box(`fg_post_w_${zIdx}`, 0.032, fgH, 0.032, fgX - fgD / 2 + 0.016, fgH / 2, fgZ + zOff, metalGrey, true, fgNode);
       box(`fg_post_e_${zIdx}`, 0.032, fgH, 0.032, fgX + fgD / 2 - 0.016, fgH / 2, fgZ + zOff, metalGrey, true, fgNode);
       // Horizontal crossbars connecting West & East posts at each end
@@ -728,8 +728,8 @@ export function buildInternetHallway(scene, parent) {
       box(`fg_lip_${s}`, 0.018, 0.038, fgL - 0.06, fgX + fgD * 0.40, sy + 0.02, fgZ, metalGrey, false, fgNode);
 
       // Colorful journals & magazines displayed along Z
-      for (let m = 0; m < 5; m++) {
-        const mz = fgZ - fgL / 2 + 0.22 + m * ((fgL - 0.44) / 4);
+      for (let m = 0; m < 4; m++) {
+        const mz = fgZ - fgL / 2 + 0.18 + m * ((fgL - 0.36) / 3);
         const mag = box(`fg_mag_${s}_${m}`, 0.02, 0.26, 0.20, fgX + 0.02, sy + 0.11, mz, mat(`fg_m_${s}_${m}`, 0.22 + m * 0.16, 0.55 - s * 0.08, 0.68), false, fgNode);
         mag.rotation.z = 0.22;
       }
