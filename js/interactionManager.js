@@ -8,7 +8,7 @@ import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel,
 import { MiniGame } from './miniGame.js';
 
 const SECTION_RADIUS = 5.0;
-const NPC_RADIUS     = 2.3;
+const NPC_RADIUS     = 3.6;
 const OBJECT_RADIUS  = 2.4;
 
 export class InteractionManager {
@@ -63,7 +63,7 @@ export class InteractionManager {
       if (targetNPC) {
         const np = targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition();
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
-        if (dist > NPC_RADIUS + 0.8) {
+        if (dist > NPC_RADIUS + 1.2) {
           showFeedback('Too far away — please step closer to talk.', 'info', 2000);
           return;
         }
@@ -84,7 +84,7 @@ export class InteractionManager {
       if (meta) {
         const mp = meta.position || mesh.getAbsolutePosition();
         const dist = Math.hypot(pp.x - mp.x, pp.z - mp.z);
-        if (dist > OBJECT_RADIUS + 1.2) {
+        if (dist > OBJECT_RADIUS + 1.5) {
           showFeedback('Step closer to interact with this station.', 'info', 2000);
           return;
         }
@@ -153,7 +153,8 @@ export class InteractionManager {
 
       const heldBook = this.circulationSystem?.getHeldBook?.();
 
-      if (nearestNPC && nearestNPCDist <= nearestObjDist) {
+      // Always prioritize the Librarian NPC when in range (especially across the circulation counter!)
+      if (nearestNPC && (nearestNPCDist <= nearestObjDist || nearestObj?.type === 'circulation_desk')) {
         this._npcNear = true;
         this._nearNPC = nearestNPC;
         this._nearObject = null;
@@ -177,7 +178,7 @@ export class InteractionManager {
           if (heldBook) {
             showInteractPrompt(`[E] Borrow "${heldBook.title}" at Circulation Counter`);
           } else {
-            showInteractPrompt('[E] Consult Circulation Counter');
+            showInteractPrompt('[E] Talk to Mrs. Paulita A. Javier (Chief Librarian)');
           }
         } else {
           showInteractPrompt(nearestObj.prompt || '[E] Interact');
@@ -246,7 +247,14 @@ export class InteractionManager {
       if (heldBook) {
         this.circulationSystem.startBorrowWorkflow('Circulation Counter');
       } else {
-        showFeedback('Circulation Counter: Pick up an available book from the stacks to borrow.', 'info', 3500);
+        const chiefNPC = this.npcs.find(n => n.name.includes('Javier')) || this.npcs[0];
+        if (chiefNPC) {
+          this._nearNPC = chiefNPC;
+          this._npcNear = true;
+          this._onNPCInteract();
+        } else {
+          showFeedback('Circulation Counter: Pick up an available book from the stacks to borrow.', 'info', 3500);
+        }
       }
     } else if (meta.type === 'outdoor_study_area') {
       showFeedback('📖 Outdoor LRC Study Commons: You sit down to review research materials in the fresh campus breeze.', 'info', 4000);

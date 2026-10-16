@@ -66,7 +66,7 @@ export async function initDesk(scene, parent, position, rotationY = Math.PI * 0.
       }
     });
 
-    // Create front counter interaction zone
+    // Create front counter interaction zone (non-pickable so it doesn't block clicking the Librarian behind the counter)
     const frontTrigger = BABYLON.MeshBuilder.CreateBox('circDesk_trigger', {
       width: 3.6,
       height: 2.2,
@@ -75,7 +75,7 @@ export async function initDesk(scene, parent, position, rotationY = Math.PI * 0.
     frontTrigger.parent = parent;
     frontTrigger.position = new BABYLON.Vector3(posX + 1.2, posY + 1.1, posZ - 1.2);
     frontTrigger.isVisible = false;
-    frontTrigger.isPickable = true;
+    frontTrigger.isPickable = false;
     frontTrigger.checkCollisions = false;
     frontTrigger.metadata = deskMeta;
 
