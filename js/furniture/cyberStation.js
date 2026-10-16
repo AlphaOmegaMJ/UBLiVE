@@ -322,29 +322,31 @@ export function initCyberCafeSection(scene, groundFloor) {
     box('col_molding_e', 0.05, 0.10, pSize + 0.10, pX + pSize / 2 + 0.025, colCrownY, pZ, woodTrim, false, colNode);
     box('col_molding_w', 0.05, 0.10, pSize + 0.10, pX - pSize / 2 - 0.025, colCrownY, pZ, woodTrim, false, colNode);
 
-    // Authentic Side-by-Side Beige Utility Switch Boxes on West Face (Photo 1 Foreground)
+    // Authentic Side-by-Side Beige Utility Switch Boxes on South Face (Front-Right Face in Photo 1 View)
     const swY   = 1.38;
-    const faceX = pX - pSize / 2;
+    const faceZ = pZ - pSize / 2; // 8.95m (South face facing the viewer in Photo 1 angle)
     const swBeigeMat  = mat('sw_beige_box', 0.84, 0.80, 0.65, { spec: 0.25 });
     const swBorderMat = mat('sw_border_dk', 0.55, 0.50, 0.38);
     const swRockerMat = mat('sw_rocker_wh', 0.94, 0.92, 0.86);
 
-    [-0.052, 0.052].forEach((zOff, idx) => {
-      const bz = pZ + zOff;
+    [-0.052, 0.052].forEach((xOff, idx) => {
+      const bx = pX + xOff;
       // Outer utility box housing
-      box(`col_sw_box_${idx}`, 0.028, 0.135, 0.085, faceX - 0.014, swY, bz, swBeigeMat, false, colNode);
+      box(`col_sw_box_${idx}`, 0.085, 0.135, 0.028, bx, swY, faceZ - 0.014, swBeigeMat, false, colNode);
       // Inner recessed trim ring
-      box(`col_sw_rim_${idx}`, 0.006, 0.105, 0.062, faceX - 0.029, swY, bz, swBorderMat, false, colNode);
+      box(`col_sw_rim_${idx}`, 0.062, 0.105, 0.006, bx, swY, faceZ - 0.029, swBorderMat, false, colNode);
       // Upper & lower rocker switch buttons
-      box(`col_sw_btn_t_${idx}`, 0.008, 0.036, 0.042, faceX - 0.033, swY + 0.022, bz, swRockerMat, false, colNode);
-      box(`col_sw_btn_b_${idx}`, 0.008, 0.036, 0.042, faceX - 0.033, swY - 0.022, bz, swRockerMat, false, colNode);
+      box(`col_sw_btn_t_${idx}`, 0.042, 0.036, 0.008, bx, swY + 0.022, faceZ - 0.033, swRockerMat, false, colNode);
+      box(`col_sw_btn_b_${idx}`, 0.042, 0.036, 0.008, bx, swY - 0.022, faceZ - 0.033, swRockerMat, false, colNode);
     });
 
-    // Vertical white PVC twin conduit channel running straight up pillar center to crown molding (Photo 1)
+    // Vertical white PVC twin conduit channel running straight up pillar South face center to crown molding (Photo 1)
     const condTopY = CH - 0.10;
     const condBotY = swY + 0.068;
     const condH    = condTopY - condBotY;
-    box('col_conduit_channel', 0.018, condH, 0.036, faceX - 0.009, condBotY + condH / 2, pZ, whiteEnamel, false, colNode);
+    box('col_conduit_channel_l', 0.018, condH, 0.018, pX - 0.010, condBotY + condH / 2, faceZ - 0.009, whiteEnamel, false, colNode);
+    box('col_conduit_channel_r', 0.018, condH, 0.018, pX + 0.010, condBotY + condH / 2, faceZ - 0.009, whiteEnamel, false, colNode);
+    box('col_conduit_seam',      0.003, condH, 0.020, pX,         condBotY + condH / 2, faceZ - 0.010, swBorderMat, false, colNode);
 
     // Blue networking CAT6 cable bundle descending at ceiling corner (Photo 1 Top-Left)
     const cableMat = mat('net_cables', 0.14, 0.38, 0.78);
