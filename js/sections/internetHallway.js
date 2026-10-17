@@ -14,17 +14,15 @@
  *    - Tall 4-Tier Open-Frame Slotted-Steel Book/Periodical Rack (X = -5.70, Z = 11.45).
  *    - "Knowledge Resource Collection" 4-Tier Display Rack (X = -6.28, Z = 10.88) & Roll-Up Banner (X = -7.12, Z = 10.86).
  *
- * 3. Right Side Structural Wall Pillar with Switch & Open-Back Slotted-Steel Racks (X = -11.22 to -9.55):
+ * 3. Right Side Slotted-Steel Racks along Glass Partition (X = -11.22 to -10.00):
  *    - White Ceramic Potted Dracaena Plant beside sliding door frame (X = -9.55, Z = 10.92).
  *    - Unobstructed view through the right glass partition directly to the green-tinted glass-top
  *      Logbook Reception Desk and green-framed standee sign inside the Internet Room.
- *    - Prominent Right-Wall White Structural Pillar / Pilaster (X = -11.04, Z = 12.15) wrapped with
- *      dark mahogany crown molding, secondary trim band, chair rail, baseboard, and waist-high light switch box.
- *    - Open-Back Slotted-Angle Light-Grey Steel Shelf Unit (X = -10.35, Z = 12.95) with compact royal-blue
+ *    - Open-Back Slotted-Angle Light-Grey Steel Shelf Unit (X = -10.65, Z = 12.15) with compact royal-blue
  *      category plaques ("NURSING AND MIDWIFERY", "EDUCATION", "PSYCHOLOGY") and face-out textbooks,
  *      allowing clear sightlines through the open frame to the glass partition and interior brown door.
- *    - Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (X = -10.92, Z = 15.35) with
- *      slender corner angle-iron posts (no solid side slabs).
+ *    - Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (X = -11.00, Z = 13.55) with
+ *      slender corner angle-iron posts positioned well clear of the double doors to prevent entrance crowding.
  *
  * 4. Internet Room Glass Partition, White Aluminum Sliding Door & Crimson "INTERNET ROOM" Sign (Z = 10.65):
  *    - Full-width dark mahogany framed glass partition with upper transom glass.
@@ -557,58 +555,15 @@ export function buildInternetHallway(scene, parent) {
       lf.rotation.x = 0.38;
     }
 
-    // B. Authentic Right-Wall White Structural Pillar / Pilaster with Light Switch Box
-    // Visible on the right wall of media_1792145966376_ae02cc57.png right behind the Nursing & Midwifery shelf!
-    const pilNode = new BABYLON.TransformNode('hw_right_pillar_node', scene);
-    pilNode.parent = root;
-    const pilW = 0.36; // projects 0.36m into corridor from X = -11.22 to -10.86
-    const pilD = 0.44; // along Z
-    const pilX = -11.22 + pilW / 2; // -11.04
-    const pilZ = 12.15;
-    const pilInnerX = -11.22 + pilW; // -10.86 (inner corridor-facing surface)
-
-    box('hw_right_pillar', pilW, CH - 0.01, pilD, pilX, (CH - 0.01) / 2, pilZ, wallWhite, true, pilNode);
-
-    // Dark mahogany crown molding wrapping around top of right-wall pillar
-    box('hw_pil_crown_f', 0.06, 0.12, pilD + 0.12, pilInnerX + 0.02, CH - 0.06, pilZ, woodTrim, false, pilNode);
-    box('hw_pil_crown_n', pilW + 0.06, 0.12, 0.06, pilX + 0.02, CH - 0.06, pilZ + pilD / 2 + 0.02, woodTrim, false, pilNode);
-    box('hw_pil_crown_s', pilW + 0.06, 0.12, 0.06, pilX + 0.02, CH - 0.06, pilZ - pilD / 2 - 0.02, woodTrim, false, pilNode);
-
-    // Secondary decorative mahogany trim band ~35cm below ceiling wrapping around pillar
-    box('hw_pil_band_f', 0.04, 0.04, pilD + 0.08, pilInnerX + 0.015, CH - 0.35, pilZ, woodTrim, false, pilNode);
-    box('hw_pil_band_n', pilW + 0.04, 0.04, 0.04, pilX + 0.015, CH - 0.35, pilZ + pilD / 2 + 0.015, woodTrim, false, pilNode);
-    box('hw_pil_band_s', pilW + 0.04, 0.04, 0.04, pilX + 0.015, CH - 0.35, pilZ - pilD / 2 - 0.015, woodTrim, false, pilNode);
-
-    // Mid-wall mahogany chair rail & bottom baseboard wrapping around pillar
-    box('hw_pil_rail_f', 0.05, 0.04, pilD + 0.08, pilInnerX + 0.02, 0.90, pilZ, woodTrim, false, pilNode);
-    box('hw_pil_rail_n', pilW + 0.05, 0.04, 0.05, pilX + 0.02, 0.90, pilZ + pilD / 2 + 0.02, woodTrim, false, pilNode);
-    box('hw_pil_rail_s', pilW + 0.05, 0.04, 0.05, pilX + 0.02, 0.90, pilZ - pilD / 2 - 0.02, woodTrim, false, pilNode);
-    box('hw_pil_base_f', 0.05, 0.10, pilD + 0.08, pilInnerX + 0.02, 0.05, pilZ, woodTrim, false, pilNode);
-    box('hw_pil_base_n', pilW + 0.05, 0.10, 0.05, pilX + 0.02, 0.05, pilZ + pilD / 2 + 0.02, woodTrim, false, pilNode);
-    box('hw_pil_base_s', pilW + 0.05, 0.10, 0.05, pilX + 0.02, 0.05, pilZ - pilD / 2 - 0.02, woodTrim, false, pilNode);
-
-    // Waist-high Beige Double-Gang Wall Light Switch Box & Vertical PVC Conduit on Pillar Face (matching reference photo!)
-    const swBeigeMat  = mat('hw_sw_beige', 0.85, 0.81, 0.68, { spec: 0.25 });
-    const swBorderMat = mat('hw_sw_border', 0.55, 0.50, 0.38);
-    const swY = 1.32;
-    box('hw_pil_sw_box', 0.028, 0.13, 0.14, pilInnerX + 0.014, swY, pilZ, swBeigeMat, false, pilNode);
-    box('hw_pil_sw_rim_1', 0.008, 0.095, 0.052, pilInnerX + 0.029, swY, pilZ - 0.032, swBorderMat, false, pilNode);
-    box('hw_pil_sw_rim_2', 0.008, 0.095, 0.052, pilInnerX + 0.029, swY, pilZ + 0.032, swBorderMat, false, pilNode);
-    box('hw_pil_sw_rocker_1', 0.010, 0.055, 0.034, pilInnerX + 0.033, swY, pilZ - 0.032, whitePlastic, false, pilNode);
-    box('hw_pil_sw_rocker_2', 0.010, 0.055, 0.034, pilInnerX + 0.033, swY, pilZ + 0.032, whitePlastic, false, pilNode);
-    // Vertical PVC conduit running up from switch box to ceiling
-    const condH = (CH - 0.10) - (swY + 0.065);
-    box('hw_pil_sw_conduit', 0.016, condH, 0.024, pilInnerX + 0.008, swY + 0.065 + condH / 2, pilZ, whitePlastic, false, pilNode);
-
-    // C. Open-Back Slotted-Angle Grey Steel "NURSING AND MIDWIFERY / EDUCATION / PSYCHOLOGY" Shelf Unit
-    // Sits at X = -10.32, Z = 13.05 facing North (+Z) with OPEN BACK & OPEN SIDES so the glass partition,
-    // potted plant, and interior brown wooden door are clearly visible through the shelves!
+    // B. Open-Back Slotted-Angle Grey Steel "NURSING AND MIDWIFERY / EDUCATION / PSYCHOLOGY" Shelf Unit
+    // Sits at X = -10.65, Z = 12.15 facing North (+Z) with OPEN BACK & OPEN SIDES flush against the glass partition,
+    // allowing clear sightlines through the open frame to the glass partition and interior brown wooden door!
     const prNode = new BABYLON.TransformNode('rack_periodical_node', scene);
     prNode.parent = root;
 
-    const pX = -10.32;
-    const pZ = 13.05;
-    const pW = 1.30; // width along X
+    const pX = -10.65;
+    const pZ = 12.15;
+    const pW = 1.25; // width along X
     const pD = 0.38; // depth along Z
     const pH = 1.76;
 
@@ -697,15 +652,16 @@ export function buildInternetHallway(scene, parent) {
       bk.rotation.x = 0.16;
     }
 
-    // D. Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (Z = 14.20 -> 15.50)
+    // C. Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (Z = 12.95 -> 14.15)
+    // Sits at fgX = -11.00, fgZ = 13.55 comfortably clear of the glass double door opening (door starts at Z = 14.89)
     // Open corner angle-iron posts (NO solid north/south side slabs!) facing inward (+X)
     const fgNode = new BABYLON.TransformNode('rack_fg_right_node', scene);
     fgNode.parent = root;
 
-    const fgX = -10.95; // hugged against the right wall
-    const fgZ = 14.85;  // spans Z = 14.20 -> 15.50 (cleanly inside hallway before lobby mouth)
+    const fgX = -11.00; // hugged against the right glass wall
+    const fgZ = 13.55;  // spans Z = 12.95 -> 14.15 (leaves ~0.74m clear open wall before door opening at Z = 14.89)
     const fgD = 0.34;   // depth along X into corridor
-    const fgL = 1.30;   // length along Z
+    const fgL = 1.20;   // length along Z
     const fgH = 1.72;   // height
 
     // Slender open-frame slotted-angle steel posts (South and North pairs)
