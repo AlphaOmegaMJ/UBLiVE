@@ -36,13 +36,13 @@ const NPCS = [
     file: 'librarian_male_v2.glb',
     name: 'Mr. Aguido B. Ebreo', // Library Assistant (Stacks Supervisor)
     x: 5.0,
-    z: 14.5,
+    z: 15.0,
     speed: 1.15,
     waypoints: [
-      { x: 5.0,  z: 14.5, pause: 2.0 }, // Promenade outside Thesis Section
-      { x: 8.8,  z: 14.5, pause: 2.0 }, // Near Silence Pillar & Thesis Consultation Desk
-      { x: 12.0, z: 14.5, pause: 2.0 }, // Near General Reference & Graduate Stacks
-      { x: 8.8,  z: 14.5, pause: 1.5 }, // Return promenade
+      { x: 5.0,  z: 15.0, pause: 2.0 }, // Promenade outside Thesis Section
+      { x: 8.8,  z: 15.0, pause: 2.0 }, // Promenade outside General Reference Entrance
+      { x: 12.0, z: 15.0, pause: 2.0 }, // Near General Reference & Graduate Stacks Promenade
+      { x: 8.8,  z: 15.0, pause: 1.5 }, // Return promenade
     ],
   },
 ];
