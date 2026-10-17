@@ -689,6 +689,7 @@ export function buildReferenceSection(scene, parent) {
     const shelfD = 0.50;
     const numBays = 3;
     const bayLen = shelfLen / numBays; // 1.60m per bay
+    const shelfLevels = [0.38, 0.78, 1.18, 1.58, 1.98];
 
     // Catalog shelf IDs for Left and Right Stacks
     const leftShelfIds  = ['shelf_1_12', 'shelf_1_8', 'shelf_1_4']; // South to North
@@ -713,7 +714,6 @@ export function buildReferenceSection(scene, parent) {
       box(`${name}_back_panel`, 0.015, shelfH, shelfLen, backX, shelfH / 2, zStart + shelfLen / 2, metalGrey, true, sRoot);
 
       // 5 Horizontal Sheet Metal Shelf Planks + Vivid Red Shelf Lip Edge Trims (Photo 1)
-      const shelfLevels = [0.38, 0.78, 1.18, 1.58, 1.98];
       shelfLevels.forEach((sy, sIdx) => {
         // Continuous steel shelf plank
         box(`${name}_plank_${sIdx}`, shelfD, 0.03, shelfLen, shelfX, sy, zStart + shelfLen / 2, metalGrey, true, sRoot);
