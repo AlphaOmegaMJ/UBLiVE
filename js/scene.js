@@ -4,7 +4,7 @@
  */
 
 import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
-import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=11.34';
+import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=11.54';
 import { buildStaircase, buildLibraryStairs } from './layout/staircase.js';
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
@@ -18,7 +18,7 @@ import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js?v=11.49';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=11.53';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=11.54';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
 

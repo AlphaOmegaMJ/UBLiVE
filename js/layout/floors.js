@@ -17,7 +17,7 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
   const extWallMat = mkMat(scene, new BABYLON.Color3(0.76, 0.52, 0.38), 'ext_wall_' + suffix);
   const ceilMat    = mkMat(scene, C.ceiling, 'ceil_'  + suffix);
   ceilMat.diffuseColor  = C.ceiling;
-  ceilMat.emissiveColor = new BABYLON.Color3(0.06, 0.06, 0.06);
+  ceilMat.emissiveColor = new BABYLON.Color3(0.32, 0.32, 0.30);
   ceilMat.specularColor = new BABYLON.Color3(0.04, 0.04, 0.04);
 
   function mkGridFloorMat(panelId, uTiles, vTiles) {

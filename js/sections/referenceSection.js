@@ -475,7 +475,7 @@ export function buildReferenceSection(scene, parent) {
     cyl('theses_rod_l', 0.015, 0.015, rodH, signX - width * 0.38, rodY, signZ, metalGrey);
     cyl('theses_rod_r', 0.015, 0.015, rodH, signX + width * 0.38, rodY, signZ, metalGrey);
 
-    // Oscillating ceiling fan next to Theses sign (Photo 3)
+    // Oscillating ceiling fan next to Theses sign (Photo 2)
     const fanNode = new BABYLON.TransformNode('fan_theses', scene);
     fanNode.parent = root;
     const fX = signX;
@@ -485,10 +485,16 @@ export function buildReferenceSection(scene, parent) {
     cyl('fan_th_motor', 0.18, 0.18, 0.12, fX, fY,          fZ, whitePlastic, false, fanNode);
     cyl('fan_th_cage',  0.52, 0.52, 0.06, fX, fY - 0.06,   fZ, mat('fan_cage_th', 0.92, 0.92, 0.92, { spec: 0.5 }), false, fanNode, 24);
     cyl('fan_th_hub',   0.08, 0.08, 0.04, fX, fY - 0.06,   fZ, mat('fan_hub_th', 0.35, 0.35, 0.40), false, fanNode);
+    const rotorTh = new BABYLON.TransformNode('rotor_fan_th', scene);
+    rotorTh.parent = fanNode;
+    rotorTh.position.set(fX, fY - 0.06, fZ);
     for (let b = 0; b < 3; b++) {
-      const blade = box(`fan_th_bl_${b}`, 0.20, 0.01, 0.06, fX, fY - 0.06, fZ, mat('fan_th_bl', 0.85, 0.88, 0.90), false, fanNode);
+      const blade = box(`fan_th_bl_${b}`, 0.20, 0.01, 0.06, 0, 0, 0, mat('fan_th_bl', 0.85, 0.88, 0.90), false, rotorTh);
       blade.rotation.y = (b * Math.PI * 2) / 3;
     }
+    scene.onBeforeRenderObservable.add(() => {
+      rotorTh.rotation.y += 0.05;
+    });
   };
   buildSuspendedThesesSign();
 
@@ -705,9 +711,139 @@ export function buildReferenceSection(scene, parent) {
     const openShelfMat = makeUnlitSignMat('open_shelf', dtOpenShelf);
     plane('placard_open_shelf_face', placardW - 0.01, placardH - 0.01, 9.40, placardY, placardZ + 0.005, Math.PI, openShelfMat, stacksNode);
 
-    // North Endcap Shelf Materials (Top shelf has reference binders, Photo 1)
-    box('endcap_top_binders', 0.44, 0.28, 0.08, 9.40, 2.12, zEnd - 0.04, mat('binder_brown', 0.28, 0.18, 0.12), false, stacksNode);
-    box('endcap_top_binders_r', 0.44, 0.28, 0.08, 11.80, 2.12, zEnd - 0.04, mat('binder_dark', 0.18, 0.20, 0.25), false, stacksNode);
+    // ── North Endcap Detailing: Authentic Display Matching Photo 1 ────────────
+    // Cross-tie bars & Vivid Red Lip Edge Strips across all 5 levels of both endcaps
+    [9.40, 11.80].forEach((sx, sIdx) => {
+      shelfLevels.forEach((sy, lIdx) => {
+        // Horizontal angle-bar tie connecting front posts
+        box(`endcap_tie_${sIdx}_${lIdx}`, shelfD - 0.04, 0.03, 0.02, sx, sy, zEnd - 0.01, metalGrey, false, stacksNode);
+        // Bright red shelf lip trim facing North (+Z)
+        box(`endcap_lip_${sIdx}_${lIdx}`, shelfD - 0.04, 0.035, 0.012, sx, sy + 0.015, zEnd + 0.006, shelfLipRed, false, stacksNode);
+      });
+    });
+
+    // ── Left Shelf Endcap (X = 9.40, Photo 1 Left) ──
+    // Level 5 (Top, sy = 1.98): "HOW IT WORKS" Thick Reference Binder
+    box('endcap_l_top_box', 0.44, 0.28, 0.08, 9.40, 2.12, zEnd - 0.04, mat('hiw_body', 0.16, 0.16, 0.18), false, stacksNode);
+    const dtHowItWorks = new BABYLON.DynamicTexture('dt_hiw', { width: 512, height: 256 }, scene, false);
+    const hiwCtx = dtHowItWorks.getContext();
+    hiwCtx.fillStyle = '#1e1f24';
+    hiwCtx.fillRect(0, 0, 512, 256);
+    hiwCtx.fillStyle = '#f5c518';
+    hiwCtx.font = '900 60px "Arial Black", Arial, sans-serif';
+    hiwCtx.textAlign = 'center';
+    hiwCtx.textBaseline = 'middle';
+    hiwCtx.fillText('HOW IT WORKS', 256, 128);
+    dtHowItWorks.update();
+    plane('hiw_face', 0.42, 0.26, 9.40, 2.12, zEnd + 0.005, Math.PI, makeUnlitSignMat('hiw', dtHowItWorks), stacksNode);
+
+    // Level 4 (sy = 1.58): Placard already mounted at placardY = 1.50
+
+    // Level 3 (sy = 1.18): 4 Heavy Reference Encyclopedia Volumes with Silver Foil
+    const encColors = [
+      mat('enc_1', 0.12, 0.18, 0.28),
+      mat('enc_2', 0.15, 0.15, 0.17),
+      mat('enc_3', 0.10, 0.20, 0.25),
+      mat('enc_4', 0.16, 0.16, 0.18),
+    ];
+    for (let v = 0; v < 4; v++) {
+      const vx = 9.40 - 0.165 + v * 0.11;
+      box(`enc_vol_${v}`, 0.09, 0.32, 0.22, vx, 1.18 + 0.16, zEnd - 0.11, encColors[v], false, stacksNode);
+      box(`enc_silver_${v}`, 0.08, 0.006, 0.002, vx, 1.18 + 0.26, zEnd - 0.001, mat('silver', 0.85, 0.88, 0.92, { spec: 0.9 }), false, stacksNode);
+    }
+
+    // Level 2 (sy = 0.78): Tan Reference Manual with University of Batangas Seal
+    box('endcap_l_seal_book', 0.44, 0.28, 0.10, 9.40, 0.78 + 0.14, zEnd - 0.05, mat('sb_tan', 0.90, 0.85, 0.75), false, stacksNode);
+    const dtSealBook = new BABYLON.DynamicTexture('dt_seal_book', { width: 512, height: 320 }, scene, false);
+    const slCtx = dtSealBook.getContext();
+    slCtx.fillStyle = '#dfd3bc';
+    slCtx.fillRect(0, 0, 512, 320);
+    slCtx.strokeStyle = '#c49a18';
+    slCtx.lineWidth = 8;
+    slCtx.strokeRect(12, 12, 488, 296);
+    // Seal circle on left
+    slCtx.fillStyle = '#7a1827';
+    slCtx.beginPath();
+    slCtx.arc(100, 160, 68, 0, Math.PI * 2);
+    slCtx.fill();
+    slCtx.strokeStyle = '#ffd700';
+    slCtx.lineWidth = 4;
+    slCtx.beginPath();
+    slCtx.arc(100, 160, 62, 0, Math.PI * 2);
+    slCtx.stroke();
+    slCtx.fillStyle = '#ffd700';
+    slCtx.font = '900 22px Arial, sans-serif';
+    slCtx.textAlign = 'center';
+    slCtx.textBaseline = 'middle';
+    slCtx.fillText('UB LRC', 100, 160);
+    // Title text
+    slCtx.fillStyle = '#111111';
+    slCtx.font = 'bold 30px Arial, sans-serif';
+    slCtx.textAlign = 'left';
+    slCtx.fillText('GENERAL REFERENCE', 190, 130);
+    slCtx.font = 'bold 22px Arial, sans-serif';
+    slCtx.fillStyle = '#7a1827';
+    slCtx.fillText('ARCHIVAL SECTION', 190, 180);
+    dtSealBook.update();
+    plane('seal_book_face', 0.42, 0.26, 9.40, 0.78 + 0.14, zEnd + 0.005, Math.PI, makeUnlitSignMat('seal_book', dtSealBook), stacksNode);
+
+    // Level 1 (sy = 0.38): Stacked Library Reference Binders
+    for (let b = 0; b < 3; b++) {
+      const bMat = (b % 2 === 0) ? mat('b1_dk', 0.18, 0.18, 0.20) : mat('b1_mr', 0.42, 0.10, 0.14);
+      box(`endcap_l_b1_${b}`, 0.42, 0.05, 0.28, 9.40, 0.38 + 0.03 + b * 0.06, zEnd - 0.14, bMat, false, stacksNode);
+    }
+
+    // ── Right Shelf Endcap (X = 11.80, Photo 1 Right) ──
+    // Level 5 (Top, sy = 1.98): "SCRAPBOOK" Album with Embossed Gold
+    box('endcap_r_top_box', 0.44, 0.28, 0.08, 11.80, 2.12, zEnd - 0.04, mat('sb_slate', 0.18, 0.22, 0.26), false, stacksNode);
+    const dtScrapbook = new BABYLON.DynamicTexture('dt_scrapbook', { width: 512, height: 256 }, scene, false);
+    const sbCtx = dtScrapbook.getContext();
+    sbCtx.fillStyle = '#1c242b';
+    sbCtx.fillRect(0, 0, 512, 256);
+    sbCtx.fillStyle = '#d4af37';
+    sbCtx.font = 'bold 56px "Arial Black", Arial, sans-serif';
+    sbCtx.textAlign = 'center';
+    sbCtx.textBaseline = 'middle';
+    sbCtx.fillText('SCRAPBOOK', 256, 128);
+    dtScrapbook.update();
+    plane('sb_face', 0.42, 0.26, 11.80, 2.12, zEnd + 0.005, Math.PI, makeUnlitSignMat('sb', dtScrapbook), stacksNode);
+
+    // Level 4 (sy = 1.58): 5 Reference Volumes with White Dewey Spine Labels
+    const rBooks = [
+      { c: mat('rb_1', 0.65, 0.12, 0.15), w: 0.08, h: 0.30 },
+      { c: mat('rb_2', 0.12, 0.12, 0.14), w: 0.09, h: 0.32 },
+      { c: mat('rb_3', 0.62, 0.14, 0.16), w: 0.08, h: 0.28 },
+      { c: paperMat,                       w: 0.07, h: 0.26 },
+      { c: mat('rb_4', 0.18, 0.28, 0.45), w: 0.08, h: 0.29 },
+    ];
+    let curRx = 11.80 - 0.18;
+    rBooks.forEach((rb, idx) => {
+      box(`rend_bk_${idx}`, rb.w * 0.92, rb.h, 0.22, curRx + rb.w / 2, 1.58 + rb.h / 2, zEnd - 0.11, rb.c, false, stacksNode);
+      box(`rend_tag_${idx}`, rb.w * 0.70, 0.04, 0.002, curRx + rb.w / 2, 1.58 + rb.h * 0.25, zEnd - 0.001, paperMat, false, stacksNode);
+      curRx += rb.w;
+    });
+
+    // Level 3 (sy = 1.18): Dictionaries with Gold Foil Spine Bands
+    for (let d = 0; d < 4; d++) {
+      const dx = 11.80 - 0.165 + d * 0.11;
+      const dMat = (d % 2 === 0) ? mat('dict_b', 0.14, 0.24, 0.42) : mat('dict_r', 0.48, 0.12, 0.16);
+      box(`dict_vol_${d}`, 0.095, 0.30, 0.22, dx, 1.18 + 0.15, zEnd - 0.11, dMat, false, stacksNode);
+      box(`dict_gold_${d}`, 0.085, 0.008, 0.002, dx, 1.18 + 0.24, zEnd - 0.001, goldFoil, false, stacksNode);
+    }
+
+    // Level 2 (sy = 0.78): Blue and Red Uniform Reference Series
+    for (let b = 0; b < 5; b++) {
+      const bx = 11.80 - 0.18 + b * 0.09;
+      const bMat = (b % 2 === 0) ? mat('r2_bl', 0.18, 0.28, 0.52) : mat('r2_rd', 0.55, 0.14, 0.18);
+      box(`r2_vol_${b}`, 0.08, 0.28, 0.20, bx, 0.78 + 0.14, zEnd - 0.10, bMat, false, stacksNode);
+      box(`r2_tag_${b}`, 0.06, 0.035, 0.002, bx, 0.78 + 0.07, zEnd - 0.001, paperMat, false, stacksNode);
+    }
+
+    // Level 1 (sy = 0.38): 3 Sturdy Archival Binders
+    for (let a = 0; a < 3; a++) {
+      const ax = 11.80 - 0.14 + a * 0.14;
+      box(`endcap_r_box_${a}`, 0.12, 0.32, 0.24, ax, 0.38 + 0.16, zEnd - 0.12, mat('arch_bx', 0.24, 0.25, 0.28), false, stacksNode);
+    }
   };
   buildGeneralReferencesStacks();
 
@@ -762,10 +898,16 @@ export function buildReferenceSection(scene, parent) {
     cyl('fan_gr_motor', 0.18, 0.18, 0.12, aisleX, fY,          fZ, whitePlastic, false, fanNode);
     cyl('fan_gr_cage',  0.52, 0.52, 0.06, aisleX, fY - 0.06,   fZ, mat('fan_cage_gr', 0.92, 0.92, 0.92, { spec: 0.5 }), false, fanNode, 24);
     cyl('fan_gr_hub',   0.08, 0.08, 0.04, aisleX, fY - 0.06,   fZ, mat('fan_hub_gr', 0.35, 0.35, 0.40), false, fanNode);
+    const rotorGr = new BABYLON.TransformNode('rotor_fan_gr', scene);
+    rotorGr.parent = fanNode;
+    rotorGr.position.set(aisleX, fY - 0.06, fZ);
     for (let b = 0; b < 3; b++) {
-      const blade = box(`fan_gr_bl_${b}`, 0.20, 0.01, 0.06, aisleX, fY - 0.06, fZ, mat('fan_gr_bl', 0.85, 0.88, 0.90), false, fanNode);
+      const blade = box(`fan_gr_bl_${b}`, 0.20, 0.01, 0.06, 0, 0, 0, mat('fan_gr_bl', 0.85, 0.88, 0.90), false, rotorGr);
       blade.rotation.y = (b * Math.PI * 2) / 3;
     }
+    scene.onBeforeRenderObservable.add(() => {
+      rotorGr.rotation.y += 0.06;
+    });
   };
   buildGeneralReferencesOverhead();
 
@@ -929,7 +1071,7 @@ export function buildReferenceSection(scene, parent) {
   };
   buildAisleForegroundBarrier();
 
-  // ─── 11. Ceiling Fluorescent Troffers ────────────────────────────────────────
+  // ─── 11. Ceiling Fluorescent Troffers & Ambient Lighting ───────────────────
   const buildCeilingLighting = () => {
     const troffers = [
       { x: 4.50,  z: 7.50 },
@@ -938,14 +1080,26 @@ export function buildReferenceSection(scene, parent) {
       { x: 7.20,  z: 11.00 },
       { x: 9.40,  z: 8.20 },
       { x: 11.80, z: 8.20 },
-      { x: 9.40,  z: 10.60 },
-      { x: 11.80, z: 10.60 },
+      { x: 10.60, z: 8.40 },  // Center Aisle Troffer (Photo 1)
+      { x: 10.60, z: 10.60 }, // Aisle Entrance Troffer (Photo 1)
     ];
 
     troffers.forEach((tc, tIdx) => {
       box(`troffer_bz_${tIdx}`, 0.64, 0.02, 1.24, tc.x, CH - 0.01, tc.z, metalGrey);
       box(`troffer_df_${tIdx}`, 0.56, 0.01, 1.16, tc.x, CH - 0.02, tc.z, trofferLight);
     });
+
+    // Dedicated soft warm-white downlight for General References Aisle (Photo 1)
+    const refAisleLight = new BABYLON.PointLight('pt_ref_aisle', new BABYLON.Vector3(10.60, 2.75, 8.80), scene);
+    refAisleLight.intensity = 0.60;
+    refAisleLight.range = 14.0;
+    refAisleLight.diffuse = new BABYLON.Color3(1.0, 0.98, 0.94);
+
+    // Dedicated soft warm-white downlight for Theses Study Area (Photo 2)
+    const thesesPtLight = new BABYLON.PointLight('pt_theses_study', new BABYLON.Vector3(5.40, 2.75, 11.20), scene);
+    thesesPtLight.intensity = 0.55;
+    thesesPtLight.range = 12.0;
+    thesesPtLight.diffuse = new BABYLON.Color3(1.0, 0.98, 0.94);
   };
   buildCeilingLighting();
 
