@@ -15,13 +15,12 @@
  *    - "Knowledge Resource Collection" 4-Tier Display Rack (X = -6.28, Z = 10.88) & Roll-Up Banner (X = -7.12, Z = 10.86).
  *
  * 3. Right Side Slotted-Steel Racks along Glass Partition (X = -11.22 to -10.00):
- *    - White Ceramic Potted Dracaena Plant beside sliding door frame (X = -9.55, Z = 10.92).
  *    - Unobstructed view through the right glass partition directly to the green-tinted glass-top
  *      Logbook Reception Desk and green-framed standee sign inside the Internet Room.
- *    - Open-Back Slotted-Angle Light-Grey Steel Shelf Unit (X = -10.65, Z = 12.15) with compact royal-blue
+ *    - Open-Back Slotted-Angle Light-Grey Steel Shelf Unit (X = -10.65, Z = 10.92) with compact royal-blue
  *      category plaques ("NURSING AND MIDWIFERY", "EDUCATION", "PSYCHOLOGY") and face-out textbooks,
- *      allowing clear sightlines through the open frame to the glass partition and interior brown door.
- *    - Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (X = -11.00, Z = 13.55) with
+ *      tucked into the corner beside the sliding door frame where the plant was formerly located.
+ *    - Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (X = -11.00, Z = 12.20) with
  *      slender corner angle-iron posts positioned well clear of the double doors to prevent entrance crowding.
  *
  * 4. Internet Room Glass Partition, White Aluminum Sliding Door & Crimson "INTERNET ROOM" Sign (Z = 10.65):
@@ -530,39 +529,16 @@ export function buildInternetHallway(scene, parent) {
   };
   buildInternetRoomWallAndDoor();
 
-  // ─── 6. Right Side: Potted Plant, Structural Wall Pillar with Switch & Open-Back Steel Racks ───
+  // ─── 6. Right Side: Open-Back Slotted-Steel Racks along Glass Partition ───
   const buildRightSideFeatures = () => {
-    // A. White Ceramic Potted Indoor Plant Beside Door Frame (X = -9.55, Z = 10.92)
-    const plNode = new BABYLON.TransformNode('potted_plant_node', scene);
-    plNode.parent = root;
-    const ptX = -9.55;
-    const ptZ = 10.92;
-
-    cyl('pot_body', 0.30, 0.24, 0.38, ptX, 0.19, ptZ, whitePlastic, true, plNode, 24);
-    cyl('pot_soil', 0.27, 0.27, 0.04, ptX, 0.36, ptZ, plantSoil, false, plNode, 24);
-
-    const numLeaves = 12;
-    for (let i = 0; i < numLeaves; i++) {
-      const angle = (i * Math.PI * 2) / numLeaves;
-      const leafH = 0.42 + (i % 3) * 0.06;
-      const leafW = 0.13;
-      const lx = ptX + Math.sin(angle) * 0.15;
-      const lz = ptZ + Math.cos(angle) * 0.15;
-      const ly = 0.50 + (i % 4) * 0.05;
-
-      const lf = box(`plant_leaf_${i}`, leafW, leafH, 0.008, lx, ly, lz, plantLeaf, false, plNode);
-      lf.rotation.y = angle;
-      lf.rotation.x = 0.38;
-    }
-
-    // B. Open-Back Slotted-Angle Grey Steel "NURSING AND MIDWIFERY / EDUCATION / PSYCHOLOGY" Shelf Unit
-    // Sits at X = -10.65, Z = 12.15 facing North (+Z) with OPEN BACK & OPEN SIDES flush against the glass partition,
-    // allowing clear sightlines through the open frame to the glass partition and interior brown wooden door!
+    // A. Open-Back Slotted-Angle Grey Steel "NURSING AND MIDWIFERY / EDUCATION / PSYCHOLOGY" Shelf Unit
+    // Sits at X = -10.65, Z = 10.92 facing North (+Z) in the corner where the plant was previously located,
+    // tucked flush against the south Internet Room partition wall and west glass partition!
     const prNode = new BABYLON.TransformNode('rack_periodical_node', scene);
     prNode.parent = root;
 
     const pX = -10.65;
-    const pZ = 12.15;
+    const pZ = 10.92;
     const pW = 1.25; // width along X
     const pD = 0.38; // depth along Z
     const pH = 1.76;
@@ -652,14 +628,14 @@ export function buildInternetHallway(scene, parent) {
       bk.rotation.x = 0.16;
     }
 
-    // C. Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (Z = 12.95 -> 14.15)
-    // Sits at fgX = -11.00, fgZ = 13.55 comfortably clear of the glass double door opening (door starts at Z = 14.89)
+    // B. Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (Z = 11.60 -> 12.80)
+    // Sits at fgX = -11.00, fgZ = 12.20 comfortably clear of the glass double door opening (door starts at Z = 14.89)
     // Open corner angle-iron posts (NO solid north/south side slabs!) facing inward (+X)
     const fgNode = new BABYLON.TransformNode('rack_fg_right_node', scene);
     fgNode.parent = root;
 
     const fgX = -11.00; // hugged against the right glass wall
-    const fgZ = 13.55;  // spans Z = 12.95 -> 14.15 (leaves ~0.74m clear open wall before door opening at Z = 14.89)
+    const fgZ = 12.20;  // spans Z = 11.60 -> 12.80 (leaves >2.0m clear open wall before door opening at Z = 14.89)
     const fgD = 0.34;   // depth along X into corridor
     const fgL = 1.20;   // length along Z
     const fgH = 1.72;   // height
