@@ -1156,6 +1156,78 @@ body {
   font-weight: 600;
 }
 
+/* ── World Architect Real-Time Coordinates HUD ──────────────── */
+.architect-hud {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(12, 10, 18, 0.88);
+  border: 1px solid rgba(255, 217, 125, 0.35);
+  border-radius: 8px;
+  padding: 8px 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  pointer-events: auto;
+  min-width: 250px;
+  user-select: none;
+}
+.architect-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.architect-badge {
+  font-family: var(--font-cinzel, 'Cinzel', serif);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #ffd97d;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px rgba(255, 217, 125, 0.4);
+}
+.architect-toggle-btn {
+  background: rgba(255, 217, 125, 0.15);
+  border: 1px solid rgba(255, 217, 125, 0.4);
+  border-radius: 4px;
+  color: #ffe8a3;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.architect-toggle-btn:hover {
+  background: rgba(255, 217, 125, 0.3);
+  border-color: #ffd97d;
+  transform: scale(1.04);
+}
+.architect-coords {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Space Mono', var(--font-mono, monospace);
+  font-size: 0.76rem;
+}
+.coord-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.coord-lbl {
+  color: #a49eaf;
+  font-weight: 600;
+}
+.coord-val {
+  color: #56d98a;
+  font-weight: 700;
+  min-width: 40px;
+}
+
 /* ── Section label banner (top-center location discovery) ──────────────── */
 #section-label {
   position: absolute;

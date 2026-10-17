@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
   <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
-  <link rel="stylesheet" href="styles.css?v=11.59" />
+  <link rel="stylesheet" href="styles.css?v=11.60" />
   <link rel="stylesheet" href="dialogue.css" />
   <link rel="stylesheet" href="miniGame.css" />
 
@@ -216,7 +216,22 @@
       <div class="keycap-chip"><span class="keycap-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keycap-lbl">Walk Stacks</span></div>
       <div class="keycap-chip"><kbd>Mouse</kbd><span class="keycap-lbl">Browse Shelves</span></div>
       <div class="keycap-chip"><kbd>E</kbd><span class="keycap-lbl">Consult Staff</span></div>
+      <div class="keycap-chip"><kbd>G</kbd><span class="keycap-lbl">World Grid</span></div>
       <div class="keycap-chip"><kbd>ESC</kbd><span class="keycap-lbl">Catalog Menu</span></div>
+    </div>
+
+    <!-- World Architect Real-Time Coordinates HUD -->
+    <div id="architect-hud" class="architect-hud">
+      <div class="architect-header">
+        <span class="architect-badge">📐 WORLD ARCHITECT</span>
+        <button id="toggle-grid-btn" class="architect-toggle-btn" type="button" title="Toggle floor grid (or press G)">Grid: ON</button>
+      </div>
+      <div class="architect-coords">
+        <span class="coord-item"><span class="coord-lbl">X:</span> <span id="arch-x" class="coord-val">0.00</span></span>
+        <span class="coord-item"><span class="coord-lbl">Y:</span> <span id="arch-y" class="coord-val">0.00</span></span>
+        <span class="coord-item"><span class="coord-lbl">Z:</span> <span id="arch-z" class="coord-val">0.00</span></span>
+        <span class="coord-item"><span class="coord-lbl">Yaw:</span> <span id="arch-yaw" class="coord-val">0°</span></span>
+      </div>
     </div>
 
     <div id="section-label"></div>
@@ -723,6 +738,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=11.59"></script>
+  <script type="module" src="js/main.js?v=11.60"></script>
 </body>
 </html>

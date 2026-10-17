@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.59';
+import { createScene }           from './scene.js?v=11.60';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
@@ -28,7 +28,7 @@ import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.20';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.48';
-import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.20';
+import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.60';
 import { settingsManager }       from './systems/settingsManager.js?v=11.20';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
@@ -573,6 +573,9 @@ async function init() {
     setProgress(62, 'Spawning Ubian explorer controller...');
     const player = setupPlayerController(scene, canvas);
     currentPlayer = player;
+
+    // World Architect Grid & Real-time Coordinates HUD
+    addWorldGridOverlay(scene, { player });
 
     // Initialize unified quest system
     const quest = new QuestSystem();
