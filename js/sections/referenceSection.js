@@ -427,100 +427,10 @@ export function buildReferenceSection(scene, parent) {
   };
   buildStudyAreaForeground();
 
-  // ─── 4. Structural Column with "OBSERVE SILENCE" (Photo 3) ─────────────────
-  const buildSilenceColumn = () => {
-    const colX = 8.60;
-    const colZ = 11.50;
-    const colW = 0.50;
-
-    // Square white plaster column from floor to ceiling
-    box('silence_pillar', colW, CH, colW, colX, CH / 2, colZ, whitePlaster, true);
-
-    // Dark wood crown molding & baseboard wrapping pillar
-    box('pillar_cornice', colW + 0.06, 0.12, colW + 0.06, colX, CH - 0.06, colZ, woodTrim);
-    box('pillar_baseboard', colW + 0.04, 0.12, colW + 0.04, colX, 0.06, colZ, woodTrim);
-
-    // Official "OBSERVE SILENCE" Plaque on North face (facing entrance, Z = 11.75)
-    const plaqueW = 0.44;
-    const plaqueH = 0.28;
-    const plaqueY = 1.75;
-    const faceZ = colZ + colW / 2 + 0.008;
-
-    box('plaque_silence_base', plaqueW, plaqueH, 0.015, colX, plaqueY, faceZ, whitePlastic);
-
-    const dtSilence = new BABYLON.DynamicTexture('dt_silence_plaque_main', { width: 512, height: 320 }, scene, false);
-    const sCtx = dtSilence.getContext();
-    sCtx.fillStyle = '#ffffff';
-    sCtx.fillRect(0, 0, 512, 320);
-
-    // Bold collegiate double border
-    sCtx.lineWidth = 12;
-    sCtx.strokeStyle = '#111111';
-    sCtx.strokeRect(6, 6, 500, 308);
-    sCtx.lineWidth = 3;
-    sCtx.strokeRect(16, 16, 480, 288);
-
-    sCtx.textAlign = 'center';
-    sCtx.textBaseline = 'middle';
-    sCtx.fillStyle = '#111111';
-    sCtx.font = '900 56px "Arial Black", Arial, sans-serif';
-    sCtx.fillText('OBSERVE', 256, 95);
-    sCtx.fillText('SILENCE', 256, 165);
-
-    sCtx.fillStyle = '#7a1827';
-    sCtx.font = 'bold 24px Arial, sans-serif';
-    sCtx.fillText('LIBRARY STUDY AREA', 256, 240);
-    dtSilence.update();
-
-    const silenceMat = makeUnlitSignMat('silence_plaque', dtSilence);
-    // North face: rotation.y = Math.PI points normal toward +Z (unmirrored text looking South)
-    plane('silence_face_mesh', plaqueW - 0.01, plaqueH - 0.01, colX, plaqueY, faceZ + 0.009, Math.PI, silenceMat);
-
-    // Official "LIBRARY GUIDELINES" Student Advisory Sheet Pinned Below Plaque
-    const sheetW = plaqueW;
-    const sheetH = 0.40;
-    const sheetY = 1.35;
-    const sheetZ = colZ + colW / 2 + 0.006;
-
-    box('sheet_advisory_base', sheetW, sheetH, 0.01, colX, sheetY, sheetZ, paperMat);
-
-    const dtSheet = new BABYLON.DynamicTexture('dt_sheet_notice', { width: 512, height: 512 }, scene, false);
-    const shCtx = dtSheet.getContext();
-    shCtx.fillStyle = '#ffffff';
-    shCtx.fillRect(0, 0, 512, 512);
-
-    // Blue collegiate header
-    shCtx.fillStyle = '#1a4b8c';
-    shCtx.fillRect(10, 10, 492, 64);
-    shCtx.fillStyle = '#ffffff';
-    shCtx.font = 'bold 28px Arial, sans-serif';
-    shCtx.textAlign = 'center';
-    shCtx.fillText('LIBRARY GUIDELINES', 256, 52);
-
-    shCtx.textAlign = 'left';
-    shCtx.fillStyle = '#222222';
-    shCtx.font = 'bold 22px Arial, sans-serif';
-    shCtx.fillText('• Quiet study & research area', 40, 120);
-    shCtx.fillText('• Silence mobile devices', 40, 175);
-    shCtx.fillText('• Do not re-shelve used books', 40, 230);
-    shCtx.fillText('• Present ID to borrow theses', 40, 285);
-    shCtx.fillText('• Strictly no food or drinks', 40, 340);
-
-    shCtx.fillStyle = '#7a1827';
-    shCtx.font = 'bold 22px Arial, sans-serif';
-    shCtx.textAlign = 'center';
-    shCtx.fillText('Learning Resource Center', 256, 430);
-    dtSheet.update();
-
-    const sheetMat = makeUnlitSignMat('sheet_notice', dtSheet);
-    plane('sheet_face_mesh', sheetW - 0.01, sheetH - 0.01, colX, sheetY, sheetZ + 0.007, Math.PI, sheetMat);
-  };
-  buildSilenceColumn();
-
-  // ─── 5. Suspended Sign: "THESES (Undergraduate)" (Photo 3) ───────────────────
+  // ─── 4. Suspended Sign: "THESES (Undergraduate)" (Photo 2) ───────────────────
   const buildSuspendedThesesSign = () => {
-    // Positioned safely to the west of the pillar (X = 7.30, Z = 11.50) with zero overlap
-    const signX = 7.30;
+    // Positioned centered above the Theses study area (tX = 5.40, tZ = 11.50)
+    const signX = 5.40;
     const signZ = 11.50;
     const signY = 2.45;
     const width = 1.50;
@@ -582,15 +492,15 @@ export function buildReferenceSection(scene, parent) {
   };
   buildSuspendedThesesSign();
 
-  // ─── 6. General References Stacks & Aisle (Photo 2) ─────────────────────────
+  // ─── 5. General References Stacks & Aisle (Photo 1) ─────────────────────────
   const buildGeneralReferencesStacks = () => {
     const stacksNode = new BABYLON.TransformNode('gen_ref_stacks_node', scene);
     stacksNode.parent = root;
 
-    const aisleX = 10.80; // Central walking aisle
+    const aisleX = 10.60; // Central walking aisle
     const shelfLen = 4.80;
-    const zStart = 6.80;
-    const zEnd   = 11.60;
+    const zStart = 5.80;
+    const zEnd   = 10.60;
     const shelfH = 2.20;
     const shelfD = 0.50;
     const numBays = 3;
@@ -600,7 +510,7 @@ export function buildReferenceSection(scene, parent) {
     const leftShelfIds  = ['shelf_1_12', 'shelf_1_8', 'shelf_1_4']; // South to North
     const rightShelfIds = ['shelf_2_12', 'shelf_2_8', 'shelf_2_4']; // South to North
 
-    // ── Reusable Metal Bookshelf Builder (matching Photo 2 industrial slotted steel) ──
+    // ── Reusable Metal Bookshelf Builder (matching Photo 1 industrial slotted steel) ──
     const buildMetalShelf = (name, shelfX, isLeftStack) => {
       const sRoot = new BABYLON.TransformNode(name, scene);
       sRoot.parent = stacksNode;
@@ -614,13 +524,17 @@ export function buildReferenceSection(scene, parent) {
         box(`${name}_post_r_${pIdx}`, 0.04, shelfH, 0.04, shelfX + shelfD / 2 - 0.02, shelfH / 2, zp, metalGrey, true, sRoot);
       });
 
-      // 5 Horizontal Sheet Metal Shelf Planks + Vivid Red Shelf Lip Edge Trims (Photo 2)
+      // Sheet metal back panel enclosing outer side (keeps aisle open, outer face solid)
+      const backX = isLeftStack ? (shelfX - shelfD / 2 - 0.005) : (shelfX + shelfD / 2 + 0.005);
+      box(`${name}_back_panel`, 0.015, shelfH, shelfLen, backX, shelfH / 2, zStart + shelfLen / 2, metalGrey, true, sRoot);
+
+      // 5 Horizontal Sheet Metal Shelf Planks + Vivid Red Shelf Lip Edge Trims (Photo 1)
       const shelfLevels = [0.38, 0.78, 1.18, 1.58, 1.98];
       shelfLevels.forEach((sy, sIdx) => {
         // Continuous steel shelf plank
         box(`${name}_plank_${sIdx}`, shelfD, 0.03, shelfLen, shelfX, sy, zStart + shelfLen / 2, metalGrey, true, sRoot);
 
-        // Vivid Red Lip Edge Trim facing the aisle (Photo 2 prominent feature!)
+        // Vivid Red Lip Edge Trim facing the aisle (Photo 1 prominent feature!)
         const lipX = isLeftStack ? (shelfX + shelfD / 2 + 0.008) : (shelfX - shelfD / 2 - 0.008);
         box(`${name}_lip_${sIdx}`, 0.015, 0.035, shelfLen, lipX, sy + 0.015, zStart + shelfLen / 2, shelfLipRed, false, sRoot);
       });
@@ -686,18 +600,18 @@ export function buildReferenceSection(scene, parent) {
       return sRoot;
     };
 
-    // Build Left Metal Bookshelf Stack (X = 9.80) & Right Metal Bookshelf Stack (X = 11.80)
-    buildMetalShelf('gen_ref_left',  9.80, true);
+    // Build Adjusted Left Shelf (X = 9.40) & Right Shelf (X = 11.80) with 1.90m Aisle
+    buildMetalShelf('gen_ref_left',  9.40, true);
     buildMetalShelf('gen_ref_right', 11.80, false);
 
-    // ── Laminated Placard: "THIS SECTION FOLLOWS OPEN SHELF SYSTEM" (Photo 2) ──
-    // Mounted on the front vertical upright post of the left shelf (X = 9.80, Z = 11.62)
+    // ── Laminated Placard: "THIS SECTION FOLLOWS OPEN SHELF SYSTEM" (Photo 1) ──
+    // Mounted on the front vertical upright post of the left shelf (X = 9.40, Z = 10.62)
     const placardW = 0.38;
     const placardH = 0.50;
     const placardY = 1.50;
     const placardZ = zEnd + 0.022;
 
-    box('placard_open_shelf_base', placardW, placardH, 0.008, 9.80, placardY, placardZ, whitePlastic, false, stacksNode);
+    box('placard_open_shelf_base', placardW, placardH, 0.008, 9.40, placardY, placardZ, whitePlastic, false, stacksNode);
 
     const dtOpenShelf = new BABYLON.DynamicTexture('dt_open_shelf', { width: 512, height: 640 }, scene, false);
     const osCtx = dtOpenShelf.getContext();
@@ -739,7 +653,7 @@ export function buildReferenceSection(scene, parent) {
     osCtx.fillText('OPEN', 256, 175);
     osCtx.fillText('SHELF SYSTEM', 256, 222);
 
-    // Bookshelf Graphic Illustration (Photo 2)
+    // Bookshelf Graphic Illustration (Photo 1)
     osCtx.fillStyle = '#707070';
     osCtx.fillRect(120, 260, 272, 8); // top
     osCtx.fillRect(120, 340, 272, 8); // mid
@@ -789,18 +703,18 @@ export function buildReferenceSection(scene, parent) {
     dtOpenShelf.update();
 
     const openShelfMat = makeUnlitSignMat('open_shelf', dtOpenShelf);
-    plane('placard_open_shelf_face', placardW - 0.01, placardH - 0.01, 9.80, placardY, placardZ + 0.005, Math.PI, openShelfMat, stacksNode);
+    plane('placard_open_shelf_face', placardW - 0.01, placardH - 0.01, 9.40, placardY, placardZ + 0.005, Math.PI, openShelfMat, stacksNode);
 
-    // North Endcap Shelf Materials (Top shelf has reference binders, Photo 2)
-    box('endcap_top_binders', 0.44, 0.28, 0.08, 9.80, 2.12, zEnd - 0.04, mat('binder_brown', 0.28, 0.18, 0.12), false, stacksNode);
+    // North Endcap Shelf Materials (Top shelf has reference binders, Photo 1)
+    box('endcap_top_binders', 0.44, 0.28, 0.08, 9.40, 2.12, zEnd - 0.04, mat('binder_brown', 0.28, 0.18, 0.12), false, stacksNode);
     box('endcap_top_binders_r', 0.44, 0.28, 0.08, 11.80, 2.12, zEnd - 0.04, mat('binder_dark', 0.18, 0.20, 0.25), false, stacksNode);
   };
   buildGeneralReferencesStacks();
 
-  // ─── 7. Suspended Overhead Sign: "GENERAL REFERENCES" (Photo 2) ─────────────
+  // ─── 6. Suspended Overhead Sign: "GENERAL REFERENCES" (Photo 1) ─────────────
   const buildGeneralReferencesOverhead = () => {
-    const aisleX = 10.80; // Centered right over the aisle
-    const signZ  = 11.60;
+    const aisleX = 10.60; // Centered right over the 1.90m aisle
+    const signZ  = 10.60;
     const signY  = 2.45;
     const width  = 1.90;
     const height = 0.42;
@@ -821,7 +735,7 @@ export function buildReferenceSection(scene, parent) {
     grCtx.strokeStyle = '#c49a18';
     grCtx.strokeRect(18, 18, 988, 220);
 
-    // Text: "GENERAL REFERENCES" (bold red capital letters matching Photo 2)
+    // Text: "GENERAL REFERENCES" (bold red capital letters matching Photo 1)
     grCtx.textAlign = 'center';
     grCtx.textBaseline = 'middle';
     grCtx.fillStyle = '#a31c2c';
@@ -839,10 +753,10 @@ export function buildReferenceSection(scene, parent) {
     cyl('gen_ref_rod_l', 0.015, 0.015, rodH, aisleX - width * 0.38, rodY, signZ, metalGrey);
     cyl('gen_ref_rod_r', 0.015, 0.015, rodH, aisleX + width * 0.38, rodY, signZ, metalGrey);
 
-    // Oscillating Ceiling Fan directly above General References Sign (Photo 2)
+    // Oscillating Ceiling Fan directly above General References Sign (Photo 1)
     const fanNode = new BABYLON.TransformNode('fan_gen_ref', scene);
     fanNode.parent = root;
-    const fZ = 11.00;
+    const fZ = 10.00;
     const fY = 2.70;
     cyl('fan_gr_rod',   0.03, 0.03, 0.35, aisleX, CH - 0.175, fZ, whitePlastic, false, fanNode);
     cyl('fan_gr_motor', 0.18, 0.18, 0.12, aisleX, fY,          fZ, whitePlastic, false, fanNode);
@@ -855,10 +769,10 @@ export function buildReferenceSection(scene, parent) {
   };
   buildGeneralReferencesOverhead();
 
-  // ─── 8. Far End Aisle Study Table (Photo 1 in distance) ─────────────────────
+  // ─── 7. Far End Aisle Study Table (Photo 1 in distance) ─────────────────────
   const buildAisleStudyTable = () => {
-    const atX = 10.80; // Centered in the aisle
-    const atZ = 5.80;  // South end near the back
+    const atX = 10.60; // Centered in the aisle
+    const atZ = 5.20;  // South end near the back
     const atW = 1.80;
     const atD = 0.85;
     const atH = 0.74;
@@ -886,10 +800,10 @@ export function buildReferenceSection(scene, parent) {
   };
   buildAisleStudyTable();
 
-  // ─── 9. Side Study Table (Photo 1 Left Side) ───────────────────────────────
+  // ─── 8. Side Study Table (Photo 1 Left Side) ───────────────────────────────
   const buildSideStudyTable = () => {
-    const stX = 7.60;
-    const stZ = 8.80;
+    const stX = 7.40; // Nicely positioned in the open area where pillar was
+    const stZ = 8.40;
     const stW = 1.80;
     const stD = 0.85;
     const stH = 0.74;
@@ -917,10 +831,10 @@ export function buildReferenceSection(scene, parent) {
   };
   buildSideStudyTable();
 
-  // ─── 10. Low Reference Bookcase (Photo 1 Right Side) ────────────────────────
+  // ─── 9. Low Reference Bookcase (Photo 1 Right Side) ────────────────────────
   const buildRightLowBookcase = () => {
     const bcX = 13.00;
-    const bcZ = 9.20;
+    const bcZ = 8.40;
     const bcW = 1.80;
     const bcH = 1.05;
     const bcD = 0.40;
@@ -987,45 +901,45 @@ export function buildReferenceSection(scene, parent) {
   };
   buildRightLowBookcase();
 
-  // ─── 11. Foreground Divider Counter (Photo 1 Foreground) ────────────────────
+  // ─── 10. Foreground Divider Counter (Photo 1 Foreground) ────────────────────
   const buildAisleForegroundBarrier = () => {
     // Varnished mahogany low barrier counter framing the entrance to the central aisle
-    const bZ = 12.40;
+    const bZ = 11.40;
     const bH = 0.88;
     const bD = 0.32;
 
     const barNode = new BABYLON.TransformNode('aisle_barrier_node', scene);
     barNode.parent = root;
 
-    // Left barrier section (X: 8.60 -> 10.05, W = 1.45m)
-    const lW = 1.45;
-    const lX = 8.60 + lW / 2;
+    // Left barrier section (X: 7.60 -> 9.40, W = 1.80m)
+    const lW = 1.80;
+    const lX = 7.60 + lW / 2;
     box('aisle_bar_l_body', lW, bH - 0.04, bD, lX, (bH - 0.04) / 2, bZ, woodMahogany, true, barNode);
     box('aisle_bar_l_top',  lW + 0.04, 0.04, bD + 0.04, lX, bH - 0.02, bZ, woodMahogany, true, barNode);
     box('aisle_bar_l_kick', lW, 0.10, bD - 0.04, lX, 0.05, bZ, woodDark, false, barNode);
 
-    // Right barrier section (X: 11.55 -> 13.00, W = 1.45m)
-    const rW = 1.45;
-    const rX = 11.55 + rW / 2;
+    // Right barrier section (X: 11.80 -> 13.40, W = 1.60m)
+    const rW = 1.60;
+    const rX = 11.80 + rW / 2;
     box('aisle_bar_r_body', rW, bH - 0.04, bD, rX, (bH - 0.04) / 2, bZ, woodMahogany, true, barNode);
     box('aisle_bar_r_top',  rW + 0.04, 0.04, bD + 0.04, rX, bH - 0.02, bZ, woodMahogany, true, barNode);
     box('aisle_bar_r_kick', rW, 0.10, bD - 0.04, rX, 0.05, bZ, woodDark, false, barNode);
 
-    // Leaves an open 1.50m central walkway at X: 10.05 -> 11.55 right down the aisle!
+    // Leaves an open 2.40m central walkway at X: 9.40 -> 11.80 right down the aisle!
   };
   buildAisleForegroundBarrier();
 
-  // ─── 12. Ceiling Fluorescent Troffers ────────────────────────────────────────
+  // ─── 11. Ceiling Fluorescent Troffers ────────────────────────────────────────
   const buildCeilingLighting = () => {
     const troffers = [
       { x: 4.50,  z: 7.50 },
       { x: 7.20,  z: 7.50 },
-      { x: 4.50,  z: 11.50 },
-      { x: 7.20,  z: 11.50 },
-      { x: 9.80,  z: 8.50 },
-      { x: 11.80, z: 8.50 },
-      { x: 9.80,  z: 11.20 },
-      { x: 11.80, z: 11.20 },
+      { x: 4.50,  z: 11.00 },
+      { x: 7.20,  z: 11.00 },
+      { x: 9.40,  z: 8.20 },
+      { x: 11.80, z: 8.20 },
+      { x: 9.40,  z: 10.60 },
+      { x: 11.80, z: 10.60 },
     ];
 
     troffers.forEach((tc, tIdx) => {
