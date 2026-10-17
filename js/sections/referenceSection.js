@@ -2,23 +2,23 @@
  * referenceSection.js — Authentic UB LRC Undergraduate Theses & General References Section.
  *
  * Faithfully reproduces BOTH reference photos:
- * 1. Photo 2 (media_1791036947900.png):
+ * 1. Photo 1 (General References central aisle looking South):
  *    - Central walking aisle looking South at X = 10.80.
- *    - Left & right tall battleship-gray slotted angle metal bookshelves with red shelf lip edge trims.
+ *    - Left & right tall battleship-gray slotted angle metal bookshelves with vivid red shelf lip edge trims.
  *    - Mounted on front vertical upright of left shelf: Laminated placard "THIS SECTION FOLLOWS OPEN SHELF SYSTEM".
  *    - Suspended overhead sign: "GENERAL REFERENCES" with red collegiate border and gold pinstripe.
  *    - Oscillating ceiling fan mounted directly above the sign.
- *    - Far south end of aisle: Study table with 2 seated students (green & maroon polo shirts) on maroon chairs.
+ *    - Left side: Warm wooden study table at X = 7.60, Z = 8.80 with burgundy monobloc chairs and reference materials.
+ *    - Right side: Low dark mahogany reference bookcase at X = 13.00, Z = 9.20 with encyclopedias and consultation acrylic tent.
+ *    - Foreground: Varnished mahogany low barrier counter framing the aisle entrance with a generous 1.5m walkthrough.
+ *    - Far south end of aisle: Study table with 4 burgundy monobloc chairs and open reference books.
  *
- * 2. Photo 3 (media_1791036951990.png):
- *    - Foreground study table at X = 5.40, Z = 11.50 with 2 seated nursing students:
- *      • Student 1: Peach/pink polo shirt with white back panel and collegiate lettering
- *        "COLLEGE OF NURSING AND MIDWIFERY / UNIVERSITY OF BATANGAS", dark hair bun with white claw clip.
- *      • Student 2: Black & peach/pink polo shirt with "COLLEGE OF NURSING / FOUNDED 1946".
- *      • Laptops with glowing research catalog, spiral notebook, water flask, textbooks, maroon monobloc chairs.
+ * 2. Photo 2 (Undergraduate Theses study area & consultation counter looking South/Southeast):
+ *    - Foreground study table at X = 5.40, Z = 11.50 with dual open laptops with glowing catalog screens,
+ *      spiral notebook, water flask, reference textbooks, earphones case, smartphone, and burgundy monobloc chairs.
  *    - Mahogany enclosure counter (H = 1.15m) with return along X = 1.20.
  *    - Tabletop acrylic tent signs: "REGISTRATION FOR BORROWING BOOKS HERE" and "PLEASE RETURN BOOKS HERE".
- *    - Inner consultation desk with seated student reading a thesis.
+ *    - Tabletop book return piles and consultation sign-in logbook.
  *    - South back wall (Z = 5.20): Wall-to-wall tall dark mahogany bookcases packed with maroon hardbound theses
  *      with twin gold foil spine bands and call number tags.
  *    - White ductless split AC unit (22°C LED) with conduit running down to floor.
@@ -26,7 +26,7 @@
  *    - Suspended overhead sign: "THESES (Undergraduate)" with ceiling fan, safely clear of the pillar.
  *
  * All signboards and placards use unlit emissive materials with backFaceCulling = false to prevent
- * culling or lighting bugs from any camera view.
+ * culling or lighting bugs from any camera view. Zero student mannequins anywhere.
  */
 
 import { CH } from '../layout/anchors.js';
@@ -129,77 +129,7 @@ export function buildReferenceSection(scene, parent) {
     return c;
   };
 
-  // ── Procedural Seated Student Model ─────────────────────────────────────────
-  const createSeatedStudent = (name, x, z, rotY, shirtMat, backDecalMat = null, hasBunClip = false, par = root) => {
-    const sNode = new BABYLON.TransformNode('stud_' + name, scene);
-    sNode.parent = par;
-    sNode.position = new BABYLON.Vector3(x, 0, z);
-    sNode.rotation.y = rotY;
 
-    const jeanMat = mat('jean_' + name, 0.14, 0.20, 0.35, { spec: 0.1 });
-    const shoeMat = mat('shoe_' + name, 0.08, 0.08, 0.09);
-    const skinMat = mat('skin_' + name, 0.82, 0.65, 0.52);
-    const hairMat = mat('hair_' + name, 0.08, 0.06, 0.05);
-
-    // Thighs seated on chair (Y = 0.44)
-    box(`${name}_thigh_l`, 0.12, 0.10, 0.36, -0.09, 0.42, 0.12, jeanMat, false, sNode);
-    box(`${name}_thigh_r`, 0.12, 0.10, 0.36,  0.09, 0.42, 0.12, jeanMat, false, sNode);
-
-    // Shins down to floor
-    box(`${name}_shin_l`, 0.10, 0.38, 0.10, -0.09, 0.19, 0.28, jeanMat, false, sNode);
-    box(`${name}_shin_r`, 0.10, 0.38, 0.10,  0.09, 0.19, 0.28, jeanMat, false, sNode);
-
-    // Shoes on floor
-    box(`${name}_shoe_l`, 0.11, 0.07, 0.18, -0.09, 0.035, 0.32, shoeMat, false, sNode);
-    box(`${name}_shoe_r`, 0.11, 0.07, 0.18,  0.09, 0.035, 0.32, shoeMat, false, sNode);
-
-    // Torso / Polo shirt
-    const torso = box(`${name}_torso`, 0.36, 0.42, 0.22, 0, 0.66, 0, shirtMat, false, sNode);
-
-    // Back decal / graphic (facing local -Z)
-    if (backDecalMat) {
-      const decalPlane = BABYLON.MeshBuilder.CreatePlane(`${name}_decal`, { width: 0.34, height: 0.38 }, scene);
-      decalPlane.parent = torso;
-      decalPlane.position = new BABYLON.Vector3(0, 0, -0.112);
-      decalPlane.material = backDecalMat;
-    }
-
-    // Neck
-    cyl(`${name}_neck`, 0.09, 0.09, 0.08, 0, 0.89, 0.01, skinMat, false, sNode);
-
-    // Head
-    const head = BABYLON.MeshBuilder.CreateSphere(`${name}_head`, { diameterX: 0.19, diameterY: 0.21, diameterZ: 0.19 }, scene);
-    head.parent = sNode;
-    head.position = new BABYLON.Vector3(0, 1.01, 0.01);
-    head.material = skinMat;
-
-    // Dark hair
-    const hair = BABYLON.MeshBuilder.CreateSphere(`${name}_hair`, { diameterX: 0.20, diameterY: 0.16, diameterZ: 0.20 }, scene);
-    hair.parent = sNode;
-    hair.position = new BABYLON.Vector3(0, 1.07, -0.01);
-    hair.material = hairMat;
-
-    if (hasBunClip) {
-      // Hair bun
-      const bun = BABYLON.MeshBuilder.CreateSphere(`${name}_bun`, { diameter: 0.11 }, scene);
-      bun.parent = sNode;
-      bun.position = new BABYLON.Vector3(0, 1.08, -0.10);
-      bun.material = hairMat;
-
-      // White hair claw clip
-      const clipMat = mat('clip_' + name, 0.95, 0.95, 0.95, { spec: 0.6 });
-      box(`${name}_clip`, 0.07, 0.05, 0.035, 0, 1.08, -0.145, clipMat, false, sNode);
-    }
-
-    // Arms resting on desk
-    box(`${name}_arm_l`, 0.09, 0.09, 0.32, -0.21, 0.68, 0.14, shirtMat, false, sNode);
-    box(`${name}_arm_r`, 0.09, 0.09, 0.32,  0.21, 0.68, 0.14, shirtMat, false, sNode);
-
-    box(`${name}_hand_l`, 0.08, 0.04, 0.12, -0.16, 0.74, 0.30, skinMat, false, sNode);
-    box(`${name}_hand_r`, 0.08, 0.04, 0.12,  0.16, 0.74, 0.30, skinMat, false, sNode);
-
-    return sNode;
-  };
 
   // ── Section Hitbox & Quest Registration ─────────────────────────────────────
   const sectionTrigger = BABYLON.MeshBuilder.CreateBox('section_ref_trigger', {
@@ -411,9 +341,7 @@ export function buildReferenceSection(scene, parent) {
     // Open hardcover thesis book on inner desk
     box('in_open_thesis_l', 0.20, 0.015, 0.28, inDeskX - 0.10, 0.75, inDeskZ, paperMat, false, counterNode);
     box('in_open_thesis_r', 0.20, 0.015, 0.28, inDeskX + 0.10, 0.75, inDeskZ, paperMat, false, counterNode);
-    // Student seated behind counter reading thesis (Photo 3)
     createMonoblocChair('chair_inner_stud', inDeskX, inDeskZ + 0.55, 0, counterNode);
-    createSeatedStudent('inner_reader', inDeskX, inDeskZ + 0.45, 0, mat('stud_blue', 0.10, 0.18, 0.38), null, false, counterNode);
   };
   buildEnclosureCounter();
 
@@ -440,118 +368,62 @@ export function buildReferenceSection(scene, parent) {
     cyl('study_leg_3', 0.045, 0.045, legH, tX - legX, legH / 2, tZ + legZ, metalGrey, true, tNode);
     cyl('study_leg_4', 0.045, 0.045, legH, tX + legX, legH / 2, tZ + legZ, metalGrey, true, tNode);
 
-    // 2 South Monobloc Chairs for seated students (facing South into desk, rotY = Math.PI)
-    createMonoblocChair('chair_nurse_1', tX - 0.45, tZ + 0.65, Math.PI, tNode);
-    createMonoblocChair('chair_nurse_2', tX + 0.45, tZ + 0.65, Math.PI, tNode);
+    // 2 South Monobloc Chairs (facing North into desk, rotY = 0)
+    createMonoblocChair('chair_study_s1', tX - 0.45, tZ + 0.65, 0, tNode);
+    createMonoblocChair('chair_study_s2', tX + 0.45, tZ + 0.65, 0, tNode);
 
-    // 2 North Monobloc Chairs tucked under opposite side
-    createMonoblocChair('chair_opp_1', tX - 0.45, tZ - 0.65, 0, tNode);
-    createMonoblocChair('chair_opp_2', tX + 0.45, tZ - 0.65, 0, tNode);
+    // 2 North Monobloc Chairs tucked under opposite side (facing South into desk, rotY = Math.PI)
+    createMonoblocChair('chair_study_n1', tX - 0.45, tZ - 0.65, Math.PI, tNode);
+    createMonoblocChair('chair_study_n2', tX + 0.45, tZ - 0.65, Math.PI, tNode);
 
-    // ── Student 1 Back Uniform Texture: Peach/Pink with white panel & navy lettering ──
-    const dtNurse1 = new BABYLON.DynamicTexture('dt_nurse_back_1', { width: 512, height: 512 }, scene, false);
-    const n1Ctx = dtNurse1.getContext();
-    n1Ctx.fillStyle = '#e89580'; // Peach/pink polo
-    n1Ctx.fillRect(0, 0, 512, 512);
+    // ── Detailed Authentic Student Study Equipment on Table (Photo 2) ──
+    // Station 1 (Left): Open laptop with glowing research catalog screen
+    const lap1X = tX - 0.50;
+    const lap1Z = tZ + 0.08;
+    box('laptop1_base', 0.32, 0.015, 0.24, lap1X, tH + 0.008, lap1Z, blackMat, false, tNode);
+    const lap1Screen = box('laptop1_screen_lid', 0.32, 0.22, 0.012, lap1X, tH + 0.11, lap1Z - 0.11, blackMat, false, tNode);
+    lap1Screen.rotation.x = 0.24;
+    const lap1Display = BABYLON.MeshBuilder.CreatePlane('laptop1_display_glow', { width: 0.30, height: 0.20 }, scene);
+    lap1Display.parent = lap1Screen;
+    lap1Display.position = new BABYLON.Vector3(0, 0, 0.007);
+    lap1Display.material = screenGlow;
 
-    // White center vertical back panel
-    n1Ctx.fillStyle = '#ffffff';
-    n1Ctx.fillRect(128, 0, 256, 512);
+    // White Wireless Earphones case & smartphone
+    cyl('earphones_case', 0.05, 0.05, 0.025, lap1X + 0.22, tH + 0.013, lap1Z + 0.05, whitePlastic, false, tNode);
+    box('smartphone', 0.075, 0.008, 0.15, lap1X + 0.22, tH + 0.005, lap1Z - 0.08, blackMat, false, tNode);
 
-    // UB Circular Gold Crest
-    n1Ctx.fillStyle = '#c49a18';
-    n1Ctx.beginPath();
-    n1Ctx.arc(256, 120, 48, 0, Math.PI * 2);
-    n1Ctx.fill();
-    n1Ctx.fillStyle = '#7a1827';
-    n1Ctx.beginPath();
-    n1Ctx.arc(256, 120, 38, 0, Math.PI * 2);
-    n1Ctx.fill();
+    // Reference textbooks stacked beside laptop 1
+    box('tbk_1', 0.22, 0.045, 0.28, tX - 0.92, tH + 0.023, tZ, mat('tbk_maroon', 0.50, 0.10, 0.12), false, tNode);
+    box('tbk_2', 0.20, 0.040, 0.26, tX - 0.92, tH + 0.065, tZ, mat('tbk_blue', 0.15, 0.30, 0.60), false, tNode);
 
-    // Collegiate navy text
-    n1Ctx.fillStyle = '#112244';
-    n1Ctx.textAlign = 'center';
-    n1Ctx.font = 'bold 22px Arial, sans-serif';
-    n1Ctx.fillText('UNIVERSITY OF BATANGAS', 256, 210);
-
-    n1Ctx.font = '900 28px Arial, sans-serif';
-    n1Ctx.fillText('COLLEGE OF NURSING', 256, 260);
-    n1Ctx.fillText('AND MIDWIFERY', 256, 298);
-
-    n1Ctx.font = 'italic 18px Arial, sans-serif';
-    n1Ctx.fillText('Semper Fidelis • 1946', 256, 350);
-    dtNurse1.update();
-    const nurse1Mat = makeUnlitSignMat('nurse_back_1', dtNurse1);
-
-    // ── Student 2 Back Uniform Texture: Black & Peach/Pink with College of Nursing ──
-    const dtNurse2 = new BABYLON.DynamicTexture('dt_nurse_back_2', { width: 512, height: 512 }, scene, false);
-    const n2Ctx = dtNurse2.getContext();
-    n2Ctx.fillStyle = '#1c1c1e'; // Black polo
-    n2Ctx.fillRect(0, 0, 512, 512);
-
-    // Peach side panel accents
-    n2Ctx.fillStyle = '#e89580';
-    n2Ctx.fillRect(0, 0, 70, 512);
-    n2Ctx.fillRect(442, 0, 70, 512);
-
-    // Crest & White/Gold text
-    n2Ctx.fillStyle = '#c49a18';
-    n2Ctx.beginPath();
-    n2Ctx.arc(256, 130, 44, 0, Math.PI * 2);
-    n2Ctx.fill();
-
-    n2Ctx.fillStyle = '#ffffff';
-    n2Ctx.textAlign = 'center';
-    n2Ctx.font = '900 32px Arial, sans-serif';
-    n2Ctx.fillText('COLLEGE OF NURSING', 256, 230);
-
-    n2Ctx.fillStyle = '#c49a18';
-    n2Ctx.font = 'bold 24px Arial, sans-serif';
-    n2Ctx.fillText('FOUNDED 1946', 256, 280);
-
-    n2Ctx.fillStyle = '#e0e0e0';
-    n2Ctx.font = 'italic 18px Arial, sans-serif';
-    n2Ctx.fillText('University of Batangas', 256, 340);
-    dtNurse2.update();
-    const nurse2Mat = makeUnlitSignMat('nurse_back_2', dtNurse2);
-
-    // Spawn 2 Seated Nursing Students (Facing South into desk, rotY = Math.PI)
-    createSeatedStudent('nurse_1', tX - 0.45, tZ + 0.65, Math.PI, mat('nurse_pink', 0.91, 0.58, 0.50), nurse1Mat, true, tNode);
-    createSeatedStudent('nurse_2', tX + 0.45, tZ + 0.65, Math.PI, mat('nurse_black', 0.11, 0.11, 0.12), nurse2Mat, true, tNode);
-
-    // ── Detailed Student Study Equipment on Table (Photo 3) ──
-    // Open laptop with glowing research catalog screen
-    const lapX = tX - 0.35;
-    const lapZ = tZ + 0.08;
-    box('laptop_base', 0.32, 0.015, 0.24, lapX, tH + 0.008, lapZ, blackMat, false, tNode);
-    const lapScreen = box('laptop_screen_lid', 0.32, 0.22, 0.012, lapX, tH + 0.11, lapZ - 0.11, blackMat, false, tNode);
-    lapScreen.rotation.x = 0.24;
-    const lapDisplay = BABYLON.MeshBuilder.CreatePlane('laptop_display_glow', { width: 0.30, height: 0.20 }, scene);
-    lapDisplay.parent = lapScreen;
-    lapDisplay.position = new BABYLON.Vector3(0, 0, 0.007);
-    lapDisplay.material = screenGlow;
-
-    // White Wireless Earphones case
-    cyl('earphones_case', 0.05, 0.05, 0.025, lapX + 0.22, tH + 0.013, lapZ + 0.05, whitePlastic, false, tNode);
-    // Smartphone
-    box('smartphone', 0.075, 0.008, 0.15, lapX + 0.32, tH + 0.005, lapZ - 0.08, blackMat, false, tNode);
+    // Station 2 (Right): Second open laptop (silver)
+    const lap2X = tX + 0.45;
+    const lap2Z = tZ + 0.08;
+    const silverMat = mat('laptop_silver', 0.78, 0.80, 0.82, { spec: 0.60, power: 40 });
+    box('laptop2_base', 0.32, 0.015, 0.24, lap2X, tH + 0.008, lap2Z, silverMat, false, tNode);
+    const lap2Screen = box('laptop2_screen_lid', 0.32, 0.22, 0.012, lap2X, tH + 0.11, lap2Z - 0.11, silverMat, false, tNode);
+    lap2Screen.rotation.x = 0.24;
+    const lap2Display = BABYLON.MeshBuilder.CreatePlane('laptop2_display_glow', { width: 0.30, height: 0.20 }, scene);
+    lap2Display.parent = lap2Screen;
+    lap2Display.position = new BABYLON.Vector3(0, 0, 0.007);
+    lap2Display.material = screenGlow;
 
     // Spiral notebook with metal coil binding
-    const nbX = tX + 0.42;
+    const nbX = tX + 0.05;
     const nbZ = tZ + 0.05;
     box('spiral_notebook', 0.24, 0.012, 0.32, nbX, tH + 0.006, nbZ, paperMat, false, tNode);
     cyl('notebook_coil', 0.012, 0.012, 0.32, nbX - 0.12, tH + 0.012, nbZ, metalGrey, false, tNode);
 
-    // Pens & highlighter
-    box('pen_blue', 0.01, 0.01, 0.14, nbX + 0.18, tH + 0.005, nbZ - 0.05, mat('pen_b', 0.12, 0.35, 0.85), false, tNode);
-    box('highlighter_yel', 0.015, 0.012, 0.12, nbX + 0.20, tH + 0.006, nbZ + 0.08, mat('hi_y', 0.95, 0.88, 0.15, { emi: [0.3, 0.3, 0.05] }), false, tNode);
+    // Pens & yellow highlighter
+    box('pen_blue', 0.01, 0.01, 0.14, nbX + 0.16, tH + 0.005, nbZ - 0.05, mat('pen_b', 0.12, 0.35, 0.85), false, tNode);
+    box('highlighter_yel', 0.015, 0.012, 0.12, nbX + 0.18, tH + 0.006, nbZ + 0.08, mat('hi_y', 0.95, 0.88, 0.15, { emi: [0.3, 0.3, 0.05] }), false, tNode);
 
     // Stainless steel water flask
-    cyl('water_flask', 0.07, 0.07, 0.22, tX + 0.85, tH + 0.11, tZ - 0.15, mat('flask', 0.82, 0.84, 0.86, { spec: 0.8 }), false, tNode);
+    cyl('water_flask', 0.07, 0.07, 0.22, tX + 0.90, tH + 0.11, tZ - 0.15, mat('flask', 0.82, 0.84, 0.86, { spec: 0.8 }), false, tNode);
 
-    // Stack of reference textbooks
-    box('tbk_1', 0.22, 0.045, 0.28, tX - 0.85, tH + 0.023, tZ, mat('tbk_maroon', 0.50, 0.10, 0.12), false, tNode);
-    box('tbk_2', 0.20, 0.040, 0.26, tX - 0.85, tH + 0.065, tZ, mat('tbk_blue', 0.15, 0.30, 0.60), false, tNode);
+    // Open reference catalog volume on the table edge
+    box('open_ref_book_l', 0.18, 0.014, 0.26, tX + 0.88, tH + 0.007, tZ + 0.12, paperMat, false, tNode);
+    box('open_ref_book_r', 0.18, 0.014, 0.26, tX + 1.06, tH + 0.007, tZ + 0.12, paperMat, false, tNode);
   };
   buildStudyAreaForeground();
 
@@ -983,7 +855,7 @@ export function buildReferenceSection(scene, parent) {
   };
   buildGeneralReferencesOverhead();
 
-  // ─── 8. Far End Aisle Study Table with 2 Students (Photo 2 in distance) ───────
+  // ─── 8. Far End Aisle Study Table (Photo 1 in distance) ─────────────────────
   const buildAisleStudyTable = () => {
     const atX = 10.80; // Centered in the aisle
     const atZ = 5.80;  // South end near the back
@@ -1001,22 +873,149 @@ export function buildReferenceSection(scene, parent) {
     cyl('aisle_t_leg3', 0.04, 0.04, atH - 0.04, atX - atW / 2 + 0.06, (atH - 0.04) / 2, atZ + atD / 2 - 0.06, metalGrey, true, atNode);
     cyl('aisle_t_leg4', 0.04, 0.04, atH - 0.04, atX + atW / 2 - 0.06, (atH - 0.04) / 2, atZ + atD / 2 - 0.06, metalGrey, true, atNode);
 
-    // 2 Seated Students facing North into desk (matching Photo 2 distance view)
-    // Student on left: Green polo shirt
+    // 4 Burgundy Monobloc Chairs
     createMonoblocChair('chair_aisle_1', atX - 0.35, atZ - 0.55, 0, atNode);
-    createSeatedStudent('stud_green', atX - 0.35, atZ - 0.45, 0, mat('stud_green_polo', 0.12, 0.48, 0.22), null, false, atNode);
-
-    // Student on right: Maroon polo shirt
     createMonoblocChair('chair_aisle_2', atX + 0.35, atZ - 0.55, 0, atNode);
-    createSeatedStudent('stud_maroon', atX + 0.35, atZ - 0.45, 0, mat('stud_maroon_polo', 0.50, 0.08, 0.12), null, false, atNode);
+    createMonoblocChair('chair_aisle_3', atX - 0.35, atZ + 0.55, Math.PI, atNode);
+    createMonoblocChair('chair_aisle_4', atX + 0.35, atZ + 0.55, Math.PI, atNode);
 
     // Open reference books & notebooks on table
     box('aisle_t_book1', 0.22, 0.02, 0.30, atX - 0.35, atH + 0.01, atZ, paperMat, false, atNode);
     box('aisle_t_book2', 0.24, 0.02, 0.32, atX + 0.35, atH + 0.01, atZ, paperMat, false, atNode);
+    box('aisle_t_book3', 0.20, 0.03, 0.26, atX,        atH + 0.015, atZ, mat('at_bk3', 0.15, 0.25, 0.55), false, atNode);
   };
   buildAisleStudyTable();
 
-  // ─── 9. Ceiling Fluorescent Troffers ─────────────────────────────────────────
+  // ─── 9. Side Study Table (Photo 1 Left Side) ───────────────────────────────
+  const buildSideStudyTable = () => {
+    const stX = 7.60;
+    const stZ = 8.80;
+    const stW = 1.80;
+    const stD = 0.85;
+    const stH = 0.74;
+
+    const stNode = new BABYLON.TransformNode('side_study_table_node', scene);
+    stNode.parent = root;
+
+    // Study desk with tubular dark metal legs
+    box('side_t_top', stW, 0.04, stD, stX, stH - 0.02, stZ, woodTable, true, stNode);
+    cyl('side_t_leg1', 0.04, 0.04, stH - 0.04, stX - stW / 2 + 0.06, (stH - 0.04) / 2, stZ - stD / 2 + 0.06, metalGrey, true, stNode);
+    cyl('side_t_leg2', 0.04, 0.04, stH - 0.04, stX + stW / 2 - 0.06, (stH - 0.04) / 2, stZ - stD / 2 + 0.06, metalGrey, true, stNode);
+    cyl('side_t_leg3', 0.04, 0.04, stH - 0.04, stX - stW / 2 + 0.06, (stH - 0.04) / 2, stZ + stD / 2 - 0.06, metalGrey, true, stNode);
+    cyl('side_t_leg4', 0.04, 0.04, stH - 0.04, stX + stW / 2 - 0.06, (stH - 0.04) / 2, stZ + stD / 2 - 0.06, metalGrey, true, stNode);
+
+    // 4 Burgundy Monobloc Chairs
+    createMonoblocChair('chair_side_1', stX - 0.35, stZ - 0.55, 0, stNode);
+    createMonoblocChair('chair_side_2', stX + 0.35, stZ - 0.55, 0, stNode);
+    createMonoblocChair('chair_side_3', stX - 0.35, stZ + 0.55, Math.PI, stNode);
+    createMonoblocChair('chair_side_4', stX + 0.35, stZ + 0.55, Math.PI, stNode);
+
+    // Open reference books, spiral notebook & pens
+    box('side_t_book1', 0.24, 0.02, 0.32, stX - 0.35, stH + 0.01, stZ, paperMat, false, stNode);
+    box('side_t_book2', 0.22, 0.03, 0.28, stX + 0.35, stH + 0.015, stZ, mat('side_bk2', 0.18, 0.35, 0.22), false, stNode);
+    box('side_t_pen', 0.01, 0.01, 0.14, stX - 0.15, stH + 0.005, stZ, mat('pen_s', 0.85, 0.12, 0.12), false, stNode);
+  };
+  buildSideStudyTable();
+
+  // ─── 10. Low Reference Bookcase (Photo 1 Right Side) ────────────────────────
+  const buildRightLowBookcase = () => {
+    const bcX = 13.00;
+    const bcZ = 9.20;
+    const bcW = 1.80;
+    const bcH = 1.05;
+    const bcD = 0.40;
+
+    const bcNode = new BABYLON.TransformNode('low_bookcase_node', scene);
+    bcNode.parent = root;
+
+    // Dark mahogany bookcase carcass
+    box('low_bc_body', bcW, bcH, bcD, bcX, bcH / 2, bcZ, woodDark, true, bcNode);
+    box('low_bc_top', bcW + 0.06, 0.04, bcD + 0.04, bcX, bcH + 0.02, bcZ, woodMahogany, true, bcNode);
+
+    // 2 Shelves inside
+    const shelfYs = [0.45, 0.80];
+    const spineColors = [
+      mat('lbc_sp1', 0.45, 0.12, 0.15),
+      mat('lbc_sp2', 0.15, 0.25, 0.45),
+      mat('lbc_sp3', 0.20, 0.35, 0.25),
+      mat('lbc_sp4', 0.35, 0.25, 0.15),
+    ];
+
+    shelfYs.forEach((sy, sIdx) => {
+      box(`low_bc_sh_${sIdx}`, bcW - 0.06, 0.025, bcD - 0.02, bcX, sy, bcZ, woodDark, false, bcNode);
+
+      // Populate shelf with reference encyclopedias
+      const numBooks = 12;
+      const bW = (bcW - 0.12) / numBooks;
+      for (let b = 0; b < numBooks; b++) {
+        const bx = bcX - (bcW - 0.12) / 2 + b * bW + bW / 2;
+        const bh = 0.26 + (b % 3) * 0.02;
+        const bd = bcD - 0.06;
+        const cMat = spineColors[(b + sIdx * 2) % spineColors.length];
+        box(`low_bc_bk_${sIdx}_${b}`, bW * 0.90, bh, bd, bx, sy + bh / 2 + 0.012, bcZ, cMat, false, bcNode);
+        // Gold foil spine band
+        box(`low_bc_gold_${sIdx}_${b}`, bW * 0.85, 0.008, 0.002, bx, sy + bh * 0.80, bcZ - bd / 2 - 0.001, goldFoil, false, bcNode);
+      }
+    });
+
+    // Horizontal reference volumes stacked on top
+    box('low_bc_top_bk1', 0.26, 0.04, 0.32, bcX - 0.35, bcH + 0.06, bcZ, mat('top_bk1', 0.50, 0.10, 0.14), false, bcNode);
+    box('low_bc_top_bk2', 0.24, 0.035, 0.30, bcX - 0.35, bcH + 0.095, bcZ, mat('top_bk2', 0.14, 0.28, 0.52), false, bcNode);
+
+    // Acrylic Consultation Notice display tent on top
+    const tentTop = box('low_bc_tent', 0.36, 0.14, 0.10, bcX + 0.35, bcH + 0.11, bcZ, whitePlastic, false, bcNode);
+    const dtTent = new BABYLON.DynamicTexture('dt_low_bc_tent', { width: 512, height: 256 }, scene, false);
+    const tCtx = dtTent.getContext();
+    tCtx.fillStyle = '#ffffff';
+    tCtx.fillRect(0, 0, 512, 256);
+    tCtx.fillStyle = '#7a1827';
+    tCtx.fillRect(0, 0, 512, 40);
+    tCtx.fillStyle = '#ffffff';
+    tCtx.font = 'bold 20px Arial, sans-serif';
+    tCtx.textAlign = 'center';
+    tCtx.fillText('GENERAL REFERENCES', 256, 28);
+    tCtx.fillStyle = '#111111';
+    tCtx.font = '900 28px Arial, sans-serif';
+    tCtx.fillText('ENCYCLOPEDIAS &', 256, 110);
+    tCtx.fillText('DICTIONARIES', 256, 155);
+    tCtx.fillStyle = '#7a1827';
+    tCtx.font = 'italic 18px Arial, sans-serif';
+    tCtx.fillText('For Library Use Only', 256, 210);
+    dtTent.update();
+    const tentMat = makeUnlitSignMat('tent_encyclopedia', dtTent);
+    plane('low_bc_tent_face', 0.36, 0.14, 0, 0, -0.052, 0, tentMat, tentTop);
+  };
+  buildRightLowBookcase();
+
+  // ─── 11. Foreground Divider Counter (Photo 1 Foreground) ────────────────────
+  const buildAisleForegroundBarrier = () => {
+    // Varnished mahogany low barrier counter framing the entrance to the central aisle
+    const bZ = 12.40;
+    const bH = 0.88;
+    const bD = 0.32;
+
+    const barNode = new BABYLON.TransformNode('aisle_barrier_node', scene);
+    barNode.parent = root;
+
+    // Left barrier section (X: 8.60 -> 10.05, W = 1.45m)
+    const lW = 1.45;
+    const lX = 8.60 + lW / 2;
+    box('aisle_bar_l_body', lW, bH - 0.04, bD, lX, (bH - 0.04) / 2, bZ, woodMahogany, true, barNode);
+    box('aisle_bar_l_top',  lW + 0.04, 0.04, bD + 0.04, lX, bH - 0.02, bZ, woodMahogany, true, barNode);
+    box('aisle_bar_l_kick', lW, 0.10, bD - 0.04, lX, 0.05, bZ, woodDark, false, barNode);
+
+    // Right barrier section (X: 11.55 -> 13.00, W = 1.45m)
+    const rW = 1.45;
+    const rX = 11.55 + rW / 2;
+    box('aisle_bar_r_body', rW, bH - 0.04, bD, rX, (bH - 0.04) / 2, bZ, woodMahogany, true, barNode);
+    box('aisle_bar_r_top',  rW + 0.04, 0.04, bD + 0.04, rX, bH - 0.02, bZ, woodMahogany, true, barNode);
+    box('aisle_bar_r_kick', rW, 0.10, bD - 0.04, rX, 0.05, bZ, woodDark, false, barNode);
+
+    // Leaves an open 1.50m central walkway at X: 10.05 -> 11.55 right down the aisle!
+  };
+  buildAisleForegroundBarrier();
+
+  // ─── 12. Ceiling Fluorescent Troffers ────────────────────────────────────────
   const buildCeilingLighting = () => {
     const troffers = [
       { x: 4.50,  z: 7.50 },
