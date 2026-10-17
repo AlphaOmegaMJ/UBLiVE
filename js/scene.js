@@ -9,7 +9,7 @@ import { buildStaircase, buildLibraryStairs } from './layout/staircase.js';
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
-import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.51';
+import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.52';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=11.48';

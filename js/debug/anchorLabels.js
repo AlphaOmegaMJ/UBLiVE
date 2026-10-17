@@ -6,6 +6,7 @@
 import { ROOMS } from '../layout/roomDefs.js';
 import {
   X_W_MID, V1X, BD_MAX, Z_PART_S, INTERNET_ROOM_DEPTH,
+  WEST_DOOR_Z, WEST_DOOR_W,
 } from '../layout/anchors.js';
 
 const LABEL_Y  = 2.55;
@@ -19,9 +20,9 @@ const PXW = 512, PXH = 210, PPW = 2.2, PPH = 0.9;
 
 // -- Partition definitions ---------------------------------------------------
 const _iRoomEnd    = Z_PART_S + INTERNET_ROOM_DEPTH;
-const _doorCenterZ = BD_MAX - 10;
-const _northEdge   = _doorCenterZ + 1.0;
-const _southEdge   = _doorCenterZ - 1.0;
+const _doorCenterZ = WEST_DOOR_Z;
+const _northEdge   = _doorCenterZ + WEST_DOOR_W / 2;
+const _southEdge   = _doorCenterZ - WEST_DOOR_W / 2;
 const _ewLen       = 11.8;
 const _ewEnd       = X_W_MID + _ewLen;
 const _ypZ         = BD_MAX - 4.8;

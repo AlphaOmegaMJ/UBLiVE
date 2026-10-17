@@ -17,8 +17,8 @@ export function buildGlassPartition(scene, parent) {
   const postW  = 0.10;
   const railH  = 0.08;
 
-  const doorCenterZ = BD_MAX - 10;
-  const doorW       = 2.0;
+  const doorCenterZ = WEST_DOOR_Z; // 16.03 — directly aligned ("deretcho pantay") with main entrance door
+  const doorW       = WEST_DOOR_W; // 2.28 — matching main entrance width
   const doorH       = 2.5;
   const northEdge   = doorCenterZ + doorW / 2;
   const southEdge   = doorCenterZ - doorW / 2;
@@ -83,18 +83,47 @@ export function buildGlassPartition(scene, parent) {
   mkRail('wp_door_header', doorW + postW * 2, doorCenterZ, doorH);
   mkRail('wp_top_lintel',  doorW, doorCenterZ, CH - railH / 2);
 
-  // Door leaves (shown ajar — offset westward along X)
+  // Door leaves (shown ajar — offset westward into lobby along X)
   const halfW = doorW / 2;
-  const mkLeaf = (name, cz) => {
+  const mkLeaf = (name, cz, isNorth) => {
+    const leafNode = new BABYLON.TransformNode(name + '_node', scene);
+    leafNode.parent = parent;
+
+    // Main glass leaf
     const l = BABYLON.MeshBuilder.CreateBox(name,
       { width: halfW, height: doorH, depth: pThick }, scene);
-    l.parent        = parent;
+    l.parent        = leafNode;
     l.position      = new BABYLON.Vector3(px - halfW / 2, doorH / 2, cz);
     l.material      = glassMat;
     l.checkCollisions = false;
+
+    // Wood frame rails & kickplate
+    const fThick = 0.05;
+    const fDepth = pThick + 0.01;
+    const tr = BABYLON.MeshBuilder.CreateBox(name + '_rt', { width: halfW, height: fThick, depth: fDepth }, scene);
+    tr.parent = leafNode;
+    tr.position = new BABYLON.Vector3(px - halfW / 2, doorH - fThick / 2, cz);
+    tr.material = woodMat;
+
+    const br = BABYLON.MeshBuilder.CreateBox(name + '_rb', { width: halfW, height: 0.12, depth: fDepth }, scene);
+    br.parent = leafNode;
+    br.position = new BABYLON.Vector3(px - halfW / 2, 0.06, cz);
+    br.material = woodMat;
+
+    const os = BABYLON.MeshBuilder.CreateBox(name + '_so', { width: fThick, height: doorH, depth: fDepth }, scene);
+    os.parent = leafNode;
+    os.position = new BABYLON.Vector3(px - halfW + fThick / 2, doorH / 2, cz);
+    os.material = woodMat;
+
+    // Sleek vertical stainless steel door pull handle
+    const hOff = isNorth ? -0.04 : 0.04;
+    const handle = BABYLON.MeshBuilder.CreateCylinder(name + '_handle', { diameter: 0.03, height: 0.40 }, scene);
+    handle.parent = leafNode;
+    handle.position = new BABYLON.Vector3(px - halfW + 0.08, 1.10, cz + hOff);
+    handle.material = steelMat;
   };
-  mkLeaf('glass_door_partition_north', northEdge);
-  mkLeaf('glass_door_partition_south', southEdge);
+  mkLeaf('glass_door_partition_north', northEdge, true);
+  mkLeaf('glass_door_partition_south', southEdge, false);
 
   // Computer Room entrance and back partition wall (Z = 10.65) are authentically built in internetHallway.js
 }
