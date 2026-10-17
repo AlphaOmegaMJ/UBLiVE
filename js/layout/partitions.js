@@ -56,44 +56,9 @@ export function buildGlassPartition(scene, parent) {
   steelMat.specularColor = new BABYLON.Color3(0.95, 0.95, 0.95);
   steelMat.specularPower = 64;
 
-  // Concrete Walls Beside Both Staircases & Corridor West Wall
+  // Concrete Walls Beside Both Staircases & Glass Partitions for Central Hallway
   vWall(scene, parent, 'stair_concrete_wall_south', px, Z_PART_S, 10.75,    mkMat(scene, C.wall, 'stair_concrete_wall_south'));
-  vWall(scene, parent, 'stair_wall_south_corridor', px, 10.75,    southEdge, mkMat(scene, C.wall, 'stair_wall_south_corridor'));
-
-  // Authentic dark mahogany crown molding & double trim on corridor west wall (Photo 1)
-  // Wall east face is at px + 0.11 = -11.22. Trims must protrude into corridor (X >= -11.20)
-  const cZStart = 10.65;
-  const cZEnd   = southEdge; // Continuous along full corridor west wall to 18.01
-  const cLen    = cZEnd - cZStart;
-  const cMidZ   = (cZStart + cZEnd) / 2;
-  const cFaceX  = px + 0.11; // -11.22
-
-  // Dark mahogany crown molding along ceiling
-  const cMolding = BABYLON.MeshBuilder.CreateBox('hw_w_crown_molding', { width: 0.10, height: 0.12, depth: cLen }, scene);
-  cMolding.parent = parent;
-  cMolding.position = new BABYLON.Vector3(cFaceX + 0.04, CH - 0.06, cMidZ);
-  cMolding.material = woodMat;
-
-  // Secondary decorative wood trim band ~30cm below ceiling
-  const cBand = BABYLON.MeshBuilder.CreateBox('hw_w_band_trim', { width: 0.06, height: 0.04, depth: cLen }, scene);
-  cBand.parent = parent;
-  cBand.position = new BABYLON.Vector3(cFaceX + 0.02, CH - 0.35, cMidZ);
-  cBand.material = woodMat;
-
-  // Dark wood baseboard along bottom
-  const cBase = BABYLON.MeshBuilder.CreateBox('hw_w_baseboard', { width: 0.08, height: 0.10, depth: cLen }, scene);
-  cBase.parent = parent;
-  cBase.position = new BABYLON.Vector3(cFaceX + 0.03, 0.05, cMidZ);
-  cBase.material = woodMat;
-
-  // Dark wood chair rail / sill at Y = 0.90m
-  const cSill = BABYLON.MeshBuilder.CreateBox('hw_w_chair_rail', { width: 0.08, height: 0.04, depth: cLen }, scene);
-  cSill.parent = parent;
-  cSill.position = new BABYLON.Vector3(cFaceX + 0.03, 0.90, cMidZ);
-  cSill.material = woodMat;
-
-  // Clean continuous west corridor wall matching Photo 1 (no interior door)
-
+  buildGlassPanel(scene, parent, 'gp_south',        px, 10.75,     px, southEdge);
   buildGlassPanel(scene, parent, 'gp_north',        px, northEdge, px, Z_NWR_S);
   vWall(scene, parent, 'stair_concrete_wall_north', px, Z_NWR_S,  Z_N_WALL, mkMat(scene, C.wall, 'stair_concrete_wall_north'));
 
