@@ -14,14 +14,14 @@
  *    - Tall 4-Tier Open-Frame Slotted-Steel Book/Periodical Rack (X = -5.70, Z = 11.45).
  *    - "Knowledge Resource Collection" 4-Tier Display Rack (X = -6.28, Z = 10.88) & Roll-Up Banner (X = -7.12, Z = 10.86).
  *
- * 3. Right Side Slotted-Steel Racks along Glass Partition (X = -11.22 to -10.00):
+ * 3. Right Side Slotted-Steel Racks & Potted Plant along Glass Partition (X = -11.20 to -9.60):
  *    - Unobstructed view through the right glass partition directly to the green-tinted glass-top
  *      Logbook Reception Desk and green-framed standee sign inside the Internet Room.
- *    - Open-Back Slotted-Angle Light-Grey Steel Shelf Unit (X = -10.65, Z = 10.92) with compact royal-blue
- *      category plaques ("NURSING AND MIDWIFERY", "EDUCATION", "PSYCHOLOGY") and face-out textbooks,
- *      tucked into the corner beside the sliding door frame where the plant was formerly located.
- *    - Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (X = -11.00, Z = 12.20) with
- *      slender corner angle-iron posts positioned well clear of the double doors to prevent entrance crowding.
+ *    - Authentic L-Shaped Corner Shelving Unit (matching media_1792253568462_c7b480f3.png):
+ *      1. Foreground Periodical Display Rack (fgX = -11.03, fgZ = 12.15) along the West wall (Z = 11.50 -> 12.80).
+ *      2. Open-Back "NURSING AND MIDWIFERY" Shelf Unit (pX = -10.235, pZ = 11.31) projecting East from the
+ *         Periodical Rack corner, facing North down the hallway.
+ *    - Compact Potted Plant (ptX = -9.38, ptZ = 11.05) nestled neatly on the floor between the shelf and sliding door frame.
  *
  * 4. Internet Room Glass Partition, White Aluminum Sliding Door & Crimson "INTERNET ROOM" Sign (Z = 10.65):
  *    - Full-width dark mahogany framed glass partition with upper transom glass.
@@ -529,18 +529,41 @@ export function buildInternetHallway(scene, parent) {
   };
   buildInternetRoomWallAndDoor();
 
-  // ─── 6. Right Side: Open-Back Slotted-Steel Racks along Glass Partition ───
+  // ─── 6. Right Side: Authentic L-Shaped Slotted-Steel Racks & Potted Plant ───
   const buildRightSideFeatures = () => {
-    // A. Open-Back Slotted-Angle Grey Steel "NURSING AND MIDWIFERY / EDUCATION / PSYCHOLOGY" Shelf Unit
-    // Sits at X = -10.65, Z = 10.92 facing North (+Z) in the corner where the plant was previously located,
-    // tucked flush against the south Internet Room partition wall and west glass partition!
+    // A. White Ceramic Potted Indoor Plant Beside Sliding Door Frame (matching media_1792253568462_c7b480f3.png)
+    const plNode = new BABYLON.TransformNode('potted_plant_node', scene);
+    plNode.parent = root;
+    const ptX = -9.38;
+    const ptZ = 11.05;
+
+    cyl('pot_body', 0.22, 0.18, 0.26, ptX, 0.13, ptZ, whitePlastic, true, plNode, 20);
+    cyl('pot_soil', 0.20, 0.20, 0.03, ptX, 0.25, ptZ, plantSoil, false, plNode, 20);
+
+    const numLeaves = 10;
+    for (let i = 0; i < numLeaves; i++) {
+      const angle = (i * Math.PI * 2) / numLeaves;
+      const leafH = 0.32 + (i % 3) * 0.05;
+      const leafW = 0.10;
+      const lx = ptX + Math.sin(angle) * 0.10;
+      const lz = ptZ + Math.cos(angle) * 0.10;
+      const ly = 0.36 + (i % 3) * 0.04;
+
+      const lf = box(`plant_leaf_${i}`, leafW, leafH, 0.008, lx, ly, lz, plantLeaf, false, plNode);
+      lf.rotation.y = angle;
+      lf.rotation.x = 0.32;
+    }
+
+    // B. Open-Back Slotted-Angle Grey Steel "NURSING AND MIDWIFERY / EDUCATION / PSYCHOLOGY" Shelf Unit
+    // Forms an authentic continuous L-shape with the Periodical Rack (meeting at X = -10.86, Z = 11.50)!
+    // Projects East (+X) from the corner, facing North (+Z) towards the corridor entrance.
     const prNode = new BABYLON.TransformNode('rack_periodical_node', scene);
     prNode.parent = root;
 
-    const pX = -10.65;
-    const pZ = 10.92;
-    const pW = 1.25; // width along X
-    const pD = 0.38; // depth along Z
+    const pX = -10.235;
+    const pZ = 11.31;
+    const pW = 1.25; // width along X (spans X = -10.86 to -9.61)
+    const pD = 0.38; // depth along Z (spans Z = 11.12 to 11.50)
     const pH = 1.76;
 
     // 4 Slender Slotted-Angle Grey Steel Corner Posts (NO solid back wall or side slabs!)
@@ -628,16 +651,16 @@ export function buildInternetHallway(scene, parent) {
       bk.rotation.x = 0.16;
     }
 
-    // B. Foreground Right Open-Frame Slotted-Steel Periodical Display Rack (Z = 11.60 -> 12.80)
-    // Sits at fgX = -11.00, fgZ = 12.20 comfortably clear of the glass double door opening (door starts at Z = 14.89)
-    // Open corner angle-iron posts (NO solid north/south side slabs!) facing inward (+X)
+    // C. Foreground Right Open-Frame Slotted-Steel Periodical Display Rack
+    // Forms the long leg of the L-shape along the West wall from Z = 11.50 to 12.80 (length 1.30m)
+    // Meets the Nursing & Midwifery shelf at (X = -10.86, Z = 11.50), facing East (+X) into the corridor.
     const fgNode = new BABYLON.TransformNode('rack_fg_right_node', scene);
     fgNode.parent = root;
 
-    const fgX = -11.00; // hugged against the right glass wall
-    const fgZ = 12.20;  // spans Z = 11.60 -> 12.80 (leaves >2.0m clear open wall before door opening at Z = 14.89)
+    const fgX = -11.03; // hugged against the right glass wall (spans X = -11.20 to -10.86)
+    const fgZ = 12.15;  // spans Z = 11.50 -> 12.80 (leaves >2.0m clear open wall before door opening at Z = 14.89)
     const fgD = 0.34;   // depth along X into corridor
-    const fgL = 1.20;   // length along Z
+    const fgL = 1.30;   // length along Z
     const fgH = 1.72;   // height
 
     // Slender open-frame slotted-angle steel posts (South and North pairs)
