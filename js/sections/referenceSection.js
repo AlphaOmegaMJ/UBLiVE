@@ -127,10 +127,10 @@ export function buildReferenceSection(scene, parent) {
     label: 'Undergraduate Theses & Reference Section',
   };
 
-  // ─── 1. General References Stacks & Central Aisle (Photo 2 at X = 2.42, Z = 16.33, Yaw = 174°) ─
-  const aisleX      = 2.42;
-  const leftStackX  = 3.22; // Screen LEFT when looking South (Yaw 174°); outer left face at X = 3.47
-  const rightStackX = 1.62; // Screen RIGHT when looking South (Yaw 174°); outer right face at X = 1.37
+  // ─── 1. General References Stacks & Central Aisle (Photo 3 at X = 1.65 -> 4.10, Z = 16.33, Yaw = 174°) ─
+  const aisleX      = 3.05;
+  const leftStackX  = 3.85; // Screen LEFT when looking South (Yaw 174°); outer left face at X = 4.10
+  const rightStackX = 2.25; // Screen RIGHT when looking South (Yaw 174°); outer right face at X = 2.00
   const shelfLen    = 4.80;
   const zStart      = 9.75;
   const zEnd        = 14.55;
@@ -366,12 +366,12 @@ export function buildReferenceSection(scene, parent) {
 
     addCeilingOrbitFan('gr_front', aisleX + 0.18, 14.55);
     addCeilingOrbitFan('gr_rear',  aisleX - 0.10, 11.40);
-    addCeilingOrbitFan('th_main',  5.35, 13.20);
-    addCeilingOrbitFan('th_rear',  4.20, 10.40);
+    addCeilingOrbitFan('th_main',  5.95, 13.20);
+    addCeilingOrbitFan('th_rear',  4.80, 10.40);
   };
   buildGeneralReferencesOverhead();
 
-  // ─── 3. Foreground Varnished Mahogany Low Counters (Photo 1 & Photo 2) ──────
+  // ─── 3. Foreground Varnished Mahogany Low Counters (Photo 3 & Photo 4) ──────
   const buildAisleForegroundBarrier = () => {
     const bH = 0.86;
     const bD = 0.36;
@@ -379,31 +379,30 @@ export function buildReferenceSection(scene, parent) {
     const barNode = new BABYLON.TransformNode('aisle_barrier_node', scene);
     barNode.parent = root;
 
-    // A. Photo 2 Bottom Foreground Counter (in front of General References at X = 2.42, Z = 16.33):
-    //    Spans X = 0.90 -> 2.48 at Z = 15.25
-    const rW = 1.58;
-    const rX = 0.90 + rW / 2;
+    // A. Photo 3 Bottom Foreground Counter (in front of General References at X = 1.65 -> 3.05, Z = 15.25):
+    const rW = 1.50;
+    const rX = 1.55 + rW / 2;
     box('aisle_bar_r_body', rW, bH - 0.04, bD, rX, (bH - 0.04) / 2, 15.25, woodMahogany, true, barNode);
     box('aisle_bar_r_top',  rW + 0.03, 0.04, bD + 0.03, rX, bH - 0.02, 15.25, woodMahogany, true, barNode);
     box('aisle_bar_r_kick', rW, 0.10, bD - 0.04, rX, 0.05, 15.25, woodDark, false, barNode);
 
-    // B. Photo 1 Bottom-Left Foreground Counter ("sagad sa kaliwa ang harap" at X = 8.06, Z = 16.19):
-    //    Starts right at X = 8.15, Z = 16.05 (flush on the left of X = 8.06, Z = 16.19) and runs
-    //    to X = 6.28, Z = 14.60 where it meets the chest-high Theses counter!
+    // B. Photo 4 Bottom-Left Foreground Counter ("sagad sa kaliwa ang harap" at X = 8.06, Z = 16.19):
+    //    Starts at X = 8.45, Z = 16.05 and runs to X = 6.75, Z = 14.65 where it meets the chest-high Theses counter!
     const lNode = new BABYLON.TransformNode('theses_fg_bar_node', scene);
     lNode.parent = barNode;
-    lNode.position.set(7.22, 0, 15.32);
+    lNode.position.set(7.60, 0, 15.35);
     lNode.rotation.y = 0.88;
-    const lLen = 2.35;
+    const lLen = 2.25;
     box('aisle_bar_l_body', bD, bH - 0.04, lLen, 0, (bH - 0.04) / 2, 0, woodMahogany, true, lNode);
     box('aisle_bar_l_top',  bD + 0.03, 0.04, lLen + 0.03, 0, bH - 0.02, 0, woodMahogany, true, lNode);
     box('aisle_bar_l_kick', bD - 0.04, 0.10, lLen, 0, 0.05, 0, woodDark, false, lNode);
   };
   buildAisleForegroundBarrier();
 
-  // ─── 4. Right Side Low Reference Bookcase & Window Frame (Photo 2 Right Edge) ─
+  // ─── 4. Right Side Low Reference Bookcase & Window Frame (Photo 3 Right Edge at X = 1.55) ─
+  // Forms the shared transparent window divider between General References (Photo 3) and Law Library (Photo 2)!
   const buildRightLowBookcase = () => {
-    const bcX = 0.70;
+    const bcX = 1.55;
     const bcZ = 12.80;
     const bcD = 0.36;
     const bcL = 3.20;
@@ -422,9 +421,6 @@ export function buildReferenceSection(scene, parent) {
     box('low_bc_win_post1', 0.08, winH, 0.06, bcX - 0.10, winY, bcZ + bcL / 2 - 0.03, woodDark, false, bcNode);
     box('low_bc_win_post2', 0.08, winH, 0.06, bcX - 0.10, winY, bcZ,                  woodDark, false, bcNode);
     box('low_bc_win_post3', 0.08, winH, 0.06, bcX - 0.10, winY, bcZ - bcL / 2 + 0.03, woodDark, false, bcNode);
-
-    box('right_win_pillar', 0.38, CH, 0.38, 0.68, CH / 2, 10.65, whitePlaster, true, bcNode);
-    box('right_win_pillar_crown', 0.44, 0.10, 0.44, 0.68, CH - 0.05, 10.65, woodTrim, false, bcNode);
 
     const shelfYs = [0.42, 0.78];
     const spineColors = [
@@ -493,10 +489,10 @@ export function buildReferenceSection(scene, parent) {
   };
   buildAisleStudyTable();
 
-  // ─── 6. Foreground Nursing Students Study Table (Shared Bridge Between Photo 1 & Photo 2!) ─
-  // Student 2 (black/peach "COLLEGE OF NURSING" shirt + white hair claw clip) sits at X = 4.04, Z = 14.32,
-  // immediately to the left (+X) of the "OPEN SHELF SYSTEM" grey steel rack (leftStackX = 3.22, outer edge 3.47)!
-  // That makes her visible on the LEFT edge of Photo 2 (General References) AND on the RIGHT of the table in Photo 1 (Theses)!
+  // ─── 6. Foreground Nursing Students Study Table (Shared Bridge Between Photo 3 & Photo 4!) ─
+  // Student 2 (black/peach "COLLEGE OF NURSING" shirt + white hair claw clip) sits at X = 4.68, Z = 14.32,
+  // immediately to the left (+X) of the "OPEN SHELF SYSTEM" grey steel rack (leftStackX = 3.85, outer edge 4.10)!
+  // That makes her visible on the LEFT edge of Photo 3 (General References) AND on the RIGHT of the table in Photo 4 (Theses)!
   const buildStudyAreaForeground = () => {
     const tW = 1.75;
     const tD = 0.85;
@@ -504,7 +500,7 @@ export function buildReferenceSection(scene, parent) {
 
     const tNode = new BABYLON.TransformNode('main_study_table_node', scene);
     tNode.parent = root;
-    tNode.position.set(4.50, 0, 13.85);
+    tNode.position.set(5.12, 0, 13.85);
     tNode.rotation.y = 0.12;
 
     // Warm golden-brown wooden top + solid wooden end panels (local coordinates relative to tNode)
@@ -708,9 +704,9 @@ export function buildReferenceSection(scene, parent) {
   };
   buildStudyAreaForeground();
 
-  // ─── 7. Second Wooden Study Table & "OBSERVE SILENCE" Pillar (Visible in Both Photo 1 & Photo 2!) ─
+  // ─── 7. Second Wooden Study Table & "OBSERVE SILENCE" Pillar (Visible in Both Photo 3 & Photo 4!) ─
   const buildSideStudyTableAndPillar = () => {
-    const stX = 4.15;
+    const stX = 4.75;
     const stZ = 11.65;
     const stW = 0.88;
     const stD = 1.75;
@@ -732,8 +728,8 @@ export function buildReferenceSection(scene, parent) {
     box('side_t_book1', 0.24, 0.04, 0.18, stX + 0.06, stH + 0.02, stZ + 0.62, blackMat,  false, stNode);
     box('side_t_book1_lbl', 0.16, 0.03, 0.004, stX + 0.06, stH + 0.02, stZ + 0.712, paperMat, false, stNode);
 
-    // White Structural Pillar with "OBSERVE SILENCE" & Blue "NOTICE" Signs (X = 4.78, Z = 11.35)
-    const pilX = 4.78;
+    // White Structural Pillar with "OBSERVE SILENCE" & Blue "NOTICE" Signs (X = 5.42, Z = 11.35)
+    const pilX = 5.42;
     const pilZ = 11.35;
     const pilW = 0.40;
     box('obs_pillar_body',  pilW, CH, pilW, pilX, CH / 2, pilZ, whitePlaster, true, stNode);
@@ -779,34 +775,34 @@ export function buildReferenceSection(scene, parent) {
   };
   buildSideStudyTableAndPillar();
 
-  // ─── 8. Undergraduate Theses Counter & Wall-to-Wall Bookcases (Photo 1 Left — Flush at X = 8.06) ─
+  // ─── 8. Undergraduate Theses Counter & Wall-to-Wall Bookcases (Photo 4 Left — Flush at X = 8.06) ─
   const buildThesesSection = () => {
     const thNode = new BABYLON.TransformNode('theses_section_node', scene);
     thNode.parent = root;
 
-    // A. East Wall of Theses Section (X = 8.35, bookcase front faces at X = 7.99 — right beside X = 8.06!):
-    //    Extended from Z = 7.60 to Z = 18.90 (Technical Room South wall) so there is zero gap on the left!
-    const eastWallX    = 8.35;
+    // A. East Wall of Theses Section (X = 8.65, bookcase front faces at X = 8.29 — right beside X = 8.06!):
+    //    Runs from Z = 7.60 to Z = 15.46 so the walkway & South storefront of Technical Room (Z = 18.90) are 100% open!
+    const eastWallX    = 8.65;
     const eastZStart   = 7.60;
-    const eastZEnd     = 18.90;
+    const eastZEnd     = 15.46;
     const eastWallLen  = eastZEnd - eastZStart;
     const eastWallMidZ = (eastZStart + eastZEnd) / 2;
 
     box('thesis_east_wall',    0.15, CH, eastWallLen, eastWallX + 0.075, CH / 2, eastWallMidZ, whitePlaster, true, thNode);
     box('thesis_east_cornice', 0.08, 0.10, eastWallLen, eastWallX - 0.02, CH - 0.05, eastWallMidZ, woodTrim, false, thNode);
 
-    // White wall pilasters on East Wall matching Photo 1 (between Bay 1 & Bay 2, and at South-East corner)
+    // White wall pilasters on East Wall matching Photo 4 (between Bay 1 & Bay 2, and at South-East corner)
     box('thesis_pilaster_mid', 0.22, CH, 0.34, eastWallX - 0.10, CH / 2, 12.82, whitePlaster, false, thNode);
     box('thesis_pilaster_se',  0.34, CH, 0.38, eastWallX - 0.16, CH / 2, 7.82,  whitePlaster, false, thNode);
 
-    // Split-Type Air Conditioner mounted high on East Wall facing West (-X, Photo 1 upper-left!)
+    // Split-Type Air Conditioner mounted high on East Wall facing West (-X, Photo 4 upper-left!)
     const acZ = 13.85;
     const acY = 2.58;
     box('split_ac_unit', 0.24, 0.32, 1.18, eastWallX - 0.12, acY, acZ, whitePlastic, false, thNode);
     box('ac_louver',     0.02, 0.08, 1.04, eastWallX - 0.24, acY - 0.08, acZ, blackMat, false, thNode);
     cyl('ac_pipe_down',  0.03, 0.03, acY - 0.20, eastWallX - 0.04, (acY - 0.20) / 2, 12.95, blackMat, false, thNode);
 
-    // Tall Dark Mahogany Thesis Bookcases along East Wall (X = 8.35, facing West -X)
+    // Tall Dark Mahogany Thesis Bookcases along East Wall (X = 8.65, facing West -X)
     const caseH = 2.20;
     const caseD = 0.36;
     const shelfYs = [0.46, 0.90, 1.34, 1.78];
@@ -838,24 +834,24 @@ export function buildReferenceSection(scene, parent) {
       });
     });
 
-    // B. Chest-High Mahogany Enclosure Counter (X = 6.25, Z: 10.60 -> 14.65 in Photo 1 Left):
+    // B. Chest-High Mahogany Enclosure Counter (X = 6.75, Z: 10.60 -> 14.65 in Photo 4 Left):
     const counterH = 1.15;
     const counterD = 0.38;
     const mainCNode = new BABYLON.TransformNode('th_main_counter_node', scene);
     mainCNode.parent = thNode;
-    mainCNode.position.set(6.25, 0, 12.62);
+    mainCNode.position.set(6.75, 0, 12.62);
     const mainCLen = 4.05;
 
     box('th_side_counter_body', counterD - 0.04, counterH - 0.05, mainCLen, 0, (counterH - 0.05) / 2, 0, woodMahogany, true, mainCNode);
     box('th_side_counter_top',  counterD + 0.04, 0.04, mainCLen + 0.04, 0, counterH - 0.02, 0, woodMahogany, true, mainCNode);
     box('th_side_counter_kick', counterD - 0.06, 0.12, mainCLen, 0, 0.06, 0, woodDark, false, mainCNode);
 
-    // Front Return connecting chest-high counter to East wall (Z = 14.65, X: 6.25 -> 7.95)
-    box('th_front_ret_body', 1.70, counterH - 0.05, counterD - 0.04, 7.10, (counterH - 0.05) / 2, 14.65, woodMahogany, true, thNode);
-    box('th_front_ret_top',  1.74, 0.04, counterD + 0.04, 7.10, counterH - 0.02, 14.65, woodMahogany, true, thNode);
+    // Front Return connecting chest-high counter to East wall (Z = 14.65, X: 6.75 -> 8.35)
+    box('th_front_ret_body', 1.60, counterH - 0.05, counterD - 0.04, 7.55, (counterH - 0.05) / 2, 14.65, woodMahogany, true, thNode);
+    box('th_front_ret_top',  1.64, 0.04, counterD + 0.04, 7.55, counterH - 0.02, 14.65, woodMahogany, true, thNode);
 
-    // Seated Student in Black Shirt studying behind the Theses Enclosure Counter (Photo 1 left!)
-    const stInX = 7.15;
+    // Seated Student in Black Shirt studying behind the Theses Enclosure Counter (Photo 4 left!)
+    const stInX = 7.60;
     const stInZ = 13.55;
     box('th_in_stud_torso', 0.32, 0.34, 0.20, stInX, 0.74, stInZ, poloBlack, false, thNode);
     const headIn = BABYLON.MeshBuilder.CreateSphere('th_in_stud_head', { diameter: 0.18 }, scene);
@@ -863,9 +859,9 @@ export function buildReferenceSection(scene, parent) {
     headIn.position.set(stInX - 0.04, 0.98, stInZ - 0.04);
     headIn.material = hairBlack;
 
-    // Rear Counter Return (Z = 10.60, X: 5.55 -> 6.45) with Acrylic Tent Signs (Photo 1 center)
+    // Rear Counter Return (Z = 10.60, X: 6.00 -> 6.95) with Acrylic Tent Signs (Photo 4 center)
     const retW    = 0.95;
-    const retXMid = 5.95;
+    const retXMid = 6.45;
     const retZ    = 10.60;
     box('th_ret_counter_body', retW, counterH - 0.05, counterD - 0.04, retXMid, (counterH - 0.05) / 2, retZ, woodMahogany, true, thNode);
     box('th_ret_counter_top',  retW + 0.06, 0.04, counterD + 0.04, retXMid, counterH - 0.02, retZ, woodMahogany, true, thNode);
@@ -873,7 +869,7 @@ export function buildReferenceSection(scene, parent) {
     // Acrylic Tent Sign on Counter ("PLEASE RETURN BORROWED BOOKS HERE")
     const tentH = 0.16;
     const tentW = 0.38;
-    const tent1 = box('tent_ret_wedge', tentW, tentH, 0.14, 5.95, counterH + tentH / 2, retZ + 0.05, whitePlastic, false, thNode);
+    const tent1 = box('tent_ret_wedge', tentW, tentH, 0.14, 6.45, counterH + tentH / 2, retZ + 0.05, whitePlastic, false, thNode);
     const dtRet = new BABYLON.DynamicTexture('dt_tent_ret', { width: 512, height: 256 }, scene, false);
     const retCtx = dtRet.getContext();
     retCtx.fillStyle = '#ffffff';
@@ -886,8 +882,8 @@ export function buildReferenceSection(scene, parent) {
     dtRet.update();
     plane('tent_ret_face', tentW, tentH, 0, 0, 0.072, Math.PI, makeUnlitSignMat('tent_ret', dtRet), tent1);
 
-    // C. Suspended "THESES (Undergraduate)" Sign (Photo 1 Upper Center, just left of OBSERVE SILENCE pillar)
-    const signX = 5.35;
+    // C. Suspended "THESES (Undergraduate)" Sign (Photo 4 Upper Center, just left of OBSERVE SILENCE pillar)
+    const signX = 5.95;
     const signZ = 12.40;
     const signY = 2.52;
     const sW = 0.72;
@@ -918,19 +914,19 @@ export function buildReferenceSection(scene, parent) {
     cyl('theses_rod_l', 0.008, 0.008, rodH, signX - sW * 0.35, signY + sH / 2 + rodH / 2, signZ, metalGrey, false, thNode);
     cyl('theses_rod_r', 0.008, 0.008, rodH, signX + sW * 0.35, signY + sH / 2 + rodH / 2, signZ, metalGrey, false, thNode);
 
-    // D. South Back Wall (Z = 7.60, X: 0.90 -> 8.35) with Mahogany Thesis Bookcase & Grey Slotted Racks
+    // D. South Back Wall (Z = 7.60, X: 1.55 -> 8.65) with Mahogany Thesis Bookcase & Grey Slotted Racks
     const southWallZ    = 7.60;
-    const southStartX   = 0.90;
-    const southEndX     = 8.35;
+    const southStartX   = 1.55;
+    const southEndX     = 8.65;
     const southWallW    = southEndX - southStartX;
     const southWallMidX = (southStartX + southEndX) / 2;
 
     box('thesis_south_wall',    southWallW, CH, 0.15, southWallMidX, CH / 2, southWallZ - 0.075, whitePlaster, true, thNode);
     box('thesis_south_cornice', southWallW, 0.10, 0.08, southWallMidX, CH - 0.05, southWallZ + 0.02, woodTrim, false, thNode);
 
-    // Mahogany Thesis Bookcase on South Wall (X: 5.95 -> 7.75, Photo 1 center-left background)
+    // Mahogany Thesis Bookcase on South Wall (X: 6.35 -> 8.15, Photo 4 center-left background)
     const sBayW = 1.80;
-    const bx = 6.85;
+    const bx = 7.25;
     const cz = southWallZ + caseD / 2;
     box('th_sbay_back_0', sBayW - 0.02, caseH, 0.02, bx, caseH / 2, southWallZ + 0.01, woodDark, false, thNode);
     box('th_sbay_top_0',  sBayW, 0.04, caseD, bx, caseH - 0.02, cz, woodMahogany, false, thNode);
@@ -949,9 +945,9 @@ export function buildReferenceSection(scene, parent) {
       }
     });
 
-    // Grey Slotted-Steel Thesis Racks in Center Background (X: 4.55 -> 5.85, Z = 8.45, Photo 1 center background)
+    // Grey Slotted-Steel Thesis Racks in Center Background (X: 5.05 -> 6.35, Z = 8.45, Photo 4 center background)
     const grRackW = 1.30;
-    const grRackX = 5.20;
+    const grRackX = 5.70;
     const grRackZ = 8.45;
     box('th_gr_post1', 0.04, 2.05, 0.04, grRackX - grRackW / 2, 1.025, grRackZ - 0.20, metalGrey, false, thNode);
     box('th_gr_post2', 0.04, 2.05, 0.04, grRackX + grRackW / 2, 1.025, grRackZ - 0.20, metalGrey, false, thNode);
@@ -963,19 +959,29 @@ export function buildReferenceSection(scene, parent) {
         box(`th_gr_bk_${rIdx}`, grRackW - 0.12, 0.28, 0.32, grRackX, ry + 0.15, grRackZ, thesisMaroon, false, thNode);
       }
     });
+
+    // E. Technical Room Right-Edge Varnished Counter with Blue Globe (Photo 1 Right Edge at X = 7.75, Z = 18.25)
+    box('tr_side_counter_body', 0.42, 0.94, 0.88, 7.78, 0.47, 18.22, woodMahogany, true, thNode);
+    box('tr_side_counter_top',  0.46, 0.04, 0.92, 7.78, 0.96, 18.22, woodMahogany, true, thNode);
+    cyl('tr_side_globe_base',   0.12, 0.16, 0.03, 7.75, 0.995, 18.42, goldFoil, false, thNode);
+    cyl('tr_side_globe_stem',   0.016, 0.016, 0.12, 7.75, 1.06, 18.42, goldFoil, false, thNode);
+    const sideGlobe = BABYLON.MeshBuilder.CreateSphere('rs_tr_side_globe', { diameter: 0.24, segments: 16 }, scene);
+    sideGlobe.parent = thNode;
+    sideGlobe.position.set(7.75, 1.22, 18.42);
+    sideGlobe.material = mat('tr_side_globe_mat', 0.22, 0.48, 0.72, { spec: 0.5, power: 48 });
   };
   buildThesesSection();
 
-  // ─── 9. Ceiling Fluorescent Troffers & Ambient Lighting (Photo 1 & Photo 2) ─
+  // ─── 9. Ceiling Fluorescent Troffers & Ambient Lighting (Photo 3 & Photo 4) ─
   const buildCeilingLighting = () => {
     const troffers = [
-      { x: 2.05, z: 15.60 },
-      { x: 3.35, z: 13.80 },
-      { x: 2.05, z: 12.60 },
-      { x: 2.42, z: 10.40 },
-      { x: 4.50, z: 14.20 },
-      { x: 6.95, z: 14.10 },
-      { x: 5.85, z: 11.40 },
+      { x: 2.65, z: 15.60 },
+      { x: 3.95, z: 13.80 },
+      { x: 2.65, z: 12.60 },
+      { x: 3.05, z: 10.40 },
+      { x: 5.12, z: 14.20 },
+      { x: 7.45, z: 14.10 },
+      { x: 6.35, z: 11.40 },
     ];
 
     troffers.forEach((tc, tIdx) => {
@@ -988,7 +994,7 @@ export function buildReferenceSection(scene, parent) {
     refAisleLight.range = 14.0;
     refAisleLight.diffuse = new BABYLON.Color3(1.0, 0.98, 0.94);
 
-    const thesesPtLight = new BABYLON.PointLight('pt_theses_study', new BABYLON.Vector3(5.80, 2.75, 13.20), scene);
+    const thesesPtLight = new BABYLON.PointLight('pt_theses_study', new BABYLON.Vector3(6.20, 2.75, 13.20), scene);
     thesesPtLight.intensity = 0.55;
     thesesPtLight.range = 14.0;
     thesesPtLight.diffuse = new BABYLON.Color3(1.0, 0.98, 0.94);

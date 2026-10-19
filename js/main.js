@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.63';
+import { createScene }           from './scene.js?v=11.64';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
@@ -605,7 +605,7 @@ async function init() {
 
     // Place OPAC Pedestal Kiosks in Lobby Entrance (against the wood-sill partition wall) and Stacks Entrance Promenade
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-15.27, 0, 13.55), Math.PI, 'opac_kiosk_lobby');
-    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.2, 0, 13.8), Math.PI * 0.5, 'opac_kiosk_stacks');
+    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.2, 0, 16.5), Math.PI * 0.5, 'opac_kiosk_stacks');
 
     // Place Wheeled Book Return Cart (Demco Style with book stacks) near Circulation Desk
     buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-12.5, 0, 19.5), 0, 'book_return_cart');
