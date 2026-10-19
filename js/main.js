@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.64';
+import { createScene }           from './scene.js?v=11.65';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
@@ -605,18 +605,18 @@ async function init() {
 
     // Place OPAC Pedestal Kiosks in Lobby Entrance (against the wood-sill partition wall) and Stacks Entrance Promenade
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-15.27, 0, 13.55), Math.PI, 'opac_kiosk_lobby');
-    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.2, 0, 16.5), Math.PI * 0.5, 'opac_kiosk_stacks');
+    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.2, 0, 13.8), Math.PI * 0.5, 'opac_kiosk_stacks');
 
     // Place Wheeled Book Return Cart (Demco Style with book stacks) near Circulation Desk
     buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-12.5, 0, 19.5), 0, 'book_return_cart');
 
     // Bookshelf array matching the official UB blueprint (groundfloor.png):
-    // 1. East Wing / Graduate Collection Stacks (X: 13.5 vs 15.2, Z: 5.5, 8.2, 10.8)
+    // 1. East Wing / Graduate Collection Stacks (X: 14.5 vs 16.0, Z: 5.5, 8.2, 10.8)
     const zEast = [5.5, 8.2, 10.8];
     const shelfIdsEast = ['shelf_3_4', 'shelf_3_8', 'shelf_3_12'];
     zEast.forEach((z, i) => {
-      placeBookshelf(scene, scene._groundFloor, 13.5, 0, z, `bs_3_${i}_a`,  Math.PI / 2, shelfIdsEast[i]);
-      placeBookshelf(scene, scene._groundFloor, 15.2, 0, z, `bs_3_${i}_b`, -Math.PI / 2, shelfIdsEast[i]);
+      placeBookshelf(scene, scene._groundFloor, 14.5, 0, z, `bs_3_${i}_a`,  Math.PI / 2, shelfIdsEast[i]);
+      placeBookshelf(scene, scene._groundFloor, 16.0, 0, z, `bs_3_${i}_b`, -Math.PI / 2, shelfIdsEast[i]);
     });
     // (General References stacks with shelf_1_* and shelf_2_* are authentically constructed
     // in referenceSection.js matching Photo 2, leaving the North promenade clear)
