@@ -42,6 +42,7 @@ export function buildReferenceSection(scene, parent) {
   const maroonChair   = mat('maroon_chair',   0.45, 0.07, 0.11, { spec: 0.35, power: 44 }); // UB burgundy monobloc
   const greyChair     = mat('grey_chair',     0.42, 0.44, 0.46, { spec: 0.30, power: 36 }); // grey monobloc chair
   const metalGrey     = mat('metal_grey',     0.46, 0.47, 0.49, { spec: 0.40, power: 48 });
+  const metalDark     = mat('metal_dark',     0.30, 0.31, 0.33, { spec: 0.35, power: 40 });
   const shelfLipRed   = mat('shelf_lip_red',  0.86, 0.12, 0.14, { spec: 0.35, power: 32 }); // vivid red shelf trims
   const whitePlaster  = mat('white_plaster',  0.95, 0.95, 0.93, { emi: [0.20, 0.20, 0.19] });
   const whitePlastic  = mat('white_plastic',  0.92, 0.92, 0.90, { spec: 0.40, power: 32 });
