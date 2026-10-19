@@ -15,20 +15,20 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.61';
+import { createScene }           from './scene.js?v=11.62';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
 import { Minimap }               from './minimap.js?v=11.20';
 import { MiniGame }              from './miniGame.js?v=11.20';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=11.55';
+import { initLibrarian }         from './npc/librarian.js?v=11.62';
 import { initDesk }              from './furniture/desk.js?v=11.46';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.20';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.48';
-import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.60';
+import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
 import { settingsManager }       from './systems/settingsManager.js?v=11.20';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';

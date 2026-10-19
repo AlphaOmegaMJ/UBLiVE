@@ -110,28 +110,43 @@ export function addWorldGridOverlay(scene, options = {}) {
     const gfActive = gridMasterEnabled && Boolean(scene._groundFloor && scene._groundFloor.isEnabled(true));
     const sfActive = gridMasterEnabled && Boolean(scene._secondFloor && scene._secondFloor.isEnabled(true));
 
-    for (let i = 0; i < gfMeshes.length; i++) gfMeshes[i].setEnabled(gfActive);
-    for (let i = 0; i < sfMeshes.length; i++) sfMeshes[i].setEnabled(sfActive);
-
-    // Get current camera position for distance culling & HUD coordinate readout
+    // Get current camera position & forward vector for distance/frustum culling & HUD readout
     const cam = scene.activeCamera;
     const camPos = cam ? cam.position : null;
+    const isOnSecondFloor = camPos ? (camPos.y > 3.2) : (scene._onFloor === 1);
+    const showGf = gfActive && !isOnSecondFloor;
+    const showSf = sfActive && isOnSecondFloor;
 
-    if (gfActive && camPos) {
+    for (let i = 0; i < gfMeshes.length; i++) gfMeshes[i].setEnabled(showGf);
+    for (let i = 0; i < sfMeshes.length; i++) sfMeshes[i].setEnabled(showSf);
+
+    let fwdX = 0, fwdZ = 1;
+    if (cam && cam.rotation) {
+      fwdX = Math.sin(cam.rotation.y);
+      fwdZ = Math.cos(cam.rotation.y);
+    }
+
+    if (showGf && camPos) {
       for (let i = 0; i < gfLabels.length; i++) {
         const item = gfLabels[i];
-        const distSq = (item.x - camPos.x) ** 2 + (item.z - camPos.z) ** 2;
-        item.rect.isVisible = distSq < 225; // only render labels within 15 meters
+        const dx = item.x - camPos.x;
+        const dz = item.z - camPos.z;
+        const distSq = dx * dx + dz * dz;
+        const dot = dx * fwdX + dz * fwdZ;
+        item.rect.isVisible = distSq < 196 && dot > 0.5; // only render labels in front of camera within 14m
       }
     } else {
       for (let i = 0; i < gfLabels.length; i++) gfLabels[i].rect.isVisible = false;
     }
 
-    if (sfActive && camPos) {
+    if (showSf && camPos) {
       for (let i = 0; i < sfLabels.length; i++) {
         const item = sfLabels[i];
-        const distSq = (item.x - camPos.x) ** 2 + (item.z - camPos.z) ** 2;
-        item.rect.isVisible = distSq < 225;
+        const dx = item.x - camPos.x;
+        const dz = item.z - camPos.z;
+        const distSq = dx * dx + dz * dz;
+        const dot = dx * fwdX + dz * fwdZ;
+        item.rect.isVisible = distSq < 196 && dot > 0.5;
       }
     } else {
       for (let i = 0; i < sfLabels.length; i++) sfLabels[i].rect.isVisible = false;
