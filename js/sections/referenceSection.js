@@ -41,8 +41,8 @@ export function buildReferenceSection(scene, parent) {
   const woodTrim      = mat('wood_trim',      0.30, 0.13, 0.06, { spec: 0.18, power: 32 }); // crown molding
   const maroonChair   = mat('maroon_chair',   0.45, 0.07, 0.11, { spec: 0.35, power: 44 }); // UB burgundy monobloc
   const greyChair     = mat('grey_chair',     0.42, 0.44, 0.46, { spec: 0.30, power: 36 }); // grey monobloc chair
-  const metalGrey     = mat('metal_grey',     0.46, 0.47, 0.49, { spec: 0.40, power: 48 });
-  const metalDark     = mat('metal_dark',     0.30, 0.31, 0.33, { spec: 0.35, power: 40 });
+  const metalGrey     = mat('metal_grey',     0.58, 0.61, 0.64, { spec: 0.35, power: 40, emi: [0.14, 0.15, 0.16] });
+  const metalDark     = mat('metal_dark',     0.44, 0.47, 0.50, { spec: 0.30, power: 36, emi: [0.10, 0.11, 0.12] });
   const shelfLipRed   = mat('shelf_lip_red',  0.86, 0.12, 0.14, { spec: 0.35, power: 32 }); // vivid red shelf trims
   const whitePlaster  = mat('white_plaster',  0.95, 0.95, 0.93, { emi: [0.20, 0.20, 0.19] });
   const whitePlastic  = mat('white_plastic',  0.92, 0.92, 0.90, { spec: 0.40, power: 32 });
@@ -378,40 +378,41 @@ export function buildReferenceSection(scene, parent) {
   const bayLen      = shelfLen / numBays;
   const shelfLevels = [0.16, 0.54, 0.92, 1.30, 1.68, 2.06];
 
+  // Procedural Slotted Angle-Iron Steel Post Texture (matching real punched grey steel uprights in Photo 3 & Photo 4!)
+  const dtSlotPost = new BABYLON.DynamicTexture('dt_slotted_post', { width: 64, height: 512 }, scene, false);
+  const spCtx = dtSlotPost.getContext();
+  spCtx.fillStyle = '#8b9298';
+  spCtx.fillRect(0, 0, 64, 512);
+  spCtx.fillStyle = '#33383e';
+  for (let y = 8; y < 512; y += 14) {
+    spCtx.beginPath();
+    spCtx.roundRect(14, y, 12, 8, 4);
+    spCtx.roundRect(38, y, 12, 8, 4);
+    spCtx.fill();
+  }
+  dtSlotPost.update();
+  const slottedPostMat = new BABYLON.StandardMaterial('mat_rs_slotted_post', scene);
+  slottedPostMat.diffuseTexture = dtSlotPost;
+  slottedPostMat.emissiveColor = new BABYLON.Color3(0.18, 0.19, 0.20);
+  slottedPostMat.specularColor = new BABYLON.Color3(0.25, 0.25, 0.25);
+
   const buildGeneralReferencesStacks = () => {
     const stacksNode = new BABYLON.TransformNode('gen_ref_stacks_node', scene);
     stacksNode.parent = root;
-
-    // Procedural Slotted Angle-Iron Steel Post Texture (matching real punched grey steel uprights in Photo 3!)
-    const dtSlotPost = new BABYLON.DynamicTexture('dt_slotted_post', { width: 64, height: 512 }, scene, false);
-    const spCtx = dtSlotPost.getContext();
-    spCtx.fillStyle = '#737b82';
-    spCtx.fillRect(0, 0, 64, 512);
-    spCtx.fillStyle = '#2a2e33';
-    for (let y = 8; y < 512; y += 14) {
-      spCtx.beginPath();
-      spCtx.roundRect(14, y, 12, 8, 4);
-      spCtx.roundRect(38, y, 12, 8, 4);
-      spCtx.fill();
-    }
-    dtSlotPost.update();
-    const slottedPostMat = new BABYLON.StandardMaterial('mat_rs_slotted_post', scene);
-    slottedPostMat.diffuseTexture = dtSlotPost;
-    slottedPostMat.specularColor = new BABYLON.Color3(0.25, 0.25, 0.25);
 
     const leftShelfIds  = ['shelf_1_12', 'shelf_1_8', 'shelf_1_4'];
     const rightShelfIds = ['shelf_2_12', 'shelf_2_8', 'shelf_2_4'];
 
     // Authentic Reference / Encyclopedia Spine Colors (dark navy, charcoal, crimson, cream, slate, leather)
     const refSpinePalette = [
-      mat('ref_sp_navy',    0.13, 0.18, 0.28),
-      mat('ref_sp_char',    0.16, 0.17, 0.19),
-      mat('ref_sp_crimson', 0.52, 0.13, 0.15),
-      mat('ref_sp_cream',   0.85, 0.82, 0.75),
-      mat('ref_sp_slate',   0.28, 0.32, 0.36),
-      mat('ref_sp_forest',  0.14, 0.28, 0.20),
-      mat('ref_sp_leather', 0.38, 0.24, 0.16),
-      mat('ref_sp_maroon',  0.42, 0.11, 0.14),
+      mat('ref_sp_navy',    0.13, 0.18, 0.28, { emi: [0.03, 0.04, 0.07] }),
+      mat('ref_sp_char',    0.18, 0.19, 0.22, { emi: [0.04, 0.04, 0.05] }),
+      mat('ref_sp_crimson', 0.56, 0.14, 0.16, { emi: [0.08, 0.02, 0.02] }),
+      mat('ref_sp_cream',   0.86, 0.83, 0.76, { emi: [0.12, 0.11, 0.10] }),
+      mat('ref_sp_slate',   0.32, 0.36, 0.40, { emi: [0.05, 0.06, 0.07] }),
+      mat('ref_sp_forest',  0.16, 0.32, 0.22, { emi: [0.03, 0.06, 0.04] }),
+      mat('ref_sp_leather', 0.42, 0.26, 0.18, { emi: [0.06, 0.04, 0.02] }),
+      mat('ref_sp_maroon',  0.46, 0.12, 0.15, { emi: [0.07, 0.02, 0.02] }),
     ];
 
     const buildMetalShelf = (name, shelfX, isEastStack) => {
@@ -426,11 +427,12 @@ export function buildReferenceSection(scene, parent) {
         box(`${name}_post_e_${pIdx}`, 0.052, shelfH, 0.052, shelfX + shelfD / 2 - 0.026, shelfH / 2, zp, pMat, true, sRoot);
       });
 
-      // Top horizontal frame rail on North endcap
-      box(`${name}_top_rail_n`, shelfD, 0.045, 0.03, shelfX, shelfH - 0.022, zEnd + 0.005, slottedPostMat, false, sRoot);
+      // Top horizontal frame rail & corner gussets on North endcap
+      box(`${name}_top_rail_n`, shelfD, 0.048, 0.03, shelfX, shelfH - 0.024, zEnd + 0.005, slottedPostMat, false, sRoot);
+      box(`${name}_bot_rail_n`, shelfD, 0.042, 0.03, shelfX, 0.16,           zEnd + 0.005, slottedPostMat, false, sRoot);
 
-      // Center longitudinal divider panel inside double-sided rack
-      box(`${name}_center_div`, 0.012, shelfH - 0.10, shelfLen - 0.06, shelfX, shelfH / 2, zStart + shelfLen / 2, metalDark, false, sRoot);
+      // Center longitudinal divider panel inside double-sided rack (stop 0.25m before North endcap so endcap is bright!)
+      box(`${name}_center_div`, 0.012, shelfH - 0.16, shelfLen - 0.32, shelfX, shelfH / 2, zStart + (shelfLen - 0.28) / 2, metalGrey, false, sRoot);
 
       shelfLevels.forEach((sy, sIdx) => {
         box(`${name}_plank_${sIdx}`, shelfD - 0.02, 0.028, shelfLen, shelfX, sy, zStart + shelfLen / 2, metalGrey, true, sRoot);
@@ -447,16 +449,16 @@ export function buildReferenceSection(scene, parent) {
         const info = SHELF_INFO[shelfId] || null;
 
         // Leave last 0.24m at North endcap (bay === 2) free for the dedicated endcap display books!
-        const bayBookSpan = (bay === numBays - 1) ? (bayLen - 0.28) : (bayLen - 0.08);
+        const bayBookSpan = (bay === numBays - 1) ? (bayLen - 0.26) : (bayLen - 0.08);
 
         shelfLevels.forEach((sy, sIdx) => {
-          if (sIdx === 5) return; // Topmost canopy level holds endcap display volumes
+          if (sIdx === 0 || sIdx === 5) return; // Bottom base shelf is open grey steel; top canopy is frame
           const numBooks = (bay === numBays - 1) ? 12 : 15;
           const bookThick = bayBookSpan / numBooks;
 
           for (let b = 0; b < numBooks; b++) {
             const bkZ = zStart + bay * bayLen + 0.04 + b * bookThick + bookThick / 2;
-            const bkH = 0.26 + ((b * 3 + sIdx * 2) % 5) * 0.016;
+            const bkH = 0.28 + ((b * 3 + sIdx * 2) % 4) * 0.015;
             const bkD = shelfD - 0.08;
             const cMat = refSpinePalette[(b * 3 + sIdx * 5 + bay * 2) % refSpinePalette.length];
 
@@ -500,9 +502,9 @@ export function buildReferenceSection(scene, parent) {
     // North Endcap Slotted Horizontal Tie Bars & Retaining Straps (Photo 3 Authentic Slotted-Steel Detail!)
     [leftStackX, rightStackX].forEach((sx, sIdx) => {
       shelfLevels.forEach((sy, lIdx) => {
-        box(`endcap_tie_${sIdx}_${lIdx}`, shelfD, 0.042, 0.022, sx, sy, zEnd + 0.006, slottedPostMat, false, stacksNode);
-        if (lIdx < 5) {
-          box(`endcap_brace_${sIdx}_${lIdx}`, shelfD, 0.036, 0.018, sx, sy + 0.19, zEnd + 0.006, slottedPostMat, false, stacksNode);
+        box(`endcap_tie_${sIdx}_${lIdx}`, shelfD, 0.044, 0.022, sx, sy, zEnd + 0.006, slottedPostMat, false, stacksNode);
+        if (lIdx > 0 && lIdx < 5) {
+          box(`endcap_brace_${sIdx}_${lIdx}`, shelfD, 0.038, 0.018, sx, sy + 0.19, zEnd + 0.006, slottedPostMat, false, stacksNode);
         }
       });
     });
@@ -510,7 +512,7 @@ export function buildReferenceSection(scene, parent) {
     // Laminated Placard: "THIS SECTION FOLLOWS OPEN SHELF SYSTEM" on Left Shelf North Endcap
     const placardW = 0.42;
     const placardH = 0.34;
-    const placardY = 1.44;
+    const placardY = 1.48;
     const placardZ = zEnd + 0.022;
 
     box('placard_open_shelf_base', placardW, placardH, 0.008, leftStackX, placardY, placardZ, whitePlastic, false, stacksNode);
@@ -561,24 +563,26 @@ export function buildReferenceSection(scene, parent) {
     const openShelfMat = makeUnlitSignMat('open_shelf', dtOpenShelf);
     plane('placard_open_shelf_face', placardW - 0.01, placardH - 0.01, leftStackX, placardY, placardZ + 0.005, Math.PI, openShelfMat, stacksNode);
 
-    // Screen-Left Shelf Endcap Volumes (leftStackX = 7.65, tucked cleanly behind the horizontal slotted bars)
-    box('endcap_l_top_tan', 0.16, 0.32, 0.18, leftStackX + 0.14, 1.68 + 0.17, zEnd - 0.11, mat('hiw_tan', 0.76, 0.63, 0.46), false, stacksNode);
-    box('endcap_l_top_red', 0.08, 0.33, 0.18, leftStackX + 0.02, 1.68 + 0.175, zEnd - 0.11, mat('hiw_red', 0.58, 0.14, 0.12), false, stacksNode);
-    box('endcap_l_top_blk', 0.22, 0.33, 0.18, leftStackX - 0.13, 1.68 + 0.175, zEnd - 0.11, mat('hiw_blk', 0.16, 0.17, 0.19), false, stacksNode);
-    box('endcap_l_mid_1',   0.22, 0.31, 0.18, leftStackX + 0.12, 0.92 + 0.165, zEnd - 0.11, mat('el_m1', 0.16, 0.20, 0.26), false, stacksNode);
-    box('endcap_l_mid_2',   0.22, 0.31, 0.18, leftStackX - 0.12, 0.92 + 0.165, zEnd - 0.11, mat('el_m2', 0.14, 0.22, 0.38), false, stacksNode);
-    box('endcap_l_low_1',   0.22, 0.32, 0.18, leftStackX + 0.12, 0.54 + 0.17,  zEnd - 0.11, mat('el_l1', 0.34, 0.26, 0.20), false, stacksNode);
+    // Screen-Left Shelf Endcap Volumes (leftStackX = 7.65, all 4 active tiers filled behind the slotted bars!)
+    box('endcap_l_top_tan', 0.16, 0.32, 0.18, leftStackX + 0.14, 1.68 + 0.17,  zEnd - 0.11, mat('hiw_tan', 0.78, 0.65, 0.48, { emi: [0.10, 0.08, 0.05] }), false, stacksNode);
+    box('endcap_l_top_red', 0.08, 0.33, 0.18, leftStackX + 0.02, 1.68 + 0.175, zEnd - 0.11, mat('hiw_red', 0.62, 0.15, 0.13, { emi: [0.08, 0.02, 0.02] }), false, stacksNode);
+    box('endcap_l_top_blk', 0.22, 0.33, 0.18, leftStackX - 0.13, 1.68 + 0.175, zEnd - 0.11, mat('hiw_blk', 0.20, 0.22, 0.25, { emi: [0.04, 0.04, 0.05] }), false, stacksNode);
+    box('endcap_l_l4_1',    0.22, 0.30, 0.18, leftStackX + 0.12, 1.30 + 0.16,  zEnd - 0.11, paperMat, false, stacksNode);
+    box('endcap_l_l4_2',    0.22, 0.30, 0.18, leftStackX - 0.12, 1.30 + 0.16,  zEnd - 0.11, mat('el_42', 0.22, 0.28, 0.38, { emi: [0.04, 0.05, 0.07] }), false, stacksNode);
+    box('endcap_l_mid_1',   0.22, 0.31, 0.18, leftStackX + 0.12, 0.92 + 0.165, zEnd - 0.11, mat('el_m1', 0.18, 0.22, 0.30, { emi: [0.04, 0.05, 0.07] }), false, stacksNode);
+    box('endcap_l_mid_2',   0.22, 0.31, 0.18, leftStackX - 0.12, 0.92 + 0.165, zEnd - 0.11, mat('el_m2', 0.16, 0.25, 0.42, { emi: [0.04, 0.06, 0.10] }), false, stacksNode);
+    box('endcap_l_low_1',   0.22, 0.32, 0.18, leftStackX + 0.12, 0.54 + 0.17,  zEnd - 0.11, mat('el_l1', 0.38, 0.28, 0.20, { emi: [0.06, 0.04, 0.03] }), false, stacksNode);
     box('endcap_l_low_2',   0.20, 0.29, 0.18, leftStackX - 0.12, 0.54 + 0.155, zEnd - 0.11, paperMat, false, stacksNode);
 
     // Screen-Right Shelf Endcap Volumes ("Soups" & red/white reference volumes on rightStackX = 6.05)
-    box('endcap_r_top_1', 0.22, 0.31, 0.18, rightStackX + 0.12, 1.68 + 0.165, zEnd - 0.11, mat('er_t1', 0.22, 0.21, 0.20), false, stacksNode);
-    box('endcap_r_top_2', 0.22, 0.31, 0.18, rightStackX - 0.12, 1.68 + 0.165, zEnd - 0.11, mat('er_t2', 0.76, 0.16, 0.16), false, stacksNode);
-    box('endcap_r_l4_1',  0.22, 0.30, 0.18, rightStackX + 0.12, 1.30 + 0.16,  zEnd - 0.11, mat('er_41', 0.64, 0.14, 0.16), false, stacksNode);
+    box('endcap_r_top_1', 0.22, 0.31, 0.18, rightStackX + 0.12, 1.68 + 0.165, zEnd - 0.11, mat('er_t1', 0.26, 0.24, 0.22, { emi: [0.05, 0.05, 0.04] }), false, stacksNode);
+    box('endcap_r_top_2', 0.22, 0.31, 0.18, rightStackX - 0.12, 1.68 + 0.165, zEnd - 0.11, mat('er_t2', 0.80, 0.18, 0.18, { emi: [0.12, 0.03, 0.03] }), false, stacksNode);
+    box('endcap_r_l4_1',  0.22, 0.30, 0.18, rightStackX + 0.12, 1.30 + 0.16,  zEnd - 0.11, mat('er_41', 0.68, 0.16, 0.18, { emi: [0.10, 0.02, 0.03] }), false, stacksNode);
     box('endcap_r_l4_2',  0.22, 0.30, 0.18, rightStackX - 0.12, 1.30 + 0.16,  zEnd - 0.11, paperMat, false, stacksNode);
     box('endcap_r_l3_1',  0.22, 0.31, 0.18, rightStackX + 0.12, 0.92 + 0.165, zEnd - 0.11, paperMat, false, stacksNode);
-    box('endcap_r_l3_2',  0.22, 0.31, 0.18, rightStackX - 0.12, 0.92 + 0.165, zEnd - 0.11, mat('er_32', 0.32, 0.14, 0.16), false, stacksNode);
-    box('endcap_r_l2_1',  0.22, 0.32, 0.18, rightStackX + 0.12, 0.54 + 0.17,  zEnd - 0.11, mat('er_21', 0.15, 0.24, 0.38), false, stacksNode);
-    box('endcap_r_l2_2',  0.22, 0.31, 0.18, rightStackX - 0.12, 0.54 + 0.165, zEnd - 0.11, mat('er_22', 0.72, 0.12, 0.14), false, stacksNode);
+    box('endcap_r_l3_2',  0.22, 0.31, 0.18, rightStackX - 0.12, 0.92 + 0.165, zEnd - 0.11, mat('er_32', 0.38, 0.16, 0.18, { emi: [0.06, 0.02, 0.03] }), false, stacksNode);
+    box('endcap_r_l2_1',  0.22, 0.32, 0.18, rightStackX + 0.12, 0.54 + 0.17,  zEnd - 0.11, mat('er_21', 0.18, 0.28, 0.44, { emi: [0.04, 0.06, 0.10] }), false, stacksNode);
+    box('endcap_r_l2_2',  0.22, 0.31, 0.18, rightStackX - 0.12, 0.54 + 0.165, zEnd - 0.11, mat('er_22', 0.76, 0.14, 0.16, { emi: [0.10, 0.02, 0.02] }), false, stacksNode);
   };
   buildGeneralReferencesStacks();
 
@@ -654,20 +658,20 @@ export function buildReferenceSection(scene, parent) {
     const barNode = new BABYLON.TransformNode('aisle_barrier_node', scene);
     barNode.parent = root;
 
-    // A. Photo 3 Bottom Foreground Counter (in front of Right Shelf & Central Aisle ONLY: X = 5.72 -> 7.22, Z = 15.42)
-    // Leaves the Left "OPEN SHELF SYSTEM" rack (X = 7.36 -> 7.94) 100% unobstructed down to the floor!
-    const rW = 1.50;
-    const rX = 5.72 + rW / 2; // 6.47
-    box('aisle_bar_r_body', rW, bH - 0.04, bD, rX, (bH - 0.04) / 2, 15.42, woodMahogany, true, barNode);
-    box('aisle_bar_r_top',  rW + 0.03, 0.04, bD + 0.03, rX, bH - 0.02, 15.42, woodMahogany, true, barNode);
-    box('aisle_bar_r_kick', rW, 0.08, bD - 0.04, rX, 0.04, 15.42, woodDark, false, barNode);
+    // A. Photo 3 Bottom Foreground Counter (in front of Right Shelf & Central Aisle: X = 5.35 -> 7.25, Z = 15.25)
+    // Flush with lawPartZ = 15.25 and leaves the Left "OPEN SHELF SYSTEM" rack (X = 7.36 -> 7.94) 100% open to the floor!
+    const rW = 1.90;
+    const rX = 5.35 + rW / 2; // 6.30
+    box('aisle_bar_r_body', rW, bH - 0.04, bD, rX, (bH - 0.04) / 2, 15.25, woodMahogany, true, barNode);
+    box('aisle_bar_r_top',  rW + 0.03, 0.04, bD + 0.03, rX, bH - 0.02, 15.25, woodMahogany, true, barNode);
+    box('aisle_bar_r_kick', rW, 0.08, bD - 0.04, rX, 0.04, 15.25, woodDark, false, barNode);
 
-    // B. Photo 4 Bottom-Left Foreground Counter (Under Technical Room South glass pane, X = 12.60 -> 11.15, Z = 15.85 -> 14.85):
+    // B. Photo 4 Bottom-Left Foreground Low Counter (X = 10.15, Z = 14.72 -> 16.38, parallel to Table 1 & Theses Counter):
     const lNode = new BABYLON.TransformNode('theses_fg_bar_node', scene);
     lNode.parent = barNode;
-    lNode.position.set(11.90, 0, 15.35);
-    lNode.rotation.y = 0.85;
-    const lLen = 1.85;
+    lNode.position.set(10.15, 0, 15.55);
+    lNode.rotation.y = 0;
+    const lLen = 1.65;
     box('aisle_bar_l_body', bD, bH - 0.04, lLen, 0, (bH - 0.04) / 2, 0, woodMahogany, true, lNode);
     box('aisle_bar_l_top',  bD + 0.03, 0.04, lLen + 0.03, 0, bH - 0.02, 0, woodMahogany, true, lNode);
     box('aisle_bar_l_kick', bD - 0.04, 0.08, lLen, 0, 0.04, 0, woodDark, false, lNode);
@@ -773,20 +777,22 @@ export function buildReferenceSection(scene, parent) {
     const tD = 0.84;
     const tH = 0.74;
 
-    // Positioned at X = 9.05, Z = 13.78 so Student 2 (at X = 8.48, Z = 14.22) sits right beside
-    // the "OPEN SHELF SYSTEM" shelf (X = 7.94), while leaving Table 2 (X = 8.42, Z = 11.75) clearly visible behind her!
+    // Oriented North-South (tNode.rotation.y = -Math.PI / 2) at X = 9.02, Z = 14.32,
+    // parallel to Table 2 (X = 8.42, Z = 11.75) and the Theses Counter (X = 11.25)!
+    // Student 1 sits on the North-West seat (X = 8.58, Z = 14.70) facing East (+X),
+    // and Student 2 sits on the South-West seat (X = 8.56, Z = 13.88) right beside the "OPEN SHELF SYSTEM" rack (X = 7.94)!
     const tNode = new BABYLON.TransformNode('main_study_table_node', scene);
     tNode.parent = root;
-    tNode.position.set(9.05, 0, 13.78);
-    tNode.rotation.y = 0.22;
+    tNode.position.set(9.02, 0, 14.32);
+    tNode.rotation.y = -Math.PI / 2;
 
-    // Warm golden-brown wooden top + solid wooden end panels
+    // Warm golden-brown wooden top + solid wooden end panels (North +Z & South -Z ends)
     box('study_t1_top',     tW, 0.04, tD, 0, tH - 0.02, 0, woodTable, true, tNode);
     box('study_t1_side_l',  0.04, tH - 0.04, tD - 0.04,  tW / 2 - 0.03, (tH - 0.04) / 2, 0, woodMahogany, true, tNode);
     box('study_t1_side_r',  0.04, tH - 0.04, tD - 0.04, -tW / 2 + 0.03, (tH - 0.04) / 2, 0, woodMahogany, true, tNode);
     box('study_t1_modesty', tW - 0.08, 0.45, 0.03, 0, tH - 0.25, 0, woodMahogany, false, tNode);
 
-    // Opposite (South) Monobloc Chairs tucked under desk
+    // Opposite (East, +X) Monobloc Chairs tucked under desk
     createMonoblocChair('chair_study_s1', -0.40, -0.50, Math.PI, tNode);
     createMonoblocChair('chair_study_s2',  0.40, -0.50, Math.PI, tNode);
 
@@ -874,7 +880,7 @@ export function buildReferenceSection(scene, parent) {
     const s1Node = new BABYLON.TransformNode('student_nurse_1', scene);
     s1Node.parent = tNode;
     s1Node.position.set(s1X, 0, s1Z);
-    s1Node.rotation.y = -0.15;
+    s1Node.rotation.y = -0.08;
 
     createMonoblocChair('chair_nurse_1', 0, 0, 0, s1Node);
 
@@ -890,7 +896,7 @@ export function buildReferenceSection(scene, parent) {
     const s1Torso = new BABYLON.TransformNode('s1_torso', scene);
     s1Torso.parent = s1Node;
     s1Torso.position.set(0, 0.68, -0.05);
-    s1Torso.rotation.y = -0.12;
+    s1Torso.rotation.y = -0.06;
     s1Torso.rotation.x = 0.14; // Leaning forward toward laptop
 
     box('s1_torso_white', 0.31, 0.36, 0.18, 0, 0, 0, poloWhite, false, s1Torso);
@@ -921,10 +927,9 @@ export function buildReferenceSection(scene, parent) {
     const s1Head = new BABYLON.TransformNode('s1_head', scene);
     s1Head.parent = s1Torso;
     s1Head.position.set(0, 0.28, -0.02);
-    s1Head.rotation.y = -0.20;
+    s1Head.rotation.y = 0.08;
 
     cyl('s1_neck', 0.075, 0.085, 0.10, 0, -0.04, 0, skinTone, false, s1Head);
-    // Face sphere shifted slightly forward (-Z), while full black hair sphere covers back (+Z), crown, and sides!
     const head1 = BABYLON.MeshBuilder.CreateSphere('s1_head_mesh', { diameterX: 0.165, diameterY: 0.195, diameterZ: 0.175 }, scene);
     head1.parent = s1Head;
     head1.position.set(0, 0.05, -0.018);
@@ -942,14 +947,14 @@ export function buildReferenceSection(scene, parent) {
     cyl('s1_earphone', 0.014, 0.010, 0.025, 0.088, 0.035, -0.01, whitePlastic, false, s1Head);
 
     // ─── STUDENT 2: The Girl "nasa gilid" (Black/Peach "COLLEGE OF NURSING" Polo + White Hair Claw Clip) ───
-    // Seated at world X ≈ 8.48, Z ≈ 14.22 (right beside the "OPEN SHELF SYSTEM" shelf outer edge X = 7.94),
-    // angled diagonally toward the study table exactly as seen in BOTH Photo 3 (left edge) and Photo 4 (right)!
+    // Seated on the South-West seat (world X ≈ 8.56, Z ≈ 13.88, right beside the "OPEN SHELF SYSTEM" shelf X = 7.94),
+    // facing East (+X) into the desk while glancing toward Student 1's laptop!
     const s2X = -0.44;
     const s2Z = 0.46;
     const s2Node = new BABYLON.TransformNode('student_nurse_2', scene);
     s2Node.parent = tNode;
     s2Node.position.set(s2X, 0, s2Z);
-    s2Node.rotation.y = 0.38; // Chair angled diagonally toward table & laptop (matches Photo 3 left edge!)
+    s2Node.rotation.y = 0.15;
 
     createMonoblocChair('chair_nurse_2', 0, 0, 0, s2Node);
 
@@ -964,7 +969,7 @@ export function buildReferenceSection(scene, parent) {
     const s2Torso = new BABYLON.TransformNode('s2_torso', scene);
     s2Torso.parent = s2Node;
     s2Torso.position.set(0, 0.68, -0.05);
-    s2Torso.rotation.y = 0.12;
+    s2Torso.rotation.y = -0.08;
     s2Torso.rotation.x = 0.16; // Natural forward lean into study table
 
     box('s2_torso_peach',  0.31, 0.36, 0.18, 0, 0, 0, poloPeach, false, s2Torso);
@@ -996,11 +1001,10 @@ export function buildReferenceSection(scene, parent) {
     const s2Head = new BABYLON.TransformNode('s2_head', scene);
     s2Head.parent = s2Torso;
     s2Head.position.set(0, 0.28, -0.02);
-    s2Head.rotation.y = 0.24; // Looking slightly left toward Student 1's laptop
+    s2Head.rotation.y = -0.22; // Looking slightly left (North +Z) toward Student 1's laptop
     s2Head.rotation.x = 0.08;
 
     cyl('s2_neck', 0.075, 0.085, 0.10, 0, -0.04, 0, skinTone, false, s2Head);
-    // Face sphere shifted forward (-Z) so the back of the head (+Z) is 100% covered by black hair!
     const head2 = BABYLON.MeshBuilder.CreateSphere('s2_head_mesh', { diameterX: 0.165, diameterY: 0.195, diameterZ: 0.175 }, scene);
     head2.parent = s2Head;
     head2.position.set(0, 0.05, -0.020);
@@ -1070,14 +1074,18 @@ export function buildReferenceSection(scene, parent) {
       }
     });
 
-    // White Structural Pillar with "OBSERVE SILENCE" & Blue "NOTICE" Signs (X = 9.42, Z = 11.15)
-    const pilX = 9.42;
-    const pilZ = 11.15;
-    const pilW = 0.40;
+    // White Structural Pillar with "OBSERVE SILENCE" (North face) & Blue "NOTICE" Sign (West face) at X = 9.48, Z = 11.20
+    const pilX = 9.48;
+    const pilZ = 11.20;
+    const pilW = 0.42;
     box('obs_pillar_body',  pilW, CH, pilW, pilX, CH / 2, pilZ, whitePlaster, true, stNode);
     box('obs_pillar_crown', pilW + 0.06, 0.10, pilW + 0.06, pilX, CH - 0.05, pilZ, woodTrim, false, stNode);
 
-    // "OBSERVE SILENCE" Plaque on North Face of Pillar
+    // Upper Electrical Conduit & Breaker Box on North/West corner of Pillar (Photo 4!)
+    box('obs_elec_box1', 0.09, 0.16, 0.07, pilX - pilW / 2 - 0.02, 2.38, pilZ + 0.08, metalGrey, false, stNode);
+    box('obs_elec_box2', 0.07, 0.12, 0.06, pilX + 0.06,            2.34, pilZ + pilW / 2 + 0.02, metalGrey, false, stNode);
+
+    // "OBSERVE SILENCE" Plaque on North (+Z) Face of Pillar
     const dtObs = new BABYLON.DynamicTexture('dt_obs_silence', { width: 256, height: 160 }, scene, false);
     const oCtx = dtObs.getContext();
     oCtx.fillStyle = '#ffffff';
@@ -1091,9 +1099,9 @@ export function buildReferenceSection(scene, parent) {
     oCtx.fillText('OBSERVE', 128, 68);
     oCtx.fillText('SILENCE', 128, 122);
     dtObs.update();
-    plane('obs_silence_sign', 0.24, 0.16, pilX + 0.04, 1.72, pilZ + pilW / 2 + 0.005, Math.PI, makeUnlitSignMat('obs_sil', dtObs), stNode);
+    plane('obs_silence_sign', 0.26, 0.17, pilX, 1.72, pilZ + pilW / 2 + 0.005, Math.PI, makeUnlitSignMat('obs_sil', dtObs), stNode);
 
-    // Blue "NOTICE" Sign on West/North Corner of Pillar
+    // Blue "NOTICE" Sign on West (-X) Face of Pillar (visible on the right side of the pillar in Photo 4!)
     const dtNot = new BABYLON.DynamicTexture('dt_obs_notice', { width: 160, height: 220 }, scene, false);
     const nCtx = dtNot.getContext();
     nCtx.fillStyle = '#ffffff';
@@ -1113,7 +1121,7 @@ export function buildReferenceSection(scene, parent) {
     nCtx.lineTo(110, 155);
     nCtx.stroke();
     dtNot.update();
-    plane('obs_notice_sign', 0.12, 0.17, pilX - 0.12, 1.56, pilZ + pilW / 2 + 0.005, Math.PI, makeUnlitSignMat('obs_not', dtNot), stNode);
+    plane('obs_notice_sign', 0.14, 0.19, pilX - pilW / 2 - 0.005, 1.58, pilZ + 0.04, Math.PI / 2, makeUnlitSignMat('obs_not', dtNot), stNode);
   };
   buildSideStudyTableAndPillar();
 
@@ -1144,8 +1152,18 @@ export function buildReferenceSection(scene, parent) {
     box('ac_louver',     0.02, 0.08, 1.04, eastWallX - 0.24, acY - 0.08, acZ, blackMat, false, thNode);
     cyl('ac_pipe_down',  0.03, 0.03, acY - 0.20, eastWallX - 0.04, (acY - 0.20) / 2, 12.95, blackMat, false, thNode);
 
+    // Hardbound Thesis Spine Palette + Green Call-Number Label Band (Photo 4 East Wall shelves!)
+    const thesisSpines = [
+      thesisMaroon,
+      mat('th_sp_blk',  0.14, 0.15, 0.17),
+      mat('th_sp_navy', 0.12, 0.18, 0.28),
+      mat('th_sp_grn',  0.12, 0.26, 0.18),
+      mat('th_sp_brn',  0.28, 0.16, 0.12),
+    ];
+    const greenTagMat = mat('th_green_tag', 0.22, 0.68, 0.28, { emissive: [0.05, 0.15, 0.06] });
+
     // Tall Dark Mahogany Thesis Bookcases along East Wall (X = 13.45, facing West -X)
-    const caseH = 2.20;
+    const caseH = 2.18;
     const caseD = 0.36;
     const shelfYs = [0.46, 0.90, 1.34, 1.78];
     const eastBays = [
@@ -1160,18 +1178,23 @@ export function buildReferenceSection(scene, parent) {
       const cx = eastWallX - caseD / 2;
       box(`th_ebay_back_${b}`, 0.02, caseH, bLen - 0.02, eastWallX - 0.01, caseH / 2, bz, woodDark, false, thNode);
       box(`th_ebay_top_${b}`,  caseD, 0.04, bLen, cx, caseH - 0.02, bz, woodMahogany, false, thNode);
-      box(`th_ebay_l_${b}`,    caseD, caseH + 0.14, 0.05, cx, (caseH + 0.14) / 2, bz - bLen / 2 + 0.025, woodDark, true, thNode);
-      box(`th_ebay_r_${b}`,    caseD, caseH + 0.14, 0.05, cx, (caseH + 0.14) / 2, bz + bLen / 2 - 0.025, woodDark, true, thNode);
+      // Tall vertical brown side divider ears protruding +0.26m above the top shelf (distinctive in Photo 4!)
+      box(`th_ebay_l_${b}`,    caseD + 0.04, caseH + 0.26, 0.05, cx, (caseH + 0.26) / 2, bz - bLen / 2 + 0.025, woodDark, true, thNode);
+      box(`th_ebay_r_${b}`,    caseD + 0.04, caseH + 0.26, 0.05, cx, (caseH + 0.26) / 2, bz + bLen / 2 - 0.025, woodDark, true, thNode);
 
       shelfYs.forEach((sy, sIdx) => {
         box(`th_esh_${b}_${sIdx}`, caseD - 0.02, 0.025, bLen - 0.04, cx, sy, bz, woodDark, false, thNode);
-        const numBooks = 16;
+        const numBooks = 20;
         const bThick = (bLen - 0.12) / numBooks;
         for (let k = 0; k < numBooks; k++) {
           const kz = bz - (bLen - 0.12) / 2 + k * bThick + bThick / 2;
           const bkH = 0.32 + (k % 3) * 0.01;
-          box(`th_ebk_${b}_${sIdx}_${k}`, caseD - 0.06, bkH, bThick * 0.90, cx, sy + bkH / 2 + 0.012, kz, thesisMaroon, false, thNode);
-          box(`th_egld_${b}_${sIdx}_${k}`, 0.003, 0.012, bThick * 0.85, cx - (caseD - 0.06) / 2 - 0.002, sy + bkH * 0.80, kz, goldFoil, false, thNode);
+          const spMat = (b === 0) ? thesisSpines[(k + sIdx * 2) % thesisSpines.length] : ((k % 4 === 0) ? thesisSpines[1] : thesisMaroon);
+          const bkMesh = box(`th_ebk_${b}_${sIdx}_${k}`, caseD - 0.06, bkH, bThick * 0.88, cx, sy + bkH / 2 + 0.012, kz, spMat, false, thNode);
+          if (k % 5 === 3) bkMesh.rotation.x = 0.08; // Slight natural book lean
+          // Gold spine band near top + green/white call-number strip near bottom (Photo 4!)
+          box(`th_egld_${b}_${sIdx}_${k}`, 0.004, 0.012, bThick * 0.82, cx - (caseD - 0.06) / 2 - 0.002, sy + bkH * 0.80, kz, goldFoil, false, thNode);
+          box(`th_etag_${b}_${sIdx}_${k}`, 0.004, 0.032, bThick * 0.82, cx - (caseD - 0.06) / 2 - 0.002, sy + 0.045, kz, (k % 2 === 0) ? greenTagMat : paperMat, false, thNode);
         }
       });
     });
@@ -1191,10 +1214,10 @@ export function buildReferenceSection(scene, parent) {
     // Seated Student in Black Shirt studying behind the Theses Enclosure Counter (Photo 4 left!)
     const stInX = 12.10;
     const stInZ = 13.55;
-    box('th_in_stud_torso', 0.32, 0.34, 0.20, stInX, 0.74, stInZ, poloBlack, false, thNode);
-    const headIn = BABYLON.MeshBuilder.CreateSphere('th_in_stud_head', { diameter: 0.18 }, scene);
+    box('th_in_stud_torso', 0.34, 0.36, 0.22, stInX, 0.94, stInZ, poloBlack, false, thNode);
+    const headIn = BABYLON.MeshBuilder.CreateSphere('th_in_stud_head', { diameter: 0.19 }, scene);
     headIn.parent = thNode;
-    headIn.position.set(stInX - 0.04, 0.98, stInZ - 0.04);
+    headIn.position.set(stInX - 0.04, 1.18, stInZ - 0.04);
     headIn.material = hairBlack;
 
     // Rear Counter Return (Z = 10.60, X: 10.40 -> 11.40) with Acrylic Tent Signs (Photo 4 center)
@@ -1262,14 +1285,15 @@ export function buildReferenceSection(scene, parent) {
     box('thesis_south_wall',    southWallW, CH, 0.15, southWallMidX, CH / 2, southWallZ - 0.075, whitePlaster, true, thNode);
     box('thesis_south_cornice', southWallW, 0.10, 0.08, southWallMidX, CH - 0.05, southWallZ + 0.02, woodTrim, false, thNode);
 
-    // Mahogany Thesis Bookcase on South Wall (X: 10.80 -> 12.80, Photo 4 center-left background)
-    const sBayW = 2.00;
-    const bx = 11.80;
+    // Mahogany Thesis Bookcase on South Wall (X: 10.60 -> 12.80, Photo 4 center-left background)
+    const sBayW = 2.20;
+    const bx = 11.70;
     const cz = southWallZ + caseD / 2;
     box('th_sbay_back_0', sBayW - 0.02, caseH, 0.02, bx, caseH / 2, southWallZ + 0.01, woodDark, false, thNode);
     box('th_sbay_top_0',  sBayW, 0.04, caseD, bx, caseH - 0.02, cz, woodMahogany, false, thNode);
-    box('th_sbay_l_0',    0.04, caseH, caseD, bx - sBayW / 2 + 0.02, caseH / 2, cz, woodDark, true, thNode);
-    box('th_sbay_r_0',    0.04, caseH, caseD, bx + sBayW / 2 - 0.02, caseH / 2, cz, woodDark, true, thNode);
+    box('th_sbay_l_0',    0.04, caseH + 0.18, caseD, bx - sBayW / 2 + 0.02, (caseH + 0.18) / 2, cz, woodDark, true, thNode);
+    box('th_sbay_r_0',    0.04, caseH + 0.18, caseD, bx + sBayW / 2 - 0.02, (caseH + 0.18) / 2, cz, woodDark, true, thNode);
+    box('th_sbay_mid_0',  0.04, caseH, caseD, bx, caseH / 2, cz, woodDark, false, thNode);
 
     shelfYs.forEach((sy, sIdx) => {
       box(`th_ssh_0_${sIdx}`, sBayW - 0.04, 0.025, caseD - 0.02, bx, sy, cz, woodDark, false, thNode);
@@ -1283,30 +1307,33 @@ export function buildReferenceSection(scene, parent) {
       }
     });
 
-    // Grey Slotted-Steel Thesis Racks in Center Background (X: 9.15 -> 10.45, Z = 8.45, Photo 4 center background)
-    const grRackW = 1.30;
-    const grRackX = 9.80;
-    const grRackZ = 8.45;
-    box('th_gr_post1', 0.04, 2.05, 0.04, grRackX - grRackW / 2, 1.025, grRackZ - 0.20, metalGrey, false, thNode);
-    box('th_gr_post2', 0.04, 2.05, 0.04, grRackX + grRackW / 2, 1.025, grRackZ - 0.20, metalGrey, false, thNode);
-    box('th_gr_post3', 0.04, 2.05, 0.04, grRackX - grRackW / 2, 1.025, grRackZ + 0.20, metalGrey, false, thNode);
-    box('th_gr_post4', 0.04, 2.05, 0.04, grRackX + grRackW / 2, 1.025, grRackZ + 0.20, metalGrey, false, thNode);
+    // Grey Slotted-Steel Thesis Racks with Diagonal X-Bracing (X = 10.25, Z = 10.15, between Return Counter & OBSERVE SILENCE Pillar in Photo 4!)
+    const grRackW = 1.35;
+    const grRackX = 10.25;
+    const grRackZ = 10.15;
+    box('th_gr_post1', 0.04, 2.05, 0.04, grRackX - grRackW / 2, 1.025, grRackZ - 0.22, slottedPostMat, false, thNode);
+    box('th_gr_post2', 0.04, 2.05, 0.04, grRackX + grRackW / 2, 1.025, grRackZ - 0.22, slottedPostMat, false, thNode);
+    box('th_gr_post3', 0.04, 2.05, 0.04, grRackX - grRackW / 2, 1.025, grRackZ + 0.22, slottedPostMat, false, thNode);
+    box('th_gr_post4', 0.04, 2.05, 0.04, grRackX + grRackW / 2, 1.025, grRackZ + 0.22, slottedPostMat, false, thNode);
+    box('th_gr_post_m1', 0.04, 2.05, 0.04, grRackX, 1.025, grRackZ - 0.22, slottedPostMat, false, thNode);
+    box('th_gr_post_m2', 0.04, 2.05, 0.04, grRackX, 1.025, grRackZ + 0.22, slottedPostMat, false, thNode);
+
+    // Diagonal steel X-bracing straps on the side/front of the grey slotted-steel thesis rack (Photo 4 center!)
+    const xb1 = box('th_gr_xbrace1', 0.02, 1.35, 0.02, grRackX - grRackW / 2, 1.15, grRackZ, slottedPostMat, false, thNode);
+    xb1.rotation.x = 0.32;
+    const xb2 = box('th_gr_xbrace2', 0.02, 1.35, 0.02, grRackX - grRackW / 2, 1.15, grRackZ, slottedPostMat, false, thNode);
+    xb2.rotation.x = -0.32;
+    const xb3 = box('th_gr_xbrace3', 0.02, 1.35, 0.02, grRackX + grRackW / 2, 1.15, grRackZ, slottedPostMat, false, thNode);
+    xb3.rotation.x = 0.32;
+    const xb4 = box('th_gr_xbrace4', 0.02, 1.35, 0.02, grRackX + grRackW / 2, 1.15, grRackZ, slottedPostMat, false, thNode);
+    xb4.rotation.x = -0.32;
+
     [0.42, 0.86, 1.30, 1.74, 2.02].forEach((ry, rIdx) => {
-      box(`th_gr_sh_${rIdx}`, grRackW, 0.025, 0.42, grRackX, ry, grRackZ, metalGrey, false, thNode);
+      box(`th_gr_sh_${rIdx}`, grRackW, 0.025, 0.44, grRackX, ry, grRackZ, metalGrey, false, thNode);
       if (rIdx < 4) {
         box(`th_gr_bk_${rIdx}`, grRackW - 0.12, 0.28, 0.32, grRackX, ry + 0.15, grRackZ, thesisMaroon, false, thNode);
       }
     });
-
-    // E. Technical Room Right-Edge Varnished Counter with Blue Globe (Photo 1 Right Edge at X = 7.78, Z = 18.22)
-    box('tr_side_counter_body', 0.42, 0.94, 0.88, 7.78, 0.47, 18.22, woodMahogany, true, thNode);
-    box('tr_side_counter_top',  0.46, 0.04, 0.92, 7.78, 0.96, 18.22, woodMahogany, true, thNode);
-    cyl('tr_side_globe_base',   0.12, 0.16, 0.03, 7.75, 0.995, 18.42, goldFoil, false, thNode);
-    cyl('tr_side_globe_stem',   0.016, 0.016, 0.12, 7.75, 1.06, 18.42, goldFoil, false, thNode);
-    const sideGlobe = BABYLON.MeshBuilder.CreateSphere('rs_tr_side_globe', { diameter: 0.24, segments: 16 }, scene);
-    sideGlobe.parent = thNode;
-    sideGlobe.position.set(7.75, 1.22, 18.42);
-    sideGlobe.material = mat('tr_side_globe_mat', 0.22, 0.48, 0.72, { spec: 0.5, power: 48 });
   };
   buildThesesSection();
 
