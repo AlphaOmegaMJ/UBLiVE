@@ -497,32 +497,148 @@ export function buildGlassPartition(scene, parent) {
   box('in_ctrl_cpu_ppr', 0.38, 0.03, 0.26, -10.92, 0.715, 16.96, wallWhite, false);
   cyl('in_ctrl_bottle',  0.07, 0.07, 0.24, -10.76, 0.52, 17.14, wallWhite, false);
 
-  // (b) Central White Structural Column & Low Wooden 2-Tier Bookcase with Colorful Books (X = -5.33, Z = 16.45)
-  // Aligned with the X = -5.33 structural column line in Video 3 00:00–00:02 & 00:06!
+  // (b) Central White Structural Column & Slanted-Top Dictionary Stand (X = -5.33, Z = 16.45)
+  // Matches the foreground-right column & dictionary lectern in media_1794980106290_21286063.png!
   const cPilX = -5.33;
   const cPilZ = 16.45;
   box('in_hall_pillar',       0.46, CH, 0.46, cPilX, CH / 2, cPilZ, wallWhite, true);
   box('in_hall_pillar_crown', 0.52, 0.10, 0.52, cPilX, CH - 0.05, cPilZ, woodTrim, false);
   box('in_hall_pillar_base',  0.50, 0.08, 0.50, cPilX, 0.04, cPilZ, woodTrim, false);
 
-  const lbcX = cPilX - 0.42; // -5.75 (flush against West face of column)
-  box('in_hall_low_bc',     0.38, 0.96, 0.88, lbcX, 0.48, cPilZ, woodMed, true);
-  box('in_hall_low_bc_top', 0.42, 0.04, 0.92, lbcX, 0.98, cPilZ, woodMed, false);
-  box('in_hall_low_bc_sh',  0.36, 0.03, 0.84, lbcX - 0.02, 0.58, cPilZ, woodDark, false);
-  for (let b = 0; b < 10; b++) {
-    const bz = cPilZ - 0.38 + b * 0.084;
-    const bMat = (b % 3 === 0) ? bagBlue : ((b % 3 === 1) ? wallWhite : maroonSkirt);
-    box(`in_hall_bc_bk_${b}`, 0.26, 0.24, 0.068, lbcX - 0.04, 0.72, bz, bMat, false);
-  }
-  // Open red-bordered reference book resting on top of the low bookcase (Video 3 00:01 & 00:06)
-  const topOpenBk = box('in_hall_bc_top_bk', 0.26, 0.03, 0.36, lbcX - 0.02, 1.02, cPilZ, fireRed, false);
-  topOpenBk.rotation.z = 0.14;
+  // Slanted-Top Dictionary / Reference Stand against West face of column (X = -5.76, Z = 16.45)
+  const lbcX = cPilX - 0.42; // -5.75
+  const lbcW = 0.88; // along Z
+  const lbcD = 0.38; // along X
+  // Solid warm-brown lower base (Y = 0 -> 0.62m) + side walls up to Y = 1.00m
+  box('dict_stand_base',   lbcD, 0.62, lbcW - 0.04, lbcX, 0.31, cPilZ, woodMed, true);
+  box('dict_stand_side_n', lbcD, 1.00, 0.035, lbcX, 0.50, cPilZ + lbcW / 2 - 0.018, woodMed, true);
+  box('dict_stand_side_s', lbcD, 1.00, 0.035, lbcX, 0.50, cPilZ - lbcW / 2 + 0.018, woodMed, true);
+  box('dict_stand_back',   0.03, 1.00, lbcW, lbcX + lbcD / 2 - 0.015, 0.50, cPilZ, woodMed, false);
+  box('dict_stand_shelf',  lbcD - 0.02, 0.03, lbcW - 0.06, lbcX, 0.62, cPilZ, woodDark, false);
 
-  // (c) Second Interior White Column further East (X = -0.45, Z = 16.45) with red OBSERVE SILENCE plaque (Video 3 00:01 & 00:06)
+  // Slanted lectern top (Y = 0.98m, tilted toward viewer -X) + thick red-and-white Dictionary on top!
+  const dictTop = box('dict_stand_top', lbcD + 0.06, 0.035, lbcW + 0.04, lbcX - 0.01, 0.99, cPilZ, woodMed, true);
+  dictTop.rotation.z = 0.14;
+  const topOpenBk = box('in_hall_bc_top_bk', 0.28, 0.055, 0.36, lbcX - 0.02, 1.035, cPilZ, fireRed, false);
+  topOpenBk.rotation.z = 0.14;
+  const topBkPages = box('in_hall_bc_top_pg', 0.26, 0.042, 0.34, lbcX - 0.025, 1.035, cPilZ, wallWhite, false);
+  topBkPages.rotation.z = 0.14;
+
+  // 11 Thick upright dictionaries & encyclopedias inside the open bay (Y = 0.635 -> 0.94m)
+  const dictColors = [bagBlue, fireRed, maroonSkirt, wallWhite, plantGreen, cyanSkirt, woodDark];
+  for (let b = 0; b < 11; b++) {
+    const bz = cPilZ - 0.38 + b * 0.076;
+    const bMat = dictColors[b % dictColors.length];
+    box(`in_hall_bc_bk_${b}`, 0.28, 0.27, 0.066, lbcX - 0.03, 0.77, bz, bMat, false);
+  }
+
+  // (c) Main Study Hall Structural White Columns (matching media_1794980106290_21286063.png!)
+  // Column 2 (South-Center, X = -0.45, Z = 16.45) with red/white "OBSERVE SILENCE" plaque
   box('in_hall_pillar_2',       0.44, CH, 0.44, -0.45, CH / 2, cPilZ, wallWhite, true);
   box('in_hall_pillar_2_crown', 0.50, 0.10, 0.50, -0.45, CH - 0.05, cPilZ, woodTrim, false);
   box('in_hall_pillar_2_base',  0.48, 0.08, 0.48, -0.45, 0.04, cPilZ, woodTrim, false);
-  plane('in_hall_pil2_plaque',  0.24, 0.14, -0.45 - 0.225, 1.62, cPilZ, Math.PI / 2, fireRed);
+
+  const dtHallObs = new BABYLON.DynamicTexture('dt_lp_hall_obs', { width: 256, height: 160 }, scene, false);
+  const hoCtx = dtHallObs.getContext();
+  hoCtx.fillStyle = '#ffffff';
+  hoCtx.fillRect(0, 0, 256, 160);
+  hoCtx.strokeStyle = '#b91c1c';
+  hoCtx.lineWidth = 10;
+  hoCtx.strokeRect(6, 6, 244, 148);
+  hoCtx.fillStyle = '#b91c1c';
+  hoCtx.font = '900 38px "Arial Black", Arial, sans-serif';
+  hoCtx.textAlign = 'center';
+  hoCtx.fillText('OBSERVE', 128, 68);
+  hoCtx.fillText('SILENCE', 128, 122);
+  dtHallObs.update();
+  plane('in_hall_pil2_plaque', 0.26, 0.16, -0.45 - 0.225, 1.62, cPilZ, Math.PI / 2, makeUnlitSignMat('hall_obs', dtHallObs));
+
+  // Column 3 (North-Center, X = -0.45, Z = 22.35 — flanking the wooden study carrels on left of media_1794980106290_21286063.png!)
+  const nColZ = 22.35;
+  box('in_hall_pillar_3',       0.44, CH, 0.44, -0.45, CH / 2, nColZ, wallWhite, true);
+  box('in_hall_pillar_3_crown', 0.50, 0.10, 0.50, -0.45, CH - 0.05, nColZ, woodTrim, false);
+  box('in_hall_pillar_3_base',  0.48, 0.08, 0.48, -0.45, 0.04, nColZ, woodTrim, false);
+
+  // Column 4 (South-East, X = 4.20, Z = 16.45)
+  box('in_hall_pillar_4',       0.42, CH, 0.42, 4.20, CH / 2, cPilZ, wallWhite, true);
+  box('in_hall_pillar_4_crown', 0.48, 0.10, 0.48, 4.20, CH - 0.05, cPilZ, woodTrim, false);
+  box('in_hall_pillar_4_base',  0.46, 0.08, 0.46, 4.20, 0.04, cPilZ, woodTrim, false);
+
+  // (d) Row of Individual Warm-Brown Wooden Study Carrels (Cubicles) along Z = 23.15 (media_1794980106290_21286063.png center-left!)
+  const buildStudyCarrel = (idx, cx, cz) => {
+    const cW = 0.86;
+    const cD = 0.72;
+    const cH = 1.32;
+    // Left & right privacy side panels + back panel + desk surface
+    box(`carrel_side_w_${idx}`, 0.035, cH, cD, cx - cW / 2, cH / 2, cz, woodMed, true);
+    box(`carrel_side_e_${idx}`, 0.035, cH, cD, cx + cW / 2, cH / 2, cz, woodMed, true);
+    box(`carrel_back_${idx}`,   cW, cH, 0.035, cx, cH / 2, cz + cD / 2, woodMed, true);
+    box(`carrel_desk_${idx}`,   cW - 0.04, 0.035, cD - 0.06, cx, 0.74, cz + 0.02, woodMed, false);
+    box(`carrel_shelf_${idx}`,  cW - 0.04, 0.025, 0.24, cx, 1.08, cz + cD / 2 - 0.14, woodDark, false);
+    // Black padded study chair tucked into carrel
+    box(`carrel_ch_seat_${idx}`, 0.42, 0.04, 0.40, cx, 0.44, cz - 0.12, blackMat, false);
+    box(`carrel_ch_back_${idx}`, 0.38, 0.32, 0.04, cx, 0.64, cz - 0.30, blackMat, false);
+  };
+  [-1.45, 0.55, 1.45, 2.35, 3.25].forEach((cx, idx) => {
+    buildStudyCarrel(idx, cx, 23.15);
+  });
+
+  // (e) Floor-Standing White Tower Air Conditioner outside Technical Room NW Corner (X = 7.15, Z = 23.45 in media_1794980106290_21286063.png!)
+  box('tr_tower_ac_body',   0.54, 1.92, 0.42, 7.15, 0.96, 23.45, wallWhite, true);
+  box('tr_tower_ac_grille', 0.46, 0.28, 0.02, 7.15 - 0.275, 1.62, 23.45, blackMat, false);
+  box('tr_tower_ac_vent',   0.46, 0.12, 0.02, 7.15 - 0.275, 0.24, 23.45, darkGreyMat, false);
+
+  // (f) Hanging "GRADUATE STUDIES" Ceiling Sign on Left (X = -3.65, Z = 22.15, Y = 2.68m in media_1794980106290_21286063.png!)
+  const dtGradSign = new BABYLON.DynamicTexture('dt_lp_grad_sign', { width: 512, height: 140 }, scene, false);
+  const gsCtx = dtGradSign.getContext();
+  gsCtx.fillStyle = '#ffffff';
+  gsCtx.fillRect(0, 0, 512, 140);
+  gsCtx.strokeStyle = '#b91c1c';
+  gsCtx.lineWidth = 8;
+  gsCtx.strokeRect(6, 6, 500, 128);
+  gsCtx.fillStyle = '#b91c1c';
+  gsCtx.font = '900 48px "Arial Narrow", Arial, sans-serif';
+  gsCtx.textAlign = 'center';
+  gsCtx.textBaseline = 'middle';
+  gsCtx.fillText('GRADUATE STUDIES', 256, 74);
+  dtGradSign.update();
+  const gradSignMat = makeUnlitSignMat('grad_sign', dtGradSign);
+  box('grad_hang_board', 0.02, 0.16, 0.58, -3.65, 2.68, 22.15, wallWhite, false);
+  plane('grad_hang_face_w', 0.56, 0.14, -3.662, 2.68, 22.15, Math.PI / 2, gradSignMat);
+  plane('grad_hang_face_e', 0.56, 0.14, -3.638, 2.68, 22.15, -Math.PI / 2, gradSignMat);
+  cyl('grad_wire_1', 0.006, 0.006, 0.48, -3.65, 2.94, 22.15 - 0.24, chromeMat, false);
+  cyl('grad_wire_2', 0.006, 0.006, 0.48, -3.65, 2.94, 22.15 + 0.24, chromeMat, false);
+
+  // (g) Grey Slotted-Steel Book Stacks inside Graduate Studies Enclosure (Z = 25.00 -> 28.30, X = -4.50 -> 3.50 in media_1794980106290_21286063.png left!)
+  for (const gx of [-4.20, -2.10, 0.00, 2.10]) {
+    const stLen = 3.10;
+    const stZ   = 26.60;
+    const stH   = 2.18;
+    const stD   = 0.52;
+    box(`grad_stack_p1_${gx}`, 0.04, stH, 0.04, gx - stD / 2, stH / 2, stZ - stLen / 2, metalGrey, true);
+    box(`grad_stack_p2_${gx}`, 0.04, stH, 0.04, gx + stD / 2, stH / 2, stZ - stLen / 2, metalGrey, true);
+    box(`grad_stack_p3_${gx}`, 0.04, stH, 0.04, gx - stD / 2, stH / 2, stZ + stLen / 2, metalGrey, true);
+    box(`grad_stack_p4_${gx}`, 0.04, stH, 0.04, gx + stD / 2, stH / 2, stZ + stLen / 2, metalGrey, true);
+    [0.18, 0.58, 0.98, 1.38, 1.78, 2.14].forEach((sy, sIdx) => {
+      box(`grad_stack_sh_${gx}_${sIdx}`, stD, 0.025, stLen, gx, sy, stZ, metalGrey, false);
+      if (sIdx < 5) {
+        box(`grad_stack_bks_${gx}_${sIdx}`, stD - 0.10, 0.28, stLen - 0.16, gx, sy + 0.15, stZ, dictColors[(sIdx + Math.abs(Math.round(gx))) % dictColors.length], false);
+      }
+    });
+  }
+
+  // (h) Main Study Hall Ceiling Grid of Wood-Framed Fluorescent Troffers & Orbit Fans (media_1794980106290_21286063.png top!)
+  const hallTrofferGlow = mat('hall_trof_glow', 0.98, 0.99, 1.0, { emi: [0.90, 0.92, 0.96] });
+  for (const hx of [-5.20, -2.10, 1.00, 4.10]) {
+    for (const hz of [16.80, 19.60, 22.40]) {
+      box(`hall_trof_fr_${hx}_${hz}`, 1.24, 0.04, 0.36, hx, CH - 0.02, hz, woodTrim, false);
+      box(`hall_trof_lt_${hx}_${hz}`, 1.16, 0.02, 0.28, hx, CH - 0.035, hz, hallTrofferGlow, false);
+    }
+  }
+  for (const [fx, fz] of [[-2.10, 18.20], [-2.10, 21.00], [1.00, 18.20], [1.00, 21.00], [4.10, 18.20], [4.10, 21.00]]) {
+    cyl(`hall_fan_rod_${fx}_${fz}`,  0.025, 0.025, 0.26, fx, CH - 0.13, fz, wallWhite, false);
+    cyl(`hall_fan_cage_${fx}_${fz}`, 0.44, 0.40, 0.14, fx, CH - 0.30, fz, chromeMat, false);
+  }
 
   // ── 6. Narrow Glass Bay (Z = 14.38 -> 15.14) & South White Pillar (Z = 14.15) ─
   // Matches overlap between media_1794977029601_349f4ab0.png (right edge) & media_1794977025028_dcfc40d4.jpg (left edge)

@@ -194,32 +194,87 @@ export function buildEastRooms(scene, parent) {
   // ── Centre Divider (Solid wall north-south at X_DIV = -2.43) ───────────────
   vWall(scene, parent, 'er_div', X_DIV, Z_S, Z_N, divMat);
 
-  // ── North Wall: Sub-Room 1 ──────────────────────────────────────────────────
-  const c1 = (X_W + 0.10 + X_DIV) / 2;
-  hWall(scene, parent, 'er_n1_w', X_W + 0.10, c1 - DOOR_W / 2, Z_N, divMat);
-  hWall(scene, parent, 'er_n1_e', c1 + DOOR_W / 2, X_DIV, Z_N, divMat);
+  // ── North Wall (Z = 15.65, X = -5.33 -> 0.47): Glazed Wood Partition & "DISCUSSION ROOM 2" Door ──
+  // Matches the far-right glazed partition wall & wooden glass-panel door in media_1794980106290_21286063.png!
+  const nSpan   = X_E - X_W; // 5.80 m
+  const nMidX   = (X_W + X_E) / 2; // -2.43 m
+  const nSillH  = 0.34;
+  const nTransY = 2.40;
+  const nGlassH = nTransY - nSillH;
+  const nLintH  = CH - nTransY;
 
-  // ── North Wall: Sub-Room 2 ──────────────────────────────────────────────────
-  const c2 = (X_DIV + X_E) / 2;
-  buildGlassPanel(scene, parent, 'er_n2_w', X_DIV,             Z_N, c2 - DOOR_W / 2, Z_N);
-  buildGlassPanel(scene, parent, 'er_n2_e', c2 + DOOR_W / 2,  Z_N, X_E,             Z_N);
+  const woodDoorMat = mkMat(scene, new BABYLON.Color3(0.50, 0.27, 0.13), 'er_wood_door');
+  woodDoorMat.specularColor = new BABYLON.Color3(0.22, 0.14, 0.08);
+  woodDoorMat.specularPower = 28;
 
-  // Glass lintels above the two north door openings
-  const lintelH = CH - DOOR_H;
-  const glassMat = new BABYLON.StandardMaterial('mat_er_lintel', scene);
-  glassMat.diffuseColor    = new BABYLON.Color3(0.9, 0.95, 1.0);
-  glassMat.alpha           = 0.15;
-  glassMat.backFaceCulling = false;
+  const glassPartMat = new BABYLON.StandardMaterial('mat_er_n_glass', scene);
+  glassPartMat.diffuseColor    = new BABYLON.Color3(0.90, 0.94, 0.97);
+  glassPartMat.specularColor   = new BABYLON.Color3(0.90, 0.92, 0.95);
+  glassPartMat.alpha           = 0.26;
+  glassPartMat.backFaceCulling = false;
 
-  const mkLintel = (name, cx, mat) => {
-    const l = BABYLON.MeshBuilder.CreateBox(name, {
-      width: DOOR_W, height: lintelH, depth: 0.10,
-    }, scene);
-    l.parent   = parent;
-    l.position = new BABYLON.Vector3(cx, DOOR_H + lintelH / 2, Z_N);
-    l.material = mat;
-    l.checkCollisions = true;
+  const mkNBox = (name, w, h, d, cx, cy, cz, m, coll = false) => {
+    const b = BABYLON.MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
+    b.parent = parent;
+    b.position = new BABYLON.Vector3(cx, cy, cz);
+    b.material = m;
+    b.checkCollisions = coll;
+    return b;
   };
-  mkLintel('er_n1_lintel', c1, divMat);
-  mkLintel('er_n2_lintel', c2, glassMat);
+
+  // Continuous upper transom rail, transom glass & ceiling rail across Z = 15.65
+  mkNBox('er_n_trans_bar', nSpan, 0.08, 0.10, nMidX, nTransY, Z_N, woodTrimMat, false);
+  mkNBox('er_n_trans_gls', nSpan, nLintH - 0.08, 0.04, nMidX, nTransY + (nLintH - 0.08) / 2, Z_N, glassPartMat, false);
+  mkNBox('er_n_top_rail',  nSpan, 0.08, 0.10, nMidX, CH - 0.04, Z_N, woodTrimMat, false);
+
+  // Doorway positioned at X = -4.25 -> -3.25 (matching media_1794980106290_21286063.png right side!)
+  const drX1 = -4.25;
+  const drX2 = -3.25;
+  const drMidX = (drX1 + drX2) / 2; // -3.75
+
+  // Left glass segment (X = -5.33 -> -4.25) & Right glass segment (X = -3.25 -> 0.47)
+  const segL = drX1 - X_W; // 1.08 m
+  const segR = X_E - drX2; // 3.72 m
+  mkNBox('er_n_sill_l',  segL, nSillH, 0.10, X_W + segL / 2, nSillH / 2, Z_N, woodTrimMat, true);
+  mkNBox('er_n_glass_l', segL, nGlassH, 0.05, X_W + segL / 2, nSillH + nGlassH / 2, Z_N, glassPartMat, true);
+  mkNBox('er_n_sill_r',  segR, nSillH, 0.10, drX2 + segR / 2, nSillH / 2, Z_N, woodTrimMat, true);
+  mkNBox('er_n_glass_r', segR, nGlassH, 0.05, drX2 + segR / 2, nSillH + nGlassH / 2, Z_N, glassPartMat, true);
+
+  // Vertical dark-brown wooden mullions along Z = 15.65
+  for (const mx of [X_W + 0.05, drX1, drX2, -2.00, -0.75, X_E - 0.05]) {
+    mkNBox(`er_n_mull_${mx.toFixed(2)}`, 0.09, CH, 0.10, mx, CH / 2, Z_N, woodTrimMat, true);
+  }
+
+  // Warm-brown wooden stile-and-rail glass-panel door at X = -3.75 (non-colliding so players can enter)
+  const dH = nTransY - 0.04;
+  mkNBox('er_dr2_stile_w', 0.14, dH, 0.05, drX1 + 0.07, dH / 2, Z_N, woodDoorMat, false);
+  mkNBox('er_dr2_stile_e', 0.14, dH, 0.05, drX2 - 0.07, dH / 2, Z_N, woodDoorMat, false);
+  mkNBox('er_dr2_rail_b',  0.72, 0.40, 0.05, drMidX, 0.20, Z_N, woodDoorMat, false);
+  mkNBox('er_dr2_rail_t',  0.72, 0.20, 0.05, drMidX, dH - 0.10, Z_N, woodDoorMat, false);
+  mkNBox('er_dr2_glass',   0.72, dH - 0.60, 0.02, drMidX, 0.40 + (dH - 0.60) / 2, Z_N, glassPartMat, false);
+
+  // Red & White "DISCUSSION ROOM 2" sign on upper door glass (media_1794980106290_21286063.png right!)
+  const dtDr2 = new BABYLON.DynamicTexture('dt_er_dr2_sign', { width: 256, height: 160 }, scene, false);
+  const d2Ctx = dtDr2.getContext();
+  d2Ctx.fillStyle = '#ffffff';
+  d2Ctx.fillRect(0, 0, 256, 160);
+  d2Ctx.fillStyle = '#d9534f';
+  d2Ctx.fillRect(8, 8, 240, 144);
+  d2Ctx.fillStyle = '#ffffff';
+  d2Ctx.textAlign = 'center';
+  d2Ctx.font = 'bold 28px Arial, sans-serif';
+  d2Ctx.fillText('DISCUSSION', 128, 52);
+  d2Ctx.fillText('ROOM 2', 128, 96);
+  dtDr2.update();
+  const dr2SignMat = new BABYLON.StandardMaterial('mat_er_dr2_sign', scene);
+  dr2SignMat.diffuseTexture  = dtDr2;
+  dr2SignMat.emissiveTexture = dtDr2;
+  dr2SignMat.emissiveColor   = new BABYLON.Color3(1, 1, 1);
+  dr2SignMat.disableLighting = true;
+  dr2SignMat.backFaceCulling = false;
+  const dr2Plane = BABYLON.MeshBuilder.CreatePlane('er_dr2_sign_plane', { width: 0.28, height: 0.17 }, scene);
+  dr2Plane.parent = parent;
+  dr2Plane.position = new BABYLON.Vector3(drMidX, 1.72, Z_N + 0.03);
+  dr2Plane.rotation.y = Math.PI;
+  dr2Plane.material = dr2SignMat;
 }

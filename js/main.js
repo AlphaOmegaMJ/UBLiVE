@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.72';
+import { createScene }           from './scene.js?v=11.73';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
@@ -25,7 +25,7 @@ import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=11.72';
 import { initDesk }              from './furniture/desk.js?v=11.46';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
-import { initTable }             from './furniture/table.js?v=11.20';
+import { initTable }             from './furniture/table.js?v=11.73';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.48';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
@@ -637,9 +637,9 @@ async function init() {
     }, 600);
 
 
-    // Big maroon chair study tables East of the X = -5.33 column line (matching Video 3 00:00–00:06!)
-    const tableRows = [16.8, 19.6, 22.4];
-    const tableCols = [-3.4, -0.4, 2.6];
+    // Rectangular wooden study tables with 6 rounded black padded chairs (matching media_1794980106290_21286063.png!)
+    const tableRows = [17.4, 20.3];
+    const tableCols = [-2.4, 0.9, 3.6];
     tableRows.forEach(z => {
       tableCols.forEach(x => {
         initTable(scene, scene._groundFloor, new BABYLON.Vector3(x, 0, z), 0);
