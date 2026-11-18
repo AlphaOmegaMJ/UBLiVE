@@ -51,17 +51,17 @@ export async function initTable(scene, parent, position, rotationY = 0) {
     return c;
   };
 
-  // ── 1. Warm Honey-Brown Rectangular Study Table ─────────────────────────────
-  const tW = 1.06; // width along X
-  const tL = 2.08; // length along Z
-  const tH = 0.74;
+  // ── 1. Warm Honey-Brown Rectangular Study Table (Full 6-Seat Library Scale) ──
+  const tW = 1.42; // width along X (comfortable for facing laptops & textbooks)
+  const tL = 2.56; // length along Z (3 full adult seats per side)
+  const tH = 0.76;
 
-  box('st_top',     tW, 0.038, tL, 0, tH - 0.019, 0, woodTop, true);
-  box('st_edge_w',  0.015, 0.04, tL + 0.01, -tW / 2, tH - 0.02, 0, woodEdge, false);
-  box('st_edge_e',  0.015, 0.04, tL + 0.01,  tW / 2, tH - 0.02, 0, woodEdge, false);
-  box('st_panel_n', tW - 0.06, tH - 0.038, 0.04, 0, (tH - 0.038) / 2,  tL / 2 - 0.05, woodPanel, true);
-  box('st_panel_s', tW - 0.06, tH - 0.038, 0.04, 0, (tH - 0.038) / 2, -tL / 2 + 0.05, woodPanel, true);
-  box('st_modesty', 0.03, 0.42, tL - 0.14, 0, tH - 0.25, 0, woodPanel, false);
+  box('st_top',     tW, 0.042, tL, 0, tH - 0.021, 0, woodTop, true);
+  box('st_edge_w',  0.018, 0.044, tL + 0.01, -tW / 2, tH - 0.022, 0, woodEdge, false);
+  box('st_edge_e',  0.018, 0.044, tL + 0.01,  tW / 2, tH - 0.022, 0, woodEdge, false);
+  box('st_panel_n', tW - 0.08, tH - 0.042, 0.045, 0, (tH - 0.042) / 2,  tL / 2 - 0.06, woodPanel, true);
+  box('st_panel_s', tW - 0.08, tH - 0.042, 0.045, 0, (tH - 0.042) / 2, -tL / 2 + 0.06, woodPanel, true);
+  box('st_modesty', 0.032, 0.44, tL - 0.16, 0, tH - 0.26, 0, woodPanel, false);
 
   // ── 2. Rounded Black Padded Steel-Frame Study Chairs (3 West + 3 East) ─────
   const buildBlackPaddedChair = (name, cx, cz, rotY) => {
@@ -70,7 +70,7 @@ export async function initTable(scene, parent, position, rotationY = 0) {
     cNode.position = new BABYLON.Vector3(cx, 0, cz);
     cNode.rotation.y = rotY;
 
-    const sH = 0.44;
+    const sH = 0.45;
     const sW = 0.44;
     const sD = 0.42;
 
@@ -92,12 +92,12 @@ export async function initTable(scene, parent, position, rotationY = 0) {
     archTop.rotation.x = Math.PI / 2;
   };
 
-  const chairZs = [-0.66, 0, 0.66];
+  const chairZs = [-0.82, 0, 0.82];
   chairZs.forEach((cz, idx) => {
     // 3 chairs on West (-X) side facing East (+X)
-    buildBlackPaddedChair(`ch_w_${idx}`, -tW / 2 - 0.18, cz, Math.PI / 2);
+    buildBlackPaddedChair(`ch_w_${idx}`, -tW / 2 - 0.14, cz, Math.PI / 2);
     // 3 chairs on East (+X) side facing West (-X)
-    buildBlackPaddedChair(`ch_e_${idx}`,  tW / 2 + 0.18, cz, -Math.PI / 2);
+    buildBlackPaddedChair(`ch_e_${idx}`,  tW / 2 + 0.14, cz, -Math.PI / 2);
   });
 
   return root;

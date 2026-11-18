@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.81';
+import { createScene }           from './scene.js?v=11.82';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
@@ -24,7 +24,7 @@ import { MiniGame }              from './miniGame.js?v=11.20';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=11.81';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
-import { initTable }             from './furniture/table.js?v=11.73';
+import { initTable }             from './furniture/table.js?v=11.82';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.78';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
@@ -635,14 +635,14 @@ async function init() {
     }, 600);
 
 
-    // Rectangular wooden study tables with 6 rounded black padded chairs (spacious layout matching media_1794980106290_21286063.png!)
+    // Rectangular wooden study tables (1.42m x 2.56m) with 6 rounded black padded chairs (spacious layout matching media_1794980106290_21286063.png!)
     const studyTables = [
-      // Central Bay Row (Z = 21.35 — wide 1.46m walkway from Z = 18.85 columns & 2.26m from Z = 24.65 partition!)
-      { x: -0.90, z: 21.35 },
-      { x:  2.00, z: 21.35 },
-      { x:  4.90, z: 21.35 },
-      // Single Far-East Study Table (Z = 17.45 — matches far-right table in media_1794980106290_21286063.png while keeping entire W/S promenade wide open!)
-      { x:  5.10, z: 17.45 },
+      // Central Bay Row (Z = 21.40 — 0.86m aisles between tables, wide 1.27m walkway from Z = 18.85 columns & 1.11m from Study Carrels!)
+      { x: -0.60, z: 21.40 },
+      { x:  2.38, z: 21.40 },
+      { x:  5.36, z: 21.40 },
+      // Single Far-East Study Table (Z = 17.25 — matches far-right table in media_1794980106290_21286063.png while keeping entire W/S promenade wide open!)
+      { x:  5.20, z: 17.25 },
     ];
     studyTables.forEach(({ x, z }) => {
       initTable(scene, scene._groundFloor, new BABYLON.Vector3(x, 0, z), 0);

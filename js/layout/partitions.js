@@ -312,10 +312,10 @@ export function buildGlassPartition(scene, parent) {
 
   // (a) Left/West Wall Display Table (X = -10.68, Z = 20.60, parallel to West glass partition — 00:03–00:05):
   //     Golden-Yellow Top Cloth & Deep Maroon Swag-Pleated Skirt + "80th FOUNDING ANNIVERSARY" Backdrop + Plaques & Souvenir Books
-  const ymX = px + 0.65; // -10.68
+  const ymX = px + 0.69; // -10.64
   const ymZ = 20.60;
-  const ymW = 0.62;
-  const ymL = 1.56;
+  const ymW = 0.74;
+  const ymL = 1.66;
   const ymH = 0.76;
   box('ym_table_skirt', ymW, ymH - 0.08, ymL, ymX, (ymH - 0.08) / 2, ymZ, maroonSkirt, true);
   plane('ym_table_pleat_e', ymL, ymH - 0.08, ymX + ymW / 2 + 0.004, (ymH - 0.08) / 2, ymZ, -Math.PI / 2, maroonPleatMat);
@@ -416,9 +416,9 @@ export function buildGlassPartition(scene, parent) {
   dtUbGrid.update();
   plane('ub_photo_grid_face', ubW - 0.04, ubH - 0.04, 0.024, ubH / 2, 0, -Math.PI / 2, makeUnlitSignMat('ub_grid', dtUbGrid), ubBoardNode);
 
-  // (b) 3 Pleated-Skirt Display Tables along the North Half-Height Partition (Z = 24.22, flush before Z = 24.65 partition!)
-  const dispZ = 24.22;
-  const dispD = 0.62;
+  // (b) 3 Pleated-Skirt Display Tables along the North Half-Height Partition (Z = 24.16, 0.74m banquet depth before Z = 24.65 partition!)
+  const dispZ = 24.16;
+  const dispD = 0.74;
   const dispH = 0.76;
 
   // Table 2 (Left, X = -9.70, Z = 23.88, slightly angled in corner — 00:05–00:06):
@@ -734,19 +734,25 @@ export function buildGlassPartition(scene, parent) {
   plane('nw_dewey_sign_face', 0.39, 0.25, -5.05, 1.84, nwBackWallZ - 0.27, 0, makeUnlitSignMat('nw_dewey_s', dtDewey));
   box('nw_dewey_sign_top', 0.46, 0.05, 0.07, -5.05, 1.69, nwBackWallZ - 0.24, woodDark, false);
 
-  // 4 Rectangular Warm-Oak Reading Tables with Maroon Monobloc Chairs inside NW Periodicals Room (Z = 25.55 & 27.25, cleanly clear of Z = 24.65 partition & north bookcases!)
-  for (const [tx, tz] of [[-9.65, 25.55], [-7.05, 25.55], [-9.65, 27.25], [-7.05, 27.25]]) {
-    box(`nw_rd_tbl_top_${tx}_${tz}`,  1.48, 0.04, 0.84, tx, 0.74, tz, oakTableMat, true);
-    box(`nw_rd_tbl_legL_${tx}_${tz}`, 0.055, 0.72, 0.72, tx - 0.66, 0.36, tz, woodMed, false);
-    box(`nw_rd_tbl_legR_${tx}_${tz}`, 0.055, 0.72, 0.72, tx + 0.66, 0.36, tz, woodMed, false);
-    for (const cxOff of [-0.44, 0.44]) {
-      for (const dir of [-1, 1]) {
-        const chZ = tz + dir * 0.44;
-        const bkZ = tz + dir * 0.61;
-        box(`nw_rd_ch_s_${tx}_${tz}_${cxOff}_${dir}`,  0.40, 0.035, 0.38, tx + cxOff, 0.44, chZ, maroonSkirt, false);
-        box(`nw_rd_ch_b_${tx}_${tz}_${cxOff}_${dir}`,  0.40, 0.36, 0.03,  tx + cxOff, 0.63, bkZ, maroonSkirt, false);
-        for (const [lx, lz] of [[-0.17, -0.15], [0.17, -0.15], [-0.17, 0.15], [0.17, 0.15]]) {
-          box(`nw_rd_ch_lg_${tx}_${tz}_${cxOff}_${dir}_${lx}_${lz}`, 0.03, 0.43, 0.03, tx + cxOff + lx, 0.215, chZ + lz, maroonDark, false);
+  // 2 Full-Size North-South Warm-Oak 6-Seat Library Reading Tables (1.24m x 2.46m) with Maroon Monobloc Chairs (Video 2 00:00–00:02!)
+  for (const tx of [-9.35, -6.70]) {
+    const tz = 26.42;
+    const rtW = 1.24;
+    const rtL = 2.46;
+    const rtH = 0.76;
+    box(`nw_rd_tbl_top_${tx}`,    rtW, 0.042, rtL, tx, rtH - 0.021, tz, oakTableMat, true);
+    box(`nw_rd_tbl_pan_n_${tx}`,  rtW - 0.08, rtH - 0.042, 0.045, tx, (rtH - 0.042) / 2, tz + rtL / 2 - 0.07, woodMed, true);
+    box(`nw_rd_tbl_pan_s_${tx}`,  rtW - 0.08, rtH - 0.042, 0.045, tx, (rtH - 0.042) / 2, tz - rtL / 2 + 0.07, woodMed, true);
+    box(`nw_rd_tbl_mod_${tx}`,    0.032, 0.44, rtL - 0.18, tx, rtH - 0.26, tz, woodMed, false);
+    for (const czOff of [-0.80, 0, 0.80]) {
+      for (const side of [-1, 1]) {
+        const chX = tx + side * (rtW / 2 + 0.14);
+        const bkX = tx + side * (rtW / 2 + 0.32);
+        const cz  = tz + czOff;
+        box(`nw_rd_ch_s_${tx}_${czOff}_${side}`, 0.38, 0.035, 0.40, chX, 0.44, cz, maroonSkirt, false);
+        box(`nw_rd_ch_b_${tx}_${czOff}_${side}`, 0.03, 0.36, 0.40,  bkX, 0.63, cz, maroonSkirt, false);
+        for (const [lx, lz] of [[-0.15, -0.16], [0.15, -0.16], [-0.15, 0.16], [0.15, 0.16]]) {
+          box(`nw_rd_ch_lg_${tx}_${czOff}_${side}_${lx}_${lz}`, 0.03, 0.43, 0.03, chX + lx, 0.215, cz + lz, maroonDark, false);
         }
       }
     }
@@ -804,12 +810,12 @@ export function buildGlassPartition(scene, parent) {
   box('nw_pc_staff_back', 0.42, 0.42, 0.04, -3.35, 0.70, 27.91, blackMat, false);
   cyl('nw_pc_staff_stem', 0.05, 0.05, 0.44, -3.35, 0.22, 27.72, chromeMat, false);
 
-  // Wooden Service Table, Open Red-Brown Ledger & Maroon Chair directly behind the 3-Bay Mahogany Partition (Z = 25.05, behind Z = 24.65!)
-  box('nw_front_counter', 1.80, 0.75, 0.56, -3.75, 0.375, 25.05, woodMed, true);
-  box('nw_front_ledger',  0.42, 0.05, 0.32, -4.15, 0.775, 25.00, maroonSkirt, false);
-  box('nw_front_l_page',  0.38, 0.01, 0.28, -4.15, 0.805, 25.00, wallWhite, false);
-  box('nw_front_chair_s', 0.40, 0.035, 0.38, -3.75, 0.44, 25.55, maroonSkirt, false);
-  box('nw_front_chair_b', 0.40, 0.36, 0.03, -3.75, 0.63, 25.72, maroonSkirt, false);
+  // Wooden Service Table (1.90m x 0.72m), Open Red-Brown Ledger & Maroon Chair directly behind the 3-Bay Mahogany Partition (Z = 25.10, behind Z = 24.65!)
+  box('nw_front_counter', 1.90, 0.75, 0.72, -3.75, 0.375, 25.10, woodMed, true);
+  box('nw_front_ledger',  0.42, 0.05, 0.32, -4.15, 0.775, 25.04, maroonSkirt, false);
+  box('nw_front_l_page',  0.38, 0.01, 0.28, -4.15, 0.805, 25.04, wallWhite, false);
+  box('nw_front_chair_s', 0.40, 0.035, 0.38, -3.75, 0.44, 25.66, maroonSkirt, false);
+  box('nw_front_chair_b', 0.40, 0.36, 0.03, -3.75, 0.63, 25.83, maroonSkirt, false);
 
   // Solid Brown Wooden "EXIT" Door with Square Vision Window, Silver Doorknob, Green "EXIT" Sign & Twin Switch Plates (Video 2 00:04 & Video 1 00:10!)
   const exitDoorX = -2.05;
@@ -1005,11 +1011,11 @@ export function buildGlassPartition(scene, parent) {
   // 2. Warm-Brown Wooden Information Desk with Recessed Front Panels, 4 Square Wooden Legs & Rounded Right Overhang (00:01-00:04!)
   const idNode = new BABYLON.TransformNode('lp_info_desk_node', scene);
   idNode.parent = root;
-  idNode.position = new BABYLON.Vector3(-10.18, 0, 18.28);
+  idNode.position = new BABYLON.Vector3(-10.08, 0, 18.30);
   idNode.rotation.y = -0.18; // Slightly angled facing the entrance & study hall as in 00:02-00:04!
 
-  const idD = 0.72; // depth along X
-  const idL = 1.28; // main rectangular length along Z
+  const idD = 0.80; // depth along X
+  const idL = 1.48; // main rectangular length along Z (1.88m total sweep with curved overhang)
   const idH = 0.76;
   const legClearH = 0.15; // Authentic 15cm floor clearance under apron on square wooden legs (00:02-00:04!)
   const apronH = idH - 0.04 - legClearH; // 0.57m
