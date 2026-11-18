@@ -39,7 +39,7 @@ export function buildDiscussionRoom1(scene, parent) {
   const woodDoor   = mat('wood_door',   0.48, 0.26, 0.13, { spec: 0.25, power: 32 }); // Warm brown wooden door
   const woodTrim   = mat('wood_trim',   0.30, 0.14, 0.07, { spec: 0.18, power: 24 });
   const glassMat   = mat('glass',       0.88, 0.94, 0.98, { spec: 0.90, power: 64, alpha: 0.18 });
-  const wallWhite  = mkMat(scene, C.wall, 'dr1_wall_white');
+  const wallWhite  = mat('wall_white',  0.95, 0.95, 0.94, { spec: 0.06, power: 16, emi: [0.16, 0.16, 0.15] });
   const tableGrey  = mat('table_grey',  0.76, 0.78, 0.80, { spec: 0.35, power: 40 });
   const chairGrey  = mat('chair_grey',  0.54, 0.56, 0.58, { spec: 0.30, power: 32 });
   const chromeMat  = mat('chrome',      0.82, 0.84, 0.88, { spec: 0.95, power: 64 });
@@ -73,9 +73,10 @@ export function buildDiscussionRoom1(scene, parent) {
   trigger.checkCollisions = false;
   trigger.metadata        = { type: 'section', id: 'discussion_room_1', label: 'Discussion Room 1' };
 
-  // ── 1. Solid South Back Wall & Interior White Structural Pillar ────────────
+  // ── 1. Solid South Back Wall, West White Wall Liner & Interior White Pillar ──
   createWall(scene, root, 'dr1_south_wall', roomW + thick, CH, thick,
     new BABYLON.Vector3(midX, CH / 2, z_s - thick / 2), wallWhite);
+  box('west_interior_liner', 0.06, CH, 5.88, x_w + 0.03, CH / 2, 11.94, wallWhite, false);
 
   // Dark-brown ceiling cornice & baseboard inside room
   box('cornice_s', roomW, 0.09, 0.06, midX, CH - 0.045, z_s + 0.03, woodTrim, false);

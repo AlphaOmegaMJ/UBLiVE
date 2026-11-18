@@ -236,9 +236,6 @@ export function buildGlassPartition(scene, parent) {
   dtGad.update();
   plane('gad_header_sign', 0.86, 0.38, gadX - 0.16, 1.24, gadZ - 0.10, Math.PI / 2, makeUnlitSignMat('gad_sign', dtGad));
 
-  // Black backpack resting on floor against wainscot in front of GAD bay (media_1794977029601_349f4ab0.png)
-  box('lobby_floor_backpack', 0.24, 0.36, 0.32, px - 0.20, 0.18, 17.92, blackMat, false);
-
   // (b) Bay 2 (Z = 20.65): "36th LIBRARY AND INFORMATION SERVICES MONTH — ASEAN LINK" Board & Cabinet
   const aseanZ = 20.68;
   box('asean_cabinet', 0.46, 0.86, 1.55, px + 0.42, 0.43, aseanZ, woodDark, true);
@@ -499,9 +496,6 @@ export function buildGlassPartition(scene, parent) {
   bCtx.fillText('INSIDE', 160, 316);
   dtBagSign.update();
   plane('bag_desk_sign', 0.28, 0.31, bdX - bdD / 2 - 0.01, bdH + 0.18, bdZ + 0.24, Math.PI / 2, makeUnlitSignMat('bag_sign', dtBagSign));
-
-  // Blue backpack resting on right (South) half of Bag Deposit Desk (media_1794977025028_dcfc40d4.jpg)
-  box('bag_desk_blue_pack', 0.28, 0.16, 0.36, bdX + 0.04, bdH + 0.08, bdZ - 0.24, bagBlue, false);
 
   // ── 8. 4-Bay Wood-and-Glass Partition, Slanted Logbook Stand, 4-Bay OPAC Counter & "HANDLING COMPLAINTS" Easel ──
   // Spans Z = 9.00 -> 13.92 along X = -11.33 (media_1794977025028_dcfc40d4.jpg & Video 00:04-00:06)
@@ -884,40 +878,30 @@ export function buildGlassDoor(scene, parent) {
     return p;
   };
 
-  // ── 1. Exterior Wall Opening Jambs (X = -17.33, Z = 16.03) ──────────────────
+  // ── 1. Authentic West Entrance Aluminum Double Glass Doorway (X = -17.33, Z = 14.89 -> 17.17, Video 00:00-00:02) ──
   const DOOR_H = 2.42;
   const frameD = 0.06;
   const wallT  = 0.40;
-  const hingeX = -BW / 2;
-  const frameX = hingeX - wallT / 2;
-  const dStart = WEST_DOOR_Z - WEST_DOOR_W / 2;
-  const dEnd   = WEST_DOOR_Z + WEST_DOOR_W / 2;
-
-  box('entry_jamb_north', wallT, DOOR_H, frameD, frameX, DOOR_H / 2, dEnd + frameD / 2, alumMat, true);
-  box('entry_jamb_south', wallT, DOOR_H, frameD, frameX, DOOR_H / 2, dStart - frameD / 2, alumMat, true);
-  box('entry_top_bar',    wallT, frameD, WEST_DOOR_W + frameD * 2, frameX, DOOR_H + frameD / 2, WEST_DOOR_Z, alumMat, true);
-
-  // Continuous dark-grey entrance floor mat across threshold (Video 00:00-00:01)
-  box('entry_threshold_doormat', 2.85, 0.012, 2.75, -15.85, 0.008, WEST_DOOR_Z, matGreyFloor, false);
-
-  // ── 2. Authentic Inner Vestibule Aluminum Double Entrance (X = -14.58, Z = 14.35 -> 17.65, Video 00:00-00:02) ──
-  const doorX  = X_E_ENTRY; // -14.58 (flush with East wall of Discussion Room 1 & North Entry Room!)
-  const zSouth = 14.35;
-  const zNorth = 17.65;
-  const spanW  = zNorth - zSouth; // 3.30 m
-  const midZ   = (zSouth + zNorth) / 2; // 16.00
+  const doorX  = -BW / 2; // -17.33 (West interior wall line — no duplicate floating frame at -14.58!)
+  const frameX = doorX - wallT / 2;
+  const zSouth = WEST_DOOR_Z - WEST_DOOR_W / 2; // 14.89
+  const zNorth = WEST_DOOR_Z + WEST_DOOR_W / 2; // 17.17
+  const spanW  = WEST_DOOR_W;                   // 2.28 m
+  const midZ   = WEST_DOOR_Z;                   // 16.03
   const fw     = 0.07;
 
-  // Outer aluminum jambs & horizontal transom bar at Y = 2.40m
-  box('pf_jamb_s', fw, DOOR_H, fw, doorX, DOOR_H / 2, zSouth + fw / 2, alumMat, true);
-  box('pf_jamb_n', fw, DOOR_H, fw, doorX, DOOR_H / 2, zNorth - fw / 2, alumMat, true);
-  box('pf_header', fw, 0.08, spanW, doorX, DOOR_H, midZ, alumMat, false);
+  box('entry_jamb_north', wallT, DOOR_H, frameD, frameX, DOOR_H / 2, zNorth + frameD / 2, alumMat, true);
+  box('entry_jamb_south', wallT, DOOR_H, frameD, frameX, DOOR_H / 2, zSouth - frameD / 2, alumMat, true);
+  box('entry_top_bar',    wallT, frameD, spanW + frameD * 2, frameX, DOOR_H + frameD / 2, midZ, alumMat, true);
 
-  // Central Vertical Aluminum & Glass Mullion Column at Z = 16.00 (splitting EXIT left & ENTRANCE right in Video 00:00-00:02!)
-  const mullW = 0.28;
-  box('pf_center_mull_n', fw, DOOR_H, 0.055, doorX, DOOR_H / 2, midZ + mullW / 2, alumMat, false);
-  box('pf_center_mull_s', fw, DOOR_H, 0.055, doorX, DOOR_H / 2, midZ - mullW / 2, alumMat, false);
-  box('pf_center_mull_g', 0.03, DOOR_H, mullW - 0.06, doorX, DOOR_H / 2, midZ, glassMat, false);
+  // Dark-grey entrance floor mat across the West entrance threshold (Video 00:00-00:01)
+  box('entry_threshold_doormat', 1.65, 0.012, 2.24, doorX + 0.65, 0.008, midZ, matGreyFloor, false);
+
+  // Central Vertical Aluminum & Glass Mullion Column at Z = 16.03 (splitting EXIT left & ENTRANCE right in Video 00:00-00:02!)
+  const mullW = 0.24;
+  box('pf_center_mull_n', fw, DOOR_H, 0.05, doorX, DOOR_H / 2, midZ + mullW / 2, alumMat, false);
+  box('pf_center_mull_s', fw, DOOR_H, 0.05, doorX, DOOR_H / 2, midZ - mullW / 2, alumMat, false);
+  box('pf_center_mull_g', 0.03, DOOR_H, mullW - 0.05, doorX, DOOR_H / 2, midZ, glassMat, false);
 
   // Pink-bordered Reminder Notice & Clear Acrylic Box on Central Mullion (Video 00:00-00:02)
   const dtMullPink = new BABYLON.DynamicTexture('dt_ed_mull_pink', { width: 180, height: 256 }, scene, false);
@@ -936,13 +920,8 @@ export function buildGlassDoor(scene, parent) {
     mpCtx.fillRect(28, 74 + i * 20, 124, 6);
   }
   dtMullPink.update();
-  plane('pf_mull_pink_poster', 0.22, 0.31, doorX - 0.038, 1.52, midZ, Math.PI / 2, makeUnlitSignMat('mull_pink', dtMullPink));
-  box('pf_mull_acrylic_box', 0.14, 0.22, 0.22, doorX - 0.08, 1.14, midZ, glassMat, false);
-
-  // Upper Transom Frame & Header Beam above Doorway (Y = 2.42 -> 3.20m)
-  const lintH = CH - DOOR_H;
-  box('pf_lint_beam', 0.16, lintH, spanW, doorX, DOOR_H + lintH / 2, midZ, mkMat(scene, C.wall, 'pf_lint_wall'), true);
-  box('pf_lint_trim', 0.18, 0.08, spanW, doorX, CH - 0.04, midZ, woodMat, false);
+  plane('pf_mull_pink_poster', 0.20, 0.28, doorX - 0.038, 1.52, midZ, Math.PI / 2, makeUnlitSignMat('mull_pink', dtMullPink));
+  box('pf_mull_acrylic_box', 0.12, 0.20, 0.20, doorX - 0.07, 1.14, midZ, glassMat, false);
 
   // (a) Main Header Sign: "LEARNING RESOURCE CENTER / MAIN" (Video 00:00-00:01)
   const dtLrcMain = new BABYLON.DynamicTexture('dt_ed_lrc_main', { width: 512, height: 180 }, scene, false);
@@ -959,8 +938,8 @@ export function buildGlassDoor(scene, parent) {
   lmCtx.font = '900 44px "Arial Black", Arial, sans-serif';
   lmCtx.fillText('MAIN', 256, 138);
   dtLrcMain.update();
-  box('pf_lrc_main_board', 0.03, 0.28, 0.82, doorX - 0.09, 2.66, midZ, mkMat(scene, C.wall, 'lrc_mb'), false);
-  plane('pf_lrc_main_sign', 0.80, 0.26, doorX - 0.108, 2.66, midZ, Math.PI / 2, makeUnlitSignMat('lrc_main', dtLrcMain));
+  box('pf_lrc_main_board', 0.03, 0.26, 0.78, doorX - 0.04, 2.68, midZ, mkMat(scene, C.wall, 'lrc_mb'), false);
+  plane('pf_lrc_main_sign', 0.76, 0.24, doorX - 0.058, 2.68, midZ, Math.PI / 2, makeUnlitSignMat('lrc_main', dtLrcMain));
 
   // (b) Coral/Red "EXIT" Label (Left/North Transom) & "ENTRANCE" Label (Right/South Transom) (Video 00:00-00:01)
   const makeCoralTag = (name, text) => {
@@ -979,8 +958,8 @@ export function buildGlassDoor(scene, parent) {
     dt.update();
     return makeUnlitSignMat(name, dt);
   };
-  plane('pf_tag_exit',     0.38, 0.11, doorX - 0.042, DOOR_H + 0.02, midZ + 0.78, Math.PI / 2, makeCoralTag('tag_exit', 'EXIT'));
-  plane('pf_tag_entrance', 0.44, 0.11, doorX - 0.042, DOOR_H + 0.02, midZ - 0.78, Math.PI / 2, makeCoralTag('tag_ent',  'ENTRANCE'));
+  plane('pf_tag_exit',     0.34, 0.10, doorX - 0.04, DOOR_H + 0.03, midZ + 0.62, Math.PI / 2, makeCoralTag('tag_exit', 'EXIT'));
+  plane('pf_tag_entrance', 0.38, 0.10, doorX - 0.04, DOOR_H + 0.03, midZ - 0.62, Math.PI / 2, makeCoralTag('tag_ent',  'ENTRANCE'));
 
   // (c) Illuminated Green & White "EXIT" Box Sign above Left Doorway (Video 00:00)
   const dtGreenExit = new BABYLON.DynamicTexture('dt_ed_green_exit', { width: 256, height: 110 }, scene, false);
@@ -995,32 +974,31 @@ export function buildGlassDoor(scene, parent) {
   geCtx.textBaseline = 'middle';
   geCtx.fillText('EXIT', 128, 56);
   dtGreenExit.update();
-  box('pf_green_exit_box', 0.06, 0.16, 0.36, doorX - 0.11, 2.84, midZ + 0.88, alumMat, false);
-  plane('pf_green_exit_face', 0.34, 0.14, doorX - 0.142, 2.84, midZ + 0.88, Math.PI / 2, makeUnlitSignMat('green_exit', dtGreenExit));
+  box('pf_green_exit_box', 0.06, 0.15, 0.34, doorX - 0.05, 2.86, midZ + 0.72, alumMat, false);
+  plane('pf_green_exit_face', 0.32, 0.13, doorX - 0.082, 2.86, midZ + 0.72, Math.PI / 2, makeUnlitSignMat('green_exit', dtGreenExit));
 
-  // (d) Open Aluminum-Framed Glass Door Leaves (swung open at North & South jambs with push bars, Video 00:00-00:01)
-  const leafLen = 0.96;
+  // (d) Open Aluminum-Framed Glass Door Leaves (swung inward +X at North & South jambs, completely clear of Depository!)
+  const leafLen = 0.82;
   const mkOpenEntryLeaf = (pfx, zHinge) => {
-    const lx = doorX - leafLen / 2;
+    const lx = doorX + leafLen / 2;
     box(pfx + '_glass',   leafLen - 0.10, DOOR_H - 0.16, 0.03, lx, DOOR_H / 2, zHinge, glassMat, false);
-    box(pfx + '_stile_e', 0.055, DOOR_H, 0.055, doorX - 0.03,          DOOR_H / 2, zHinge, alumMat, false);
-    box(pfx + '_stile_w', 0.055, DOOR_H, 0.055, doorX - leafLen + 0.03, DOOR_H / 2, zHinge, alumMat, false);
+    box(pfx + '_stile_w', 0.055, DOOR_H, 0.055, doorX + 0.03,           DOOR_H / 2, zHinge, alumMat, false);
+    box(pfx + '_stile_e', 0.055, DOOR_H, 0.055, doorX + leafLen - 0.03, DOOR_H / 2, zHinge, alumMat, false);
     box(pfx + '_rail_t',  leafLen, 0.06, 0.055, lx, DOOR_H - 0.03, zHinge, alumMat, false);
     box(pfx + '_rail_b',  leafLen, 0.12, 0.055, lx, 0.06,          zHinge, alumMat, false);
     box(pfx + '_pushbar', leafLen - 0.08, 0.035, 0.07, lx, 1.04,   zHinge, chromeMat, false);
   };
-  mkOpenEntryLeaf('glass_door_south', zSouth + 0.12);
-  mkOpenEntryLeaf('glass_door_north', zNorth - 0.12);
+  mkOpenEntryLeaf('glass_door_south', zSouth + 0.06);
+  mkOpenEntryLeaf('glass_door_north', zNorth - 0.06);
 
-  // (e) Stainless-Steel Turnstile / Crowd-Control Post & U-Rail inside Entrance (Video 00:01-00:03 & Photo bottom-left)
-  const tsX = doorX + 0.62; // -13.96
-  const tsZ = midZ - 0.08;  //  15.92
+  // (e) Stainless-Steel Turnstile / Crowd-Control Post & U-Rail inside Entrance (Video 00:01-00:03)
+  const tsX = doorX + 0.78; // -16.55
+  const tsZ = midZ - 0.04;  //  15.99
   cyl('turnstile_base', 0.24, 0.025, tsX, 0.012, tsZ, chromeMat, false);
   cyl('turnstile_post', 0.065, 0.96, tsX, 0.48,  tsZ, chromeMat, false);
-  // Horizontal stainless-steel U-rail arm extending toward central mullion
-  const arm1 = cyl('turnstile_arm1', 0.038, 0.56, tsX - 0.28, 0.88, tsZ, chromeMat, false);
+  const arm1 = cyl('turnstile_arm1', 0.038, 0.52, tsX - 0.26, 0.88, tsZ, chromeMat, false);
   arm1.rotation.z = Math.PI / 2;
-  const arm2 = cyl('turnstile_arm2', 0.038, 0.56, tsX - 0.28, 0.62, tsZ, chromeMat, false);
+  const arm2 = cyl('turnstile_arm2', 0.038, 0.52, tsX - 0.26, 0.62, tsZ, chromeMat, false);
   arm2.rotation.z = Math.PI / 2;
 }
 

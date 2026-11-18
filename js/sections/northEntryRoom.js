@@ -1,25 +1,27 @@
 /**
  * northEntryRoom.js — Authentic UB LRC Bag Depository ("DEPOSITORY") & North Staircase Alcove.
  *
- * Faithfully reproduces the second entrance walkthrough video (media_1794977885573_c5638aff.mp4, 00:00–00:05):
- * 1. Front Curved Warm-Brown Wooden Baggage Counter (Z = 17.65 -> 19.35, X = -16.85 -> -14.55)
- *    with backpacks, tote bags, and insulated water flask on top + 4-tier West wall bag cubby shelf.
- * 2. Tall (1.88m) Warm-Brown Wooden Privacy Partition Wall at Z = 19.35 with white reminder sheet
- *    on the front edge and two black metal server/PA equipment cabinets mounted on top.
- * 3. Suspended "DEPOSITORY" white/red ceiling sign, recessed fluorescent troffer, and ceiling orbit fan.
- * 4. Long Straight Warm-Brown Wooden Bag Depository Counter (X = -14.58, Z = 20.05 -> 24.18)
- *    lined with student backpacks and numbered pink/green claim tags.
- * 5. Multi-Tier Wooden Bag Cubby Shelving Units along the West wall (X = -16.98) and North back wall
- *    (Z = 23.95) filled with stored backpacks and bags.
- * 6. Solid White North End Wall & Pilaster Column (Z = 24.25) with mounted Red Fire Extinguisher
- *    and "FIRE EXTINGUISHER" wall sign.
- * 7. North Staircase Ceiling Soffit with bold red "EXIT" sign, dual white CCTV cameras, round black
+ * Faithfully reproduces the second entrance walkthrough video (media_1794977885573_c5638aff.mp4, 00:00–00:05)
+ * with clean architectural environment & cabinetry (zero student bags/clutter):
+ * 1. Full-height bright off-white interior West wall liner (X = -17.28, Z = 17.20 -> 24.25) with
+ *    continuous dark-brown wooden ceiling cornice molding (eliminating the brown exterior wall bleed).
+ * 2. Front Curved Warm-Brown Wooden Baggage Counter (Z = 17.40 -> 19.35, X = -16.85 -> -14.55)
+ *    + 4-tier open wooden cubby shelf against the West wall (X = -17.06, Z = 17.45 -> 19.25).
+ * 3. Tall (1.88m) Warm-Brown Wooden Privacy Partition Wall at Z = 19.35 with white reminder sheet
+ *    mounted cleanly on its flat face and white electrical breaker box high on the West wall.
+ * 4. Suspended "DEPOSITORY" white/red ceiling sign, recessed fluorescent troffer, and ceiling orbit fan.
+ * 5. Long Straight Warm-Brown Wooden Bag Depository Counter (X = -14.58, Z = 20.05 -> 24.18)
+ *    with recessed vertical panel bays and overhanging varnished countertop.
+ * 6. L-Shaped 5-Tier Wooden Bag Cubby Shelving Units along the West wall (X = -17.04, Z = 19.50 -> 23.95)
+ *    and North back wall (Z = 23.95, X = -17.04 -> -14.65).
+ * 7. Solid White North End Wall & Pilaster Column (Z = 24.25) with mounted Red Fire Extinguisher.
+ * 8. North Staircase Ceiling Soffit with bold red "EXIT" sign, dual white CCTV cameras, round black
  *    plastic trash bin at the foot of the stairs (X = -13.22, Z = 25.38), and NW Room brown wooden
  *    door with silver doorknob & black floor doormat (X = -14.58, Z = 26.61).
  */
 
 import { CH, X_W_WALL, X_E_ENTRY, X_W_MID, Z_N_WALL } from '../layout/anchors.js';
-import { C, mkMat, createWall } from '../layout/walls.js';
+import { createWall } from '../layout/walls.js';
 
 export function buildNorthEntryRoom(scene, parent) {
   const root = new BABYLON.TransformNode('depository_north_root', scene);
@@ -48,26 +50,14 @@ export function buildNorthEntryRoom(scene, parent) {
     return m;
   };
 
-  const woodCounter = mat('wood_counter', 0.56, 0.34, 0.18, { spec: 0.24, power: 32 }); // Warm brown varnished wood
-  const woodDark    = mat('wood_dark',    0.36, 0.18, 0.09, { spec: 0.20, power: 28 }); // Dark brown cubby shelves & trim
+  const woodCounter = mat('wood_counter', 0.58, 0.35, 0.18, { spec: 0.24, power: 32, emi: [0.05, 0.03, 0.01] }); // Warm honey-brown varnished wood
+  const woodDark    = mat('wood_dark',    0.38, 0.19, 0.09, { spec: 0.20, power: 28, emi: [0.03, 0.015, 0.008] }); // Dark mahogany cubby shelves & trim
   const woodTrim    = mat('wood_trim',    0.28, 0.13, 0.06, { spec: 0.18, power: 24 });
-  const wallWhite   = mat('wall_white',   0.95, 0.95, 0.94, { spec: 0.06, power: 16, emi: [0.08, 0.08, 0.08] });
+  const wallWhite   = mat('wall_white',   0.95, 0.95, 0.94, { spec: 0.06, power: 16, emi: [0.16, 0.16, 0.15] }); // Bright interior off-white plaster
   const blackMat    = mat('black',        0.10, 0.11, 0.13, { spec: 0.30, power: 32 });
   const darkGreyMat = mat('dark_grey',    0.22, 0.24, 0.26, { spec: 0.12, power: 16 });
   const chromeMat   = mat('chrome',       0.82, 0.84, 0.88, { spec: 0.92, power: 64 });
   const fireRed     = mat('fire_red',     0.82, 0.12, 0.14, { spec: 0.45, power: 36, emi: [0.10, 0.01, 0.01] });
-
-  // Backpack & Tote Bag Color Palette (matching Video 00:00–00:04)
-  const bagColors = [
-    mat('bag_blk',    0.12, 0.13, 0.15),
-    mat('bag_pink',   0.92, 0.68, 0.72),
-    mat('bag_mint',   0.52, 0.84, 0.74),
-    mat('bag_khaki',  0.76, 0.68, 0.52),
-    mat('bag_maroon', 0.46, 0.14, 0.18),
-    mat('bag_navy',   0.16, 0.24, 0.38),
-    mat('bag_cream',  0.88, 0.84, 0.76),
-    mat('bag_grey',   0.44, 0.46, 0.48),
-  ];
 
   const box = (name, w, h, d, cx, cy, cz, m, coll = false, par = root) => {
     const b = BABYLON.MeshBuilder.CreateBox('dep_' + name, { width: w, height: h, depth: d }, scene);
@@ -98,22 +88,20 @@ export function buildNorthEntryRoom(scene, parent) {
     return p;
   };
 
-  // Helper to place a stylized 3D backpack / tote bag
-  const addBag = (name, cx, cy, cz, colMat, rotY = 0, scale = 1.0) => {
-    const bNode = new BABYLON.TransformNode('dep_bag_' + name, scene);
-    bNode.parent = root;
-    bNode.position = new BABYLON.Vector3(cx, cy, cz);
-    bNode.rotation.y = rotY;
-    box(`${name}_main`, 0.22 * scale, 0.32 * scale, 0.28 * scale, 0, 0.16 * scale, 0, colMat, false, bNode);
-    box(`${name}_pkt`,  0.06 * scale, 0.18 * scale, 0.22 * scale, 0.12 * scale, 0.11 * scale, 0, colMat, false, bNode);
-  };
+  // ── 1. Bright Off-White Interior West Wall Liner & Ceiling Cornice (Z = 17.18 -> 24.25) ──
+  // Covers the brown exterior facade wall on the inside so the Depository wall is crisp white plaster!
+  const wLinerLen  = 24.25 - 17.18; // 7.07 m
+  const wLinerMidZ = (24.25 + 17.18) / 2; // 20.715
+  box('west_interior_liner',   0.06, CH, wLinerLen, x_w + 0.03, CH / 2, wLinerMidZ, wallWhite, false);
+  box('west_interior_cornice', 0.09, 0.09, wLinerLen, x_w + 0.06, CH - 0.045, wLinerMidZ, woodTrim, false);
+  box('west_interior_base',    0.07, 0.08, wLinerLen, x_w + 0.05, 0.04, wLinerMidZ, woodTrim, false);
 
-  // ── 1. Front Curved Wooden Baggage Counter (Video 00:00–00:01, Z = 17.65 -> 19.35) ──
-  const cH = 0.96;
-  const arcCenterX = -16.35;
+  // ── 2. Front Curved Wooden Baggage Counter (Video 00:00–00:01, Z = 17.45 -> 19.35) ──
+  const cH = 0.94;
+  const arcCenterX = -16.25;
   const arcCenterZ = 19.25;
-  const arcRadius  = 1.65;
-  const segs       = 7;
+  const arcRadius  = 1.62;
+  const segs       = 8;
 
   for (let s = 0; s < segs; s++) {
     const a1 = -Math.PI / 2 + (s / segs) * (Math.PI / 2);
@@ -123,86 +111,69 @@ export function buildNorthEntryRoom(scene, parent) {
     const sz = arcCenterZ + Math.sin(aMid) * arcRadius;
     const segLen = 2 * arcRadius * Math.sin((a2 - a1) / 2) + 0.04;
 
-    const segBody = box(`curved_cnt_body_${s}`, 0.42, cH - 0.04, segLen, sx, (cH - 0.04) / 2, sz, woodCounter, true);
+    const segBody = box(`curved_cnt_body_${s}`, 0.40, cH - 0.04, segLen, sx, (cH - 0.04) / 2, sz, woodCounter, true);
     segBody.rotation.y = -aMid;
 
-    const segTop = box(`curved_cnt_top_${s}`, 0.50, 0.04, segLen + 0.04, sx, cH - 0.02, sz, woodCounter, true);
+    const segTop = box(`curved_cnt_top_${s}`, 0.48, 0.04, segLen + 0.04, sx, cH - 0.02, sz, woodCounter, true);
     segTop.rotation.y = -aMid;
 
-    const segKick = box(`curved_cnt_kick_${s}`, 0.38, 0.08, segLen, sx, 0.04, sz, woodDark, false);
+    const segKick = box(`curved_cnt_kick_${s}`, 0.36, 0.08, segLen, sx, 0.04, sz, woodDark, false);
     segKick.rotation.y = -aMid;
   }
 
-  // Left extension of curved counter meeting West wall + short wooden leg post (Video 00:00)
-  box('curved_cnt_west_ext', 0.85, cH - 0.04, 0.42, -16.78, (cH - 0.04) / 2, 17.62, woodCounter, true);
-  box('curved_cnt_west_top', 0.90, 0.04, 0.50, -16.78, cH - 0.02, 17.62, woodCounter, true);
-  cyl('curved_cnt_leg_post', 0.09, 0.09, 0.22, -16.82, 0.11, 17.45, woodCounter, false);
+  // Left straight return of curved counter meeting West wall + short wooden leg post (Video 00:00)
+  box('curved_cnt_west_ext', 0.95, cH - 0.04, 0.40, -16.72, (cH - 0.04) / 2, 17.63, woodCounter, true);
+  box('curved_cnt_west_top', 1.00, 0.04, 0.48, -16.72, cH - 0.02, 17.63, woodCounter, true);
+  cyl('curved_cnt_leg_post', 0.09, 0.09, 0.22, -16.75, 0.11, 17.44, woodCounter, false);
 
-  // Backpacks, tote bags & black insulated water flask on top of curved counter (Video 00:00)
-  addBag('crv_top_1', -16.45, cH, 17.65, bagColors[0], 1.4, 1.05);
-  addBag('crv_top_2', -15.95, cH, 17.75, bagColors[6], 1.2, 0.95);
-  addBag('crv_top_3', -15.52, cH, 17.92, bagColors[0], 0.9, 1.05);
-  cyl('crv_top_flask', 0.075, 0.075, 0.26, -15.22, cH + 0.13, 18.12, blackMat, false);
-  addBag('crv_top_4', -14.95, cH, 18.38, bagColors[3], 0.5, 1.0);
-  addBag('crv_top_5', -14.75, cH, 18.82, bagColors[0], 0.2, 1.15);
-  addBag('crv_top_6', -14.68, cH, 19.18, bagColors[4], 0.1, 1.05);
-
-  // Floor bags in front of curved counter (Video 00:00)
-  addBag('crv_flr_1', -15.38, 0, 17.28, bagColors[0], 1.3, 0.95);
-  addBag('crv_flr_2', -14.78, 0, 17.55, bagColors[1], 0.8, 0.95);
-  addBag('crv_flr_3', -14.32, 0, 18.08, bagColors[0], 0.3, 0.95);
-
-  // 4-Tier Wooden Bag Cubby Shelf behind curved counter on West Wall (Video 00:00)
-  const fcX = x_w + 0.24; // -17.09
-  const fcZ = 18.48;
-  const fcL = 1.48;
+  // 4-Tier Open Wooden Bag Cubby Shelf behind curved counter on West Wall (Video 00:00)
+  const fcX = x_w + 0.25; // -17.08
+  const fcZ = 18.42;
+  const fcL = 1.56;
   const fcH = 1.88;
-  box('front_cubby_back', 0.02, fcH, fcL, x_w + 0.04, fcH / 2, fcZ, woodDark, false);
-  for (const cz of [fcZ - fcL / 2, fcZ - fcL / 6, fcZ + fcL / 6, fcZ + fcL / 2]) {
-    box(`front_cubby_v_${cz.toFixed(2)}`, 0.38, fcH, 0.03, fcX, fcH / 2, cz, woodDark, false);
+  box('front_cubby_back', 0.02, fcH, fcL, x_w + 0.07, fcH / 2, fcZ, woodDark, false);
+  for (const cz of [fcZ - fcL / 2 + 0.02, fcZ - fcL / 6, fcZ + fcL / 6, fcZ + fcL / 2 - 0.02]) {
+    box(`front_cubby_v_${cz.toFixed(2)}`, 0.36, fcH, 0.03, fcX, fcH / 2, cz, woodDark, false);
   }
   [0.12, 0.56, 1.00, 1.44, 1.86].forEach((sy, sIdx) => {
-    box(`front_cubby_h_${sIdx}`, 0.38, 0.03, fcL, fcX, sy, fcZ, woodDark, false);
-    if (sIdx < 4) {
-      for (let c = 0; c < 3; c++) {
-        const bz = fcZ - fcL / 3 + c * (fcL / 3);
-        addBag(`fc_bag_${sIdx}_${c}`, fcX + 0.02, sy + 0.015, bz, bagColors[(sIdx * 3 + c) % bagColors.length], 0, 0.78);
-      }
-    }
+    box(`front_cubby_h_${sIdx}`, 0.36, 0.03, fcL, fcX, sy, fcZ, woodDark, false);
   });
 
-  // ── 2. Tall Wooden Privacy Partition Wall & Top Equipment Boxes at Z = 19.35 (Video 00:00–00:02) ──
+  // ── 3. Tall Wooden Privacy Partition Wall at Z = 19.35 (Video 00:00–00:02) ──
   const partZ = 19.35;
-  const partW = 2.82; // X = -17.30 -> -14.48
-  const partX = (x_w + x_e) / 2 + 0.04; // -15.915
+  const partW = 2.74; // X = -17.26 -> -14.52
+  const partX = (x_w + x_e) / 2 + 0.06; // -15.895
   const partH = 1.88;
 
-  box('tall_wood_partition',     partW, partH, 0.09, partX, partH / 2, partZ, woodCounter, true);
-  box('tall_wood_partition_cap', partW + 0.04, 0.04, 0.12, partX, partH, partZ, woodDark, false);
-  box('tall_wood_partition_end', 0.11, partH + 0.02, 0.14, x_e + 0.08, partH / 2, partZ, woodDark, true);
+  box('tall_wood_partition',     partW, partH, 0.08, partX, partH / 2, partZ, woodCounter, true);
+  box('tall_wood_partition_cap', partW + 0.04, 0.04, 0.11, partX, partH, partZ, woodDark, false);
+  box('tall_wood_partition_end', 0.10, partH + 0.02, 0.12, x_e + 0.02, partH / 2, partZ, woodDark, true);
 
-  // White Reminder Poster taped to front-right edge of tall wooden partition (Video 00:01–00:02)
+  // White Reminder Poster mounted flat on the South face of the tall wooden partition near its right edge (never clipping!)
   const dtDepRem = new BABYLON.DynamicTexture('dt_dep_reminder', { width: 256, height: 340 }, scene, false);
   const drCtx = dtDepRem.getContext();
   drCtx.fillStyle = '#ffffff';
   drCtx.fillRect(0, 0, 256, 340);
+  drCtx.strokeStyle = '#cbd5e1';
+  drCtx.lineWidth = 6;
+  drCtx.strokeRect(8, 8, 240, 324);
   drCtx.fillStyle = '#1e293b';
   drCtx.font = 'bold 20px Arial, sans-serif';
   drCtx.textAlign = 'center';
-  drCtx.fillText('DEPOSITORY', 128, 42);
-  drCtx.fillText('GUIDELINES', 128, 68);
-  for (let i = 0; i < 9; i++) {
-    drCtx.fillRect(28, 96 + i * 24, 200, 6);
+  drCtx.fillText('DEPOSITORY', 128, 44);
+  drCtx.fillText('GUIDELINES', 128, 70);
+  for (let i = 0; i < 8; i++) {
+    drCtx.fillRect(28, 102 + i * 24, 200, 5);
   }
   dtDepRem.update();
-  plane('dep_part_reminder_sheet', 0.34, 0.44, x_e + 0.14, 1.36, partZ - 0.05, 0, makeUnlitSignMat('dep_rem', dtDepRem));
+  plane('dep_part_reminder_sheet', 0.28, 0.38, x_e - 0.24, 1.38, partZ - 0.046, 0, makeUnlitSignMat('dep_rem', dtDepRem));
 
-  // White electrical breaker box on West wall + two black metal server/PA equipment cabinets high at Z = 19.50 (Video 00:00–00:03)
-  box('west_elec_breaker', 0.08, 0.24, 0.18, x_w + 0.05, 2.52, 19.02, wallWhite, false);
-  box('top_equip_box_1',   0.46, 0.44, 0.36, -16.25, 2.24, 19.62, blackMat, false);
-  box('top_equip_box_2',   0.46, 0.44, 0.36, -15.48, 2.24, 19.62, blackMat, false);
+  // White electrical breaker box high on West wall + two wall-mounted black cabinets on top of West cubby shelf (X = -17.04)
+  box('west_elec_breaker', 0.08, 0.24, 0.18, x_w + 0.09, 2.52, 19.02, wallWhite, false);
+  box('west_wall_cab_1',   0.34, 0.38, 0.42, x_w + 0.24, 2.24, 19.85, blackMat, false);
+  box('west_wall_cab_2',   0.34, 0.38, 0.42, x_w + 0.24, 2.24, 20.42, blackMat, false);
 
-  // ── 3. Suspended "DEPOSITORY" Ceiling Sign, Fluorescent Light & Orbit Fan (Video 00:02–00:03) ──
+  // ── 4. Suspended "DEPOSITORY" Ceiling Sign, Fluorescent Light & Orbit Fan (Video 00:02–00:03) ──
   const depSignX = -13.55;
   const depSignZ = 20.90;
   const depSignY = 2.74;
@@ -231,14 +202,14 @@ export function buildNorthEntryRoom(scene, parent) {
   cyl('dep_fan_rod',   0.025, 0.025, 0.22, -12.65, CH - 0.14, 21.35, wallWhite, false);
   cyl('dep_fan_cage',  0.42, 0.38, 0.14, -12.65, CH - 0.28, 21.35, chromeMat, false);
 
-  // ── 4. Long Straight Warm-Brown Wooden Depository Counter (Video 00:02–00:04, Z = 20.05 -> 24.18) ──
+  // ── 5. Long Straight Warm-Brown Wooden Depository Counter (Video 00:02–00:04, Z = 20.05 -> 24.18) ──
   const mcZMin = 20.05; // Leaves 0.65m staff opening between Z = 19.40 and 20.05!
   const mcZMax = 24.18;
   const mcLen  = mcZMax - mcZMin; // 4.13 m
   const mcMidZ = (mcZMin + mcZMax) / 2; // 22.115
   const mcX    = x_e; // -14.58
-  const mcD    = 0.46;
-  const mcH    = 0.98;
+  const mcD    = 0.44;
+  const mcH    = 0.94;
 
   box('main_dep_cnt_body', mcD, mcH - 0.04, mcLen, mcX, (mcH - 0.04) / 2, mcMidZ, woodCounter, true);
   box('main_dep_cnt_top',  mcD + 0.08, 0.04, mcLen + 0.06, mcX, mcH - 0.02, mcMidZ, woodCounter, true);
@@ -250,47 +221,22 @@ export function buildNorthEntryRoom(scene, parent) {
     box(`main_dep_stile_${b}`, 0.03, mcH - 0.04, 0.06, mcX + mcD / 2 + 0.01, (mcH - 0.04) / 2, bz, woodDark, false);
   }
 
-  // Row of student backpacks & numbered claim tags along the top of the Depository Counter (Video 00:02–00:04)
-  const counterBags = [
-    { z: 20.38, col: bagColors[1], rot: -1.4 }, // Pastel pink backpack
-    { z: 20.78, col: bagColors[2], rot: -1.6 }, // Mint green bag
-    { z: 21.15, col: bagColors[3], rot: -1.5 }, // Khaki bag
-    { z: 21.62, col: bagColors[0], rot: -1.3 }, // Black backpack
-    { z: 22.15, col: bagColors[7], rot: -1.6 }, // Grey backpack
-    { z: 22.68, col: bagColors[4], rot: -1.4 }, // Maroon backpack
-    { z: 23.25, col: bagColors[0], rot: -1.5 }, // Black backpack
-    { z: 23.75, col: bagColors[5], rot: -1.3 }, // Navy backpack
-  ];
-  counterBags.forEach((bg, idx) => {
-    addBag(`mc_top_bag_${idx}`, mcX, mcH, bg.z, bg.col, bg.rot, 1.02);
-    // Small pink/green numbered baggage tag on counter front edge
-    box(`mc_tag_${idx}`, 0.015, 0.055, 0.09, mcX + mcD / 2 + 0.042, mcH - 0.03, bg.z - 0.12, (idx % 2 === 0) ? bagColors[1] : bagColors[2], false);
-  });
-
-  // ── 5. Interior Multi-Tier Wooden Bag Cubby Shelving Units (Video 00:02–00:04) ──
-  // (a) West Wall 5-Tier × 6-Bay Cubby Unit (X = -16.98, Z = 19.55 -> 23.85)
-  const wcX    = x_w + 0.26; // -17.07
+  // ── 6. Interior L-Shaped 5-Tier Wooden Bag Cubby Shelving Units (Video 00:02–00:04) ──
+  // (a) West Wall 5-Tier × 6-Bay Cubby Unit (X = -17.04, Z = 19.55 -> 23.85)
+  const wcX    = x_w + 0.28; // -17.05
   const wcZMin = 19.55;
   const wcZMax = 23.85;
   const wcLen  = wcZMax - wcZMin; // 4.30 m
   const wcMidZ = (wcZMin + wcZMax) / 2;
-  const wcH    = 2.04;
+  const wcH    = 2.02;
 
-  box('west_cubby_back', 0.02, wcH, wcLen, x_w + 0.04, wcH / 2, wcMidZ, woodDark, false);
+  box('west_cubby_back', 0.02, wcH, wcLen, x_w + 0.07, wcH / 2, wcMidZ, woodDark, false);
   for (let c = 0; c <= 6; c++) {
     const cz = wcZMin + c * (wcLen / 6);
-    box(`west_cubby_v_${c}`, 0.42, wcH, 0.03, wcX, wcH / 2, cz, woodDark, false);
+    box(`west_cubby_v_${c}`, 0.40, wcH, 0.03, wcX, wcH / 2, cz, woodDark, false);
   }
-  [0.12, 0.50, 0.88, 1.26, 1.64, 2.02].forEach((sy, sIdx) => {
-    box(`west_cubby_h_${sIdx}`, 0.42, 0.03, wcLen, wcX, sy, wcMidZ, woodDark, false);
-    if (sIdx < 5) {
-      for (let c = 0; c < 6; c++) {
-        if ((sIdx + c) % 2 === 0) {
-          const bz = wcZMin + (c + 0.5) * (wcLen / 6);
-          addBag(`wc_bag_${sIdx}_${c}`, wcX + 0.03, sy + 0.015, bz, bagColors[(sIdx * 5 + c) % bagColors.length], 0, 0.76);
-        }
-      }
-    }
+  [0.12, 0.50, 0.88, 1.26, 1.64, 2.00].forEach((sy, sIdx) => {
+    box(`west_cubby_h_${sIdx}`, 0.40, 0.03, wcLen, wcX, sy, wcMidZ, woodDark, false);
   });
 
   // (b) North Back Wall 5-Tier × 4-Bay Cubby Unit (Z = 23.95, X = -16.85 -> -14.65, Video 00:03–00:04)
@@ -303,24 +249,18 @@ export function buildNorthEntryRoom(scene, parent) {
   box('north_cubby_back', ncW, wcH, 0.02, ncMidX, wcH / 2, ncZ + 0.19, woodDark, false);
   for (let c = 0; c <= 4; c++) {
     const cx = ncXMin + c * (ncW / 4);
-    box(`north_cubby_v_${c}`, 0.03, wcH, 0.40, cx, wcH / 2, ncZ, woodDark, false);
+    box(`north_cubby_v_${c}`, 0.03, wcH, 0.38, cx, wcH / 2, ncZ, woodDark, false);
   }
-  [0.12, 0.50, 0.88, 1.26, 1.64, 2.02].forEach((sy, sIdx) => {
-    box(`north_cubby_h_${sIdx}`, ncW, 0.03, 0.40, ncMidX, sy, ncZ, woodDark, false);
-    if (sIdx < 5) {
-      for (let c = 0; c < 4; c++) {
-        const bx = ncXMin + (c + 0.5) * (ncW / 4);
-        addBag(`nc_bag_${sIdx}_${c}`, bx, sy + 0.015, ncZ - 0.02, bagColors[(sIdx * 3 + c + 1) % bagColors.length], Math.PI / 2, 0.76);
-      }
-    }
+  [0.12, 0.50, 0.88, 1.26, 1.64, 2.00].forEach((sy, sIdx) => {
+    box(`north_cubby_h_${sIdx}`, ncW, 0.03, 0.38, ncMidX, sy, ncZ, woodDark, false);
   });
 
-  // ── 6. Solid White North End Wall of Depository & Red Fire Extinguisher (Video 00:04, Z = 24.25) ──
+  // ── 7. Solid White North End Wall of Depository & Red Fire Extinguisher (Video 00:04, Z = 24.25) ──
   const depEndZ = 24.25;
   createWall(scene, root, 'dep_north_solid_wall', 2.95, CH, 0.22,
     new BABYLON.Vector3((x_w + x_e) / 2 + 0.06, CH / 2, depEndZ), wallWhite);
 
-  // White structural corner pilaster at X = -14.52, Z = 24.25 with brown crown & baseboard
+  // White structural corner pilaster at X = -14.54, Z = 24.25 with brown crown & baseboard
   const pilX = x_e + 0.04; // -14.54
   box('dep_ne_pillar',       0.38, CH, 0.38, pilX, CH / 2, depEndZ, wallWhite, true);
   box('dep_ne_pillar_crown', 0.44, 0.10, 0.44, pilX, CH - 0.05, depEndZ, woodTrim, false);
@@ -338,7 +278,7 @@ export function buildNorthEntryRoom(scene, parent) {
   cyl('fire_ext_valve',  0.04, 0.04, 0.08, feX + 0.06, 1.69, feZ, chromeMat, false);
   cyl('fire_ext_hose',   0.02, 0.02, 0.32, feX + 0.06, 1.50, feZ + 0.075, blackMat, false);
 
-  // ── 7. North Staircase Ceiling Soffit ("EXIT" + Dual CCTV Cameras), Black Trash Bin & NW Room Door (Video 00:04–00:05) ──
+  // ── 8. North Staircase Ceiling Soffit ("EXIT" + Dual CCTV Cameras), Black Trash Bin & NW Room Door (Video 00:04–00:05) ──
   const nSoffitZ = 25.05;
   const nSoffitW = 3.25; // spans X = -14.58 -> -11.33
   const nSoffitX = (x_e + X_W_MID) / 2; // -12.955
