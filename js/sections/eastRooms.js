@@ -353,28 +353,163 @@ export function buildEastRooms(scene, parent) {
   box('r1_trof_frame', 0.42, 0.04, 1.26, -3.95, CH - 0.02, 13.45, woodTrimMat, false);
   box('r1_trof_light', 0.34, 0.02, 1.18, -3.95, CH - 0.035, 13.45, r1TrofGlow, false);
 
-  // ── 5. East Wall (X = 0.47) & Sub-Room 2 North Wall (Z = 15.65, X = -2.43 -> 0.47) ──
-  buildGlassPanel(scene, parent, 'er_e', X_E, Z_S, X_E, Z_N);
+  // Small brown side table & chair in rear-right of Sub-Room 1 (visible through right glass in media_1794980138640_81fe982e.png!)
+  box('r1_rear_side_tbl', 0.62, 0.68, 0.46, -3.15, 0.34, 11.15, woodDoorMat, true);
+  box('r1_rear_side_ch',  0.42, 0.44, 0.42, -3.72, 0.22, 11.15, blackMat, false);
 
-  // Sub-Room 2 Door on the Left of the X = -2.43 Divider (X = -2.43 -> -1.47, visible on far-left edge of media_1794980115799_9ac5734e.png!)
-  const r2DoorX1 = X_DIV; // -2.43
-  const r2DoorX2 = -1.47;
-  const r2DoorMidX = (r2DoorX1 + r2DoorX2) / 2; // -1.95
-  const r2GlassW = X_E - r2DoorX2; // 1.94 m
-  const r2GlassMidX = (r2DoorX2 + X_E) / 2; // -0.50
+  // ── 5. Sub-Room 2: "AUDIO-VISUAL ROOM" (X = -2.43 -> 0.47, Z = 10.65 -> 15.65 — media_1794980138640_81fe982e.png!) ──
+  // (a) North Partition Wall of Audio-Visual Room (Z = 15.65):
+  //     - Right Bay (X = -2.43 -> -1.42): Closed brown wooden glass-panel door with "AUDIO-VISUAL ROOM" sign & left doorknob!
+  //     - Left Bay (X = -1.42 -> 0.22): Single wide crystal-clear glass bay above low 0.36m dark-brown wainscot!
+  const r2DoorX1   = X_DIV; // -2.43
+  const r2DoorX2   = -1.42;
+  const r2DoorW    = r2DoorX2 - r2DoorX1; // 1.01 m
+  const r2DoorMidX = (r2DoorX1 + r2DoorX2) / 2; // -1.925
+  const neColX     = 0.38;
+  const r2GlassX1  = r2DoorX2; // -1.42
+  const r2GlassX2  = 0.20;
+  const r2GlassW   = r2GlassX2 - r2GlassX1; // 1.62 m (single wide unobstructed glass bay!)
+  const r2GlassMidX = (r2GlassX1 + r2GlassX2) / 2; // -0.61
 
-  box('er_r2_door_hdr',  0.96, 0.07, 0.11, r2DoorMidX, nDoorH, Z_N, woodTrimMat, false);
-  box('er_r2_trans_gls', 0.96, nTopY - nDoorH - 0.06, 0.04, r2DoorMidX, nDoorH + (nTopY - nDoorH) / 2, Z_N, glassClear, false);
-  box('er_r2_stile_w',   0.14, dLeafH, 0.045, r2DoorX1 + 0.07, dLeafH / 2, Z_N, woodDoorMat, false);
-  box('er_r2_stile_e',   0.14, dLeafH, 0.045, r2DoorX2 - 0.07, dLeafH / 2, Z_N, woodDoorMat, false);
-  box('er_r2_rail_b',    0.68, 0.38,   0.045, r2DoorMidX, 0.19, Z_N, woodDoorMat, false);
-  box('er_r2_rail_t',    0.68, 0.18,   0.045, r2DoorMidX, dLeafH - 0.09, Z_N, woodDoorMat, false);
-  box('er_r2_door_gls',  0.68, dLeafH - 0.56, 0.018, r2DoorMidX, 0.38 + (dLeafH - 0.56) / 2, Z_N, glassClear, false);
-  plane('er_r2_sign',    0.24, 0.13, r2DoorMidX, 1.78, Z_N + 0.028, Math.PI, makeUnlitSignMat('r2_sign', dtR1Sign));
+  // Upper transom bar & clear transom glass above Audio-Visual Room door
+  box('er_r2_door_hdr',  r2DoorW, 0.07, 0.11, r2DoorMidX, nDoorH, Z_N, woodTrimMat, false);
+  box('er_r2_trans_gls', r2DoorW, nTopY - nDoorH - 0.06, 0.04, r2DoorMidX, nDoorH + (nTopY - nDoorH) / 2, Z_N, glassClear, false);
 
+  // Closed Warm-Brown Wooden Stile-and-Rail Glass-Panel Door (non-colliding so players can walk inside!)
+  box('er_r2_stile_w',  0.14, dLeafH, 0.045, r2DoorX1 + 0.07, dLeafH / 2, Z_N, woodDoorMat, false);
+  box('er_r2_stile_e',  0.14, dLeafH, 0.045, r2DoorX2 - 0.07, dLeafH / 2, Z_N, woodDoorMat, false);
+  box('er_r2_rail_b',   0.73, 0.42,   0.045, r2DoorMidX, 0.21, Z_N, woodDoorMat, false);
+  box('er_r2_rail_pnl', 0.56, 0.24,   0.055, r2DoorMidX, 0.21, Z_N, woodTrimMat, false);
+  box('er_r2_rail_t',   0.73, 0.18,   0.045, r2DoorMidX, dLeafH - 0.09, Z_N, woodDoorMat, false);
+  box('er_r2_door_gls', 0.73, dLeafH - 0.60, 0.018, r2DoorMidX, 0.42 + (dLeafH - 0.60) / 2, Z_N, glassClear, false);
+
+  // Silver cylindrical doorknob on left (East) stile of Audio-Visual Room door (media_1794980138640_81fe982e.png!)
+  const r2KnobOut = BABYLON.MeshBuilder.CreateSphere('er_r2_knob_out', { diameter: 0.052 }, scene);
+  r2KnobOut.parent = root;
+  r2KnobOut.position = new BABYLON.Vector3(r2DoorX2 - 0.09, 0.96, Z_N + 0.048);
+  r2KnobOut.material = chromeMat;
+  const r2KnobIn = BABYLON.MeshBuilder.CreateSphere('er_r2_knob_in', { diameter: 0.052 }, scene);
+  r2KnobIn.parent = root;
+  r2KnobIn.position = new BABYLON.Vector3(r2DoorX2 - 0.09, 0.96, Z_N - 0.048);
+  r2KnobIn.material = chromeMat;
+
+  // Red & White "AUDIO-VISUAL ROOM" Sign on upper door glass (media_1794980138640_81fe982e.png!)
+  const dtAvSign = new BABYLON.DynamicTexture('dt_er_av_sign', { width: 320, height: 140 }, scene, false);
+  const avCtx = dtAvSign.getContext();
+  avCtx.fillStyle = '#ffffff';
+  avCtx.fillRect(0, 0, 320, 140);
+  avCtx.fillStyle = '#c94a4a';
+  avCtx.fillRect(8, 8, 304, 124);
+  avCtx.strokeStyle = '#ffffff';
+  avCtx.lineWidth = 4;
+  avCtx.strokeRect(14, 14, 292, 112);
+  avCtx.fillStyle = '#ffffff';
+  avCtx.textAlign = 'center';
+  avCtx.font = 'bold 28px Arial, sans-serif';
+  avCtx.fillText('AUDIO-VISUAL', 160, 56);
+  avCtx.fillText('ROOM', 160, 98);
+  dtAvSign.update();
+  plane('er_r2_sign', 0.28, 0.13, r2DoorMidX, 1.76, Z_N + 0.025, Math.PI, makeUnlitSignMat('av_sign', dtAvSign));
+
+  // Wide Left Glass Bay (X = -1.42 -> 0.20) with low 0.36m dark-brown wainscot & recessed panel
   box('er_r2_wainscot',   r2GlassW, nSillH, 0.10, r2GlassMidX, nSillH / 2, Z_N, woodTrimMat, true);
+  box('er_r2_sill_lip',   r2GlassW + 0.02, 0.035, 0.13, r2GlassMidX, nSillH, Z_N, woodDoorMat, false);
+  box('er_r2_wain_pnl',   r2GlassW - 0.18, 0.22, 0.11, r2GlassMidX, nSillH / 2, Z_N, woodDoorMat, false);
   box('er_r2_glass_bays', r2GlassW, nTopY - nSillH, 0.04, r2GlassMidX, nSillH + (nTopY - nSillH) / 2, Z_N, glassClear, true);
-  for (const mx of [r2DoorX2, -0.50, X_E - 0.04]) {
+
+  for (const mx of [r2DoorX2, r2GlassX2]) {
     box(`er_r2_mull_${mx.toFixed(2)}`, 0.085, nTopY, 0.11, mx, nTopY / 2, Z_N, woodTrimMat, true);
   }
+
+  // (b) North-East White Structural Corner Pilaster (X = 0.38, Z = 15.65) & Ceiling Bullet CCTV Camera (media_1794980138640_81fe982e.png left!)
+  box('er_ne_corner_pillar', 0.36, CH, 0.34, neColX, CH / 2, Z_N + 0.02, divMat, true);
+  box('er_ne_pillar_crown',  0.44, 0.10, 0.42, neColX, CH - 0.05, Z_N + 0.02, woodTrimMat, false);
+  box('er_ne_pillar_base',   0.40, 0.09, 0.38, neColX, 0.045, Z_N + 0.02, woodTrimMat, false);
+
+  cyl('er_ne_cctv_mount', 0.08, 0.09, 0.06, 0.82, CH - 0.03, 16.12, divMat, false);
+  const neCctvCam = cyl('er_ne_cctv_body', 0.07, 0.08, 0.14, 0.82, CH - 0.10, 16.12, divMat, false);
+  neCctvCam.rotation.x = 0.45;
+
+  // Bridge Bay connecting NE Corner Pilaster (X = 0.56) to Law Library Partition (X = 1.45, Z = 15.25 -> 15.60)
+  // Matches the far-left mahogany partition with white vertical folders/binders in media_1794980138640_81fe982e.png!
+  const brX1 = 0.56;
+  const brX2 = 1.45;
+  const brW  = brX2 - brX1; // 0.89 m
+  const brMidX = (brX1 + brX2) / 2; // 1.005
+  const brZ  = 15.45;
+  box('er_law_br_wain',  brW, 1.04, 0.28, brMidX, 0.52, brZ, woodDoorMat, true);
+  box('er_law_br_sill',  brW + 0.04, 0.04, 0.32, brMidX, 1.05, brZ, woodTrimMat, false);
+  box('er_law_br_glass', brW - 0.08, 0.72, 0.03, brMidX, 1.42, brZ + 0.10, glassClear, true);
+  box('er_law_br_top',   brW + 0.04, 0.06, 0.12, brMidX, 1.80, brZ + 0.10, woodTrimMat, false);
+  box('er_law_br_mull',  0.07, 1.82, 0.12, brX2 - 0.03, 0.91, brZ + 0.10, woodTrimMat, false);
+  // Row of white vertical archival folders/binders visible behind the glass on far left of media_1794980138640_81fe982e.png!
+  for (let f = 0; f < 11; f++) {
+    const fx = brX1 + 0.08 + f * 0.072;
+    box(`er_law_br_folder_${f}`, 0.055, 0.26, 0.22, fx, 1.20, brZ - 0.02, divMat, false);
+  }
+
+  // (c) Solid White East Wall of Audio-Visual Room (X = 0.42, Z = 10.65 -> 15.65) with 3-Bay Framed Interior Window
+  box('er_av_e_bot',   0.10, 1.04, 5.00, 0.42, 0.52, 13.15, divMat, true);
+  box('er_av_e_top',   0.10, CH - 2.06, 5.00, 0.42, 2.06 + (CH - 2.06) / 2, 13.15, divMat, true);
+  box('er_av_e_north', 0.10, 1.02, 1.15, 0.42, 1.55, 15.075, divMat, true);
+  box('er_av_e_south', 0.10, 1.02, 1.55, 0.42, 1.55, 11.425, divMat, true);
+  box('er_av_e_win_g', 0.03, 1.02, 2.30, 0.42, 1.55, 13.35, glassClear, true);
+  box('er_av_e_win_t', 0.12, 0.06, 2.36, 0.42, 2.06, 13.35, woodTrimMat, false);
+  box('er_av_e_win_b', 0.12, 0.06, 2.36, 0.42, 1.04, 13.35, woodTrimMat, false);
+  for (const wz of [12.22, 12.97, 13.73, 14.48]) {
+    box(`er_av_e_win_m_${wz.toFixed(1)}`, 0.12, 1.04, 0.06, 0.42, 1.55, wz, woodTrimMat, false);
+  }
+
+  // (d) Interior Furniture & Display Cases inside Audio-Visual Room (media_1794980138640_81fe982e.png!)
+  // 2 Glass-Top Wooden Museum/Artifact Display Cases along the East wall (X = 0.04, Z = 13.55 -> 14.85 & Z = 12.15 -> 13.45)
+  const displayCaseTopMat = mat('av_case_top', 0.84, 0.80, 0.68, { spec: 0.45, power: 40 });
+  for (const [idx, cz] of [[1, 14.20], [2, 12.80]]) {
+    box(`av_disp_case_body_${idx}`, 0.54, 0.86, 1.26, 0.04, 0.43, cz, woodDeskMat, true);
+    box(`av_disp_case_top_${idx}`,  0.56, 0.08, 1.28, 0.04, 0.90, cz, displayCaseTopMat, true);
+    box(`av_disp_case_frm_${idx}`,  0.58, 0.04, 1.30, 0.04, 0.92, cz, woodTrimMat, false);
+  }
+
+  // Tall Warm-Brown Wooden Cabinet in Rear-Left Corner (X = 0.05, Z = 11.35) + White Notice Sheet & Wall Fan
+  box('av_rear_tall_cab', 0.52, 1.82, 0.68, 0.05, 0.91, 11.35, woodDoorMat, true);
+  plane('av_rear_cab_sheet', 0.22, 0.28, -0.22, 1.52, 11.52, Math.PI / 2, divMat);
+  cyl('av_rear_fan_cage', 0.36, 0.36, 0.12, 0.05, 2.06, 11.20, divMat, false);
+
+  // 4-Shelf Dark-Brown Wooden Audio-Visual Bookcase against South Back Wall (Z = 10.92, X = -0.82) + Terrestrial Globe
+  const avBcW = 1.28;
+  const avBcH = 1.98;
+  const avBcX = -0.82;
+  const avBcZ = Z_S + 0.24; // 10.89
+  box('av_back_bc_body', avBcW, avBcH, 0.34, avBcX, avBcH / 2, avBcZ, woodTrimMat, true);
+  for (const sy of [0.46, 0.92, 1.38, 1.84]) {
+    box(`av_back_bc_sh_${sy}`, avBcW - 0.06, 0.03, 0.32, avBcX, sy, avBcZ + 0.02, woodDoorMat, false);
+    for (let b = 0; b < 8; b++) {
+      const bx = avBcX - avBcW / 2 + 0.10 + b * 0.14;
+      box(`av_back_bk_${sy}_${b}`, 0.09, 0.26, 0.24, bx, sy + 0.14, avBcZ + 0.02, (b % 2 === 0) ? divMat : woodDoorMat, false);
+    }
+  }
+  // Terrestrial Globe in front of bookcase (X = -0.46, Z = 11.32, Y = 1.12m in media_1794980138640_81fe982e.png!)
+  const avGlobe = BABYLON.MeshBuilder.CreateSphere('er_av_globe', { diameter: 0.26 }, scene);
+  avGlobe.parent = root;
+  avGlobe.position = new BABYLON.Vector3(-0.46, 1.14, 11.32);
+  avGlobe.material = mat('av_globe_mat', 0.56, 0.68, 0.64, { spec: 0.4, power: 32 });
+
+  // Center Dark-Brown Wooden Audio-Visual Conference Table (X = -1.18, Z = 12.55) with Yellow Mat & Black Chairs
+  box('av_work_tbl_body', 0.86, 0.72, 1.88, -1.18, 0.36, 12.55, woodDeskMat, true);
+  box('av_work_tbl_top',  0.92, 0.04, 1.94, -1.18, 0.74, 12.55, woodDeskMat, true);
+  box('av_work_tbl_mat',  0.58, 0.01, 0.44, -1.18, 0.765, 11.88, displayCaseTopMat, false);
+  for (const cz of [12.05, 12.65, 13.25]) {
+    box(`av_ch_seat_${cz}`, 0.42, 0.04, 0.40, -0.62, 0.44, cz, blackMat, false);
+    box(`av_ch_back_${cz}`, 0.04, 0.38, 0.38, -0.44, 0.64, cz, blackMat, false);
+  }
+
+  // (e) Audio-Visual Room Ceiling Cornice Tray, 2 Fluorescent Troffers & Orbit Fan (media_1794980138640_81fe982e.png!)
+  box('av_cornice_w', 0.06, 0.09, 5.00, X_DIV + 0.04, CH - 0.045, 13.15, woodTrimMat, false);
+  box('av_cornice_e', 0.06, 0.09, 5.00, 0.36,         CH - 0.045, 13.15, woodTrimMat, false);
+  box('av_cornice_s', 2.80, 0.09, 0.06, -1.00,        CH - 0.045, Z_S + 0.04, woodTrimMat, false);
+  for (const tz of [14.15, 11.85]) {
+    box(`av_trof_fr_${tz}`, 0.36, 0.04, 1.18, -1.05, CH - 0.02, tz, woodTrimMat, false);
+    box(`av_trof_lt_${tz}`, 0.28, 0.02, 1.10, -1.05, CH - 0.035, tz, r1TrofGlow, false);
+  }
+  cyl('av_ceil_fan_rod',  0.025, 0.025, 0.24, -1.38, CH - 0.12, 12.95, divMat, false);
+  cyl('av_ceil_fan_cage', 0.42, 0.38, 0.12, -1.38, CH - 0.26, 12.95, chromeMat, false);
 }
