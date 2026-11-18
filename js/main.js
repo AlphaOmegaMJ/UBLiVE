@@ -600,8 +600,8 @@ async function init() {
 
     // (Authentic Video 2 Green-Glass Scanner Desk & Blue-Edged PC Desk at X = -4.42..-3.35, Z = 27.15 in partitions.js carry the circulation_desk interactive trigger cleanly without overlapping!)
 
-    // Place Wheeled Book Return Cart (Demco Style with book stacks) beside the open Graduate Studies aisle
-    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-2.45, 0, 25.55), 0, 'book_return_cart');
+    // Place Wheeled Book Return Cart (Demco Style with book stacks) tucked cleanly against the North perimeter wall East of Graduate Studies stacks (leaves the -2.45 entrance aisle wide open)
+    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(5.45, 0, 28.38), 0, 'book_return_cart');
 
     // Bookshelf array matching the official UB blueprint (groundfloor.png):
     // 1. East Wing / Graduate Collection Stacks (X: 14.5 vs 16.0, Z: 5.5, 8.2, 10.8)
