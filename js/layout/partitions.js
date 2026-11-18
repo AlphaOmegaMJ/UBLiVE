@@ -153,8 +153,8 @@ export function buildGlassPartition(scene, parent) {
       g.receiveShadows  = true;
     };
 
-    // Entire West Wing Lobby & Discussion Room 1 floor
-    addTilePatch('foyer_main', -17.33, -11.33, 5.15, 24.21, 0.003);
+    // Entire West Wing Lobby, Discussion Room 1, Depository & both Staircase landings
+    addTilePatch('foyer_main', -17.33, -11.33, 5.15, 29.01, 0.003);
     // Main Reading Hallway East of the Aluminum Glass Doorway
     addTilePatch('hall_promenade', -11.33, -4.20, 15.65, 22.50, 0.003);
   };
@@ -163,7 +163,7 @@ export function buildGlassPartition(scene, parent) {
   // ── 2. Concrete Walls Beside Both Staircases (X = -11.33) ───────────────────
   // South staircase wall runs Z = 5.15 -> 9.00 (leaving Z = 9.00 -> 13.92 open for the 4-bay OPAC glass partition!)
   vWall(scene, parent, 'stair_concrete_wall_south', px, Z_PART_S, 9.00, stairWall);
-  vWall(scene, parent, 'stair_concrete_wall_north', px, Z_NWR_S,  Z_N_WALL, mkMat(scene, C.wall, 'stair_concrete_wall_north'));
+  vWall(scene, parent, 'stair_concrete_wall_north', px, Z_NWR_S,  Z_N_WALL, stairWall);
 
   // Continuous ceiling wood cornice molding along Lobby East & West walls
   box('lobby_cornice_e', 0.08, 0.09, 15.20, px - 0.04, CH - 0.045, 16.60, woodTrim, false);

@@ -100,16 +100,59 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
     return t;
   }
 
-  // ── North staircase — SF only (no GF up-trigger) ─────────────────────────
-  const nBottom = Z_N_WALL - run;
-  for (let i = 0; i < stepCount; i++)
-    mkStep('libN', i, nBottom + i * going + going / 2, false);
+  // ── North staircase (Video 2 00:04-00:05) ────────────────────────────────
+  // Ascending northward from z=25.15 (just north of Depository & EXIT soffit beam)
+  const nEntry = 25.15;
+  const railX  = xCenter - stairW / 2 - 0.04; // West balustrade line (-12.92)
+  for (let i = 0; i < stepCount; i++) {
+    const nz = nEntry + i * going + going / 2;
+    mkStep('libN', i, nz, false);
+
+    // Stepped side stringer / balustrade wall & black iron balusters on West side of North stairs
+    const stepTopY = (i + 1) * riserH;
+    const stringer = BABYLON.MeshBuilder.CreateBox(`libN_str_${i}`, {
+      width: 0.08, height: stepTopY + 0.18, depth: going + 0.01,
+    }, scene);
+    stringer.parent   = gfNode;
+    stringer.position = new BABYLON.Vector3(railX, (stepTopY + 0.18) / 2, nz);
+    stringer.material = stairMat;
+    stringer.checkCollisions = true;
+
+    const baluster = BABYLON.MeshBuilder.CreateBox(`libN_bal_${i}`, {
+      width: 0.025, height: 0.72, depth: 0.025,
+    }, scene);
+    baluster.parent   = gfNode;
+    baluster.position = new BABYLON.Vector3(railX, stepTopY + 0.44, nz);
+    baluster.material = nosingMat;
+    baluster.checkCollisions = false;
+  }
+
+  // Wooden newel post at foot of North stairs + sloped wooden handrail (Video 2 00:05)
+  const nNewelPost = BABYLON.MeshBuilder.CreateBox('libN_newel_post', {
+    width: 0.09, height: 1.02, depth: 0.09,
+  }, scene);
+  nNewelPost.parent   = gfNode;
+  nNewelPost.position = new BABYLON.Vector3(railX, 0.51, nEntry + 0.04);
+  nNewelPost.material = railWoodMat;
+  nNewelPost.checkCollisions = true;
+
+  const slopeLen = Math.hypot(run, stepCount * riserH);
+  const slopeAng = Math.atan2(stepCount * riserH, run);
+  const nHandrail = BABYLON.MeshBuilder.CreateBox('libN_handrail', {
+    width: 0.07, height: 0.05, depth: slopeLen + 0.15,
+  }, scene);
+  nHandrail.parent     = gfNode;
+  nHandrail.position   = new BABYLON.Vector3(railX, (stepCount * riserH) / 2 + 0.88, nEntry + run / 2);
+  nHandrail.rotation.x = -slopeAng;
+  nHandrail.material   = railWoodMat;
+  nHandrail.checkCollisions = false;
+
+  const nUp   = mkTrigger('libNTriggerUp',   nEntry - 0.5, gfNode);
   const nDown = mkTrigger('libNTriggerDown', Z_N_WALL - 0.8, sfNode);
 
-  // ── South staircase (Video 00:06-00:07) ──────────────────────────────────
+  // ── South staircase (Video 1 00:06-00:07) ──────────────────────────────────
   // Ascending southward from z=8.85 (just south of the HANDLING COMPLAINTS easel)
   const sEntry = 8.85;
-  const railX  = xCenter - stairW / 2 - 0.04; // West balustrade line (-12.92)
   for (let i = 0; i < stepCount; i++) {
     const sz = sEntry - i * going - going / 2;
     mkStep('libS', i, sz, true);
@@ -133,7 +176,7 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
     baluster.checkCollisions = false;
   }
 
-  // Wooden newel post at foot of stairs + sloped wooden handrail (Video 00:06-00:07)
+  // Wooden newel post at foot of stairs + sloped wooden handrail (Video 1 00:06-00:07)
   const newelPost = BABYLON.MeshBuilder.CreateBox('libS_newel_post', {
     width: 0.09, height: 1.02, depth: 0.09,
   }, scene);
@@ -142,8 +185,6 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
   newelPost.material = railWoodMat;
   newelPost.checkCollisions = true;
 
-  const slopeLen = Math.hypot(run, stepCount * riserH);
-  const slopeAng = Math.atan2(stepCount * riserH, run);
   const handrail = BABYLON.MeshBuilder.CreateBox('libS_handrail', {
     width: 0.07, height: 0.05, depth: slopeLen + 0.15,
   }, scene);
@@ -158,11 +199,11 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
 
   return [
     {
-      stairTriggerUp: null, stairTriggerDown: nDown,
+      stairTriggerUp: nUp, stairTriggerDown: nDown,
       upDest:     new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.7, Z_N_WALL - 1.0),
       upTarget:   new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.5, Z_N_WALL - 4.0),
-      downDest:   new BABYLON.Vector3(xCenter, 1.7, nBottom + 1.0),
-      downTarget: new BABYLON.Vector3(xCenter, 1.5, nBottom + 4.0),
+      downDest:   new BABYLON.Vector3(xCenter, 1.7, nEntry - 1.0),
+      downTarget: new BABYLON.Vector3(xCenter, 1.5, nEntry - 4.0),
     },
     {
       stairTriggerUp: sUp, stairTriggerDown: sDown,
