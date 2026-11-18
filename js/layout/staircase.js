@@ -148,7 +148,7 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
   nHandrail.checkCollisions = false;
 
   const nUp   = mkTrigger('libNTriggerUp',   nEntry - 0.5, gfNode);
-  const nDown = mkTrigger('libNTriggerDown', Z_N_WALL - 0.8, sfNode);
+  const nDown = mkTrigger('libNTriggerDown', Z_N_WALL - 0.55, sfNode);
 
   // ── South staircase (Video 1 00:06-00:07) ──────────────────────────────────
   // Ascending southward from z=8.85 (just south of the HANDLING COMPLAINTS easel)
@@ -195,20 +195,20 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
   handrail.checkCollisions = false;
 
   const sUp   = mkTrigger('libSTriggerUp',  sEntry + 0.5, gfNode);
-  const sDown = mkTrigger('libSTriggerDown', Z_PART_S + 0.8, sfNode);
+  const sDown = mkTrigger('libSTriggerDown', Z_PART_S + 0.50, sfNode);
 
   return [
     {
       stairTriggerUp: nUp, stairTriggerDown: nDown,
-      upDest:     new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.7, Z_N_WALL - 1.0),
-      upTarget:   new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.5, Z_N_WALL - 4.0),
+      upDest:     new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.7, 26.20),
+      upTarget:   new BABYLON.Vector3(-10.50,  FLOOR_HEIGHT + 1.5, 24.33),
       downDest:   new BABYLON.Vector3(xCenter, 1.7, nEntry - 1.0),
       downTarget: new BABYLON.Vector3(xCenter, 1.5, nEntry - 4.0),
     },
     {
       stairTriggerUp: sUp, stairTriggerDown: sDown,
-      upDest:     new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.7, Z_PART_S + 1.0),
-      upTarget:   new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.5, Z_PART_S + 3.0),
+      upDest:     new BABYLON.Vector3(xCenter, FLOOR_HEIGHT + 1.7, 8.10),
+      upTarget:   new BABYLON.Vector3(-10.50,  FLOOR_HEIGHT + 1.5, 9.80),
       downDest:   new BABYLON.Vector3(xCenter, 1.7, sEntry - 1.0),
       downTarget: new BABYLON.Vector3(xCenter, 1.5, sEntry - 4.0),
     },

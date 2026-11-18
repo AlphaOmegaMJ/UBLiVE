@@ -5,7 +5,7 @@
 
 import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
 import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=11.81';
-import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=11.71';
+import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=11.85';
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
@@ -19,6 +19,7 @@ import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js?v=11.76';
 import { buildReferenceSection }         from './sections/referenceSection.js?v=11.77';
+import { buildSecondFloor }              from './sections/secondFloor.js?v=11.85';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
 
@@ -99,6 +100,11 @@ export async function createScene(engine, canvas) {
   buildReferenceSection(scene, groundFloor);
   buildYellowPartition(scene, groundFloor);
   buildAnchorLabels(scene, groundFloor);
+
+  // Build authentic Second Floor interior (toggled active when player ascends stairs so 1F stays fast)
+  const secondFloorInterior = buildSecondFloor(scene, secondFloor);
+  secondFloorInterior.setEnabled(false);
+  scene._secondFloorInterior = secondFloorInterior;
 
   scene._groundFloor = groundFloor;
   scene._secondFloor = secondFloor;

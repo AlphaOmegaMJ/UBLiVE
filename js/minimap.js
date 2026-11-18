@@ -92,7 +92,7 @@ export class Minimap {
     const ctx = this._ctx;
     ctx.clearRect(0, 0, W, H);
 
-    const onSF = this._scene._secondFloor?.isEnabled?.();
+    const onSF = this._scene._onFloor === 1 || (this._player?.position?.y ?? 0) > 3.2;
     const activeFloor = onSF ? 'sf' : 'gf';
     if (activeFloor !== this._floor) {
       this._floor = activeFloor;

@@ -108,22 +108,27 @@ export class InteractionManager {
     this.scene.onBeforeRenderObservable.add(() => {
       const pp = this.player.position;
 
-      // Section proximity
+      // Section proximity (same floor only)
       this.sections.forEach(section => {
         if (section.visited) return;
+        if (section.root?.isEnabled && !section.root.isEnabled(true)) return;
         const sp = section.root.getAbsolutePosition();
+        if (Math.abs(pp.y - sp.y) > 3.2) return;
         const dist = Math.hypot(pp.x - sp.x, pp.z - sp.z);
         if (dist < SECTION_RADIUS) {
           this._visitSection(section);
         }
       });
 
-      // Find nearest NPC
+      // Find nearest NPC (active floor only)
       let nearestNPC = null;
       let nearestNPCDist = NPC_RADIUS;
-      const inSouthCorridor = pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
+      const inSouthCorridor = pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
+        if (npc.collider?.isEnabled && !npc.collider.isEnabled(true)) continue;
         const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
+        const npAbsY = npc.root?.getAbsolutePosition?.().y ?? 0;
+        if (Math.abs(pp.y - npAbsY) > 3.2) continue;
         if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue; // Prevent prompts bleeding through corridor walls
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (dist < nearestNPCDist) {
@@ -132,13 +137,15 @@ export class InteractionManager {
         }
       }
 
-      // Find nearest interactive object
+      // Find nearest interactive object (active floor only)
       let nearestObj = null;
       let nearestObjDist = OBJECT_RADIUS;
       for (const obj of this.interactiveObjects) {
+        if (obj.mesh?.isEnabled && !obj.mesh.isEnabled(true)) continue;
         if (inSouthCorridor && obj.type === 'circulation_desk') continue; // Never show circulation desk in south corridor
         const op = obj.position || (obj.mesh ? obj.mesh.getAbsolutePosition() : null);
         if (!op) continue;
+        if (Math.abs(pp.y - op.y) > 3.2) continue;
         if (inSouthCorridor && (op.z >= 19.35 || op.x > -5.2)) continue;
         const dist = Math.hypot(pp.x - op.x, pp.z - op.z);
         if (dist < nearestObjDist) {
@@ -236,14 +243,17 @@ export class InteractionManager {
       return;
     }
 
-    // Fallback proximity check in case E was pressed right on the boundary
+    // Fallback proximity check in case E was pressed right on the boundary (active floor only)
     const pp = this.player?.position;
     if (pp && this.npcs?.length) {
       let bestNPC = null;
       let bestDist = NPC_RADIUS + 0.8;
-      const inSouthCorridor = pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
+      const inSouthCorridor = pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
+        if (npc.collider?.isEnabled && !npc.collider.isEnabled(true)) continue;
         const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
+        const npAbsY = npc.root?.getAbsolutePosition?.().y ?? 0;
+        if (Math.abs(pp.y - npAbsY) > 3.2) continue;
         if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue;
         const d = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (d < bestDist) {
