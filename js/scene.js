@@ -13,7 +13,7 @@ import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPar
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=11.71';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=11.71';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=11.48';
-import { buildInternetHallway }            from './sections/internetHallway.js?v=11.60';
+import { buildInternetHallway }            from './sections/internetHallway.js?v=11.78';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';

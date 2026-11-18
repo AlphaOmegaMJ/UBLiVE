@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.77';
+import { createScene }           from './scene.js?v=11.78';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
@@ -27,7 +27,7 @@ import { initDesk }              from './furniture/desk.js?v=11.46';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.73';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
-import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.48';
+import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.78';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
 import { settingsManager }       from './systems/settingsManager.js?v=11.20';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';

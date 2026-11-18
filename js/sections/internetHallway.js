@@ -358,62 +358,125 @@ export function buildInternetHallway(scene, parent) {
   };
   buildKnowledgeResourceRack();
 
-  // ─── 4. Roll-up Standing Banner (Beside East Glass Partition) ───────────────
+  // ─── 4. EBSCO Roll-up Standing Banner (Beside Left/East Doorway Edge — 00:00–00:03) ───
   const buildRollUpBanner = () => {
     const bNode = new BABYLON.TransformNode('banner_rollup_node', scene);
     bNode.parent = root;
+    bNode.position = new BABYLON.Vector3(-7.32, 0, 10.96);
+    bNode.rotation.y = 0.24; // Angled slightly toward approaching corridor viewer as in 00:00-00:03
 
-    const bX = -7.12;
-    const bZ = 10.86;
-    const bW = 0.46;
-    const bH = 1.88;
+    const bW = 0.54;
+    const bH = 1.86;
 
-    box('banner_base', bW + 0.05, 0.06, 0.12, bX, 0.03, bZ, metalGrey, false, bNode);
-    cyl('banner_pole', 0.015, 0.015, bH, bX, bH / 2, bZ - 0.04, metalGrey, false, bNode);
+    box('banner_base', bW + 0.04, 0.055, 0.14, 0, 0.028, 0, metalGrey, false, bNode);
+    box('banner_foot_l', 0.04, 0.015, 0.34, -bW * 0.32, 0.008, 0, metalGrey, false, bNode);
+    box('banner_foot_r', 0.04, 0.015, 0.34,  bW * 0.32, 0.008, 0, metalGrey, false, bNode);
+    cyl('banner_pole', 0.015, 0.015, bH, 0, bH / 2, -0.04, metalGrey, false, bNode);
+    box('banner_top_bar', bW, 0.025, 0.02, 0, bH + 0.03, 0.005, metalGrey, false, bNode);
 
     const dtBanner = new BABYLON.DynamicTexture('dt_banner_lrc', { width: 512, height: 1024 }, scene, false);
     const bnCtx = dtBanner.getContext();
     bnCtx.fillStyle = '#ffffff';
     bnCtx.fillRect(0, 0, 512, 1024);
 
-    bnCtx.fillStyle = '#7a1828';
-    bnCtx.fillRect(0, 0, 512, 180);
-
-    bnCtx.fillStyle = '#ffd700';
+    // Top photo area (student working with laptop in library)
+    bnCtx.fillStyle = '#d7e0e6';
+    bnCtx.fillRect(0, 0, 512, 410);
+    // Warm blurred library background shelves
+    bnCtx.fillStyle = '#b9c4cc';
+    bnCtx.fillRect(0, 40, 512, 160);
+    // Student torso in teal/green sweater
+    bnCtx.fillStyle = '#1f5e5b';
     bnCtx.beginPath();
-    bnCtx.arc(256, 90, 42, 0, Math.PI * 2);
+    bnCtx.arc(330, 355, 115, Math.PI, 0);
+    bnCtx.fill();
+    // Student head & dark hair
+    bnCtx.fillStyle = '#e0b18c';
+    bnCtx.beginPath();
+    bnCtx.arc(325, 175, 42, 0, Math.PI * 2);
+    bnCtx.fill();
+    bnCtx.fillStyle = '#241c18';
+    bnCtx.beginPath();
+    bnCtx.arc(325, 162, 44, Math.PI * 0.95, Math.PI * 2.05);
+    bnCtx.fill();
+    // Silver laptop held in hands
+    bnCtx.fillStyle = '#8b939c';
+    bnCtx.beginPath();
+    bnCtx.moveTo(175, 250);
+    bnCtx.lineTo(275, 250);
+    bnCtx.lineTo(295, 345);
+    bnCtx.lineTo(195, 345);
+    bnCtx.closePath();
+    bnCtx.fill();
+    bnCtx.fillStyle = '#cbd3dc';
+    bnCtx.fillRect(195, 342, 125, 12);
+
+    // Top-left blue diagonal wave & gold seal emblem (00:01-00:02)
+    bnCtx.fillStyle = '#165a96';
+    bnCtx.beginPath();
+    bnCtx.moveTo(0, 0);
+    bnCtx.lineTo(240, 0);
+    bnCtx.lineTo(140, 125);
+    bnCtx.lineTo(0, 165);
+    bnCtx.closePath();
+    bnCtx.fill();
+    bnCtx.fillStyle = '#d89b28';
+    bnCtx.beginPath();
+    bnCtx.arc(178, 62, 34, 0, Math.PI * 2);
     bnCtx.fill();
 
+    // Diagonal white/blue separator below photo
     bnCtx.fillStyle = '#ffffff';
-    bnCtx.font = 'bold 32px Arial, sans-serif';
-    bnCtx.textAlign = 'center';
-    bnCtx.fillText('UNIVERSITY OF BATANGAS', 256, 160);
+    bnCtx.beginPath();
+    bnCtx.moveTo(0, 385);
+    bnCtx.lineTo(512, 415);
+    bnCtx.lineTo(512, 1024);
+    bnCtx.lineTo(0, 1024);
+    bnCtx.closePath();
+    bnCtx.fill();
 
-    bnCtx.fillStyle = '#7a1828';
-    bnCtx.font = '900 44px "Arial Black", Arial, sans-serif';
-    bnCtx.fillText('LEARNING RESOURCE', 256, 260);
-    bnCtx.fillText('CENTER', 256, 310);
+    // Headline: "Looking for academic resources?"
+    bnCtx.fillStyle = '#185a9c';
+    bnCtx.textAlign = 'left';
+    bnCtx.font = 'bold 34px Arial, sans-serif';
+    bnCtx.fillText('Looking for academic', 38, 468);
+    bnCtx.fillText('resources?', 38, 510);
 
-    bnCtx.fillStyle = '#e8ecf4';
-    bnCtx.fillRect(40, 360, 432, 400);
-    bnCtx.strokeStyle = '#c0c8d8';
-    bnCtx.lineWidth = 4;
-    bnCtx.strokeRect(40, 360, 432, 400);
+    // Sub-paragraph & bullet points
+    bnCtx.fillStyle = '#3a424a';
+    bnCtx.font = '20px Arial, sans-serif';
+    bnCtx.fillText('Access peer-reviewed journals,', 38, 560);
+    bnCtx.fillText('eBooks, and research databases:', 38, 588);
 
-    bnCtx.fillStyle = '#1a5fb4';
-    bnCtx.font = 'bold 36px Arial, sans-serif';
-    bnCtx.fillText('DISCOVER • LEARN', 256, 540);
-    bnCtx.fillText('SUCCEED', 256, 590);
+    const bullets = [
+      'Full-text academic journals',
+      'EBSCO eBooks & reference works',
+      'Citation & export tools',
+      '24/7 campus & remote access'
+    ];
+    bullets.forEach((bText, idx) => {
+      const by = 645 + idx * 54;
+      bnCtx.fillStyle = '#185a9c';
+      bnCtx.beginPath();
+      bnCtx.arc(54, by - 7, 8, 0, Math.PI * 2);
+      bnCtx.fill();
+      bnCtx.fillStyle = '#2c343c';
+      bnCtx.font = 'bold 21px Arial, sans-serif';
+      bnCtx.fillText(bText, 76, by);
+    });
 
-    bnCtx.fillStyle = '#101011';
-    bnCtx.fillRect(0, 920, 512, 104);
-    bnCtx.fillStyle = '#ffffff';
-    bnCtx.font = 'bold 24px Arial, sans-serif';
-    bnCtx.fillText('www.ub.edu.ph', 256, 975);
+    // Bottom logos ("EBSCO" on right, library icons on left)
+    bnCtx.fillStyle = '#185a9c';
+    bnCtx.font = '900 40px "Arial Black", Arial, sans-serif';
+    bnCtx.fillText('EBSCO', 330, 965);
+    bnCtx.fillStyle = '#2d7a4c';
+    bnCtx.fillRect(38, 935, 36, 36);
+    bnCtx.fillStyle = '#d89b28';
+    bnCtx.fillRect(84, 935, 36, 36);
     dtBanner.update();
 
     const bannerMat = makeUnlitSignMat('banner_mat', dtBanner);
-    plane('banner_face', bW, bH, bX, bH / 2 + 0.03, bZ + 0.005, Math.PI, bannerMat, bNode);
+    plane('banner_face', bW, bH, 0, bH / 2 + 0.03, 0.005, Math.PI, bannerMat, bNode);
   };
   buildRollUpBanner();
 
@@ -431,38 +494,53 @@ export function buildInternetHallway(scene, parent) {
     const doorMidX   = -8.33;
     const doorW      = 1.70;
     const doorH      = 2.45;
-    const doorStartX = doorMidX - doorW / 2; // -9.18
-    const doorEndX   = doorMidX + doorW / 2; // -7.48
+    const doorStartX = doorMidX - doorW / 2; // -9.18 (West/Right jamb when looking South)
+    const doorEndX   = doorMidX + doorW / 2; // -7.48 (East/Left jamb when looking South)
+    const wainscotH  = 0.46; // Authentic 0.46m mahogany lower wainscot panel (00:02-00:03 & 00:09-00:10)
 
     const glassMat = mat('glass_internet_wall', 0.90, 0.95, 1.00, { alpha: 0.14, spec: 0.88 });
     const woodMat  = woodTrim;
 
-    // A. Bottom Mahogany Base Rail (Kickplate along back wall)
-    box('iw_base_w', doorStartX - wallXW, 0.10, 0.08, (wallXW + doorStartX) / 2, 0.05, wallZ, woodMat, true, wallNode);
-    box('iw_base_e', wallXE - doorEndX,   0.10, 0.08, (doorEndX + wallXE) / 2,   0.05, wallZ, woodMat, true, wallNode);
-
-    // B. West Glass Panel Section (from X = -11.33 to -9.18, height Y = 0.10 -> 2.45)
+    // A. Solid Mahogany Lower Wainscot Base Panels (Y = 0 -> 0.46m on West and East sides of doorway)
     const westPaneW = doorStartX - wallXW; // 2.15m
     const westMidX  = (wallXW + doorStartX) / 2;
-    box('iw_glass_w', westPaneW, doorH - 0.10, 0.02, westMidX, 0.10 + (doorH - 0.10) / 2, wallZ, glassMat, true, wallNode);
+    const eastPaneW = wallXE - doorEndX; // 2.15m
+    const eastMidX  = (doorEndX + wallXE) / 2;
+
+    box('iw_base_w', westPaneW, wainscotH, 0.07, westMidX, wainscotH / 2, wallZ, woodMat, true, wallNode);
+    box('iw_base_w_sill', westPaneW + 0.02, 0.045, 0.09, westMidX, wainscotH + 0.02, wallZ, woodMat, false, wallNode);
+    box('iw_base_e', eastPaneW, wainscotH, 0.07, eastMidX, wainscotH / 2, wallZ, woodMat, true, wallNode);
+    box('iw_base_e_sill', eastPaneW + 0.02, 0.045, 0.09, eastMidX, wainscotH + 0.02, wallZ, woodMat, false, wallNode);
+
+    // B. West Glass Panel Section (from X = -11.33 to -9.18, height Y = 0.46 -> 2.45)
+    const glassPaneH = doorH - wainscotH;
+    const glassMidY  = wainscotH + glassPaneH / 2;
+    box('iw_glass_w', westPaneW, glassPaneH, 0.02, westMidX, glassMidY, wallZ, glassMat, true, wallNode);
+    // Horizontal mahogany mid-rail at Y = 1.92m (visible in 00:09-00:10 & 00:17)
+    box('iw_midrail_w', westPaneW, 0.05, 0.07, westMidX, 1.92, wallZ, woodMat, false, wallNode);
 
     // Vertical rectangular mullions on west pane
     box('iw_mul_w1', 0.06, doorH, 0.08, wallXW, doorH / 2, wallZ, woodMat, true, wallNode);
     box('iw_mul_w2', 0.06, doorH, 0.08, westMidX, doorH / 2, wallZ, woodMat, false, wallNode);
 
-    // C. East Glass Panel Section (from X = -7.48 to -5.33, height Y = 0.10 -> 2.45)
-    const eastPaneW = wallXE - doorEndX; // 2.15m
-    const eastMidX  = (doorEndX + wallXE) / 2;
-    box('iw_glass_e', eastPaneW, doorH - 0.10, 0.02, eastMidX, 0.10 + (doorH - 0.10) / 2, wallZ, glassMat, true, wallNode);
+    // C. East Glass Panel Section (from X = -7.48 to -5.33, height Y = 0.46 -> 2.45)
+    box('iw_glass_e', eastPaneW, glassPaneH, 0.02, eastMidX, glassMidY, wallZ, glassMat, true, wallNode);
+    box('iw_midrail_e', eastPaneW, 0.05, 0.07, eastMidX, 1.92, wallZ, woodMat, false, wallNode);
 
     // Vertical rectangular mullions on east pane
     box('iw_mul_e1', 0.06, doorH, 0.08, eastMidX, doorH / 2, wallZ, woodMat, false, wallNode);
     box('iw_mul_e2', 0.06, doorH, 0.08, wallXE, doorH / 2, wallZ, woodMat, true, wallNode);
 
-    // D. Entrance Portal Frame (Jambs & Transom Header Beam at Y = 2.45m)
+    // D. Entrance Portal Frame (Outer Mahogany Jambs + Inner Silver Aluminum Portal Frame, 00:02-00:03)
+    const alumMat = mat('alum_frame', 0.90, 0.91, 0.93, { spec: 0.55 });
     box('iw_door_jamb_l', 0.08, doorH, 0.08, doorStartX, doorH / 2, wallZ, woodMat, true, wallNode);
     box('iw_door_jamb_r', 0.08, doorH, 0.08, doorEndX,   doorH / 2, wallZ, woodMat, true, wallNode);
     box('iw_door_transom_bar', wallW, 0.07, 0.09, wallMidX, doorH + 0.035, wallZ, woodMat, true, wallNode);
+    // Silver aluminum inner doorway casing & floor threshold track (00:02-00:03)
+    box('iw_alum_jamb_w', 0.04, doorH - 0.02, 0.07, doorStartX + 0.05, (doorH - 0.02) / 2, wallZ, alumMat, false, wallNode);
+    box('iw_alum_jamb_e', 0.04, doorH - 0.02, 0.07, doorEndX   - 0.05, (doorH - 0.02) / 2, wallZ, alumMat, false, wallNode);
+    box('iw_alum_head',   doorW - 0.06, 0.05, 0.07, doorMidX, doorH - 0.025, wallZ, alumMat, false, wallNode);
+    box('iw_alum_thresh', doorW - 0.06, 0.012, 0.07, doorMidX, 0.006, wallZ, alumMat, false, wallNode);
 
     // E. Upper Transom Glass Section (Y = 2.52m -> 3.20m)
     box('iw_transom_glass', wallW, CH - (doorH + 0.07), 0.02, wallMidX, doorH + 0.07 + (CH - doorH - 0.07) / 2, wallZ, glassMat, true, wallNode);
@@ -470,8 +548,8 @@ export function buildInternetHallway(scene, parent) {
     box('iw_transom_post_r', 0.06, CH - (doorH + 0.07), 0.08, doorEndX,   doorH + 0.07 + (CH - doorH - 0.07) / 2, wallZ, woodMat, false, wallNode);
     box('iw_transom_post_m', 0.05, CH - (doorH + 0.07), 0.08, doorMidX,   doorH + 0.07 + (CH - doorH - 0.07) / 2, wallZ, woodMat, false, wallNode);
 
-    // F. Sleek Crimson Red Acrylic "INTERNET ROOM" Signboard on Header Beam (matching media_1792145966376_ae02cc57.png)
-    const signX = -8.52;
+    // F. Sleek Crimson Red Acrylic "INTERNET ROOM" Signboard on Header Beam (above left/East half of doorway, 00:01-00:03)
+    const signX = -7.95;
     const signY = 2.50;
     const signW = 0.68;
     const signH = 0.13;
@@ -499,26 +577,23 @@ export function buildInternetHallway(scene, parent) {
     plane('door_sign_front', signW - 0.01, signH - 0.01, signX, signY, wallZ + 0.035 + signD / 2 + 0.002, Math.PI, doorSignMat);
     plane('door_sign_back',  signW - 0.01, signH - 0.01, signX, signY, wallZ + 0.035 - signD / 2 - 0.002, 0,       doorSignMat);
 
-    // G. White/Silver Aluminum Sliding Door Leaf (slid open to left edge of doorway, leaving 1.50m clear passage)
-    const doorLeafW = 0.90;
-    const doorLeafH = 2.42;
-    const slidDoorX = doorStartX - doorLeafW / 2 + 0.18; // -9.45 (shows white aluminum edge & notice card while leaving doorway wide open)
-    const alumMat   = mat('alum_frame', 0.90, 0.91, 0.93, { spec: 0.55 });
+    // G. White/Silver Aluminum Sliding Door Leaf on the LEFT (East) side of the doorway (X = -8.33 -> -7.51),
+    // leaving the RIGHT (West) side (X = -9.14 -> -8.33) completely open for walking through (00:02-00:03)!
+    const doorLeafW = 0.82;
+    const doorLeafH = 2.38;
+    const slidDoorX = doorEndX - 0.06 - doorLeafW / 2; // -7.95 (East/Left half of doorway)
 
-    // Overhead white aluminum sliding track rail
-    box('sliding_track_rail', doorLeafW * 2.1, 0.055, 0.045, doorStartX, doorLeafH + 0.025, wallZ + 0.03, alumMat);
+    box('sliding_glass_leaf', doorLeafW, doorLeafH, 0.018, slidDoorX, doorLeafH / 2, wallZ + 0.02, glassMat);
+    box('sliding_frame_t', doorLeafW, 0.05, 0.035, slidDoorX, doorLeafH - 0.025, wallZ + 0.02, alumMat);
+    box('sliding_frame_b', doorLeafW, 0.09, 0.035, slidDoorX, 0.045, wallZ + 0.02, alumMat);
+    box('sliding_frame_m', doorLeafW, 0.045, 0.035, slidDoorX, 1.12, wallZ + 0.02, alumMat); // Authentic horizontal mid-rail!
+    box('sliding_frame_l', 0.05, doorLeafH, 0.035, slidDoorX - doorLeafW / 2 + 0.025, doorLeafH / 2, wallZ + 0.02, alumMat);
+    box('sliding_frame_r', 0.05, doorLeafH, 0.035, slidDoorX + doorLeafW / 2 - 0.025, doorLeafH / 2, wallZ + 0.02, alumMat);
+    cyl('sliding_handle', 0.022, 0.022, 0.34, slidDoorX - doorLeafW / 2 + 0.06, 1.12, wallZ + 0.045, alumMat);
 
-    box('sliding_glass_leaf', doorLeafW, doorLeafH, 0.018, slidDoorX, doorLeafH / 2, wallZ + 0.03, glassMat);
-    box('sliding_frame_t', doorLeafW, 0.05, 0.035, slidDoorX, doorLeafH - 0.025, wallZ + 0.03, alumMat);
-    box('sliding_frame_b', doorLeafW, 0.09, 0.035, slidDoorX, 0.045, wallZ + 0.03, alumMat);
-    box('sliding_frame_m', doorLeafW, 0.045, 0.035, slidDoorX, 1.12, wallZ + 0.03, alumMat); // Authentic horizontal mid-rail!
-    box('sliding_frame_l', 0.05, doorLeafH, 0.035, slidDoorX - doorLeafW / 2 + 0.025, doorLeafH / 2, wallZ + 0.03, alumMat);
-    box('sliding_frame_r', 0.05, doorLeafH, 0.035, slidDoorX + doorLeafW / 2 - 0.025, doorLeafH / 2, wallZ + 0.03, alumMat);
-    cyl('sliding_handle', 0.022, 0.022, 0.34, slidDoorX + doorLeafW / 2 - 0.07, 1.12, wallZ + 0.05, alumMat);
-
-    // Small pink/white door notice card mounted above the sliding door mid-rail (visible in reference photo!)
-    box('sliding_door_notice_bg', 0.22, 0.15, 0.006, slidDoorX + 0.16, 1.26, wallZ + 0.042, mat('sd_pink', 0.92, 0.58, 0.66));
-    box('sliding_door_notice_fg', 0.18, 0.11, 0.008, slidDoorX + 0.16, 1.26, wallZ + 0.044, whitePlastic);
+    // Small pink/white door notice card mounted above the sliding door mid-rail (visible in 00:02-00:03!)
+    box('sliding_door_notice_bg', 0.22, 0.28, 0.006, slidDoorX - 0.08, 1.30, wallZ + 0.032, mat('sd_pink', 0.92, 0.58, 0.66));
+    box('sliding_door_notice_fg', 0.18, 0.24, 0.008, slidDoorX - 0.08, 1.30, wallZ + 0.034, whitePlastic);
 
     // H. Ceiling fluorescent troffer inside lab casting soft downlight into hallway
     const labLight = new BABYLON.PointLight('ir_door_point_light', new BABYLON.Vector3(-8.33, 3.0, 9.20), scene);

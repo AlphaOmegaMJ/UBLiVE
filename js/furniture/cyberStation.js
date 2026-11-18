@@ -303,73 +303,161 @@ export function initCyberCafeSection(scene, groundFloor) {
     }
   };
 
-  // ─── 2. Structural Column / Pillar (Right Side of Doorway: X = -5.60, Z = 9.25) ─
+  // Shared Screen Materials: Windows 10 Blue Wallpaper & Bright White Document Window (00:04, 00:08, 00:14)
+  const dtWin10 = new BABYLON.DynamicTexture('dt_win10_screen', { width: 512, height: 288 }, scene, false);
+  const wCtx = dtWin10.getContext();
+  const winGrad = wCtx.createLinearGradient(0, 0, 512, 288);
+  winGrad.addColorStop(0, '#001838');
+  winGrad.addColorStop(0.4, '#003b7a');
+  winGrad.addColorStop(0.7, '#0068c8');
+  winGrad.addColorStop(1, '#002654');
+  wCtx.fillStyle = winGrad;
+  wCtx.fillRect(0, 0, 512, 288);
+  wCtx.fillStyle = 'rgba(85, 195, 255, 0.30)';
+  wCtx.beginPath();
+  wCtx.moveTo(280, 144);
+  wCtx.lineTo(512, 0);
+  wCtx.lineTo(512, 288);
+  wCtx.closePath();
+  wCtx.fill();
+  wCtx.beginPath();
+  wCtx.moveTo(280, 144);
+  wCtx.lineTo(0, 0);
+  wCtx.lineTo(0, 288);
+  wCtx.closePath();
+  wCtx.fill();
+  const drawWinPane = (x1, y1, x2, y2, x3, y3, x4, y4) => {
+    wCtx.fillStyle = '#e8f6ff';
+    wCtx.beginPath();
+    wCtx.moveTo(x1, y1);
+    wCtx.lineTo(x2, y2);
+    wCtx.lineTo(x3, y3);
+    wCtx.lineTo(x4, y4);
+    wCtx.closePath();
+    wCtx.fill();
+  };
+  drawWinPane(225, 105, 270, 95,  270, 138, 225, 140);
+  drawWinPane(225, 148, 270, 146, 270, 189, 225, 179);
+  drawWinPane(278, 93,  335, 80,  335, 136, 278, 138);
+  drawWinPane(278, 146, 335, 148, 335, 204, 278, 191);
+  const iconColors = ['#4fc3f7', '#ffd54f', '#81c784', '#e57373', '#64b5f6', '#ffb74d', '#ba68c8'];
+  for (let ic = 0; ic < 7; ic++) {
+    wCtx.fillStyle = iconColors[ic];
+    wCtx.fillRect(14, 16 + ic * 32, 16, 16);
+    wCtx.fillStyle = 'rgba(255,255,255,0.75)';
+    wCtx.fillRect(10, 35 + ic * 32, 24, 4);
+  }
+  for (let ic = 0; ic < 4; ic++) {
+    wCtx.fillStyle = iconColors[(ic + 3) % iconColors.length];
+    wCtx.fillRect(46, 16 + ic * 32, 16, 16);
+    wCtx.fillStyle = 'rgba(255,255,255,0.75)';
+    wCtx.fillRect(42, 35 + ic * 32, 24, 4);
+  }
+  wCtx.fillStyle = 'rgba(10, 15, 25, 0.90)';
+  wCtx.fillRect(0, 260, 512, 28);
+  wCtx.fillStyle = '#ffffff';
+  wCtx.fillRect(12, 267, 14, 14);
+  wCtx.fillStyle = '#4fc3f7';
+  wCtx.fillRect(40, 267, 14, 14);
+  wCtx.fillStyle = '#ffd54f';
+  wCtx.fillRect(68, 267, 14, 14);
+  dtWin10.update();
+
+  const win10Mat = new BABYLON.StandardMaterial('mat_win10_desktop', scene);
+  win10Mat.diffuseTexture  = dtWin10;
+  win10Mat.emissiveTexture = dtWin10;
+  win10Mat.emissiveColor   = new BABYLON.Color3(0.85, 0.92, 1.0);
+  win10Mat.disableLighting = true;
+
+  // Bright White Document / Browser Screen (visible on active monitors in 00:04, 00:07, 00:14)
+  const dtDocScreen = new BABYLON.DynamicTexture('dt_doc_screen', { width: 512, height: 288 }, scene, false);
+  const dsCtx = dtDocScreen.getContext();
+  dsCtx.fillStyle = '#1e293b';
+  dsCtx.fillRect(0, 0, 512, 288);
+  dsCtx.fillStyle = '#f8fafc';
+  dsCtx.fillRect(36, 18, 440, 244);
+  dsCtx.fillStyle = '#2563eb';
+  dsCtx.fillRect(36, 18, 440, 26);
+  dsCtx.fillStyle = '#94a3b8';
+  for (let r = 64; r < 236; r += 18) {
+    dsCtx.fillRect(64, r, 360 - (r % 54), 6);
+  }
+  dtDocScreen.update();
+  const docScreenMat = new BABYLON.StandardMaterial('mat_doc_screen', scene);
+  docScreenMat.diffuseTexture  = dtDocScreen;
+  docScreenMat.emissiveTexture = dtDocScreen;
+  docScreenMat.emissiveColor   = new BABYLON.Color3(0.92, 0.95, 1.0);
+  docScreenMat.disableLighting = true;
+
+  // Dark Sleek Monitor Off/Standby Screen (00:04, 00:05, 00:08)
+  const screenOffMat = mat('screen_off', 0.06, 0.07, 0.08, { spec: 0.55, power: 48 });
+
+  // ─── 2. Structural Column / Pillar (00:16–00:17: X = -6.00, Z = 8.85) ──────
   const buildCentralPillar = () => {
     const colNode = new BABYLON.TransformNode('pillar_node', scene);
     colNode.parent = root;
 
-    // Sits on the right (East) side of the entrance doorway near the logbook desk
-    const pX = -5.60;
-    const pZ = 9.25;
-    const pSize = 0.50;
+    // Sits just South-East of the open doorway (00:16-00:17)
+    const pX = -6.00;
+    const pZ = 8.85;
+    const pSize = 0.48;
 
     box('column_main', pSize, CH - 0.01, pSize, pX, (CH - 0.01) / 2, pZ, wallWhite, true, colNode);
 
-    // Dark mahogany flared crown molding wrapping around top (Photo 1 - no lower band on pillar!)
+    // Dark mahogany baseboard trim wrapping around bottom of pillar (prominent in 00:16-00:17!)
+    box('col_base_n', pSize + 0.04, 0.10, 0.025, pX, 0.05, pZ + pSize / 2 + 0.012, woodTrim, false, colNode);
+    box('col_base_s', pSize + 0.04, 0.10, 0.025, pX, 0.05, pZ - pSize / 2 - 0.012, woodTrim, false, colNode);
+    box('col_base_e', 0.025, 0.10, pSize + 0.04, pX + pSize / 2 + 0.012, 0.05, pZ, woodTrim, false, colNode);
+    box('col_base_w', 0.025, 0.10, pSize + 0.04, pX - pSize / 2 - 0.012, 0.05, pZ, woodTrim, false, colNode);
+
+    // Dark mahogany flared crown molding wrapping around top (00:16-00:17)
     const colCrownY = CH - 0.06;
     box('col_molding_n', pSize + 0.10, 0.10, 0.05, pX, colCrownY, pZ + pSize / 2 + 0.025, woodTrim, false, colNode);
     box('col_molding_s', pSize + 0.10, 0.10, 0.05, pX, colCrownY, pZ - pSize / 2 - 0.025, woodTrim, false, colNode);
     box('col_molding_e', 0.05, 0.10, pSize + 0.10, pX + pSize / 2 + 0.025, colCrownY, pZ, woodTrim, false, colNode);
     box('col_molding_w', 0.05, 0.10, pSize + 0.10, pX - pSize / 2 - 0.025, colCrownY, pZ, woodTrim, false, colNode);
 
-    // Authentic Side-by-Side Beige Utility Switch Boxes on West Face (Facing Doorway / Photo 1 View)
+    // Authentic Side-by-Side Beige Utility Switch Boxes on West Face (00:16-00:17)
     const swY   = 1.38;
-    const faceX = pX - pSize / 2; // -5.85m (West face facing straight towards viewer looking East)
+    const faceX = pX - pSize / 2;
     const swBeigeMat  = mat('sw_beige_box', 0.84, 0.80, 0.65, { spec: 0.25 });
     const swBorderMat = mat('sw_border_dk', 0.55, 0.50, 0.38);
     const swRockerMat = mat('sw_rocker_wh', 0.94, 0.92, 0.86);
 
     [-0.052, 0.052].forEach((zOff, idx) => {
       const bz = pZ + zOff;
-      // Outer utility box housing
       box(`col_sw_box_${idx}`, 0.028, 0.135, 0.085, faceX - 0.014, swY, bz, swBeigeMat, false, colNode);
-      // Inner recessed trim ring
       box(`col_sw_rim_${idx}`, 0.006, 0.105, 0.062, faceX - 0.029, swY, bz, swBorderMat, false, colNode);
-      // Upper & lower rocker switch buttons
       box(`col_sw_btn_t_${idx}`, 0.008, 0.036, 0.042, faceX - 0.033, swY + 0.022, bz, swRockerMat, false, colNode);
       box(`col_sw_btn_b_${idx}`, 0.008, 0.036, 0.042, faceX - 0.033, swY - 0.022, bz, swRockerMat, false, colNode);
     });
 
-    // Vertical white PVC twin conduit channel running straight up pillar West face center to crown molding (Photo 1)
+    // Vertical white PVC twin conduit channel running straight up pillar West face center to crown molding (00:16)
     const condTopY = CH - 0.10;
     const condBotY = swY + 0.068;
     const condH    = condTopY - condBotY;
     box('col_conduit_channel_l', 0.018, condH, 0.018, faceX - 0.009, condBotY + condH / 2, pZ - 0.010, whiteEnamel, false, colNode);
     box('col_conduit_channel_r', 0.018, condH, 0.018, faceX - 0.009, condBotY + condH / 2, pZ + 0.010, whiteEnamel, false, colNode);
     box('col_conduit_seam',      0.020, condH, 0.003, faceX - 0.010, condBotY + condH / 2, pZ,         swBorderMat, false, colNode);
-
-    // Blue networking CAT6 cable bundle descending at ceiling corner (Photo 1 Top-Left)
-    const cableMat = mat('net_cables', 0.14, 0.38, 0.78);
-    box('col_cables', 0.035, 0.035, 0.35, pX - pSize / 2 - 0.02, CH - 0.08, pZ, cableMat, false, colNode);
   };
   buildCentralPillar();
 
-  // ─── 3. Glass-Top Logbook Reception Desk (Visible Through Right Glass Partition) ─
+  // ─── 3. Glass-Top Logbook Reception Desk (00:02 & 00:07–00:12) ──────────────
   const buildLogbookReceptionDesk = () => {
     const deskNode = new BABYLON.TransformNode('logbook_desk_node', scene);
     deskNode.parent = root;
 
-    // Sits directly behind the right (West) glass partition & white potted plant (matching media_1792145966376_ae02cc57.png)
-    const dX = -9.85;
-    const dZ = 10.02;
+    // Sits directly behind the right (West) glass partition (00:02 & 00:07-00:12)
+    const dX = -9.65;
+    const dZ = 9.95;
     const dW = 1.15;
     const dD = 0.54;
     const dH = 0.75;
 
     deskNode.position = new BABYLON.Vector3(dX, 0, dZ);
 
-    // Authentic green-tinted beveled tempered glass tabletop on silver standoffs (Photo 2)
-    const temperedGlass = mat('lb_tempered_glass', 0.74, 0.90, 0.84, { alpha: 0.42, spec: 0.95, power: 64 });
+    // Authentic seafoam/green-tinted beveled tempered glass tabletop on silver standoffs (00:07-00:12)
+    const temperedGlass = mat('lb_tempered_glass', 0.68, 0.88, 0.80, { alpha: 0.46, spec: 0.95, power: 64 });
     box('lb_glass_top', dW, 0.016, dD, 0, dH - 0.008, 0, temperedGlass, true, deskNode);
 
     const frameMat = silverMetal;
@@ -388,7 +476,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     box('lb_frame_l', 0.028, 0.028, dD - 0.06, -dW / 2 + 0.035, subY, 0, frameMat, false, deskNode);
     box('lb_frame_r', 0.028, 0.028, dD - 0.06,  dW / 2 - 0.035, subY, 0, frameMat, false, deskNode);
 
-    // Brushed metallic-grey front modesty apron & side panels (Photo 2 prominent feature!)
+    // Brushed metallic-grey front modesty apron & side panels
     box('lb_modesty_front', dW - 0.08, 0.34, 0.015, 0, subY - 0.18, -dD / 2 + 0.04, panelMat, false, deskNode);
     box('lb_modesty_left',  0.015, 0.34, dD - 0.08, -dW / 2 + 0.035, subY - 0.18, 0, panelMat, false, deskNode);
     box('lb_modesty_right', 0.015, 0.34, dD - 0.08,  dW / 2 - 0.035, subY - 0.18, 0, panelMat, false, deskNode);
@@ -400,13 +488,15 @@ export function initCyberCafeSection(scene, groundFloor) {
     box('lb_leg_bl', 0.035, legH, 0.035, -dW / 2 + 0.035, legH / 2, -dD / 2 + 0.035, frameMat, false, deskNode);
     box('lb_leg_br', 0.035, legH, 0.035,  dW / 2 - 0.035, legH / 2, -dD / 2 + 0.035, frameMat, false, deskNode);
 
-    // Green-Bordered Desktop Standee Sign (Visible through glass in hallway & inside room)
+    // Green-tinted laminated guideline sheet on left of glass top (visible in 00:07-00:08)
+    box('lb_lam_sheet', 0.24, 0.002, 0.30, -0.32, dH + 0.001, 0.04, mat('lb_lam_grn', 0.78, 0.90, 0.80), false, deskNode);
+
+    // Green-Bordered Desktop Standee Sign (00:08-00:11)
     const signW = 0.26;
     const signH = 0.18;
     const dtSign = new BABYLON.DynamicTexture('dt_logbook_sign', { width: 512, height: 350 }, scene, false);
     const sCtx = dtSign.getContext();
 
-    // Crisp white inner background with dark green collegiate frame (Photo 2)
     sCtx.fillStyle = '#146b3a';
     sCtx.fillRect(0, 0, 512, 350);
     sCtx.fillStyle = '#f4f7f4';
@@ -415,7 +505,6 @@ export function initCyberCafeSection(scene, groundFloor) {
     sCtx.lineWidth = 4;
     sCtx.strokeRect(26, 26, 460, 298);
 
-    // Text: "PLEASE LOG IN ON THE LOGBOOK BEFORE USING THE COMPUTER"
     sCtx.fillStyle = '#1c3b2b';
     sCtx.textAlign = 'center';
     sCtx.font = 'bold 28px Arial, sans-serif';
@@ -425,7 +514,6 @@ export function initCyberCafeSection(scene, groundFloor) {
     sCtx.font = 'bold 28px Arial, sans-serif';
     sCtx.fillText('USING THE COMPUTER', 256, 154);
 
-    // Hand writing in logbook illustration at bottom of sign (Photo 2)
     sCtx.fillStyle = '#d8cbb8';
     sCtx.fillRect(150, 200, 212, 95);
     sCtx.fillStyle = '#ffffff';
@@ -438,7 +526,6 @@ export function initCyberCafeSection(scene, groundFloor) {
       sCtx.lineTo(340, r);
       sCtx.stroke();
     }
-    // Hand & pen graphic
     sCtx.fillStyle = '#d49b72';
     sCtx.beginPath();
     sCtx.arc(285, 245, 22, 0, Math.PI * 2);
@@ -457,9 +544,9 @@ export function initCyberCafeSection(scene, groundFloor) {
     signMat.disableLighting = true;
     signMat.backFaceCulling = false;
 
-    const signBox = box('lb_sign_stand', signW + 0.015, signH + 0.015, 0.015, 0.24, dH + signH / 2 + 0.01, 0.02, mat('lb_sframe', 0.12, 0.42, 0.22), false, deskNode);
-    signBox.rotation.x = 0.12;
-    signBox.rotation.y = 0.18;
+    const signBox = box('lb_sign_stand', signW + 0.015, signH + 0.015, 0.015, 0.30, dH + signH / 2 + 0.01, -0.06, mat('lb_sframe', 0.12, 0.42, 0.22), false, deskNode);
+    signBox.rotation.x = 0.10;
+    signBox.rotation.y = 0.22;
 
     const signPlane = BABYLON.MeshBuilder.CreatePlane('lb_sign_face', { width: signW, height: signH }, scene);
     signPlane.parent = signBox;
@@ -472,9 +559,11 @@ export function initCyberCafeSection(scene, groundFloor) {
     signPlaneNorth.rotation.y = Math.PI;
     signPlaneNorth.material = signMat;
 
-    box('lb_sign_base', signW + 0.02, 0.012, 0.09, 0.24, dH + 0.006, 0.02, whiteEnamel, false, deskNode);
+    box('lb_sign_base', signW + 0.02, 0.012, 0.09, 0.30, dH + 0.006, -0.06, whiteEnamel, false, deskNode);
 
-    // Open Student Logbook Ledger Notebook (Photo 2)
+    // Yellow Manila Folder + Open Student Logbook Ledger Notebook + Black Pen (00:07-00:08)
+    box('lb_yellow_folder', 0.38, 0.004, 0.28, -0.02, dH + 0.002, -0.04, mat('lb_y_folder', 0.94, 0.84, 0.36), false, deskNode);
+
     const dtBook = new BABYLON.DynamicTexture('dt_logbook_pages', { width: 512, height: 384 }, scene, false);
     const bCtx = dtBook.getContext();
     bCtx.fillStyle = '#f8f8fa';
@@ -504,131 +593,58 @@ export function initCyberCafeSection(scene, groundFloor) {
 
     const bookPlane = BABYLON.MeshBuilder.CreatePlane('lb_book_face', { width: 0.34, height: 0.24 }, scene);
     bookPlane.parent = deskNode;
-    bookPlane.position = new BABYLON.Vector3(0.08, dH + 0.008, -0.02);
+    bookPlane.position = new BABYLON.Vector3(-0.04, dH + 0.010, -0.03);
     bookPlane.rotation.x = Math.PI / 2;
-    bookPlane.rotation.y = 0.08;
+    bookPlane.rotation.y = 0.16;
     bookPlane.material = bookMat;
 
-    box('lb_book_cover', 0.36, 0.006, 0.26, 0.08, dH + 0.003, -0.02, mat('lb_cover', 0.15, 0.12, 0.10), false, deskNode);
-    cyl('lb_pen', 0.008, 0.008, 0.14, 0.30, dH + 0.005, -0.02, mat('lb_pen_m', 0.1, 0.2, 0.6), false, deskNode);
+    box('lb_book_cover', 0.36, 0.006, 0.26, -0.04, dH + 0.006, -0.03, mat('lb_cover', 0.15, 0.12, 0.10), false, deskNode);
+    const pen = cyl('lb_pen', 0.008, 0.008, 0.15, 0.02, dH + 0.012, -0.08, blackPlastic, false, deskNode);
+    pen.rotation.z = Math.PI / 2;
+    pen.rotation.y = -0.35;
 
-    // Authentic Arched-Frame Oval-Back Reception Chair (Photo 2 Behind Glass Desk)
+    // Authentic Arched-Frame Oval-Back Reception Chair (00:08-00:11 Behind Glass Desk)
     const rchNode = new BABYLON.TransformNode('lb_oval_chair_node', scene);
     rchNode.parent = deskNode;
-    rchNode.position = new BABYLON.Vector3(0.10, 0, 0.35);
-    const camelPadMat = mat('lb_camel_pad', 0.62, 0.42, 0.24, { spec: 0.22 });
+    rchNode.position = new BABYLON.Vector3(0.08, 0, 0.34);
+    const camelPadMat = mat('lb_camel_pad', 0.66, 0.48, 0.28, { spec: 0.22 });
     const seatH = 0.44;
     cyl('lb_ch_seat', 0.40, 0.40, 0.04, 0, seatH, 0, camelPadMat, false, rchNode, 20);
-    // 4 Black tubular metal legs
     [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]].forEach(([lx, lz], i) => {
       cyl(`lb_ch_leg_${i}`, 0.022, 0.022, seatH, lx, seatH / 2, lz, blackPlastic, false, rchNode);
     });
-    // Black metal arched backrest hoop + oval camel backrest pad (Photo 2)
-    cyl('lb_ch_post_l', 0.02, 0.02, 0.44, -0.17, seatH + 0.22, 0.17, blackPlastic, false, rchNode);
-    cyl('lb_ch_post_r', 0.02, 0.02, 0.44,  0.17, seatH + 0.22, 0.17, blackPlastic, false, rchNode);
+    // Black metal arched backrest hoop + vertical camel backrest pad (00:09-00:11)
+    cyl('lb_ch_post_l', 0.02, 0.02, 0.46, -0.17, seatH + 0.23, 0.17, blackPlastic, false, rchNode);
+    cyl('lb_ch_post_r', 0.02, 0.02, 0.46,  0.17, seatH + 0.23, 0.17, blackPlastic, false, rchNode);
     const archTop = BABYLON.MeshBuilder.CreateTorus('lb_ch_arch', { diameter: 0.34, thickness: 0.02, tessellation: 24 }, scene);
     archTop.parent = rchNode;
-    archTop.position = new BABYLON.Vector3(0, seatH + 0.42, 0.17);
+    archTop.position = new BABYLON.Vector3(0, seatH + 0.44, 0.17);
     archTop.rotation.x = Math.PI / 2;
     archTop.material = blackPlastic;
-    // Vertical oval camel cushion in center of arch
-    const ovalPad = cyl('lb_ch_oval_pad', 0.22, 0.22, 0.035, 0, seatH + 0.28, 0.17, camelPadMat, false, rchNode, 20);
-    ovalPad.rotation.x = Math.PI / 2;
-    ovalPad.scaling.z = 1.35;
+    const ovalPad = box('lb_ch_oval_pad', 0.14, 0.36, 0.035, 0, seatH + 0.26, 0.17, camelPadMat, false, rchNode);
   };
   buildLogbookReceptionDesk();
 
-  // ─── 4. West Wall 6-Station Computer Carrels & Solid Brown Door (Photo 2) ───
+  // ─── 4. West Wall 5-Station Computer Carrels, Maroon Chairs & Brown Door (00:06–00:13) ─
   const buildWestWallCarrelRow = () => {
     const westNode = new BABYLON.TransformNode('west_carrel_row_node', scene);
     westNode.parent = root;
 
-    // Aligns flush with the actual East inner face of stair_concrete_wall_south (-11.22)
     const wallX = -11.22;
-    const cW    = 0.62; // carrel width along Z
-    const cD    = 0.55; // carrel depth along X
+    const cW    = 0.70; // carrel width along Z
+    const cD    = 0.56; // carrel depth along X
     const cH    = 0.74; // desktop height
     const divH  = 0.50; // divider height
-    const carrelStartX = wallX + cD / 2; // -10.945m
+    const carrelStartX = wallX + cD / 2; // -10.94m
 
-    // Windows 10 Default Blue Screen with Desktop Icons & Taskbar (Carrel 5, Photo 2)
-    const dtWin10 = new BABYLON.DynamicTexture('dt_win10_screen', { width: 512, height: 288 }, scene, false);
-    const wCtx = dtWin10.getContext();
+    // White Structural Corner Wall Pilaster in NW Corner (00:09-00:10, where West wall meets North glass partition)
+    box('nw_corner_pilaster', 0.34, CH, 0.36, wallX + 0.17, CH / 2, 10.42, wallWhite, true, westNode);
+    box('nw_corner_pil_base', 0.36, 0.10, 0.38, wallX + 0.17, 0.05, 10.42, woodTrim, false, westNode);
+    box('nw_corner_pil_crown', 0.38, 0.10, 0.40, wallX + 0.17, CH - 0.06, 10.42, woodTrim, false, westNode);
 
-    const winGrad = wCtx.createLinearGradient(0, 0, 512, 288);
-    winGrad.addColorStop(0, '#001838');
-    winGrad.addColorStop(0.4, '#003b7a');
-    winGrad.addColorStop(0.7, '#0068c8');
-    winGrad.addColorStop(1, '#002654');
-    wCtx.fillStyle = winGrad;
-    wCtx.fillRect(0, 0, 512, 288);
-
-    wCtx.fillStyle = 'rgba(85, 195, 255, 0.30)';
-    wCtx.beginPath();
-    wCtx.moveTo(280, 144);
-    wCtx.lineTo(512, 0);
-    wCtx.lineTo(512, 288);
-    wCtx.closePath();
-    wCtx.fill();
-
-    wCtx.beginPath();
-    wCtx.moveTo(280, 144);
-    wCtx.lineTo(0, 0);
-    wCtx.lineTo(0, 288);
-    wCtx.closePath();
-    wCtx.fill();
-
-    const drawWinPane = (x1, y1, x2, y2, x3, y3, x4, y4) => {
-      wCtx.fillStyle = '#e8f6ff';
-      wCtx.beginPath();
-      wCtx.moveTo(x1, y1);
-      wCtx.lineTo(x2, y2);
-      wCtx.lineTo(x3, y3);
-      wCtx.lineTo(x4, y4);
-      wCtx.closePath();
-      wCtx.fill();
-    };
-
-    drawWinPane(225, 105, 270, 95,  270, 138, 225, 140);
-    drawWinPane(225, 148, 270, 146, 270, 189, 225, 179);
-    drawWinPane(278, 93,  335, 80,  335, 136, 278, 138);
-    drawWinPane(278, 146, 335, 148, 335, 204, 278, 191);
-
-    // Desktop shortcut icons column on left side of screen (Photo 2 detail!)
-    const iconColors = ['#4fc3f7', '#ffd54f', '#81c784', '#e57373', '#64b5f6', '#ffb74d', '#ba68c8'];
-    for (let ic = 0; ic < 7; ic++) {
-      wCtx.fillStyle = iconColors[ic];
-      wCtx.fillRect(14, 16 + ic * 32, 16, 16);
-      wCtx.fillStyle = 'rgba(255,255,255,0.75)';
-      wCtx.fillRect(10, 35 + ic * 32, 24, 4);
-    }
-    for (let ic = 0; ic < 4; ic++) {
-      wCtx.fillStyle = iconColors[(ic + 3) % iconColors.length];
-      wCtx.fillRect(46, 16 + ic * 32, 16, 16);
-      wCtx.fillStyle = 'rgba(255,255,255,0.75)';
-      wCtx.fillRect(42, 35 + ic * 32, 24, 4);
-    }
-
-    // Bottom Windows 10 taskbar
-    wCtx.fillStyle = 'rgba(10, 15, 25, 0.90)';
-    wCtx.fillRect(0, 260, 512, 28);
-    wCtx.fillStyle = '#ffffff';
-    wCtx.fillRect(12, 267, 14, 14);
-    wCtx.fillStyle = '#4fc3f7';
-    wCtx.fillRect(40, 267, 14, 14);
-    wCtx.fillStyle = '#ffd54f';
-    wCtx.fillRect(68, 267, 14, 14);
-    dtWin10.update();
-
-    const win10Mat = new BABYLON.StandardMaterial('mat_win10_desktop', scene);
-    win10Mat.diffuseTexture  = dtWin10;
-    win10Mat.emissiveTexture = dtWin10;
-    win10Mat.emissiveColor   = new BABYLON.Color3(0.85, 0.92, 1.0);
-    win10Mat.disableLighting = true;
-
-    // Row of 6 Carrels along West Wall: Z from 6.45 to 9.65
-    const carrelZList = [6.45, 7.09, 7.73, 8.37, 9.01, 9.65];
-    const carrelNums  = [1, 2, 3, 4, 5, 6];
+    // Row of 5 Carrels along West Wall from Z = 6.95 (right beside brown door conduit) to Z = 9.75 (flush against NW pilaster)
+    const carrelZList = [6.95, 7.65, 8.35, 9.05, 9.75];
+    const carrelNums  = [1, 2, 3, 4, 5];
 
     carrelNums.forEach((num, idx) => {
       const cz = carrelZList[idx];
@@ -636,14 +652,14 @@ export function initCyberCafeSection(scene, groundFloor) {
       cNode.parent = westNode;
       cNode.position = new BABYLON.Vector3(carrelStartX, 0, cz);
 
-      // Desktop & under-desk keyboard shelf slot (Photo 2)
-      box(`wc_desk_${num}`, cD, 0.03, cW - 0.03, 0, cH - 0.015, 0, darkWood, true, cNode);
-      box(`wc_ktray_${num}`, cD - 0.06, 0.02, cW - 0.06, 0.02, cH - 0.10, 0, darkWood, false, cNode);
-      box(`wc_back_${num}`, 0.02, cH, cW - 0.03, -cD / 2 + 0.01, cH / 2, 0, darkWood, false, cNode);
+      // Desktop & under-desk keyboard shelf slot (00:07-00:09)
+      box(`wc_desk_${num}`, cD, 0.03, cW - 0.03, 0, cH - 0.015, 0, cherryWood, true, cNode);
+      box(`wc_ktray_${num}`, cD - 0.06, 0.02, cW - 0.06, 0.02, cH - 0.10, 0, cherryWood, false, cNode);
+      box(`wc_back_${num}`, 0.02, cH, cW - 0.03, -cD / 2 + 0.01, cH / 2, 0, cherryWood, false, cNode);
 
-      box(`wc_div_s_${num}`, cD + 0.04, cH + divH, 0.025, 0.02, (cH + divH) / 2, -cW / 2 + 0.012, darkWood, true, cNode);
+      box(`wc_div_s_${num}`, cD + 0.04, cH + divH, 0.025, 0.02, (cH + divH) / 2, -cW / 2 + 0.012, cherryWood, true, cNode);
       if (idx === carrelNums.length - 1) {
-        box(`wc_div_n_${num}`, cD + 0.04, cH + divH, 0.025, 0.02, (cH + divH) / 2, cW / 2 - 0.012, darkWood, true, cNode);
+        box(`wc_div_n_${num}`, cD + 0.04, cH + divH, 0.025, 0.02, (cH + divH) / 2, cW / 2 - 0.012, cherryWood, true, cNode);
       }
 
       const dtBadge = new BABYLON.DynamicTexture(`dt_wnum_${num}`, { width: 128, height: 128 }, scene, false);
@@ -665,19 +681,27 @@ export function initCyberCafeSection(scene, groundFloor) {
       bMat.emissiveColor   = new BABYLON.Color3(0.92, 0.92, 0.92);
       bMat.disableLighting = true;
 
-      const badge = BABYLON.MeshBuilder.CreatePlane(`wbadge_p_${num}`, { width: 0.11, height: 0.08 }, scene);
+      const badge = BABYLON.MeshBuilder.CreatePlane(`wbadge_p_${num}`, { width: 0.10, height: 0.07 }, scene);
       badge.parent = cNode;
       badge.position = new BABYLON.Vector3(cD / 2 - 0.04, cH + divH - 0.06, -cW / 2 + 0.028);
       badge.rotation.y = Math.PI;
       badge.material = bMat;
 
-      const scr = (num === 5) ? win10Mat : null;
+      // Screen states matching 00:07-00:09:
+      // Carrel 3 = bright white document screen; Carrel 4 = glowing Windows 10 blue wallpaper + white extension bar; Carrel 5 = dark/standby screen
+      let scr = screenOffMat;
+      if (num === 3) scr = docScreenMat;
+      else if (num === 4) {
+        scr = win10Mat;
+        box('wc_ext_cord_4', 0.06, 0.025, 0.18, -0.06, cH + 0.012, -0.22, whiteEnamel, false, cNode);
+      }
       addComputerSetup(`wc_st_${num}`, -0.02, cH, 0, -Math.PI / 2, cNode, scr);
 
-      addMoldedPodChair(`wc_ch_${num}`, carrelStartX + cD / 2 + 0.28, cz, -Math.PI / 2, grayPlastic, westNode);
+      // Authentic Maroon/Burgundy Molded Monobloc Chairs at all West Wall Carrels (00:07-00:09 & 00:11-00:12!)
+      addMoldedPodChair(`wc_ch_${num}`, carrelStartX + cD / 2 + 0.24, cz, -Math.PI / 2, maroonPlastic, westNode);
     });
 
-    // Framed Wall Notices above Carrels 3 & 4 (Photo 2 - Protruding cleanly at wallX + 0.015)
+    // Framed Wall Notices above Carrels 3 & 4 (00:07-00:08)
     const noticeY = 1.82;
     const noticeX = wallX + 0.015;
 
@@ -708,14 +732,14 @@ export function initCyberCafeSection(scene, groundFloor) {
     n1Mat.emissiveColor   = new BABYLON.Color3(0.85, 0.85, 0.85);
     n1Mat.disableLighting = true;
 
-    box('notice_1_backing', 0.012, 0.28, 0.34, wallX + 0.006, noticeY, 7.75, mat('n1_frm', 0.18, 0.42, 0.68), false, westNode);
-    const pNotice1 = BABYLON.MeshBuilder.CreatePlane('p_notice_silence', { width: 0.32, height: 0.26 }, scene);
+    box('notice_1_backing', 0.012, 0.26, 0.32, wallX + 0.006, noticeY, 8.20, mat('n1_frm', 0.18, 0.42, 0.68), false, westNode);
+    const pNotice1 = BABYLON.MeshBuilder.CreatePlane('p_notice_silence', { width: 0.30, height: 0.24 }, scene);
     pNotice1.parent = westNode;
-    pNotice1.position = new BABYLON.Vector3(noticeX, noticeY, 7.75);
+    pNotice1.position = new BABYLON.Vector3(noticeX, noticeY, 8.20);
     pNotice1.rotation.y = Math.PI / 2;
     pNotice1.material = n1Mat;
 
-    // Notice 2: "NO FOOD & DRINK ALLOWED" (Yellow & Red Frame, Photo 2)
+    // Notice 2: "NO FOOD & DRINK ALLOWED" (Yellow & Red Frame)
     const dtNotice2 = new BABYLON.DynamicTexture('dt_notice_nofood', { width: 256, height: 256 }, scene, false);
     const n2Ctx = dtNotice2.getContext();
     n2Ctx.fillStyle = '#fffdf0';
@@ -750,20 +774,20 @@ export function initCyberCafeSection(scene, groundFloor) {
     n2Mat.emissiveColor   = new BABYLON.Color3(0.85, 0.85, 0.85);
     n2Mat.disableLighting = true;
 
-    box('notice_2_backing', 0.012, 0.28, 0.34, wallX + 0.006, noticeY, 8.16, mat('n2_frm', 0.82, 0.62, 0.12), false, westNode);
-    const pNotice2 = BABYLON.MeshBuilder.CreatePlane('p_notice_nofood', { width: 0.32, height: 0.26 }, scene);
+    box('notice_2_backing', 0.012, 0.26, 0.32, wallX + 0.006, noticeY, 8.58, mat('n2_frm', 0.82, 0.62, 0.12), false, westNode);
+    const pNotice2 = BABYLON.MeshBuilder.CreatePlane('p_notice_nofood', { width: 0.30, height: 0.24 }, scene);
     pNotice2.parent = westNode;
-    pNotice2.position = new BABYLON.Vector3(noticeX, noticeY, 8.16);
+    pNotice2.position = new BABYLON.Vector3(noticeX, noticeY, 8.58);
     pNotice2.rotation.y = Math.PI / 2;
     pNotice2.material = n2Mat;
 
-    // Vertical corrugated electrical conduit pipes flanking the brown door (Photo 2 Left)
-    cyl('w_corner_conduit_n', 0.028, 0.028, CH - 0.10, wallX + 0.02, (CH - 0.10) / 2, 6.08, silverMetal, false, westNode);
-    cyl('w_corner_conduit_s', 0.028, 0.028, CH - 0.10, wallX + 0.02, (CH - 0.10) / 2, 5.20, silverMetal, false, westNode);
+    // Vertical corrugated electrical conduit pipes flanking the brown door (00:06 & 00:13)
+    cyl('w_corner_conduit_n', 0.028, 0.028, CH - 0.10, wallX + 0.02, (CH - 0.10) / 2, 6.52, silverMetal, false, westNode);
+    cyl('w_corner_conduit_s', 0.028, 0.028, CH - 0.10, wallX + 0.02, (CH - 0.10) / 2, 5.26, silverMetal, false, westNode);
 
-    // Solid Brown Wooden Door (Photo 2 Left at Z = 5.64, flush on wallX = -11.22)
-    const doorZ = 5.64;
-    const doorW = 0.78;
+    // Solid Brown Wooden Door (00:06 & 00:13 at Z = 5.95, flush on wallX = -11.22)
+    const doorZ = 5.95;
+    const doorW = 0.82;
     const doorH = 2.12;
     const doorFrameW = 0.05;
 
@@ -774,72 +798,74 @@ export function initCyberCafeSection(scene, groundFloor) {
     const doorPanelMat = mat('w_door_panel_brown', 0.36, 0.19, 0.10, { spec: 0.22, power: 28 });
     box('w_door_leaf', 0.04, doorH, doorW, wallX + 0.02, doorH / 2, doorZ, doorPanelMat, true, westNode);
 
-    // Subtle white wainscot chair-rail molding flanking the brown door at Y = 1.22m (Photo 2 Left)
-    box('w_wainscot_rail', 0.02, 0.03, 0.35, wallX + 0.01, 1.22, 5.98, wallWhite, false, westNode);
-
-    cyl('w_door_handle_rose', 0.055, 0.055, 0.015, wallX + 0.045, 1.00, doorZ + doorW / 2 - 0.10, silverMetal, false, westNode);
-    box('w_door_handle_bar', 0.015, 0.02, 0.11, wallX + 0.06, 1.00, doorZ + doorW / 2 - 0.05, silverMetal, false, westNode);
+    cyl('w_door_handle_rose', 0.055, 0.055, 0.015, wallX + 0.045, 1.00, doorZ - doorW / 2 + 0.10, silverMetal, false, westNode);
+    box('w_door_handle_bar', 0.015, 0.02, 0.11, wallX + 0.06, 1.00, doorZ - doorW / 2 + 0.14, silverMetal, false, westNode);
   };
   buildWestWallCarrelRow();
 
-  // ─── 5. North Nook Behind Pillar & NW Card Catalog ─────────────────────────
+  // ─── 5. North Wall Computer Carrel Row Behind Pillar, Trash Bin & Card Catalog (00:16–00:17) ─
   const buildNorthWestArea = () => {
     const nwNode = new BABYLON.TransformNode('nw_area_node', scene);
     nwNode.parent = root;
 
-    // Study Carrel #19 sits behind the East glass partition (X = -6.75, safely East of doorway X = -7.48)
-    const c19X = -6.75;
-    const c19Z = 10.18;
-    const cW   = 0.78;
+    // 4 Contiguous Study Carrels (#19 to #22) lined up along the North Partition/Wall behind the Pillar (00:16-00:17)
+    // Spans X = -7.15 to -4.15 along Z = 10.12 (safely East of the doorway at X = -7.48)
+    const cW   = 0.74;
     const cD   = 0.54;
     const cH   = 0.74;
     const divH = 0.50;
+    const northCarrelZ = 10.12;
+    const northCarrelNums = [19, 20, 21, 22];
 
-    box('c19_desk',  cW - 0.025, 0.03, cD, c19X, cH - 0.015, c19Z, darkWood, true, nwNode);
-    box('c19_tray',  0.46, 0.018, 0.26, c19X, cH - 0.085, c19Z - 0.06, darkWood, false, nwNode);
-    box('c19_back',  cW - 0.025, cH + divH, 0.02, c19X, (cH + divH) / 2, c19Z + cD / 2 - 0.01, darkWood, false, nwNode);
-    box('c19_div_l', 0.025, cH + divH, cD, c19X - cW / 2 + 0.012, (cH + divH) / 2, c19Z, darkWood, true, nwNode);
-    box('c19_div_r', 0.025, cH + divH, cD, c19X + cW / 2 - 0.012, (cH + divH) / 2, c19Z, darkWood, true, nwNode);
+    northCarrelNums.forEach((num, idx) => {
+      const cx = -6.95 + idx * cW;
+      box(`nc_desk_${num}`,  cW - 0.025, 0.03, cD, cx, cH - 0.015, northCarrelZ, cherryWood, true, nwNode);
+      box(`nc_tray_${num}`,  0.46, 0.018, 0.26, cx, cH - 0.085, northCarrelZ - 0.06, cherryWood, false, nwNode);
+      box(`nc_back_${num}`,  cW - 0.025, cH + divH, 0.02, cx, (cH + divH) / 2, northCarrelZ + cD / 2 - 0.01, cherryWood, false, nwNode);
+      box(`nc_div_l_${num}`, 0.025, cH + divH, cD, cx - cW / 2 + 0.012, (cH + divH) / 2, northCarrelZ, cherryWood, true, nwNode);
+      if (idx === northCarrelNums.length - 1) {
+        box(`nc_div_r_${num}`, 0.025, cH + divH, cD, cx + cW / 2 - 0.012, (cH + divH) / 2, northCarrelZ, cherryWood, true, nwNode);
+      }
 
-    // White number badge "19" on outer divider edge (Photo 1)
-    const dt19 = new BABYLON.DynamicTexture('dt_cnum_19', { width: 128, height: 128 }, scene, false);
-    const ctx19 = dt19.getContext();
-    ctx19.fillStyle = '#ffffff';
-    ctx19.fillRect(0, 0, 128, 128);
-    ctx19.strokeStyle = '#202024';
-    ctx19.lineWidth = 6;
-    ctx19.strokeRect(4, 4, 120, 120);
-    ctx19.fillStyle = '#101014';
-    ctx19.font = '900 68px "Arial Black", Arial, sans-serif';
-    ctx19.textAlign = 'center';
-    ctx19.textBaseline = 'middle';
-    ctx19.fillText('19', 64, 64);
-    dt19.update();
+      const dtN = new BABYLON.DynamicTexture(`dt_cnum_${num}`, { width: 128, height: 128 }, scene, false);
+      const ctxN = dtN.getContext();
+      ctxN.fillStyle = '#ffffff';
+      ctxN.fillRect(0, 0, 128, 128);
+      ctxN.strokeStyle = '#202024';
+      ctxN.lineWidth = 6;
+      ctxN.strokeRect(4, 4, 120, 120);
+      ctxN.fillStyle = '#101014';
+      ctxN.font = '900 68px "Arial Black", Arial, sans-serif';
+      ctxN.textAlign = 'center';
+      ctxN.textBaseline = 'middle';
+      ctxN.fillText(String(num), 64, 64);
+      dtN.update();
 
-    const m19 = new BABYLON.StandardMaterial('mat_nbadge_19', scene);
-    m19.diffuseTexture  = dt19;
-    m19.emissiveColor   = new BABYLON.Color3(0.92, 0.92, 0.92);
-    m19.disableLighting = true;
+      const mN = new BABYLON.StandardMaterial(`mat_nbadge_${num}`, scene);
+      mN.diffuseTexture  = dtN;
+      mN.emissiveColor   = new BABYLON.Color3(0.92, 0.92, 0.92);
+      mN.disableLighting = true;
 
-    const b19 = BABYLON.MeshBuilder.CreatePlane('badge_p_19', { width: 0.11, height: 0.075 }, scene);
-    b19.parent = nwNode;
-    b19.position = new BABYLON.Vector3(c19X + cW / 2 - 0.02, cH + divH - 0.05, c19Z - cD / 2 - 0.005);
-    b19.rotation.y = Math.PI;
-    b19.material = m19;
+      const bN = BABYLON.MeshBuilder.CreatePlane(`badge_p_${num}`, { width: 0.10, height: 0.07 }, scene);
+      bN.parent = nwNode;
+      bN.position = new BABYLON.Vector3(cx - cW / 2 + 0.025, cH + divH - 0.05, northCarrelZ - cD / 2 - 0.005);
+      bN.rotation.y = Math.PI;
+      bN.material = mN;
 
-    addComputerSetup('c19', c19X, cH, c19Z + 0.04, Math.PI, nwNode);
-    addMoldedPodChair('c19_ch', c19X, c19Z - 0.42, Math.PI, maroonPlastic, nwNode);
+      addComputerSetup(`nc_pc_${num}`, cx, cH, northCarrelZ + 0.04, Math.PI, nwNode, screenOffMat);
+      addMoldedPodChair(`nc_ch_${num}`, cx, northCarrelZ - 0.42, Math.PI, (idx % 2 === 0) ? maroonPlastic : grayPlastic, nwNode);
+    });
 
-    // Black cylindrical wastebasket next to Carrel #19 (Photo 1 Foreground Left)
-    cyl('wastebasket_rim', 0.25, 0.24, 0.025, -6.22, 0.33, 9.85, blackPlastic, false, nwNode, 20);
-    cyl('wastebasket', 0.24, 0.18, 0.34, -6.22, 0.17, 9.85, blackPlastic, false, nwNode, 20);
+    // Black plastic wastebasket on floor at the West end of Carrel #19 (prominent in 00:16-00:17 bottom-left!)
+    cyl('wastebasket_rim', 0.25, 0.24, 0.025, -7.42, 0.33, 9.82, blackPlastic, false, nwNode, 20);
+    cyl('wastebasket', 0.24, 0.18, 0.34, -7.42, 0.17, 9.82, blackPlastic, false, nwNode, 20);
 
-    // Vintage Multi-Drawer Library Card Catalog Cabinet in NW corner (Photo 1 Background Left)
-    const ccX = -10.76;
-    const ccZ = 10.30;
-    const ccW = 0.84;
+    // Vintage Multi-Drawer Library Card Catalog Cabinet along the North Wall behind the carrels (00:17 background)
+    const ccX = -3.65;
+    const ccZ = 10.22;
+    const ccW = 0.88;
     const ccD = 0.42;
-    const ccH = 1.42;
+    const ccH = 1.44;
 
     box('cc_body', ccW, ccH, ccD, ccX, ccH / 2, ccZ, oakWood, true, nwNode);
     box('cc_top_molding', ccW + 0.04, 0.045, ccD + 0.04, ccX, ccH + 0.022, ccZ, woodTrim, false, nwNode);
@@ -863,8 +889,8 @@ export function initCyberCafeSection(scene, groundFloor) {
   };
   buildNorthWestArea();
 
-  // ─── 6. Two Center 4-Station Round Carrel Pods (Photo 1 & Photo 2 Center) ───
-  const buildRoundCarrelPod = (px, pz, podId) => {
+  // ─── 6. Three 4-Quadrant Round Wooden Carrel Pods (00:04–00:06 & 00:13–00:16) ─
+  const buildRoundCarrelPod = (px, pz, podId, hasMonitors = false) => {
     const podNode = new BABYLON.TransformNode('pod_' + podId, scene);
     podNode.parent = root;
     podNode.position = new BABYLON.Vector3(px, 0, pz);
@@ -872,73 +898,92 @@ export function initCyberCafeSection(scene, groundFloor) {
     const radius = 0.65; // Authentic 1.30m diameter compact collegiate study pod
     const tableH = 0.74;
 
-    cyl(`pod_table_${podId}`, radius * 2, radius * 2, 0.04, 0, tableH - 0.02, 0, cherryWood, true, podNode, 32);
-    cyl(`pod_base_${podId}`, 0.38, 0.38, tableH - 0.04, 0, (tableH - 0.04) / 2, 0, cherryWood, true, podNode, 24);
+    // Circular golden-cherry wood tabletop
+    cyl(`pod_table_${podId}`, radius * 2, radius * 2, 0.036, 0, tableH - 0.018, 0, cherryWood, true, podNode, 36);
+    // Center white/silver cable grommet cap on tabletop (visible in 00:06 & 00:13)
+    cyl(`pod_grommet_${podId}`, 0.07, 0.07, 0.012, 0, tableH + 0.004, 0, whiteEnamel, false, podNode, 16);
 
-    const finThick = 0.025;
-    const finH     = 0.48; // Rises to Y = 1.22m in center
+    // Center slatted wooden hub column under tabletop (visible through knee-space in 00:06 & 00:13)
+    for (let s = -2; s <= 2; s++) {
+      box(`pod_hub_slat_${podId}_${s}`, 0.02, tableH - 0.04, 0.24, s * 0.04, (tableH - 0.04) / 2, 0, whiteEnamel, false, podNode);
+    }
+
+    const finThick = 0.024;
+    const finH     = 0.50; // Quarter-circle arch rises smoothly to Y = 1.24m at center (00:06, 00:13, 00:15)
+    const numSegs  = 10;
+    const segW     = (radius - 0.02) / numSegs;
+
     for (let i = 0; i < 4; i++) {
-      const angle = (i * Math.PI) / 2;
+      const angle = (i * Math.PI) / 2 + Math.PI / 4; // Aligned at 45° diagonals so quadrants face N, S, E, W (00:06 & 00:13!)
       const fNode = new BABYLON.TransformNode(`pod_fin_node_${podId}_${i}`, scene);
       fNode.parent = podNode;
       fNode.rotation.y = angle;
 
-      box(`pod_fin_in_${podId}_${i}`, 0.30, finH, finThick, 0.17, tableH + finH / 2, 0, cherryWood, true, fNode);
-      box(`pod_fin_out_${podId}_${i}`, 0.32, finH * 0.70, finThick, 0.48, tableH + (finH * 0.70) / 2, 0, cherryWood, true, fNode);
-      box(`pod_under_${podId}_${i}`, 0.44, tableH - 0.04, 0.025, 0.32, (tableH - 0.04) / 2, 0, cherryWood, true, fNode);
+      // Smooth quarter-circle arch fin from center (r=0) to outer rim (r=radius-0.02)
+      for (let s = 0; s < numSegs; s++) {
+        const rMid = (s + 0.5) * segW;
+        const ratio = Math.min(1, rMid / (radius - 0.01));
+        const hSeg = Math.max(0.04, finH * Math.sqrt(Math.max(0, 1 - ratio * ratio)));
+        box(`pod_fin_arch_${podId}_${i}_${s}`, segW + 0.004, hSeg, finThick, rMid, tableH + hSeg / 2, 0, cherryWood, (s < 3), fNode);
+      }
+
+      // Under-table radial wooden leg panel & side storage shelf cubby (00:06 & 00:13)
+      box(`pod_under_${podId}_${i}`, radius - 0.04, tableH - 0.04, 0.026, (radius - 0.04) / 2, (tableH - 0.04) / 2, 0, cherryWood, true, fNode);
+      box(`pod_cubby_side_${podId}_${i}`, 0.22, tableH - 0.04, 0.16, radius - 0.14, (tableH - 0.04) / 2, 0.08, cherryWood, false, fNode);
+      box(`pod_cubby_sh_${podId}_${i}`, 0.20, 0.02, 0.15, radius - 0.14, 0.36, 0.08, cherryWood, false, fNode);
     }
 
-    const chairColors = (podId === '1')
-      ? [maroonPlastic, maroonPlastic, grayPlastic, grayPlastic]
-      : [grayPlastic, maroonPlastic, grayPlastic, maroonPlastic];
-
     for (let q = 0; q < 4; q++) {
-      const qAngle = (q * Math.PI) / 2 + Math.PI / 4;
-      const compDist = 0.40;
-      const cx = Math.sin(qAngle) * compDist;
-      const cz = Math.cos(qAngle) * compDist;
-      addComputerSetup(`pod_${podId}_st_${q}`, cx, tableH, cz, qAngle + Math.PI, podNode);
+      const qAngle = (q * Math.PI) / 2; // Chairs at N, E, S, W quadrants (matching 00:06 & 00:13!)
+      if (hasMonitors && (q === 1 || q === 3)) {
+        const compDist = 0.36;
+        const cx = Math.sin(qAngle) * compDist;
+        const cz = Math.cos(qAngle) * compDist;
+        addComputerSetup(`pod_${podId}_st_${q}`, cx, tableH, cz, qAngle + Math.PI, podNode, screenOffMat);
+      }
 
-      const chairDist = 0.68;
+      const chairDist = 0.66;
       const chX = Math.sin(qAngle) * chairDist;
       const chZ = Math.cos(qAngle) * chairDist;
-      addMoldedPodChair(`pod_${podId}_ch_${q}`, chX, chZ, qAngle, chairColors[q], podNode);
+      const cMat = (podId === '2' && q === 2) ? maroonPlastic : grayPlastic;
+      addMoldedPodChair(`pod_${podId}_ch_${q}`, chX, chZ, qAngle, cMat, podNode);
     }
   };
 
-  // Build Pod 1 at (-7.55, 7.80) so its curved wood divider & monitors are visible through the open doorway
-  // while leaving 2.20m of wide open entrance foyer, and Pod 2 at (-3.20, 8.10) in the East half!
-  buildRoundCarrelPod(-7.55, 7.80, '1');
-  buildRoundCarrelPod(-3.20, 8.10, '2');
+  // Three authentic 4-quadrant round wooden carrel pods across the room (00:04-00:06 & 00:13-00:16):
+  // 1. West Pod (-9.15, 7.75): right between the Logbook Desk, West brown door & South carrels (00:06 & 00:13, no monitors)
+  // 2. Center Pod (-5.15, 7.65): just South-East of the white pillar (00:04 & 00:15-00:16)
+  // 3. East Pod (-2.15, 7.80): in front of the East 4-bay window & white standing AC tower (00:15-00:16)
+  buildRoundCarrelPod(-9.15, 7.75, '1', false);
+  buildRoundCarrelPod(-5.15, 7.65, '2', false);
+  buildRoundCarrelPod(-2.15, 7.80, '3', true);
 
-  // ─── 7. Perimeter Numbered Carrels along South Wall (Photo 1 Right Side) ───
-  // Prominently placed right against South Wall at Z = 5.15, fully visible!
+  // ─── 7. Perimeter Numbered Carrels along South Wall (00:04–00:06 & 00:13–00:15) ─
   const buildSouthWallCarrelRow = () => {
     const rowNode = new BABYLON.TransformNode('south_carrel_row_node', scene);
     rowNode.parent = root;
 
     const wallZ   = ROOM_Z_MIN; // Z = 5.15 (authentic South wall face)
-    const deskW   = 0.82;
+    const deskW   = 0.78;
     const deskD   = 0.55;
     const deskH   = 0.74;
     const divH    = 0.50;
     const deskCZ  = wallZ + deskD / 2; // 5.425m
 
-    // South-West Corner Utility Carrel next to Brown Door (Photo 2 Far Left shows ATX CPU Tower on desk)
-    const swCornerX = -10.80;
-    box('sw_desk', 0.76, 0.03, deskD, swCornerX, deskH - 0.015, deskCZ, darkWood, true, rowNode);
-    box('sw_back', 0.76, deskH + divH, 0.02, swCornerX, (deskH + divH) / 2, wallZ + 0.01, darkWood, false, rowNode);
-    box('sw_div_r', 0.025, deskH + divH, deskD, swCornerX + 0.38, (deskH + divH) / 2, deskCZ, darkWood, true, rowNode);
-    // Vertical black ATX CPU Tower + Monitor on SW desk (visible on left edge of Photo 2)
-    box('sw_atx_tower', 0.19, 0.41, 0.40, swCornerX + 0.22, deskH + 0.205, deskCZ - 0.02, blackPlastic, false, rowNode);
-    box('sw_atx_front_bezel', 0.17, 0.38, 0.01, swCornerX + 0.22, deskH + 0.205, deskCZ + 0.182, silverMetal, false, rowNode);
-    addComputerSetup('sw_pc', swCornerX - 0.10, deskH, deskCZ - 0.05, 0, rowNode);
-    addWoodStudyChair('sw_ch', swCornerX - 0.05, deskCZ + deskD / 2 + 0.26, 0, rowNode);
+    // South-West Corner Utility Carrel next to Brown Door (00:06 & 00:13 Far Left shows vertical black ATX CPU Tower on desk)
+    const swCornerX = -10.78;
+    box('sw_desk', 0.78, 0.03, deskD, swCornerX, deskH - 0.015, deskCZ, cherryWood, true, rowNode);
+    box('sw_back', 0.78, deskH + divH, 0.02, swCornerX, (deskH + divH) / 2, wallZ + 0.01, cherryWood, false, rowNode);
+    box('sw_div_r', 0.025, deskH + divH, deskD, swCornerX + 0.39, (deskH + divH) / 2, deskCZ, cherryWood, true, rowNode);
+    // Vertical black ATX CPU Tower + Monitor with white document screen on SW desk (00:06 & 00:13)
+    box('sw_atx_tower', 0.19, 0.41, 0.40, swCornerX + 0.24, deskH + 0.205, deskCZ - 0.02, blackPlastic, false, rowNode);
+    box('sw_atx_front_bezel', 0.17, 0.38, 0.01, swCornerX + 0.24, deskH + 0.205, deskCZ + 0.182, silverMetal, false, rowNode);
+    addComputerSetup('sw_pc', swCornerX - 0.08, deskH, deskCZ - 0.05, 0, rowNode, docScreenMat);
+    addWoodStudyChair('sw_ch', swCornerX - 0.06, deskCZ + deskD / 2 + 0.26, 0, rowNode);
 
-    // Carrels numbered 9 through 16:
-    // Spans from X = -8.80 to -2.24 along the South wall so Carrels 9 & 10 are visible through the open doorway!
-    const carrelNumbers = [9, 10, 11, 12, 13, 14, 15, 16];
-    const startX = -8.80;
+    // Continuous Row of 9 Carrels (numbered 9 through 17) along the South Wall (X = -9.90 to -3.66)
+    const carrelNumbers = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+    const startX = -9.90;
 
     carrelNumbers.forEach((num, idx) => {
       const cx = startX + idx * deskW;
@@ -946,22 +991,17 @@ export function initCyberCafeSection(scene, groundFloor) {
       cNode.parent = rowNode;
       cNode.position = new BABYLON.Vector3(cx, 0, deskCZ);
 
-      // Desktop surface + pull-out keyboard tray
-      box(`c_desk_${num}`, deskW - 0.04, 0.03, deskD, 0, deskH - 0.015, 0, darkWood, true, cNode);
-      box(`c_kbtray_${num}`, 0.48, 0.018, 0.26, 0, deskH - 0.085, 0.08, darkWood, false, cNode);
-      // Back panel against South wall
-      box(`c_back_${num}`, deskW - 0.04, deskH + divH, 0.02, 0, (deskH + divH) / 2, -deskD / 2 + 0.01, darkWood, false, cNode);
+      box(`c_desk_${num}`, deskW - 0.03, 0.03, deskD, 0, deskH - 0.015, 0, cherryWood, true, cNode);
+      box(`c_kbtray_${num}`, 0.48, 0.018, 0.26, 0, deskH - 0.085, 0.08, cherryWood, false, cNode);
+      box(`c_back_${num}`, deskW - 0.03, deskH + divH, 0.02, 0, (deskH + divH) / 2, -deskD / 2 + 0.01, cherryWood, false, cNode);
 
-      // Left divider partition
-      box(`c_div_l_${num}`, 0.025, deskH + divH, deskD + 0.04, -deskW / 2 + 0.012, (deskH + divH) / 2, 0.02, darkWood, true, cNode);
-      // Right divider partition on last unit
+      box(`c_div_l_${num}`, 0.025, deskH + divH, deskD + 0.04, -deskW / 2 + 0.012, (deskH + divH) / 2, 0.02, cherryWood, true, cNode);
       if (idx === carrelNumbers.length - 1) {
-        box(`c_div_r_${num}`, 0.025, deskH + divH, deskD + 0.04, deskW / 2 - 0.012, (deskH + divH) / 2, 0.02, darkWood, true, cNode);
+        box(`c_div_r_${num}`, 0.025, deskH + divH, deskD + 0.04, deskW / 2 - 0.012, (deskH + divH) / 2, 0.02, cherryWood, true, cNode);
       }
 
-      // Authentic White Rectangular Number Badge mounted on top of divider (Photo 1)
-      const numBadgeW = 0.12;
-      const numBadgeH = 0.08;
+      const numBadgeW = 0.11;
+      const numBadgeH = 0.075;
       const dtBadge = new BABYLON.DynamicTexture(`dt_cnum_${num}`, { width: 128, height: 128 }, scene, false);
       const bCtx = dtBadge.getContext();
       bCtx.fillStyle = '#ffffff';
@@ -981,19 +1021,40 @@ export function initCyberCafeSection(scene, groundFloor) {
       badgeMat.emissiveColor   = new BABYLON.Color3(0.95, 0.95, 0.95);
       badgeMat.disableLighting = true;
 
-      // Badge faces North-West into the walkway so it is clearly legible
       const badgePlane = BABYLON.MeshBuilder.CreatePlane(`badge_p_${num}`, { width: numBadgeW, height: numBadgeH }, scene);
       badgePlane.parent = cNode;
       badgePlane.position = new BABYLON.Vector3(-deskW / 2 + 0.03, deskH + divH - 0.05, deskD / 2);
       badgePlane.rotation.y = Math.PI - 0.35;
       badgePlane.material = badgeMat;
 
-      // Computer setup on desk (facing South into wall, screen visible from room)
-      addComputerSetup(`wc_${num}`, 0, deskH, -0.05, 0, cNode);
+      // Screen states matching 00:04-00:05 & 00:13-00:14:
+      // Carrel 10 = Windows 10 blue wallpaper; Carrels 11 & 12 = white document screens; others = sleek dark standby screens
+      let scr = screenOffMat;
+      if (num === 10) scr = win10Mat;
+      else if (num === 11 || num === 12) scr = docScreenMat;
 
-      // Authentic solid wood library chair with black padded cushion & vertical slats (Photo 1)
+      addComputerSetup(`wc_${num}`, 0, deskH, -0.05, 0, cNode, scr);
+
+      // Authentic solid wood library chair with black padded cushion & vertical slats (00:04-00:05 & 00:14)
       addWoodStudyChair(`wc_ch_${num}`, cx, deskCZ + deskD / 2 + 0.28, 0, rowNode);
     });
+
+    // Two Framed Wall Notices mounted side-by-side on the white South Wall above Carrels 11 & 12 (visible in 00:04 & 00:14!)
+    const sNoticeY = 1.84;
+    const sNoticeZ = wallZ + 0.016;
+    box('s_notice_1_frm', 0.30, 0.24, 0.012, -7.82, sNoticeY, wallZ + 0.008, mat('sn1_f', 0.18, 0.42, 0.68), false, rowNode);
+    const sp1 = BABYLON.MeshBuilder.CreatePlane('sp_notice_1', { width: 0.28, height: 0.22 }, scene);
+    sp1.parent = rowNode;
+    sp1.position = new BABYLON.Vector3(-7.82, sNoticeY, sNoticeZ);
+    sp1.rotation.y = Math.PI;
+    sp1.material = docScreenMat;
+
+    box('s_notice_2_frm', 0.30, 0.24, 0.012, -7.46, sNoticeY, wallZ + 0.008, mat('sn2_f', 0.82, 0.62, 0.12), false, rowNode);
+    const sp2 = BABYLON.MeshBuilder.CreatePlane('sp_notice_2', { width: 0.28, height: 0.22 }, scene);
+    sp2.parent = rowNode;
+    sp2.position = new BABYLON.Vector3(-7.46, sNoticeY, sNoticeZ);
+    sp2.rotation.y = Math.PI;
+    sp2.material = docScreenMat;
   };
   buildSouthWallCarrelRow();
 
