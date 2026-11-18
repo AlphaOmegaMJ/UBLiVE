@@ -8,8 +8,8 @@ import { C, mkMat, createWall, buildGlassPanel } from '../layout/walls.js';
 export function buildNorthEntryRoom(scene, parent) {
   const x_w  = X_W_WALL;        // -17.33
   const x_e  = X_E_ENTRY;       // -14.58
-  const z_s  = Z_ENTR_N;        //  19.00
-  const z_n  = Z_ENTR_N + 4.5;  //  23.50
+  const z_s  = 17.65;           //  17.65 (flush with north jamb of West entrance)
+  const z_n  = 24.21;           //  24.21 (flush with NW room south wall)
   const midX = (x_w + x_e) / 2;
   const midZ = (z_s + z_n) / 2;
 

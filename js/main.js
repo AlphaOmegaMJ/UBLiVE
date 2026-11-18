@@ -15,14 +15,14 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.68';
+import { createScene }           from './scene.js?v=11.69';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
 import { Minimap }               from './minimap.js?v=11.20';
 import { MiniGame }              from './miniGame.js?v=11.20';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=11.62';
+import { initLibrarian }         from './npc/librarian.js?v=11.69';
 import { initDesk }              from './furniture/desk.js?v=11.46';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.20';
@@ -600,15 +600,14 @@ async function init() {
       if (npcs.length) manager.registerNPCs(npcs);
     });
 
-    // Place Grand Chief Circulation Counter (high-fidelity custom model)
-    initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-10, 0, 21), Math.PI * 0.5);
+    // Place Grand Chief Circulation Counter inside main reading hall (clear of North lobby glass displays)
+    initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-8.2, 0, 21.8), Math.PI * 0.5);
 
-    // Place OPAC Pedestal Kiosks in Lobby Entrance (against the wood-sill partition wall) and Stacks Entrance Promenade
-    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-15.27, 0, 13.55), Math.PI, 'opac_kiosk_lobby');
+    // Place OPAC Pedestal Kiosk in Stacks Entrance Promenade (Lobby OPAC terminals are built into the 4-bay OPAC counter at X = -11.67)
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.2, 0, 13.8), Math.PI * 0.5, 'opac_kiosk_stacks');
 
     // Place Wheeled Book Return Cart (Demco Style with book stacks) near Circulation Desk
-    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-12.5, 0, 19.5), 0, 'book_return_cart');
+    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-6.8, 0, 21.8), 0, 'book_return_cart');
 
     // Bookshelf array matching the official UB blueprint (groundfloor.png):
     // 1. East Wing / Graduate Collection Stacks (X: 14.5 vs 16.0, Z: 5.5, 8.2, 10.8)

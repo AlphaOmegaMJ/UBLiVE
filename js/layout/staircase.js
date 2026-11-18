@@ -48,24 +48,45 @@ export function buildStaircase(scene, gfNode, sfNode, x, zBase) {
 }
 
 export function buildLibraryStairs(scene, gfNode, sfNode) {
-  const stairW  = 1.50;
-  const xCenter = -11.33 - stairW / 2;  // east face flush with X_W_MID wall → -12.08
+  const stairW  = 1.55;
+  const xCenter = -11.33 - stairW / 2;  // east face flush with X_W_MID wall → -12.105
 
-  const riserH    = 0.20;
+  const riserH    = 0.18;
   const going     = 0.28;
-  const stepCount = 10;             // 10 × 0.20 = 2.0 m (half floor height)
-  const run       = stepCount * going;  // 2.8 m
+  const stepCount = 12;                 // 12 steps ascending southward
+  const run       = stepCount * going;  // 3.36 m
 
-  const stairMat = mkMat(scene, C.stair, 'lib_stair');
+  const stairMat = new BABYLON.StandardMaterial('mat_lib_stair_cream', scene);
+  stairMat.diffuseColor  = new BABYLON.Color3(0.89, 0.83, 0.73); // Warm cream/beige steps (Video 00:06-00:07)
+  stairMat.specularColor = new BABYLON.Color3(0.18, 0.16, 0.14);
 
-  function mkStep(prefix, i, z) {
+  const nosingMat = new BABYLON.StandardMaterial('mat_lib_stair_nosing', scene);
+  nosingMat.diffuseColor  = new BABYLON.Color3(0.10, 0.10, 0.11); // Black non-slip stair nosing strip
+  nosingMat.specularColor = new BABYLON.Color3(0.20, 0.20, 0.20);
+
+  const railWoodMat = new BABYLON.StandardMaterial('mat_lib_stair_wood', scene);
+  railWoodMat.diffuseColor  = new BABYLON.Color3(0.36, 0.18, 0.09);
+  railWoodMat.specularColor = new BABYLON.Color3(0.22, 0.14, 0.08);
+
+  function mkStep(prefix, i, z, isSouth = false) {
+    const stepH = (i + 1) * riserH;
     const step = BABYLON.MeshBuilder.CreateBox(`${prefix}_${i}`, {
-      width: stairW, height: riserH, depth: going,
+      width: stairW, height: stepH, depth: going,
     }, scene);
     step.parent   = gfNode;
-    step.position = new BABYLON.Vector3(xCenter, i * riserH + riserH / 2, z);
+    step.position = new BABYLON.Vector3(xCenter, stepH / 2, z);
     step.material = stairMat;
     step.checkCollisions = true;
+
+    // Black non-slip nosing strip on front edge of each step (Video 00:06-00:07)
+    const nosingZ = isSouth ? (z + going / 2 - 0.018) : (z - going / 2 + 0.018);
+    const nosing = BABYLON.MeshBuilder.CreateBox(`${prefix}_nosing_${i}`, {
+      width: stairW - 0.02, height: 0.022, depth: 0.038,
+    }, scene);
+    nosing.parent   = gfNode;
+    nosing.position = new BABYLON.Vector3(xCenter, stepH + 0.005, nosingZ);
+    nosing.material = nosingMat;
+    nosing.checkCollisions = false;
   }
 
   function mkTrigger(name, z, parent) {
@@ -82,15 +103,56 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
   // ── North staircase — SF only (no GF up-trigger) ─────────────────────────
   const nBottom = Z_N_WALL - run;
   for (let i = 0; i < stepCount; i++)
-    mkStep('libN', i, nBottom + i * going + going / 2);
+    mkStep('libN', i, nBottom + i * going + going / 2, false);
   const nDown = mkTrigger('libNTriggerDown', Z_N_WALL - 0.8, sfNode);
 
-  // ── South staircase ───────────────────────────────────────────────────────
-  // Ascending southward; open (entry) face at north (z=10.75), top flush with south wall
-  // Faces the north staircase — they look toward each other across the corridor
-  const sEntry = Z_PART_S + run;    // 10.75  (GF entry, north face)
-  for (let i = 0; i < stepCount; i++)
-    mkStep('libS', i, sEntry - i * going - going / 2);
+  // ── South staircase (Video 00:06-00:07) ──────────────────────────────────
+  // Ascending southward from z=8.85 (just south of the HANDLING COMPLAINTS easel)
+  const sEntry = 8.85;
+  const railX  = xCenter - stairW / 2 - 0.04; // West balustrade line (-12.92)
+  for (let i = 0; i < stepCount; i++) {
+    const sz = sEntry - i * going - going / 2;
+    mkStep('libS', i, sz, true);
+
+    // Stepped side stringer / balustrade wall & black iron balusters on West side of stairs
+    const stepTopY = (i + 1) * riserH;
+    const stringer = BABYLON.MeshBuilder.CreateBox(`libS_str_${i}`, {
+      width: 0.08, height: stepTopY + 0.18, depth: going + 0.01,
+    }, scene);
+    stringer.parent   = gfNode;
+    stringer.position = new BABYLON.Vector3(railX, (stepTopY + 0.18) / 2, sz);
+    stringer.material = stairMat;
+    stringer.checkCollisions = true;
+
+    const baluster = BABYLON.MeshBuilder.CreateBox(`libS_bal_${i}`, {
+      width: 0.025, height: 0.72, depth: 0.025,
+    }, scene);
+    baluster.parent   = gfNode;
+    baluster.position = new BABYLON.Vector3(railX, stepTopY + 0.44, sz);
+    baluster.material = nosingMat;
+    baluster.checkCollisions = false;
+  }
+
+  // Wooden newel post at foot of stairs + sloped wooden handrail (Video 00:06-00:07)
+  const newelPost = BABYLON.MeshBuilder.CreateBox('libS_newel_post', {
+    width: 0.09, height: 1.02, depth: 0.09,
+  }, scene);
+  newelPost.parent   = gfNode;
+  newelPost.position = new BABYLON.Vector3(railX, 0.51, sEntry - 0.04);
+  newelPost.material = railWoodMat;
+  newelPost.checkCollisions = true;
+
+  const slopeLen = Math.hypot(run, stepCount * riserH);
+  const slopeAng = Math.atan2(stepCount * riserH, run);
+  const handrail = BABYLON.MeshBuilder.CreateBox('libS_handrail', {
+    width: 0.07, height: 0.05, depth: slopeLen + 0.15,
+  }, scene);
+  handrail.parent     = gfNode;
+  handrail.position   = new BABYLON.Vector3(railX, (stepCount * riserH) / 2 + 0.88, sEntry - run / 2);
+  handrail.rotation.x = slopeAng;
+  handrail.material   = railWoodMat;
+  handrail.checkCollisions = false;
+
   const sUp   = mkTrigger('libSTriggerUp',  sEntry + 0.5, gfNode);
   const sDown = mkTrigger('libSTriggerDown', Z_PART_S + 0.8, sfNode);
 
