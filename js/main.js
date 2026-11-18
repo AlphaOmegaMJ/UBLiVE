@@ -15,15 +15,14 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.80';
+import { createScene }           from './scene.js?v=11.81';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
 import { Minimap }               from './minimap.js?v=11.20';
 import { MiniGame }              from './miniGame.js?v=11.20';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=11.80';
-import { initDesk }              from './furniture/desk.js?v=11.46';
+import { initLibrarian }         from './npc/librarian.js?v=11.81';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.73';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
@@ -600,14 +599,13 @@ async function init() {
       if (npcs.length) manager.registerNPCs(npcs);
     });
 
-    // Place Grand Chief Circulation Counter inside the North-West Circulation/Periodicals enclosure behind the 3-bay window (leaving the Main Study Hall 100% wide open!)
-    initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-3.45, 0, 26.85), Math.PI * 0.5);
+    // (Authentic Video 2 Green-Glass Scanner Desk & Blue-Edged PC Desk at X = -4.42..-3.35, Z = 27.15 in partitions.js carry the circulation_desk interactive trigger cleanly without overlapping!)
 
     // Place OPAC Pedestal Kiosk in Stacks Entrance Promenade (Lobby OPAC terminals are built into the 4-bay OPAC counter at X = -11.67)
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.2, 0, 13.8), Math.PI * 0.5, 'opac_kiosk_stacks');
 
-    // Place Wheeled Book Return Cart (Demco Style with book stacks) near Circulation Desk
-    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-2.05, 0, 26.85), 0, 'book_return_cart');
+    // Place Wheeled Book Return Cart (Demco Style with book stacks) beside the open Graduate Studies aisle
+    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-2.45, 0, 25.55), 0, 'book_return_cart');
 
     // Bookshelf array matching the official UB blueprint (groundfloor.png):
     // 1. East Wing / Graduate Collection Stacks (X: 14.5 vs 16.0, Z: 5.5, 8.2, 10.8)
@@ -639,13 +637,12 @@ async function init() {
 
     // Rectangular wooden study tables with 6 rounded black padded chairs (spacious layout matching media_1794980106290_21286063.png!)
     const studyTables = [
-      // North Row (Z = 21.85 — 3.60m North of South row, 3.35m South of the Z = 25.20 windowed partition)
-      { x: -1.60, z: 21.85 },
-      { x:  1.50, z: 21.85 },
-      { x:  4.40, z: 21.85 },
-      // South Row (Z = 18.25 — starts East of the X = -2.43 Dictionary Stand column, leaving the foreground wide open!)
-      { x:  1.50, z: 18.25 },
-      { x:  4.40, z: 18.25 },
+      // Central Bay Row (Z = 21.35 — wide 1.46m walkway from Z = 18.85 columns & 2.26m from Z = 24.65 partition!)
+      { x: -0.90, z: 21.35 },
+      { x:  2.00, z: 21.35 },
+      { x:  4.90, z: 21.35 },
+      // Single Far-East Study Table (Z = 17.45 — matches far-right table in media_1794980106290_21286063.png while keeping entire W/S promenade wide open!)
+      { x:  5.10, z: 17.45 },
     ];
     studyTables.forEach(({ x, z }) => {
       initTable(scene, scene._groundFloor, new BABYLON.Vector3(x, 0, z), 0);

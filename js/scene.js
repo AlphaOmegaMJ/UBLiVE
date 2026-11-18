@@ -4,12 +4,12 @@
  */
 
 import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
-import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=11.54';
+import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=11.81';
 import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=11.71';
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
-import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.80';
+import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=11.81';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=11.71';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=11.71';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=11.48';

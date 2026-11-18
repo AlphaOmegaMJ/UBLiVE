@@ -84,6 +84,13 @@ export function buildGlassPartition(scene, parent) {
   const pinkSkirt   = mat('pink_skirt',   0.92, 0.22, 0.56, { spec: 0.15, power: 20, emi: [0.12, 0.03, 0.07] });
   const greenSkirt  = mat('green_skirt',  0.48, 0.78, 0.16, { spec: 0.15, power: 20, emi: [0.06, 0.10, 0.02] });
   const bagBlue     = mat('bag_blue',     0.16, 0.36, 0.54, { spec: 0.18, power: 20 });
+  const yellowCloth = mat('yellow_cloth', 0.96, 0.80, 0.14, { spec: 0.15, power: 20, emi: [0.10, 0.08, 0.01] });
+  const maroonSkirt = mat('maroon_skirt', 0.56, 0.08, 0.15, { spec: 0.15, power: 20, emi: [0.07, 0.01, 0.02] });
+  const maroonDark  = mat('maroon_dark',  0.40, 0.05, 0.10, { spec: 0.12, power: 16 });
+  const cyanSkirt   = mat('cyan_skirt',   0.04, 0.56, 0.84, { spec: 0.15, power: 20, emi: [0.01, 0.07, 0.11] });
+  const fireRed     = mat('fire_red_lp',  0.82, 0.12, 0.14, { spec: 0.45, power: 36, emi: [0.10, 0.01, 0.01] });
+  const plantGreen  = mat('plant_grn_lp', 0.18, 0.52, 0.22, { spec: 0.25, power: 24 });
+  const goldFoil    = mat('gold_foil_lp', 0.88, 0.70, 0.20, { spec: 0.70, power: 48, emi: [0.10, 0.08, 0.02] });
 
   const box = (name, w, h, d, cx, cy, cz, m, coll = false, par = root) => {
     const b = BABYLON.MeshBuilder.CreateBox('lp_' + name, { width: w, height: h, depth: d }, scene);
@@ -165,15 +172,21 @@ export function buildGlassPartition(scene, parent) {
   // ── 2. Concrete Walls Beside Both Staircases (X = -11.33) ───────────────────
   // South staircase wall runs Z = 5.15 -> 9.00 (leaving Z = 9.00 -> 13.92 open for the 4-bay OPAC glass partition!)
   vWall(scene, parent, 'stair_concrete_wall_south', px, Z_PART_S, 9.00, stairWall);
-  vWall(scene, parent, 'stair_concrete_wall_north', px, 25.25,    Z_N_WALL, stairWall);
+  // North-West Reading Room West Wall (Z = 24.65 -> 29.01): Bright White Interior Wall with Mahogany Molding & Breaker Box (Video 2 00:00!)
+  vWall(scene, parent, 'stair_concrete_wall_north', px, 24.65,    Z_N_WALL, wallWhite);
+  box('nw_west_wall_crown', 0.08, 0.09, 4.36, px + 0.22, CH - 0.045, (24.65 + 29.01) / 2, woodTrim, false);
+  box('nw_west_wall_band',  0.05, 0.04, 4.36, px + 0.21, CH - 0.34,  (24.65 + 29.01) / 2, woodTrim, false);
+  box('nw_west_wall_base',  0.06, 0.09, 4.36, px + 0.21, 0.045,      (24.65 + 29.01) / 2, woodTrim, false);
+  box('nw_west_breaker',    0.05, 0.34, 0.24, px + 0.22, 1.72, 26.55, metalGrey, false);
+  box('nw_west_grn_notice', 0.02, 0.22, 0.16, px + 0.21, 1.70, 26.27, plantGreen, false);
 
   // Continuous ceiling wood cornice molding along Lobby East & West walls
   box('lobby_cornice_e', 0.08, 0.09, 15.20, px - 0.04, CH - 0.045, 16.60, woodTrim, false);
 
-  // ── 3. North 3-Bay Wood-and-Glass Partition & Displays (Z = 17.65 -> 25.25) ─
-  // Matches left half of media_1794977029601_349f4ab0.png
+  // ── 3. North 3-Bay Wood-and-Glass Partition & Displays (Z = 17.64 -> 24.65) ─
+  // Matches left half of media_1794977029601_349f4ab0.png and Video 1 00:03–00:06
   const nStart = 17.64;
-  const nEnd   = 25.25;
+  const nEnd   = 24.65;
   const nLen   = nEnd - nStart;
   const nMidZ  = (nStart + nEnd) / 2;
   const wainH  = 0.50;
@@ -188,52 +201,128 @@ export function buildGlassPartition(scene, parent) {
   box('gp_north_trans_gls', 0.05, lintH - 0.08, nLen, px, transY + (lintH - 0.08) / 2, nMidZ, glassMat, false);
   box('gp_north_top_rail',  0.11, 0.08, nLen, px, CH - 0.04, nMidZ, woodDark, false);
 
-  for (const mz of [17.66, 20.15, 22.65, 25.20]) {
+  for (const mz of [17.66, 19.99, 22.32, 24.65]) {
     box(`gp_north_mull_${mz.toFixed(1)}`, 0.11, CH, 0.09, px, CH / 2, mz, woodDark, false);
   }
 
-  // ── 3B. North-West Display & Information Hall Inside the Aluminum Doorway (media_1794980320206_5e59b256.mp4 00:00–00:12) ──
-  const yellowCloth = mat('yellow_cloth', 0.96, 0.80, 0.14, { spec: 0.15, power: 20, emi: [0.10, 0.08, 0.01] });
-  const maroonSkirt = mat('maroon_skirt', 0.56, 0.08, 0.15, { spec: 0.15, power: 20, emi: [0.07, 0.01, 0.02] });
-  const maroonDark  = mat('maroon_dark',  0.40, 0.05, 0.10, { spec: 0.12, power: 16 });
-  const cyanSkirt   = mat('cyan_skirt',   0.04, 0.56, 0.84, { spec: 0.15, power: 20, emi: [0.01, 0.07, 0.11] });
-  const cyanFold    = mat('cyan_fold',    0.03, 0.42, 0.68, { spec: 0.12, power: 16 });
-  const pinkFold    = mat('pink_fold',    0.76, 0.14, 0.44, { spec: 0.12, power: 16 });
-  const greenFold   = mat('green_fold',   0.36, 0.62, 0.10, { spec: 0.12, power: 16 });
-  const fireRed     = mat('fire_red_lp',  0.82, 0.12, 0.14, { spec: 0.45, power: 36, emi: [0.10, 0.01, 0.01] });
-  const plantGreen  = mat('plant_grn_lp', 0.18, 0.52, 0.22, { spec: 0.25, power: 24 });
-  const goldFoil    = mat('gold_foil_lp', 0.88, 0.70, 0.20, { spec: 0.70, power: 48, emi: [0.10, 0.08, 0.02] });
-
-  // Helper to add vertical fabric pleats along a table skirt front
-  const addPleatFolds = (pfx, cx, cz, w, h, d, foldMat, count, par = root) => {
-    const step = w / count;
-    for (let i = 0; i < count; i++) {
-      const fx = cx - w / 2 + step * (i + 0.5);
-      box(`${pfx}_pf_${i}`, step * 0.36, h, 0.018, fx, h / 2, cz - d / 2 - 0.006, foldMat, false, par);
+  // ── 3B. North-West Display & Information Hall Inside the Aluminum Doorway (Video 1 00:00–00:12 & Video 2 00:00–00:07) ──
+  // Helper: smooth sinusoidal pleated fabric texture (replaces blocky slat strips with realistic draped cloth!)
+  const makePleatedClothMat = (name, r, g, b, folds = 16, goldValance = false) => {
+    const dt = new BABYLON.DynamicTexture('dt_pleat_' + name, { width: 512, height: 256 }, scene, false);
+    const ctx = dt.getContext();
+    const img = ctx.createImageData(512, 256);
+    const d = img.data;
+    for (let y = 0; y < 256; y++) {
+      const topShade = y < 14 ? 0.78 + (y / 14) * 0.22 : (y > 244 ? 0.85 : 1.0);
+      for (let x = 0; x < 512; x++) {
+        const wave = Math.sin((x / 512) * folds * Math.PI * 2);
+        // Asymmetric fabric fold highlight & deep crease shadow
+        const f = 0.82 + wave * 0.16 + Math.cos((x / 512) * folds * Math.PI * 4) * 0.03;
+        const weave = ((x + y) & 1) ? 1.0 : 0.985;
+        const k = topShade * f * weave;
+        const idx = (y * 512 + x) * 4;
+        d[idx]     = Math.min(255, Math.max(0, Math.round(r * 255 * k)));
+        d[idx + 1] = Math.min(255, Math.max(0, Math.round(g * 255 * k)));
+        d[idx + 2] = Math.min(255, Math.max(0, Math.round(b * 255 * k)));
+        d[idx + 3] = 255;
+      }
     }
+    ctx.putImageData(img, 0, 0);
+    // Crisp tailored hem & top seam
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.fillRect(0, 0, 512, 5);
+    ctx.fillRect(0, 248, 512, 3);
+    if (goldValance) {
+      // Draped scallop swag trims along the upper skirt for the UB 80th Yellow/Maroon table
+      ctx.fillStyle = 'rgba(130, 18, 34, 0.92)';
+      for (let s = 0; s < 3; s++) {
+        ctx.beginPath();
+        ctx.moveTo(s * 170 + 4, 4);
+        ctx.quadraticCurveTo(s * 170 + 85, 86, s * 170 + 168, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+    }
+    dt.update();
+    const m = new BABYLON.StandardMaterial('mat_lp_pleat_' + name, scene);
+    m.diffuseTexture = dt;
+    m.specularColor = new BABYLON.Color3(0.10, 0.10, 0.10);
+    m.emissiveColor = new BABYLON.Color3(r * 0.14, g * 0.14, b * 0.14);
+    m.backFaceCulling = false;
+    return m;
   };
 
-  // (a) Left/West Wall Display Table (X = -10.68, Z = 21.15, parallel to West glass partition — 00:03–00:05):
-  //     Golden-Yellow Top Cloth & Deep Maroon Swag-Pleated Skirt + "80th FOUNDING ANNIVERSARY" Backdrop + 3 Commemorative Plaques!
+  const maroonPleatMat = makePleatedClothMat('maroon', 0.56, 0.08, 0.15, 14, true);
+  const cyanPleatMat   = makePleatedClothMat('cyan',   0.05, 0.58, 0.86, 16, false);
+  const pinkPleatMat   = makePleatedClothMat('pink',   0.90, 0.22, 0.54, 18, false);
+  const greenPleatMat  = makePleatedClothMat('green',  0.48, 0.76, 0.16, 14, false);
+
+  const wrapPleatedSkirt = (pfx, cx, cz, w, h, d, baseMat, pleatMat, par = root) => {
+    box(`${pfx}_skirt`, w, h, d, cx, h / 2, cz, baseMat, true, par);
+    // Smooth draped cloth panels slightly proud of South (-Z), West (-X) & East (+X) skirt faces
+    plane(`${pfx}_pl_f`, w, h, cx, h / 2, cz - d / 2 - 0.004, 0, pleatMat, par);
+    plane(`${pfx}_pl_l`, d, h, cx - w / 2 - 0.004, h / 2, cz, Math.PI / 2, pleatMat, par);
+    plane(`${pfx}_pl_r`, d, h, cx + w / 2 + 0.004, h / 2, cz, -Math.PI / 2, pleatMat, par);
+  };
+
+  // Helper: 6 distinct printed book/journal cover textures for authentic display table publications
+  const makeDisplayBookMat = (name, bgHex, stripeHex, title, subtitle) => {
+    const dt = new BABYLON.DynamicTexture('dt_lp_bk_' + name, { width: 128, height: 180 }, scene, false);
+    const ctx = dt.getContext();
+    ctx.fillStyle = bgHex;
+    ctx.fillRect(0, 0, 128, 180);
+    ctx.fillStyle = stripeHex;
+    ctx.fillRect(0, 0, 14, 180);
+    ctx.fillRect(14, 24, 114, 34);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, 70, 46);
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillRect(26, 74, 88, 66);
+    ctx.fillStyle = bgHex;
+    ctx.font = 'bold 10px Arial, sans-serif';
+    ctx.fillText(subtitle, 70, 108);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(36, 120, 68, 4);
+    dt.update();
+    const m = new BABYLON.StandardMaterial('mat_lp_bk_' + name, scene);
+    m.diffuseTexture = dt;
+    m.emissiveColor = new BABYLON.Color3(0.28, 0.28, 0.28);
+    m.specularColor = new BABYLON.Color3(0.18, 0.18, 0.18);
+    return m;
+  };
+  const dispBookMats = [
+    makeDisplayBookMat('sdg',   '#0369a1', '#0ea5e9', 'UN SDG',    '2025 REPORT'),
+    makeDisplayBookMat('asean', '#991b1b', '#f59e0b', 'ASEAN LINK', 'JOURNAL'),
+    makeDisplayBookMat('gad',   '#be185d', '#0284c7', 'GENDER DEV', 'COMPENDIUM'),
+    makeDisplayBookMat('ub80',  '#7c2d12', '#eab308', 'UB HERITAGE', '80 YEARS'),
+    makeDisplayBookMat('policy','#0f766e', '#14b8a6', 'POLICY BRIEF', 'MONOGRAPH'),
+    makeDisplayBookMat('digest','#1e293b', '#38bdf8', 'RESEARCH',   'ANNALS'),
+  ];
+  const placeDisplayBook = (name, bx, by, bz, bh, matIdx, tilt = -0.18, par = root) => {
+    const bk = box(name, 0.145, bh, 0.026, bx, by, bz, wallWhite, false, par);
+    bk.rotation.x = tilt;
+    plane(`${name}_cvr`, 0.145, bh, 0, 0, -0.014, 0, dispBookMats[matIdx % dispBookMats.length], bk);
+    return bk;
+  };
+
+  // (a) Left/West Wall Display Table (X = -10.68, Z = 20.60, parallel to West glass partition — 00:03–00:05):
+  //     Golden-Yellow Top Cloth & Deep Maroon Swag-Pleated Skirt + "80th FOUNDING ANNIVERSARY" Backdrop + Plaques & Souvenir Books
   const ymX = px + 0.65; // -10.68
-  const ymZ = 21.15;
+  const ymZ = 20.60;
   const ymW = 0.62;
   const ymL = 1.56;
   const ymH = 0.76;
   box('ym_table_skirt', ymW, ymH - 0.08, ymL, ymX, (ymH - 0.08) / 2, ymZ, maroonSkirt, true);
-  box('ym_table_top',   ymW + 0.04, 0.09, ymL + 0.04, ymX, ymH - 0.04, ymZ, yellowCloth, true);
-  // Maroon vertical pleat ribs & draped swag border along East (+X) front face (00:04-00:05)
-  for (let p = 0; p < 12; p++) {
-    const pz = ymZ - ymL / 2 + 0.065 + p * (ymL / 12);
-    box(`ym_pleat_${p}`, 0.018, ymH - 0.10, 0.04, ymX + ymW / 2 + 0.008, (ymH - 0.10) / 2, pz, maroonDark, false);
-  }
-  for (let sw = 0; sw < 3; sw++) {
-    const sz = ymZ - ymL / 3 + sw * (ymL / 3);
-    const swag = cyl(`ym_swag_${sw}`, 0.16, 0.16, ymL / 3 - 0.04, ymX + ymW / 2 + 0.015, ymH - 0.16, sz, maroonSkirt, false);
-    swag.rotation.x = Math.PI / 2;
-  }
+  plane('ym_table_pleat_e', ymL, ymH - 0.08, ymX + ymW / 2 + 0.004, (ymH - 0.08) / 2, ymZ, -Math.PI / 2, maroonPleatMat);
+  plane('ym_table_pleat_s', ymW, ymH - 0.08, ymX, (ymH - 0.08) / 2, ymZ - ymL / 2 - 0.004, 0, maroonPleatMat);
+  plane('ym_table_pleat_n', ymW, ymH - 0.08, ymX, (ymH - 0.08) / 2, ymZ + ymL / 2 + 0.004, Math.PI, maroonPleatMat);
+  box('ym_table_top', ymW + 0.05, 0.09, ymL + 0.05, ymX, ymH - 0.04, ymZ, yellowCloth, true);
 
-  // 3 Angled Commemorative Plaques & Flat Display Books on top of Yellow/Maroon table (00:04-00:05):
   const plq1 = box('ym_plaque_gold_bg', 0.03, 0.42, 0.30, ymX - 0.04, ymH + 0.21, ymZ - 0.46, woodDark, false);
   plq1.rotation.z = -0.22;
   const plq1Face = box('ym_plaque_gold_fg', 0.01, 0.36, 0.24, ymX - 0.02, ymH + 0.21, ymZ - 0.46, goldFoil, false);
@@ -245,7 +334,8 @@ export function buildGlassPartition(scene, parent) {
   const plq3 = box('ym_plaque_rt_bg', 0.025, 0.28, 0.24, ymX - 0.02, ymH + 0.14, ymZ + 0.34, woodMed, false);
   plq3.rotation.z = -0.24;
   for (let b = 0; b < 4; b++) {
-    box(`ym_flat_bk_${b}`, 0.18, 0.02, 0.24, ymX + 0.16, ymH + 0.015, ymZ - 0.48 + b * 0.32, wallWhite, false);
+    const fb = box(`ym_flat_bk_${b}`, 0.18, 0.022, 0.24, ymX + 0.16, ymH + 0.015, ymZ - 0.48 + b * 0.32, dispBookMats[(b + 3) % dispBookMats.length], false);
+    fb.rotation.y = (b % 2 === 0 ? 0.06 : -0.05);
   }
 
   // "80th FOUNDING ANNIVERSARY — UNIVERSITY OF BATANGAS" Purple-Maroon & Gold Tarpaulin Banner directly behind the Yellow/Maroon table (00:04-00:05!)
@@ -277,12 +367,12 @@ export function buildGlassPartition(scene, parent) {
   dtAnniv.update();
   box('anniv_banner_back', 0.025, 0.94, 1.48, px + 0.14, 1.24, ymZ, woodDark, false);
   plane('anniv_banner', 1.44, 0.90, px + 0.16, 1.24, ymZ, -Math.PI / 2, makeUnlitSignMat('anniv_sign', dtAnniv));
-  plane('anniv_banner_lobby', 1.44, 0.90, px - 0.06, 1.42, 22.85, Math.PI / 2, makeUnlitSignMat('anniv_sign_lob', dtAnniv));
+  plane('anniv_banner_lobby', 1.44, 0.90, px - 0.06, 1.42, 22.15, Math.PI / 2, makeUnlitSignMat('anniv_sign_lob', dtAnniv));
 
   // (a2) Tall Vertical "UB" Photo Collage Standee Board with Yellow Flowers & Green Leaf Garland (00:04–00:05, between Yellow/Maroon & Blue SDG tables!)
   const ubBoardNode = new BABYLON.TransformNode('lp_ub_photo_board_node', scene);
   ubBoardNode.parent = root;
-  ubBoardNode.position = new BABYLON.Vector3(-10.58, 0, 23.25);
+  ubBoardNode.position = new BABYLON.Vector3(-10.62, 0, 22.55);
   ubBoardNode.rotation.y = -0.42;
 
   const ubW = 0.84;
@@ -326,29 +416,26 @@ export function buildGlassPartition(scene, parent) {
   dtUbGrid.update();
   plane('ub_photo_grid_face', ubW - 0.04, ubH - 0.04, 0.024, ubH / 2, 0, -Math.PI / 2, makeUnlitSignMat('ub_grid', dtUbGrid), ubBoardNode);
 
-  // (b) 3 Pleated-Skirt Display Tables along the North Half-Height Partition (Z = 24.85, facing South -Z in 00:05–00:08!)
-  const dispZ = 24.85;
-  const dispD = 0.64;
+  // (b) 3 Pleated-Skirt Display Tables along the North Half-Height Partition (Z = 24.22, flush before Z = 24.65 partition!)
+  const dispZ = 24.22;
+  const dispD = 0.62;
   const dispH = 0.76;
 
-  // Table 2 (Left, X = -9.52, Z = 24.55, slightly angled in corner — 00:05–00:06):
+  // Table 2 (Left, X = -9.70, Z = 23.88, slightly angled in corner — 00:05–00:06):
   // Bright Sky-Blue Pleated Skirt + White Top + "SUSTAINABLE DEVELOPMENT GOALS" (17 SDGs) Board
   const sdgNode = new BABYLON.TransformNode('lp_sdg_table_node', scene);
   sdgNode.parent = root;
-  sdgNode.position = new BABYLON.Vector3(-9.52, 0, 24.55);
-  sdgNode.rotation.y = 0.26;
-  const t1W = 1.48;
-  box('sdg_table_skirt', t1W, dispH - 0.06, dispD, 0, (dispH - 0.06) / 2, 0, cyanSkirt, true, sdgNode);
-  box('sdg_table_top',   t1W + 0.03, 0.07, dispD + 0.03, 0, dispH - 0.03, 0, wallWhite, true, sdgNode);
-  addPleatFolds('sdg', 0, 0, t1W, dispH - 0.06, dispD, cyanFold, 14, sdgNode);
-  box('sdg_riser', t1W - 0.24, 0.10, 0.20, 0, dispH + 0.05, 0.06, wallWhite, false, sdgNode);
+  sdgNode.position = new BABYLON.Vector3(-9.70, 0, 23.88);
+  sdgNode.rotation.y = 0.24;
+  const t1W = 1.44;
+  wrapPleatedSkirt('sdg', 0, 0, t1W, dispH - 0.06, dispD, cyanSkirt, cyanPleatMat, sdgNode);
+  box('sdg_table_top', t1W + 0.03, 0.07, dispD + 0.03, 0, dispH - 0.03, 0, wallWhite, true, sdgNode);
+  box('sdg_riser', t1W - 0.24, 0.09, 0.19, 0, dispH + 0.045, 0.06, wallWhite, false, sdgNode);
   for (let b = 0; b < 5; b++) {
-    const bx = -0.52 + b * 0.26;
-    const bk1 = box(`sdg_bk_f_${b}`, 0.15, 0.21, 0.035, bx, dispH + 0.105, -0.14, (b % 2 === 0) ? cyanSkirt : wallWhite, false, sdgNode);
-    bk1.rotation.x = -0.16;
+    const bx = -0.50 + b * 0.25;
+    placeDisplayBook(`sdg_bk_f_${b}`, bx, dispH + 0.09, -0.14, 0.18, b, -0.16, sdgNode);
     if (b < 4) {
-      const bk2 = box(`sdg_bk_b_${b}`, 0.15, 0.21, 0.035, bx + 0.13, dispH + 0.20, 0.06, (b % 2 === 0) ? goldFoil : pinkSkirt, false, sdgNode);
-      bk2.rotation.x = -0.16;
+      placeDisplayBook(`sdg_bk_b_${b}`, bx + 0.125, dispH + 0.17, 0.06, 0.18, b + 2, -0.16, sdgNode);
     }
   }
   const dtSdg = new BABYLON.DynamicTexture('dt_lp_sdg_board', { width: 512, height: 320 }, scene, false);
@@ -371,109 +458,139 @@ export function buildGlassPartition(scene, parent) {
     }
   }
   dtSdg.update();
-  box('sdg_board_backing', 1.36, 0.80, 0.035, 0, dispH + 0.40, 0.22, wallWhite, false, sdgNode);
-  plane('sdg_board_face',  1.32, 0.76, 0, dispH + 0.40, 0.198, 0, makeUnlitSignMat('sdg_sign', dtSdg), sdgNode);
+  box('sdg_board_backing', 1.34, 0.80, 0.035, 0, dispH + 0.42, 0.22, wallWhite, false, sdgNode);
+  plane('sdg_board_face',  1.30, 0.76, 0, dispH + 0.42, 0.198, 0, makeUnlitSignMat('sdg_sign', dtSdg), sdgNode);
 
-  // Table 3 (Center, X = -7.84, Z = 24.85 — 00:06–00:07):
-  // Solid Hot-Pink Pleated Skirt + White Top + "36th LIBRARY AND INFORMATION SERVICES MONTH — ASEAN LINK" Banner
-  const t2X = -7.84;
-  const t2W = 1.72;
-  box('asean_table_skirt', t2W, dispH - 0.06, dispD, t2X, (dispH - 0.06) / 2, dispZ, pinkSkirt, true);
-  box('asean_table_top',   t2W + 0.03, 0.07, dispD + 0.03, t2X, dispH - 0.03, dispZ, wallWhite, true);
-  addPleatFolds('asean', t2X, dispZ, t2W, dispH - 0.06, dispD, pinkFold, 16);
+  // Table 3 (Center, X = -8.06, Z = 24.22 — 00:06–00:07):
+  // Smooth Hot-Pink Pleated Skirt + White Top + "36th LIBRARY AND INFORMATION SERVICES MONTH — ASEAN LINK" Banner
+  const t2X = -8.06;
+  const t2W = 1.62;
+  wrapPleatedSkirt('asean', t2X, dispZ, t2W, dispH - 0.06, dispD, pinkSkirt, pinkPleatMat);
+  box('asean_table_top', t2W + 0.03, 0.07, dispD + 0.03, t2X, dispH - 0.03, dispZ, wallWhite, true);
   for (let b = 0; b < 6; b++) {
-    const bx = t2X - 0.65 + b * 0.26;
-    const bk = box(`asean_bk_${b}`, 0.15, 0.22, 0.035, bx, dispH + 0.11, dispZ - 0.10, (b % 3 === 0) ? goldFoil : (b % 2 === 0 ? wallWhite : bagBlue), false);
-    bk.rotation.x = -0.18;
+    const bx = t2X - 0.62 + b * 0.248;
+    placeDisplayBook(`asean_bk_${b}`, bx, dispH + 0.095, dispZ - 0.10, 0.19, b + 1, -0.18);
   }
   const dtAsean = new BABYLON.DynamicTexture('dt_lp_asean_sign', { width: 512, height: 320 }, scene, false);
   const aCtx = dtAsean.getContext();
   aCtx.fillStyle = '#fffbeb';
   aCtx.fillRect(0, 0, 512, 320);
   aCtx.fillStyle = '#0284c7';
-  aCtx.fillRect(0, 0, 512, 48);
+  aCtx.fillRect(0, 0, 512, 46);
   aCtx.fillStyle = '#f59e0b';
-  aCtx.fillRect(0, 268, 512, 52);
+  aCtx.fillRect(0, 272, 512, 48);
   aCtx.fillStyle = '#1e3a8a';
-  aCtx.font = 'bold 20px Arial, sans-serif';
+  aCtx.font = 'bold 19px Arial, sans-serif';
   aCtx.textAlign = 'center';
-  aCtx.fillText('36th LIBRARY AND INFORMATION SERVICES MONTH', 256, 82);
+  aCtx.fillText('36th LIBRARY AND INFORMATION SERVICES MONTH', 256, 80);
   aCtx.fillStyle = '#dc2626';
   aCtx.font = '900 44px "Arial Black", Arial, sans-serif';
-  aCtx.fillText('ASEAN LINK:', 256, 144);
+  aCtx.fillText('ASEAN LINK:', 256, 138);
   aCtx.fillStyle = '#0f766e';
   aCtx.font = 'italic bold 24px Georgia, serif';
-  aCtx.fillText('Boundless Possibilities', 256, 188);
-  aCtx.fillText('for Culture, Learning & Collaboration', 256, 224);
+  aCtx.fillText('Boundless Possibilities', 256, 182);
+  aCtx.fillText('for Culture, Learning & Collaboration', 256, 218);
   dtAsean.update();
   const aseanMat = makeUnlitSignMat('asean_sign', dtAsean);
-  box('asean_board_backing', 1.62, 0.84, 0.035, t2X, dispH + 0.42, dispZ + 0.22, wallWhite, false);
-  plane('asean_board_face',  1.58, 0.80, t2X, dispH + 0.42, dispZ + 0.198, 0, aseanMat);
+  box('asean_board_backing', 1.54, 0.84, 0.035, t2X, dispH + 0.44, dispZ + 0.22, wallWhite, false);
+  plane('asean_board_face',  1.50, 0.80, t2X, dispH + 0.44, dispZ + 0.198, 0, aseanMat);
 
-  // Table 4 (Right, X = -6.24, Z = 24.85 — 00:07–00:08):
-  // 100% Solid Lime-Green Pleated Skirt + White Top + "Gender and Development Corner" Banner
-  const t3X = -6.24;
-  const t3W = 1.36;
-  box('gad_skirt_green', t3W, dispH - 0.06, dispD, t3X, (dispH - 0.06) / 2, dispZ, greenSkirt, true);
-  box('gad_table_top',   t3W + 0.03, 0.07, dispD + 0.03, t3X, dispH - 0.03, dispZ, wallWhite, true);
-  addPleatFolds('gad', t3X, dispZ, t3W, dispH - 0.06, dispD, greenFold, 14);
-  box('gad_riser', t3W - 0.20, 0.10, 0.20, t3X, dispH + 0.05, dispZ + 0.06, wallWhite, false);
+  // Table 4 (Right, X = -6.54, Z = 24.22, Sized cleanly clear of the Potted Plant — 00:07–00:08):
+  // Lime-Green Pleated Skirt + White Top + "Gender and Development Corner" Banner (zero text occlusion!)
+  const t3X = -6.54;
+  const t3W = 1.24;
+  wrapPleatedSkirt('gad', t3X, dispZ, t3W, dispH - 0.06, dispD, greenSkirt, greenPleatMat);
+  box('gad_table_top', t3W + 0.03, 0.07, dispD + 0.03, t3X, dispH - 0.03, dispZ, wallWhite, true);
+  box('gad_riser', t3W - 0.20, 0.08, 0.19, t3X, dispH + 0.04, dispZ + 0.06, wallWhite, false);
   for (let b = 0; b < 4; b++) {
-    const bx = t3X - 0.44 + b * 0.29;
-    const bk1 = box(`gad_book_f_${b}`, 0.15, 0.21, 0.035, bx, dispH + 0.105, dispZ - 0.12, (b % 2 === 0) ? wallWhite : pinkSkirt, false);
-    bk1.rotation.x = -0.16;
+    const bx = t3X - 0.40 + b * 0.265;
+    placeDisplayBook(`gad_book_f_${b}`, bx, dispH + 0.085, dispZ - 0.12, 0.17, b + 2, -0.16);
     if (b < 3) {
-      const bk2 = box(`gad_book_b_${b}`, 0.15, 0.21, 0.035, bx + 0.14, dispH + 0.20, dispZ + 0.06, (b % 2 === 0) ? bagBlue : goldFoil, false);
-      bk2.rotation.x = -0.16;
+      placeDisplayBook(`gad_book_b_${b}`, bx + 0.13, dispH + 0.155, dispZ + 0.06, 0.17, b + 4, -0.16);
     }
   }
-  const dtGad = new BABYLON.DynamicTexture('dt_lp_gad_sign', { width: 512, height: 260 }, scene, false);
+  const dtGad = new BABYLON.DynamicTexture('dt_lp_gad_sign', { width: 512, height: 280 }, scene, false);
   const gCtx = dtGad.getContext();
-  const gadGrad = gCtx.createLinearGradient(0, 0, 512, 260);
+  const gadGrad = gCtx.createLinearGradient(0, 0, 512, 280);
   gadGrad.addColorStop(0, '#e0f2fe');
   gadGrad.addColorStop(0.6, '#ffffff');
   gadGrad.addColorStop(1, '#bae6fd');
   gCtx.fillStyle = gadGrad;
-  gCtx.fillRect(0, 0, 512, 260);
+  gCtx.fillRect(0, 0, 512, 280);
   gCtx.strokeStyle = '#ec4899';
-  gCtx.lineWidth = 10;
-  gCtx.beginPath(); gCtx.arc(96, 140, 40, 0, Math.PI * 2); gCtx.stroke();
+  gCtx.lineWidth = 9;
+  gCtx.beginPath(); gCtx.arc(88, 128, 36, 0, Math.PI * 2); gCtx.stroke();
   gCtx.strokeStyle = '#0284c7';
-  gCtx.beginPath(); gCtx.arc(138, 114, 40, 0, Math.PI * 2); gCtx.stroke();
+  gCtx.beginPath(); gCtx.arc(128, 104, 36, 0, Math.PI * 2); gCtx.stroke();
   gCtx.fillStyle = '#0284c7';
-  gCtx.font = 'bold 38px Arial, sans-serif';
+  gCtx.font = 'bold 36px Arial, sans-serif';
   gCtx.textAlign = 'center';
-  gCtx.fillText('Gender', 330, 82);
+  gCtx.fillText('Gender', 326, 72);
   gCtx.fillStyle = '#ec4899';
-  gCtx.font = 'italic bold 26px Arial, sans-serif';
-  gCtx.fillText('and', 330, 118);
+  gCtx.font = 'italic bold 24px Arial, sans-serif';
+  gCtx.fillText('and', 326, 104);
   gCtx.fillStyle = '#4f46e5';
   gCtx.font = 'bold 34px Arial, sans-serif';
-  gCtx.fillText('Development', 330, 158);
+  gCtx.fillText('Development', 326, 142);
   gCtx.fillStyle = '#0284c7';
-  gCtx.fillText('Corner', 330, 198);
+  gCtx.fillText('Corner', 326, 180);
+  gCtx.fillStyle = '#64748b';
+  gCtx.font = '14px Arial, sans-serif';
+  gCtx.fillText('Equality • Inclusion • Empowerment', 256, 224);
   dtGad.update();
-  box('gad_board_backing', 1.30, 0.74, 0.035, t3X, dispH + 0.37, dispZ + 0.22, wallWhite, false);
-  plane('gad_header_sign', 1.26, 0.70, t3X, dispH + 0.37, dispZ + 0.198, 0, makeUnlitSignMat('gad_sign', dtGad));
+  box('gad_board_backing', 1.20, 0.76, 0.035, t3X, dispH + 0.42, dispZ + 0.22, wallWhite, false);
+  plane('gad_header_sign', 1.16, 0.72, t3X, dispH + 0.42, dispZ + 0.198, 0, makeUnlitSignMat('gad_sign', dtGad));
 
-  // (c) North-Central White Structural Column (X = -5.33, Z = 25.15) with 3D Red Fire Extinguisher, "FIRE" Arrow Sign & Variegated Leaf Plant (00:08–00:09!)
+  // (c) North-Central White Structural Column (X = -5.33, Z = 24.60, aligned with Z = 24.65 Windowed Partition!)
+  //     3D Red Fire Extinguisher with Pressure Gauge, Squeeze Valve, Inspection Label, Hose + "FIRE" Sign & Uncovered Potted Plant (00:08–00:09)
   const ncPilX = -5.33;
-  const ncPilZ = 25.15;
-  box('nc_hall_pillar',       0.38, CH, 0.38, ncPilX, CH / 2, ncPilZ, wallWhite, true);
-  box('nc_hall_pillar_crown', 0.44, 0.10, 0.44, ncPilX, CH - 0.05, ncPilZ, woodTrim, false);
-  box('nc_hall_pillar_base',  0.42, 0.09, 0.42, ncPilX, 0.045, ncPilZ, woodTrim, false);
+  const ncPilZ = 24.60;
+  box('nc_hall_pillar',       0.40, CH, 0.40, ncPilX, CH / 2, ncPilZ, wallWhite, true);
+  box('nc_hall_pillar_crown', 0.46, 0.10, 0.46, ncPilX, CH - 0.05, ncPilZ, woodTrim, false);
+  box('nc_hall_pillar_base',  0.44, 0.09, 0.44, ncPilX, 0.045, ncPilZ, woodTrim, false);
 
-  // 3D Red Fire Extinguisher Cylinder + White Label Band + Black Hose + "FIRE" Downward-Arrow Sign on South (-Z) Face of Column (00:08-00:09!)
-  const feSouthZ = ncPilZ - 0.19;
-  cyl('nc_pil_fe_tank',  0.13, 0.13, 0.40, ncPilX, 1.04, feSouthZ - 0.075, fireRed, false);
-  const feTop = BABYLON.MeshBuilder.CreateSphere('lp_nc_fe_dome', { diameter: 0.13 }, scene);
+  const feSouthZ = ncPilZ - 0.20;
+  const feZ = feSouthZ - 0.08;
+  cyl('nc_pil_fe_tank',    0.135, 0.135, 0.40, ncPilX, 1.04, feZ, fireRed, false);
+  const feTop = BABYLON.MeshBuilder.CreateSphere('lp_nc_fe_dome', { diameter: 0.135 }, scene);
   feTop.parent = root;
-  feTop.position = new BABYLON.Vector3(ncPilX, 1.24, feSouthZ - 0.075);
+  feTop.position = new BABYLON.Vector3(ncPilX, 1.24, feZ);
   feTop.material = fireRed;
-  cyl('nc_pil_fe_band',  0.134, 0.134, 0.15, ncPilX, 1.04, feSouthZ - 0.075, wallWhite, false);
-  cyl('nc_pil_fe_valve', 0.04, 0.05, 0.07, ncPilX, 1.29, feSouthZ - 0.075, chromeMat, false);
-  cyl('nc_pil_fe_hose',  0.018, 0.022, 0.34, ncPilX - 0.07, 1.08, feSouthZ - 0.075, blackMat, false);
-  box('nc_pil_fe_tag',   0.06, 0.11, 0.008, ncPilX + 0.04, 1.18, feSouthZ - 0.145, wallWhite, false);
+  cyl('nc_pil_fe_bracket', 0.04, 0.04, 0.12, ncPilX, 1.12, feSouthZ - 0.015, blackMat, false);
+  cyl('nc_pil_fe_valve',   0.036, 0.045, 0.075, ncPilX, 1.30, feZ, chromeMat, false);
+  box('nc_pil_fe_handle',  0.09, 0.018, 0.025, ncPilX + 0.02, 1.33, feZ, blackMat, false);
+  const feGauge = cyl('nc_pil_fe_gauge', 0.036, 0.036, 0.016, ncPilX + 0.01, 1.31, feZ - 0.026, wallWhite, false);
+  feGauge.rotation.x = Math.PI / 2;
+
+  // Printed Dry-Chemical Fire Extinguisher Label Band on Front (-Z) Face
+  const dtFeLbl = new BABYLON.DynamicTexture('dt_lp_fe_label', { width: 128, height: 128 }, scene, false);
+  const flCtx = dtFeLbl.getContext();
+  flCtx.fillStyle = '#ffffff';
+  flCtx.fillRect(0, 0, 128, 128);
+  flCtx.fillStyle = '#dc2626';
+  flCtx.fillRect(0, 0, 128, 28);
+  flCtx.fillStyle = '#ffffff';
+  flCtx.font = 'bold 14px Arial, sans-serif';
+  flCtx.textAlign = 'center';
+  flCtx.fillText('DRY CHEMICAL', 64, 20);
+  flCtx.fillStyle = '#111827';
+  flCtx.font = 'bold 12px Arial, sans-serif';
+  flCtx.fillText('P.A.S.S.', 64, 52);
+  flCtx.font = '10px Arial, sans-serif';
+  flCtx.fillText('PULL • AIM', 64, 72);
+  flCtx.fillText('SQUEEZE • SWEEP', 64, 88);
+  flCtx.fillStyle = '#15803d';
+  flCtx.fillRect(18, 102, 92, 14);
+  dtFeLbl.update();
+  box('nc_pil_fe_lbl_plate', 0.11, 0.16, 0.016, ncPilX, 1.04, feZ - 0.064, wallWhite, false);
+  plane('nc_pil_fe_lbl_face', 0.105, 0.15, ncPilX, 1.04, feZ - 0.073, 0, makeUnlitSignMat('fe_lbl_lp', dtFeLbl));
+  box('nc_pil_fe_tag', 0.055, 0.10, 0.006, ncPilX + 0.048, 1.20, feZ - 0.055, wallWhite, false);
+
+  // Curved multi-segment black discharge hose & tapered nozzle horn along left side
+  const feHoseTop = box('nc_pil_fe_hose_top', 0.055, 0.022, 0.022, ncPilX - 0.045, 1.29, feZ, blackMat, false);
+  feHoseTop.rotation.z = 0.25;
+  cyl('nc_pil_fe_hose', 0.020, 0.022, 0.34, ncPilX - 0.078, 1.11, feZ - 0.01, blackMat, false);
+  cyl('nc_pil_fe_nozzle', 0.018, 0.032, 0.09, ncPilX - 0.078, 0.91, feZ - 0.01, blackMat, false);
 
   const dtFeArrow = new BABYLON.DynamicTexture('dt_lp_fe_arrow', { width: 128, height: 320 }, scene, false);
   const faCtx = dtFeArrow.getContext();
@@ -496,49 +613,242 @@ export function buildGlassPartition(scene, parent) {
   dtFeArrow.update();
   plane('nc_pil_fe_arrow_sign', 0.09, 0.24, ncPilX, 1.54, feSouthZ - 0.006, 0, makeUnlitSignMat('fe_arrow_lp', dtFeArrow));
 
-  // Terracotta Potted Plant with Arching Green & Yellow Leaves at West-South Base of Column (00:08-00:09!)
-  const potX = ncPilX - 0.26;
-  const potZ = ncPilZ - 0.22;
-  cyl('nc_pil_plant_pot', 0.24, 0.17, 0.25, potX, 0.125, potZ, woodMed, false);
-  cyl('nc_pil_plant_rim', 0.26, 0.24, 0.035, potX, 0.24, potZ, woodMed, false);
-  for (let lf = 0; lf < 9; lf++) {
-    const ang = (lf * Math.PI * 2) / 9;
-    const leaf = box(`nc_pil_leaf_${lf}`, 0.09, 0.34, 0.01, potX + Math.cos(ang) * 0.11, 0.34, potZ + Math.sin(ang) * 0.11, plantGreen, false);
+  // Terracotta Potted Plant fully clear of the GAD table at West-South base of Column (00:08–00:09!)
+  const potX = ncPilX - 0.34; // -5.67 (clear between GAD right edge -5.92 and pillar -5.53)
+  const potZ = ncPilZ - 0.34; // 24.26
+  const plantGold = mat('plant_variegated_lp', 0.54, 0.72, 0.20, { spec: 0.22, power: 24 });
+  cyl('nc_pil_plant_pot', 0.28, 0.20, 0.26, potX, 0.13, potZ, woodMed, false);
+  cyl('nc_pil_plant_rim', 0.31, 0.28, 0.04, potX, 0.26, potZ, woodMed, false);
+  cyl('nc_pil_plant_soil', 0.26, 0.26, 0.02, potX, 0.265, potZ, blackMat, false);
+  for (let lf = 0; lf < 12; lf++) {
+    const ang = (lf * Math.PI * 2) / 12;
+    const isOuter = lf % 2 === 0;
+    const rOff = isOuter ? 0.13 : 0.07;
+    const hLen = isOuter ? 0.38 : 0.30;
+    const leaf = box(`nc_pil_leaf_${lf}`, 0.075, hLen, 0.008, potX + Math.cos(ang) * rOff, isOuter ? 0.36 : 0.42, potZ + Math.sin(ang) * rOff, (lf % 3 === 0) ? plantGold : plantGreen, false);
     leaf.rotation.y = -ang + Math.PI / 2;
-    leaf.rotation.x = 0.42;
+    leaf.rotation.x = isOuter ? 0.56 : 0.28;
   }
 
-  // (d) Enclosed Periodicals & Staff Work Area Behind the Z = 25.20 Windowed Partition (00:05–00:10):
-  //     Back White Interior Wall at Z = 28.50 (X = -11.33 -> -1.80) with Split-Type AC, Wall Clock, Whiteboard & Brown "EXIT" Door!
-  const nwBackWallZ = 28.50;
-  box('nw_staff_back_wall', 9.53, CH, 0.14, (-11.33 + -1.80) / 2, CH / 2, nwBackWallZ, wallWhite, true);
-  box('nw_staff_back_crown', 9.53, 0.09, 0.18, (-11.33 + -1.80) / 2, CH - 0.045, nwBackWallZ, woodTrim, false);
-  // White Split-Type Air Conditioner on back wall (00:06-00:08 at X = -6.75, Y = 2.68m)
-  box('nw_hall_split_ac', 1.12, 0.30, 0.24, -6.75, 2.68, nwBackWallZ - 0.16, wallWhite, false);
-  box('nw_hall_ac_louv',  0.98, 0.05, 0.02, -6.75, 2.58, nwBackWallZ - 0.28, blackMat, false);
-  // Round White Wall Clock & Whiteboard on back wall (00:08-00:10 at X = -4.25)
-  const clkRim = cyl('nw_staff_clock_rim', 0.34, 0.34, 0.04, -4.25, 2.52, nwBackWallZ - 0.08, woodDark, false);
+  // (d) Authentic North-West Reading Room, Roller Blinds, Wooden Bookcases, Study Tables, Staff Desks & "EXIT" Door
+  //     Behind the Z = 24.65 Windowed Partition (matching Video 2 media_1794990027263_3f866e15.mp4 00:00–00:07 & Video 1 00:05–00:12!)
+  const nwBackWallZ = 28.80;
+  const rollerGrey  = mat('roller_blind_grey', 0.80, 0.81, 0.82, { spec: 0.10, power: 16 });
+  const oakTableMat = mat('nw_oak_table', 0.68, 0.44, 0.22, { spec: 0.25, power: 32 });
+  const blueEdgeMat = mat('nw_blue_edge', 0.16, 0.46, 0.78, { spec: 0.30, power: 32 });
+  const greenGlass  = mat('nw_grn_glass', 0.64, 0.86, 0.76, { spec: 0.90, power: 64, alpha: 0.55 });
+
+  // Continuous bright white North interior wall liner + dark mahogany crown molding + secondary trim band + baseboard (Z = 28.80, X = -11.33 -> +7.50)
+  const nwSpanW = 7.50 - (-11.33); // 18.83 m (extends past Graduate Studies stacks to Technical Room wall!)
+  const nwMidX  = (-11.33 + 7.50) / 2; // -1.915 m
+  box('nw_staff_back_wall',  nwSpanW, CH, 0.12, nwMidX, CH / 2, nwBackWallZ, wallWhite, true);
+  box('nw_staff_back_crown', nwSpanW, 0.09, 0.16, nwMidX, CH - 0.045, nwBackWallZ, woodTrim, false);
+  box('nw_staff_back_band',  nwSpanW, 0.04, 0.14, nwMidX, CH - 0.34,  nwBackWallZ, woodTrim, false);
+  box('nw_staff_back_base',  nwSpanW, 0.09, 0.14, nwMidX, 0.045,      nwBackWallZ, woodTrim, false);
+
+  // 4 Grey Pull-Down Window Roller Blinds on North Wall (Video 2 00:01–00:04: 2 on Left at X = -9.35 & -7.75; 2 on Right under Clock at X = -5.10 & -3.50)
+  for (const bx of [-9.35, -7.75, -5.10, -3.50]) {
+    box(`nw_roller_valance_${bx}`, 1.54, 0.07, 0.08, bx, 2.30, nwBackWallZ - 0.09, alumMat, false);
+    box(`nw_roller_sheet_${bx}`,   1.50, 1.16, 0.02, bx, 1.70, nwBackWallZ - 0.08, rollerGrey, false);
+    box(`nw_roller_botbar_${bx}`,  1.52, 0.03, 0.03, bx, 1.12, nwBackWallZ - 0.08, alumMat, false);
+  }
+  box('nw_roller_cord_r', 0.015, 1.18, 0.015, -4.30, 1.70, nwBackWallZ - 0.065, blackMat, false);
+
+  // White Split-Type Air Conditioner on North Wall between the Left & Right Roller Blinds (Video 2 00:02 & Video 1 00:08!)
+  box('nw_hall_split_ac', 1.16, 0.32, 0.26, -6.42, 2.66, nwBackWallZ - 0.18, wallWhite, false);
+  box('nw_hall_ac_louv',  1.04, 0.055, 0.02, -6.42, 2.55, nwBackWallZ - 0.31, blackMat, false);
+
+  // Round White-and-Silver Wall Clock with Numeric Dial Face centered above the Right Roller Blinds (Video 2 00:03 & Video 1 00:09!)
+  const dtClock = new BABYLON.DynamicTexture('dt_lp_nw_clock', { width: 256, height: 256 }, scene, false);
+  const ckCtx = dtClock.getContext();
+  ckCtx.clearRect(0, 0, 256, 256);
+  ckCtx.fillStyle = '#f8fafc';
+  ckCtx.beginPath(); ckCtx.arc(128, 128, 122, 0, Math.PI * 2); ckCtx.fill();
+  ckCtx.strokeStyle = '#94a3b8';
+  ckCtx.lineWidth = 12;
+  ckCtx.stroke();
+  ckCtx.fillStyle = '#0f172a';
+  ckCtx.font = 'bold 24px Arial, sans-serif';
+  ckCtx.textAlign = 'center';
+  ckCtx.textBaseline = 'middle';
+  for (let n = 1; n <= 12; n++) {
+    const a = (n / 12) * Math.PI * 2 - Math.PI / 2;
+    ckCtx.fillText(String(n), 128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90);
+  }
+  ckCtx.strokeStyle = '#0f172a'; ckCtx.lineWidth = 6; ckCtx.lineCap = 'round';
+  ckCtx.beginPath(); ckCtx.moveTo(128, 128); ckCtx.lineTo(158, 78); ckCtx.stroke();
+  ckCtx.strokeStyle = '#0f172a'; ckCtx.lineWidth = 4;
+  ckCtx.beginPath(); ckCtx.moveTo(128, 128); ckCtx.lineTo(192, 148); ckCtx.stroke();
+  ckCtx.fillStyle = '#dc2626';
+  ckCtx.beginPath(); ckCtx.arc(128, 128, 7, 0, Math.PI * 2); ckCtx.fill();
+  dtClock.update();
+  dtClock.hasAlpha = true;
+  const clkRim = cyl('nw_staff_clock_rim', 0.35, 0.35, 0.045, -4.30, 2.56, nwBackWallZ - 0.08, chromeMat, false);
   clkRim.rotation.x = Math.PI / 2;
-  const clkFace = cyl('nw_staff_clock_face', 0.29, 0.29, 0.045, -4.25, 2.52, nwBackWallZ - 0.082, wallWhite, false);
-  clkFace.rotation.x = Math.PI / 2;
-  box('nw_staff_whiteboard', 1.85, 1.10, 0.04, -4.25, 1.52, nwBackWallZ - 0.09, wallWhite, false);
-  box('nw_staff_wb_frame',   1.89, 1.14, 0.03, -4.25, 1.52, nwBackWallZ - 0.08, alumMat, false);
-  // Brown Wooden Door with Green "EXIT" Sign on back wall (00:09-00:10 at X = -2.45)
-  box('nw_staff_exit_door',  0.88, 2.12, 0.06, -2.45, 1.06, nwBackWallZ - 0.06, woodMed, false);
-  box('nw_staff_exit_frame', 0.96, 2.16, 0.08, -2.45, 1.08, nwBackWallZ - 0.05, woodDark, false);
-  box('nw_staff_exit_sign',  0.34, 0.14, 0.04, -2.45, 2.28, nwBackWallZ - 0.08, plantGreen, false);
-  // Staff Desks, Monitors & Bookshelves inside X = -4.90 -> -2.30, Z = 25.80 -> 27.60 (visible through the 3 glass bays in 00:08-00:10!)
-  box('nw_staff_bookcase', 0.36, 1.85, 2.10, -5.05, 0.925, 26.60, woodDark, false);
-  for (const sy of [0.45, 0.85, 1.25, 1.62]) {
-    box(`nw_staff_bks_${sy}`, 0.26, 0.26, 1.90, -5.02, sy + 0.13, 26.60, (sy > 1.0) ? bagBlue : fireRed, false);
-  }
-  box('nw_staff_desk', 1.55, 0.75, 0.70, -3.45, 0.375, 26.50, woodMed, false);
-  box('nw_staff_mon1', 0.44, 0.28, 0.03, -3.75, 0.92, 26.50, blackMat, false);
-  box('nw_staff_mon2', 0.44, 0.28, 0.03, -3.10, 0.92, 26.50, blackMat, false);
+  plane('nw_staff_clock_dial', 0.34, 0.34, -4.30, 2.56, nwBackWallZ - 0.106, 0, makeUnlitSignMat('nw_clock_face', dtClock));
 
-  // Ceiling Orbit Fan over Display Area (00:06-00:08)
-  cyl('nw_hall_fan_rod',  0.025, 0.025, 0.26, -7.85, CH - 0.13, 22.40, wallWhite, false);
-  cyl('nw_hall_fan_cage', 0.44, 0.40, 0.14, -7.85, CH - 0.30, 22.40, chromeMat, false);
+  // 5-Tier Wooden Bookcases Along the North Wall Under the Left Roller Blinds & Split AC (Video 2 00:00–00:03!)
+  const bkPalette = [bagBlue, fireRed, goldFoil, plantGreen, wallWhite, cyanSkirt, maroonSkirt, woodDark];
+  for (const shX of [-10.45, -8.95, -7.65, -6.35, -5.05]) {
+    const shW = 1.22;
+    const shH = 1.68;
+    const shD = 0.34;
+    const shZ = nwBackWallZ - 0.24;
+    box(`nw_n_bc_back_${shX}`, shW, shH, 0.02, shX, shH / 2, shZ + shD / 2 - 0.01, woodDark, false);
+    box(`nw_n_bc_sideL_${shX}`, 0.03, shH, shD, shX - shW / 2 + 0.015, shH / 2, shZ, woodMed, true);
+    box(`nw_n_bc_sideR_${shX}`, 0.03, shH, shD, shX + shW / 2 - 0.015, shH / 2, shZ, woodMed, true);
+    [0.14, 0.48, 0.82, 1.16, 1.50, shH - 0.015].forEach((sy, tIdx) => {
+      box(`nw_n_bc_sh_${shX}_${tIdx}`, shW - 0.04, 0.025, shD, shX, sy, shZ, woodMed, false);
+      if (tIdx < 5) {
+        for (let b = 0; b < 11; b++) {
+          const bx = shX - shW / 2 + 0.09 + b * 0.098;
+          const bH = 0.22 + ((b * 7 + tIdx * 3) % 5) * 0.015;
+          const bCol = (shX === -5.05 && tIdx === 2 && b >= 6) ? wallWhite : bkPalette[(b + tIdx * 3 + Math.abs(Math.round(shX))) % bkPalette.length];
+          box(`nw_n_bc_bk_${shX}_${tIdx}_${b}`, 0.080, bH, 0.21, bx, sy + bH / 2 + 0.012, shZ - 0.02, bCol, false);
+        }
+      }
+    });
+  }
+  // Crisp Printed "CREATE / Dewey Decimal" Classification Box Sign on top of rightmost bookcase (Video 2 00:02–00:03 at X = -5.05!)
+  const dtDewey = new BABYLON.DynamicTexture('dt_lp_nw_dewey', { width: 256, height: 180 }, scene, false);
+  const dwCtx = dtDewey.getContext();
+  dwCtx.fillStyle = '#ffffff';
+  dwCtx.fillRect(0, 0, 256, 180);
+  dwCtx.strokeStyle = '#475569';
+  dwCtx.lineWidth = 6;
+  dwCtx.strokeRect(6, 6, 244, 168);
+  dwCtx.fillStyle = '#0f766e';
+  dwCtx.fillRect(16, 16, 224, 46);
+  dwCtx.fillStyle = '#ffffff';
+  dwCtx.font = '900 28px "Arial Black", Arial, sans-serif';
+  dwCtx.textAlign = 'center';
+  dwCtx.fillText('CREATE', 128, 49);
+  dwCtx.fillStyle = '#1e293b';
+  dwCtx.font = 'bold 22px Georgia, serif';
+  dwCtx.fillText('Dewey Decimal', 128, 96);
+  dwCtx.fillStyle = '#64748b';
+  dwCtx.font = 'bold 14px Arial, sans-serif';
+  dwCtx.fillText('000 – 999 CLASSIFICATION', 128, 134);
+  dtDewey.update();
+  box('nw_dewey_sign_box', 0.42, 0.28, 0.05, -5.05, 1.84, nwBackWallZ - 0.24, woodDark, false);
+  plane('nw_dewey_sign_face', 0.39, 0.25, -5.05, 1.84, nwBackWallZ - 0.27, 0, makeUnlitSignMat('nw_dewey_s', dtDewey));
+  box('nw_dewey_sign_top', 0.46, 0.05, 0.07, -5.05, 1.69, nwBackWallZ - 0.24, woodDark, false);
+
+  // 4 Rectangular Warm-Oak Reading Tables with Maroon Monobloc Chairs inside NW Periodicals Room (Z = 25.55 & 27.25, cleanly clear of Z = 24.65 partition & north bookcases!)
+  for (const [tx, tz] of [[-9.65, 25.55], [-7.05, 25.55], [-9.65, 27.25], [-7.05, 27.25]]) {
+    box(`nw_rd_tbl_top_${tx}_${tz}`,  1.48, 0.04, 0.84, tx, 0.74, tz, oakTableMat, true);
+    box(`nw_rd_tbl_legL_${tx}_${tz}`, 0.055, 0.72, 0.72, tx - 0.66, 0.36, tz, woodMed, false);
+    box(`nw_rd_tbl_legR_${tx}_${tz}`, 0.055, 0.72, 0.72, tx + 0.66, 0.36, tz, woodMed, false);
+    for (const cxOff of [-0.44, 0.44]) {
+      for (const dir of [-1, 1]) {
+        const chZ = tz + dir * 0.44;
+        const bkZ = tz + dir * 0.61;
+        box(`nw_rd_ch_s_${tx}_${tz}_${cxOff}_${dir}`,  0.40, 0.035, 0.38, tx + cxOff, 0.44, chZ, maroonSkirt, false);
+        box(`nw_rd_ch_b_${tx}_${tz}_${cxOff}_${dir}`,  0.40, 0.36, 0.03,  tx + cxOff, 0.63, bkZ, maroonSkirt, false);
+        for (const [lx, lz] of [[-0.17, -0.15], [0.17, -0.15], [-0.17, 0.15], [0.17, 0.15]]) {
+          box(`nw_rd_ch_lg_${tx}_${tz}_${cxOff}_${dir}_${lx}_${lz}`, 0.03, 0.43, 0.03, tx + cxOff + lx, 0.215, chZ + lz, maroonDark, false);
+        }
+      }
+    }
+  }
+
+  // Staff Barcode-Scanner Green-Glass Desk (X = -4.42, Z = 27.15) & Blue-Edged Grey PC Desk (X = -3.35, Z = 27.15)
+  // Directly in front of the Right Roller Blinds & beneath the Round Wall Clock (Video 2 00:03–00:04 & Video 1 00:09–00:10!)
+  box('nw_scanner_desk_body',  0.62, 0.73, 0.96, -4.42, 0.365, 27.15, metalGrey, true);
+  box('nw_scanner_desk_glass', 0.66, 0.018, 1.00, -4.42, 0.74, 27.15, greenGlass, false);
+  box('nw_scanner_logbook',    0.26, 0.03, 0.34, -4.32, 0.765, 27.05, wallWhite, false);
+  box('nw_scanner_base',       0.14, 0.02, 0.14, -4.36, 0.76,  27.38, blackMat, false);
+  cyl('nw_scanner_neck',       0.025, 0.025, 0.26, -4.36, 0.89, 27.38, blackMat, false);
+  box('nw_scanner_head',       0.10, 0.07, 0.14, -4.32, 1.02,  27.38, blackMat, false);
+
+  const circMeta = {
+    type: 'circulation_desk',
+    name: 'Circulation & Periodicals Counter',
+    prompt: '[E] Borrow Book / Consult Circulation Staff',
+    position: new BABYLON.Vector3(-3.35, 1.0, 26.60),
+  };
+  const nwPcDesk = box('nw_pc_desk_body', 1.32, 0.73, 0.68, -3.35, 0.365, 27.15, metalGrey, true);
+  nwPcDesk.metadata = circMeta;
+  const nwPcTop  = box('nw_pc_desk_top',  1.38, 0.035, 0.74, -3.35, 0.745, 27.15, blueEdgeMat, true);
+  nwPcTop.metadata = circMeta;
+  box('nw_pc_atx_tower', 0.19, 0.42, 0.40, -3.82, 0.97, 27.12, blackMat, false);
+  box('nw_pc_atx_bezel', 0.17, 0.39, 0.015, -3.82, 0.97, 26.915, chromeMat, false);
+  box('nw_pc_mon_base',  0.20, 0.015, 0.16, -3.18, 0.77, 27.12, blackMat, false);
+  box('nw_pc_mon_neck',  0.04, 0.14, 0.03,  -3.18, 0.84, 27.15, blackMat, false);
+  box('nw_pc_mon_scr',   0.48, 0.30, 0.03,  -3.18, 0.99, 27.12, blackMat, false);
+  const dtPcScr = new BABYLON.DynamicTexture('dt_lp_nw_pc_scr', { width: 256, height: 160 }, scene, false);
+  const pcCtx = dtPcScr.getContext();
+  pcCtx.fillStyle = '#0f172a';
+  pcCtx.fillRect(0, 0, 256, 160);
+  pcCtx.fillStyle = '#1d4ed8';
+  pcCtx.fillRect(8, 8, 240, 24);
+  pcCtx.fillStyle = '#ffffff';
+  pcCtx.font = 'bold 12px Arial, sans-serif';
+  pcCtx.fillText('UBLiVE OPAC / CIRCULATION', 16, 24);
+  pcCtx.fillStyle = '#1e293b';
+  pcCtx.fillRect(8, 38, 240, 108);
+  pcCtx.fillStyle = '#38bdf8';
+  pcCtx.fillRect(18, 50, 220, 14);
+  pcCtx.fillStyle = '#cbd5e1';
+  pcCtx.fillRect(18, 72, 160, 10);
+  pcCtx.fillRect(18, 90, 195, 10);
+  pcCtx.fillRect(18, 108, 140, 10);
+  dtPcScr.update();
+  plane('nw_pc_mon_disp', 0.44, 0.26, -3.18, 0.99, 27.102, 0, makeUnlitSignMat('nw_pc_scr', dtPcScr));
+  box('nw_pc_kb',        0.38, 0.015, 0.14, -3.18, 0.77, 26.92, blackMat, false);
+  // Draped power/data cable drops & black cylindrical wastebasket under PC desk (Video 2 00:03–00:04!)
+  cyl('nw_pc_cable_l',   0.012, 0.012, 0.68, -3.72, 0.38, 27.42, blackMat, false);
+  cyl('nw_pc_cable_r',   0.010, 0.010, 0.65, -3.28, 0.36, 27.42, blackMat, false);
+  cyl('nw_pc_trash_bin', 0.24, 0.19, 0.32, -2.92, 0.16, 27.15, blackMat, false);
+  box('nw_pc_staff_seat', 0.44, 0.045, 0.42, -3.35, 0.46, 27.72, blackMat, false);
+  box('nw_pc_staff_back', 0.42, 0.42, 0.04, -3.35, 0.70, 27.91, blackMat, false);
+  cyl('nw_pc_staff_stem', 0.05, 0.05, 0.44, -3.35, 0.22, 27.72, chromeMat, false);
+
+  // Wooden Service Table, Open Red-Brown Ledger & Maroon Chair directly behind the 3-Bay Mahogany Partition (Z = 25.05, behind Z = 24.65!)
+  box('nw_front_counter', 1.80, 0.75, 0.56, -3.75, 0.375, 25.05, woodMed, true);
+  box('nw_front_ledger',  0.42, 0.05, 0.32, -4.15, 0.775, 25.00, maroonSkirt, false);
+  box('nw_front_l_page',  0.38, 0.01, 0.28, -4.15, 0.805, 25.00, wallWhite, false);
+  box('nw_front_chair_s', 0.40, 0.035, 0.38, -3.75, 0.44, 25.55, maroonSkirt, false);
+  box('nw_front_chair_b', 0.40, 0.36, 0.03, -3.75, 0.63, 25.72, maroonSkirt, false);
+
+  // Solid Brown Wooden "EXIT" Door with Square Vision Window, Silver Doorknob, Green "EXIT" Sign & Twin Switch Plates (Video 2 00:04 & Video 1 00:10!)
+  const exitDoorX = -2.05;
+  box('nw_staff_exit_frame', 0.98, 2.18, 0.08, exitDoorX, 1.09, nwBackWallZ - 0.05, woodDark, false);
+  box('nw_staff_exit_door',  0.88, 2.12, 0.05, exitDoorX, 1.06, nwBackWallZ - 0.06, woodMed, false);
+  box('nw_staff_exit_win',   0.26, 0.32, 0.06, exitDoorX, 1.46, nwBackWallZ - 0.06, glassMat, false);
+  const knob = BABYLON.MeshBuilder.CreateSphere('lp_nw_exit_knob', { diameter: 0.055 }, scene);
+  knob.parent = root;
+  knob.position = new BABYLON.Vector3(exitDoorX - 0.36, 1.02, nwBackWallZ - 0.10);
+  knob.material = chromeMat;
+
+  const dtExitDoor = new BABYLON.DynamicTexture('dt_lp_nw_exit_door', { width: 256, height: 110 }, scene, false);
+  const edCtx = dtExitDoor.getContext();
+  edCtx.fillStyle = '#f8fafc';
+  edCtx.fillRect(0, 0, 256, 110);
+  edCtx.fillStyle = '#15803d';
+  edCtx.fillRect(12, 12, 232, 86);
+  edCtx.fillStyle = '#ffffff';
+  edCtx.font = '900 54px "Arial Black", Arial, sans-serif';
+  edCtx.textAlign = 'center';
+  edCtx.textBaseline = 'middle';
+  edCtx.fillText('EXIT', 128, 56);
+  dtExitDoor.update();
+  plane('nw_staff_exit_sign', 0.32, 0.14, exitDoorX, 1.94, nwBackWallZ - 0.09, 0, makeUnlitSignMat('nw_exit_d', dtExitDoor));
+
+  // Two side-by-side beige light switch boxes on the white North wall to the left of the EXIT door (Video 2 00:04!)
+  box('nw_exit_sw_1', 0.075, 0.12, 0.025, exitDoorX - 0.68, 1.42, nwBackWallZ - 0.07, wallWhite, false);
+  box('nw_exit_sw_2', 0.075, 0.12, 0.025, exitDoorX - 0.56, 1.42, nwBackWallZ - 0.07, wallWhite, false);
+
+  // Ceiling Orbit Fans & Ceiling Dome CCTV Camera inside the North-West Reading Room (Video 2 00:00–00:06!)
+  for (const [fx, fz] of [[-7.95, 22.00], [-7.95, 26.20], [-3.85, 26.20]]) {
+    cyl(`nw_hall_fan_rod_${fx}_${fz}`,  0.025, 0.025, 0.26, fx, CH - 0.13, fz, wallWhite, false);
+    cyl(`nw_hall_fan_cage_${fx}_${fz}`, 0.44, 0.40, 0.14, fx, CH - 0.30, fz, chromeMat, false);
+  }
+  cyl('nw_cctv_mount', 0.16, 0.18, 0.06, -5.50, CH - 0.03, 25.80, wallWhite, false);
+  const nwCctvDome = BABYLON.MeshBuilder.CreateSphere('lp_nw_cctv_lens', { diameter: 0.12 }, scene);
+  nwCctvDome.parent = root;
+  nwCctvDome.position = new BABYLON.Vector3(-5.50, CH - 0.08, 25.80);
+  nwCctvDome.material = blackMat;
 
   // ── 4. North White Structural Pillar (X = -11.33, Z = 17.42) with Twin Beige Light Switch Boxes (00:01–00:03) ──
   const nPilZ = 17.42;
@@ -752,17 +1062,17 @@ export function buildGlassPartition(scene, parent) {
   box('in_ctrl_ylw_tent', 0.02, 0.23, 0.10, 0.16, idH + 0.115, -0.48, yellowCloth, false, idNode);
   plane('in_ctrl_ylw_face', 0.095, 0.22, 0.172, idH + 0.115, -0.48, -Math.PI / 2, makeUnlitSignMat('ylw_tent', dtYellowTent), idNode);
 
-  // (b) White Structural Column & Slanted-Top Dictionary Stand (X = -2.43, Z = 17.55)
-  // Positioned in front of the divider between the Chief Librarian's Office and Audio-Visual Room
-  // (matching media_1794980106290_21286063.png right foreground, leaving X = -11.33 -> -2.43 100% wide open!)
-  const cPilX = -2.43;
-  const cPilZ = 17.55;
+  // (b) White Structural Column & Slanted-Top Dictionary Stand (X = -3.45, Z = 18.85)
+  // Aligned cleanly on Z = 18.85 with Column 2 & Technical Room SW corner (media_1794980106290_21286063.png & groundfloor.png!)
+  // Leaves the entire Southern & Western promenade (Z = 15.65 -> 18.50) completely spacious and unobstructed!
+  const cPilX = -3.45;
+  const cPilZ = 18.85;
   box('in_hall_pillar',       0.38, CH, 0.38, cPilX, CH / 2, cPilZ, wallWhite, true);
   box('in_hall_pillar_crown', 0.44, 0.10, 0.44, cPilX, CH - 0.05, cPilZ, woodTrim, false);
   box('in_hall_pillar_base',  0.42, 0.08, 0.42, cPilX, 0.04, cPilZ, woodTrim, false);
 
-  // Slanted-Top Dictionary / Reference Stand against West face of column (X = -2.81, Z = 17.55)
-  const lbcX = cPilX - 0.38; // -2.81
+  // Slanted-Top Dictionary / Reference Stand against West face of column (X = -3.83, Z = 18.85)
+  const lbcX = cPilX - 0.38; // -3.83
   const lbcW = 0.88; // along Z
   const lbcD = 0.38; // along X
   box('dict_stand_base',   lbcD, 0.62, lbcW - 0.04, lbcX, 0.31, cPilZ, woodMed, true);
@@ -785,9 +1095,9 @@ export function buildGlassPartition(scene, parent) {
     box(`in_hall_bc_bk_${b}`, 0.28, 0.27, 0.066, lbcX - 0.03, 0.77, bz, bMat, false);
   }
 
-  // (c) Main Study Hall Structural White Columns (matching media_1794980106290_21286063.png & 00:12!)
-  // Column 2 (South-Center, X = +1.35, Z = 17.55) with red/white "OBSERVE SILENCE" plaque
-  const sCol2X = 1.35;
+  // (c) Main Study Hall Structural White Columns (matching media_1794980106290_21286063.png & Video 1 00:12!)
+  // Column 2 (South-Center, X = +1.45, Z = 18.85) with red/white "OBSERVE SILENCE" plaque
+  const sCol2X = 1.45;
   box('in_hall_pillar_2',       0.38, CH, 0.38, sCol2X, CH / 2, cPilZ, wallWhite, true);
   box('in_hall_pillar_2_crown', 0.44, 0.10, 0.44, sCol2X, CH - 0.05, cPilZ, woodTrim, false);
   box('in_hall_pillar_2_base',  0.42, 0.08, 0.42, sCol2X, 0.04, cPilZ, woodTrim, false);
@@ -807,28 +1117,56 @@ export function buildGlassPartition(scene, parent) {
   dtHallObs.update();
   plane('in_hall_pil2_plaque', 0.26, 0.16, sCol2X - 0.195, 1.62, cPilZ, Math.PI / 2, makeUnlitSignMat('hall_obs', dtHallObs));
 
-  // Column 3 (North-Center, X = +1.35, Z = 24.65 — right behind the first study carrel in 00:12!)
-  const nColX = 1.35;
-  const nColZ = 24.65;
+  // Column 3 (North-Center, X = +1.45, Z = 24.55 — rising cleanly between Study Carrel 1 & Carrels 2–4 in Video 1 00:12!)
+  const nColX = 1.45;
+  const nColZ = 24.55;
   box('in_hall_pillar_3',       0.38, CH, 0.38, nColX, CH / 2, nColZ, wallWhite, true);
   box('in_hall_pillar_3_crown', 0.44, 0.10, 0.44, nColX, CH - 0.05, nColZ, woodTrim, false);
   box('in_hall_pillar_3_base',  0.42, 0.08, 0.42, nColX, 0.04, nColZ, woodTrim, false);
+  const dtCol3Notice = new BABYLON.DynamicTexture('dt_lp_col3_notice', { width: 256, height: 160 }, scene, false);
+  const c3Ctx = dtCol3Notice.getContext();
+  c3Ctx.fillStyle = '#ffffff'; c3Ctx.fillRect(0, 0, 256, 160);
+  c3Ctx.strokeStyle = '#1d4ed8'; c3Ctx.lineWidth = 8; c3Ctx.strokeRect(6, 6, 244, 148);
+  c3Ctx.fillStyle = '#1d4ed8'; c3Ctx.fillRect(14, 14, 228, 42);
+  c3Ctx.fillStyle = '#ffffff'; c3Ctx.font = 'bold 24px Arial, sans-serif'; c3Ctx.textAlign = 'center';
+  c3Ctx.fillText('SILENCE ZONE', 128, 43);
+  c3Ctx.fillStyle = '#1e293b'; c3Ctx.font = 'bold 17px Arial, sans-serif';
+  c3Ctx.fillText('Keep Voices Low in the', 128, 92);
+  c3Ctx.fillText('Study Carrels & Stacks', 128, 122);
+  dtCol3Notice.update();
+  plane('in_hall_pil3_notice', 0.26, 0.16, nColX, 1.58, nColZ - 0.195, 0, makeUnlitSignMat('col3_notice', dtCol3Notice));
 
-  // (d) Row of Individual Warm-Brown Wooden Study Carrels (Cubicles) along Z = 24.85 (00:12 right side!)
-  const buildStudyCarrel = (idx, cx, cz) => {
-    const cW = 0.86;
+  // (d) Row of Contoured Warm-Brown Wooden Study Carrels (Cubicles) along Z = 24.15 (Video 1 00:12 & media_1794980106290_21286063.png!)
+  const buildStudyCarrel = (idx, cx, cz, cW = 0.84) => {
     const cD = 0.72;
-    const cH = 1.32;
-    box(`carrel_side_w_${idx}`, 0.035, cH, cD, cx - cW / 2, cH / 2, cz, woodMed, true);
-    box(`carrel_side_e_${idx}`, 0.035, cH, cD, cx + cW / 2, cH / 2, cz, woodMed, true);
-    box(`carrel_back_${idx}`,   cW, cH, 0.035, cx, cH / 2, cz + cD / 2, woodMed, true);
-    box(`carrel_desk_${idx}`,   cW - 0.04, 0.035, cD - 0.06, cx, 0.74, cz + 0.02, woodMed, false);
-    box(`carrel_shelf_${idx}`,  cW - 0.04, 0.025, 0.24, cx, 1.08, cz + cD / 2 - 0.14, woodDark, false);
-    box(`carrel_ch_seat_${idx}`, 0.42, 0.04, 0.40, cx, 0.44, cz - 0.12, blackMat, false);
-    box(`carrel_ch_back_${idx}`, 0.38, 0.32, 0.04, cx, 0.64, cz - 0.30, blackMat, false);
+    const lowH = 0.74;
+    const upH  = 0.58;
+    const upD  = 0.48;
+    const upZ  = cz + (cD - upD) / 2;
+    // Stepped contoured mahogany side partitions (full depth below desk, recessed privacy wings above!)
+    box(`carrel_side_wl_${idx}`, 0.032, lowH, cD,  cx - cW / 2, lowH / 2, cz, woodMed, true);
+    box(`carrel_side_el_${idx}`, 0.032, lowH, cD,  cx + cW / 2, lowH / 2, cz, woodMed, true);
+    box(`carrel_side_wu_${idx}`, 0.032, upH,  upD, cx - cW / 2, lowH + upH / 2, upZ, woodMed, true);
+    box(`carrel_side_eu_${idx}`, 0.032, upH,  upD, cx + cW / 2, lowH + upH / 2, upZ, woodMed, true);
+    box(`carrel_back_${idx}`,   cW, lowH + upH, 0.032, cx, (lowH + upH) / 2, cz + cD / 2, woodMed, true);
+    box(`carrel_desk_${idx}`,   cW - 0.03, 0.035, cD - 0.06, cx, 0.74, cz + 0.01, woodDark, false);
+    box(`carrel_shelf_${idx}`,  cW - 0.03, 0.025, 0.24, cx, 1.08, cz + cD / 2 - 0.13, woodMed, false);
+    // Dark tubular-frame cushioned study chair tucked neatly at the carrel
+    const chZ = cz - 0.22;
+    box(`carrel_ch_seat_${idx}`, 0.42, 0.04, 0.40, cx, 0.45, chZ, blackMat, false);
+    box(`carrel_ch_back_${idx}`, 0.40, 0.30, 0.04, cx, 0.66, chZ - 0.18, blackMat, false);
+    for (const [lx, lz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) {
+      cyl(`carrel_ch_leg_${idx}_${lx}_${lz}`, 0.022, 0.022, 0.44, cx + lx, 0.22, chZ + lz, chromeMat, false);
+    }
   };
-  [0.45, 2.05, 2.95, 3.85].forEach((cx, idx) => {
-    buildStudyCarrel(idx, cx, 24.85);
+  // Carrel 0 fits snugly between 2-Bay Partition (X = +0.40) and Column 3 (X = +1.26); Carrels 1-3 sit East of Column 3
+  [
+    { x: 0.84, w: 0.78 },
+    { x: 2.08, w: 0.84 },
+    { x: 2.94, w: 0.84 },
+    { x: 3.80, w: 0.84 },
+  ].forEach((c, idx) => {
+    buildStudyCarrel(idx, c.x, 24.15, c.w);
   });
 
   // (e) Floor-Standing White Tower Air Conditioner outside Technical Room NW Corner (X = 7.15, Z = 24.85)
@@ -836,7 +1174,7 @@ export function buildGlassPartition(scene, parent) {
   box('tr_tower_ac_grille', 0.46, 0.28, 0.02, 7.15 - 0.275, 1.62, 24.85, blackMat, false);
   box('tr_tower_ac_vent',   0.46, 0.12, 0.02, 7.15 - 0.275, 0.24, 24.85, darkGreyMat, false);
 
-  // (f) Hanging "GRADUATE STUDIES" Ceiling Sign with Angled V-Wires (00:10–00:11 at X = -1.75, Z = 24.85, Y = 2.66m!)
+  // (f) Hanging "GRADUATE STUDIES" Ceiling Sign Centered Directly Over the Open Aisle (X = -1.82, Z = 24.65, Y = 2.66m!)
   const dtGradSign = new BABYLON.DynamicTexture('dt_lp_grad_sign', { width: 512, height: 140 }, scene, false);
   const gsCtx = dtGradSign.getContext();
   gsCtx.fillStyle = '#ffffff';
@@ -851,8 +1189,8 @@ export function buildGlassPartition(scene, parent) {
   gsCtx.fillText('GRADUATE STUDIES', 256, 74);
   dtGradSign.update();
   const gradSignMat = makeUnlitSignMat('grad_sign', dtGradSign);
-  const gsX = -1.75;
-  const gsZ = 24.85;
+  const gsX = -1.82;
+  const gsZ = 24.65;
   box('grad_hang_board', 0.56, 0.15, 0.02, gsX, 2.66, gsZ, wallWhite, false);
   plane('grad_hang_face_s', 0.54, 0.13, gsX, 2.66, gsZ - 0.012, 0, gradSignMat);
   plane('grad_hang_face_n', 0.54, 0.13, gsX, 2.66, gsZ + 0.012, Math.PI, gradSignMat);
@@ -861,23 +1199,97 @@ export function buildGlassPartition(scene, parent) {
   const gWire2 = cyl('grad_wire_2', 0.005, 0.005, 0.52, gsX + 0.18, 2.92, gsZ, chromeMat, false);
   gWire2.rotation.z = -0.22;
 
-  // (g) Grey Slotted-Steel Book Stacks inside Graduate Studies Area (00:10–00:12: Z = 25.85 -> 28.55, X = -1.25 -> 3.25!)
-  for (const gx of [-1.25, 0.25, 1.75, 3.25]) {
-    const stLen = 2.70;
-    const stZ   = 27.20;
+  // (g) Grey Slotted-Steel Book Stacks inside Graduate Studies Area with Individual Multi-Spine Textured Volumes (Video 2 00:05–00:07 & Video 1 00:10–00:12!)
+  const makeStackSpinesMat = (seed) => {
+    const dt = new BABYLON.DynamicTexture(`dt_lp_grad_sp_${seed}`, { width: 512, height: 128 }, scene, false);
+    const ctx = dt.getContext();
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 0, 512, 128);
+    const spinePal = ['#f1f5f9', '#e2e8f0', '#7f1d1d', '#1e3a8a', '#334155', '#065f46', '#78350f', '#cbd5e1', '#991b1b', '#0f172a', '#d6d3d1', '#3f6212'];
+    let x = 2;
+    let i = 0;
+    while (x < 508) {
+      const bw = 16 + ((seed * 7 + i * 11) % 14);
+      const bh = 98 + ((seed * 5 + i * 13) % 28);
+      const col = spinePal[(seed * 3 + i * 5) % spinePal.length];
+      ctx.fillStyle = col;
+      ctx.fillRect(x, 128 - bh, Math.min(bw - 2, 510 - x), bh);
+      // Spine shadow & crisp white library call-number sticker near base
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(x + bw - 3, 128 - bh, 2, bh);
+      if (bw >= 18) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + 3, 102, bw - 8, 16);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 5, 108, Math.max(4, bw - 12), 2);
+      }
+      x += bw;
+      i++;
+    }
+    dt.update();
+    const m = new BABYLON.StandardMaterial(`mat_lp_grad_sp_${seed}`, scene);
+    m.diffuseTexture = dt;
+    m.emissiveColor = new BABYLON.Color3(0.22, 0.22, 0.22);
+    m.specularColor = new BABYLON.Color3(0.15, 0.15, 0.15);
+    return m;
+  };
+  const gradSpineMats = [0, 1, 2, 3, 4].map(makeStackSpinesMat);
+
+  const dtGradTag = new BABYLON.DynamicTexture('dt_lp_grad_tag', { width: 256, height: 64 }, scene, false);
+  const gtCtx = dtGradTag.getContext();
+  gtCtx.fillStyle = '#ffffff'; gtCtx.fillRect(0, 0, 256, 64);
+  gtCtx.strokeStyle = '#991b1b'; gtCtx.lineWidth = 5; gtCtx.strokeRect(4, 4, 248, 56);
+  gtCtx.fillStyle = '#991b1b'; gtCtx.font = '900 22px Arial, sans-serif'; gtCtx.textAlign = 'center';
+  gtCtx.fillText('GRADUATE STUDIES', 128, 40);
+  dtGradTag.update();
+  const gradTagMat = makeUnlitSignMat('grad_tag_top', dtGradTag);
+
+  for (let rIdx = 0; rIdx < 4; rIdx++) {
+    const gx = [-1.05, 0.45, 1.95, 3.45][rIdx];
+    const stLen = 2.56;
+    const stZ   = 26.95;
     const stH   = 2.18;
-    const stD   = 0.52;
-    box(`grad_stack_p1_${gx}`, 0.04, stH, 0.04, gx - stD / 2, stH / 2, stZ - stLen / 2, metalGrey, true);
-    box(`grad_stack_p2_${gx}`, 0.04, stH, 0.04, gx + stD / 2, stH / 2, stZ - stLen / 2, metalGrey, true);
-    box(`grad_stack_p3_${gx}`, 0.04, stH, 0.04, gx - stD / 2, stH / 2, stZ + stLen / 2, metalGrey, true);
-    box(`grad_stack_p4_${gx}`, 0.04, stH, 0.04, gx + stD / 2, stH / 2, stZ + stLen / 2, metalGrey, true);
+    const stD   = 0.50;
+    // 6 Slotted-angle vertical uprights (2 South, 2 Mid, 2 North) + top structural tie channel
+    for (const pz of [stZ - stLen / 2, stZ, stZ + stLen / 2]) {
+      box(`grad_stack_pl_${rIdx}_${pz}`, 0.04, stH, 0.04, gx - stD / 2, stH / 2, pz, metalGrey, true);
+      box(`grad_stack_pr_${rIdx}_${pz}`, 0.04, stH, 0.04, gx + stD / 2, stH / 2, pz, metalGrey, true);
+    }
+    box(`grad_stack_top_bar_${rIdx}`, 0.05, 0.045, stLen + 0.04, gx, stH + 0.01, stZ, metalGrey, false);
+    // White Category Placard on top of South end of slotted-steel stack (Video 2 00:05–00:06)
+    box(`grad_stack_card_${rIdx}`, 0.34, 0.09, 0.02, gx, stH + 0.05, stZ - stLen / 2 + 0.02, wallWhite, false);
+    plane(`grad_stack_card_f_${rIdx}`, 0.32, 0.08, gx, stH + 0.05, stZ - stLen / 2 + 0.008, 0, gradTagMat);
+
     [0.18, 0.58, 0.98, 1.38, 1.78, 2.14].forEach((sy, sIdx) => {
-      box(`grad_stack_sh_${gx}_${sIdx}`, stD, 0.025, stLen, gx, sy, stZ, metalGrey, false);
+      box(`grad_stack_sh_${rIdx}_${sIdx}`, stD, 0.024, stLen, gx, sy, stZ, metalGrey, false);
       if (sIdx < 5) {
-        box(`grad_stack_bks_${gx}_${sIdx}`, stD - 0.10, 0.28, stLen - 0.16, gx, sy + 0.15, stZ, dictColors[(sIdx + Math.abs(Math.round(gx))) % dictColors.length], false);
+        // 4 Distinct varied-height book clusters per tier (leaving small real air gaps & call-number spines!)
+        for (let cl = 0; cl < 4; cl++) {
+          const clZ = stZ - 0.94 + cl * 0.62;
+          const clH = 0.25 + ((rIdx + sIdx + cl) % 3) * 0.022;
+          const clL = 0.52 + ((cl + sIdx) % 2) * 0.05;
+          const clD = stD - 0.08;
+          const sMat = gradSpineMats[(rIdx + sIdx + cl) % gradSpineMats.length];
+          box(`grad_bk_core_${rIdx}_${sIdx}_${cl}`, clD, clH, clL, gx, sy + clH / 2 + 0.012, clZ, darkGreyMat, false);
+          plane(`grad_bk_w_${rIdx}_${sIdx}_${cl}`, clL, clH, gx - clD / 2 - 0.002, sy + clH / 2 + 0.012, clZ, Math.PI / 2, sMat);
+          plane(`grad_bk_e_${rIdx}_${sIdx}_${cl}`, clL, clH, gx + clD / 2 + 0.002, sy + clH / 2 + 0.012, clZ, -Math.PI / 2, sMat);
+        }
       }
     });
   }
+
+  // Graduate Studies North Wall Whiteboard (Video 2 00:05) + Small East Wooden Book Stand (Video 2 00:07) + East Wall Dome CCTV
+  box('nw_grad_wb_frame', 1.66, 1.04, 0.035, 0.65, 1.56, nwBackWallZ - 0.075, alumMat, false);
+  box('nw_grad_wb_surf',  1.58, 0.96, 0.015, 0.65, 1.56, nwBackWallZ - 0.09,  wallWhite, false);
+  box('nw_grad_wb_tray',  0.64, 0.025, 0.06, 0.65, 1.06, nwBackWallZ - 0.11,  alumMat, false);
+  box('gs_east_stand_top', 0.48, 0.03, 0.62, 6.95, 0.88, 27.15, woodMed, true);
+  box('gs_east_stand_bdy', 0.44, 0.86, 0.56, 6.95, 0.43, 27.15, woodDark, false);
+  box('gs_east_stand_bk',  0.26, 0.05, 0.36, 6.95, 0.91, 27.15, maroonSkirt, false);
+  cyl('tr_corner_cctv_m', 0.16, 0.18, 0.06, 7.20, CH - 0.03, 24.55, wallWhite, false);
+  const trCctvDome = BABYLON.MeshBuilder.CreateSphere('lp_tr_cctv_lens', { diameter: 0.12 }, scene);
+  trCctvDome.parent = root;
+  trCctvDome.position = new BABYLON.Vector3(7.20, CH - 0.08, 24.55);
+  trCctvDome.material = blackMat;
 
   // (h) Main Study Hall Ceiling Grid of Wood-Framed Fluorescent Troffers & Orbit Fans (media_1794980106290_21286063.png top!)
   const hallTrofferGlow = mat('hall_trof_glow', 0.98, 0.99, 1.0, { emi: [0.90, 0.92, 0.96] });
@@ -1566,20 +1978,21 @@ export function buildInteriorWalls(scene, parent, suffix, partitions, wallMat, w
 }
 
 /**
- * Authentic 1.62m-high Windowed Mahogany Half-Height Partition along Z = 23.46
- * (media_1794980320206_5e59b256.mp4 00:05–00:12):
+ * Authentic 1.62m-high Windowed Mahogany Half-Height Partition along Z = 24.65
+ * (Video 1 00:05–00:12 & Video 2 00:00–00:07):
  *   1. West Segment (X = -11.33 -> -5.55): Behind the SDG, ASEAN Link & GAD display tables.
- *   2. Center 3-Bay Segment East of Fire Extinguisher Column (X = -5.11 -> -2.20):
+ *   2. Center 3-Bay Segment East of Fire Extinguisher Column (X = -5.11 -> -2.35):
  *      3 recessed-panel mahogany wainscot bays + 3 upper framed glass bays + "SCAN ME" QR poster on Bay 3.
- *   3. East 2-Bay Freestanding Mahogany-and-Glass Partition (X = -2.02 -> -0.32):
- *      2 recessed-panel mahogany wainscot bays + 2 upper framed glass bays + wooden ledge box on West post + QR poster on Bay 1.
- *   4. East of X = -0.32: Completely open for the row of wooden Study Carrel cubicles and GRADUATE STUDIES stacks!
+ *   3. Genuine 1.05m Open Walkable Aisle (X = -2.35 -> -1.30) under "GRADUATE STUDIES" hanging sign.
+ *   4. East 2-Bay Freestanding Mahogany-and-Glass Partition (X = -1.30 -> +0.40):
+ *      2 recessed-panel mahogany wainscot bays + 2 upper framed glass bays + two-tier wooden drop-box shelf on West post + QR poster on Bay 1.
+ *   5. East of X = +0.40: Contoured wooden Study Carrels (X = +0.84 -> +3.80, split by Column 3 at X = +1.45).
  */
 export function buildYellowPartition(scene, parent) {
   const woodH  = 0.94;
   const glassH = 0.68;
-  const totH   = woodH + glassH; // 1.62 m (authentic eye-level windowed partition height in 00:08-00:12!)
-  const z      = 25.20;
+  const totH   = woodH + glassH; // 1.62 m (authentic eye-level windowed partition height in Video 1 00:08–00:12!)
+  const z      = 24.65;
   const thick  = 0.09;
 
   const woodMat = new BABYLON.StandardMaterial('mat_yp_wood', scene);
@@ -1621,7 +2034,7 @@ export function buildYellowPartition(scene, parent) {
     box(`${pfx}_top_rail`,  segW + 0.02, 0.065, thick + 0.02, midX, totH - 0.032, z, woodMat, false);
     box(`${pfx}_glass`,     segW - 0.08, glassH - 0.08, 0.018, midX, woodH + glassH / 2, z, glassMat, true);
 
-    // Vertical posts & recessed lower wainscot panel frames per bay (visible in 00:09-00:12!)
+    // Vertical posts & recessed lower wainscot panel frames per bay (visible in Video 1 00:09–00:12!)
     for (let i = 0; i <= numBays; i++) {
       const px = x1 + i * bayW;
       box(`${pfx}_post_${i}`, 0.075, totH, thick + 0.018, px, totH / 2, z, woodMat, false);
@@ -1636,10 +2049,10 @@ export function buildYellowPartition(scene, parent) {
   // 1. West Segment behind the 3 Display Tables (X = -11.33 -> -5.55, 5 bays)
   buildWindowedMahoganySegment('yp_west', -11.33, -5.55, 5);
 
-  // 2. Center 3-Bay Segment East of the X = -5.33 Fire Extinguisher Column (X = -5.11 -> -2.20, 00:09–00:11!)
-  buildWindowedMahoganySegment('yp_mid3', -5.11, -2.20, 3);
+  // 2. Center 3-Bay Segment East of the X = -5.33 Fire Extinguisher Column (X = -5.11 -> -2.35, Video 1 00:09–00:11!)
+  buildWindowedMahoganySegment('yp_mid3', -5.11, -2.35, 3);
 
-  // White & Orange-Header "SCAN ME" QR Poster on Bay 3 of the 3-Bay Partition (00:10-00:11!)
+  // White & Orange-Header "SCAN ME" QR Poster on Bay 3 of the 3-Bay Partition (Video 1 00:10–00:11!)
   const dtQrPoster = new BABYLON.DynamicTexture('dt_yp_qr_poster', { width: 256, height: 340 }, scene, false);
   const qpCtx = dtQrPoster.getContext();
   qpCtx.fillStyle = '#ffffff';
@@ -1670,20 +2083,21 @@ export function buildYellowPartition(scene, parent) {
 
   const qr1 = BABYLON.MeshBuilder.CreatePlane('yp_mid3_qr_poster', { width: 0.24, height: 0.32 }, scene);
   qr1.parent = parent;
-  qr1.position = new BABYLON.Vector3(-2.68, woodH + glassH * 0.52, z - 0.015);
+  qr1.position = new BABYLON.Vector3(-2.81, woodH + glassH * 0.52, z - 0.015);
   qr1.material = qrPosterMat;
 
-  // 3. East 2-Bay Freestanding Mahogany-and-Glass Partition (X = -2.02 -> -0.32, 00:11–00:12!)
-  buildWindowedMahoganySegment('yp_east2', -2.02, -0.32, 2);
+  // 3. East 2-Bay Freestanding Mahogany-and-Glass Partition East of the 1.05m Open Aisle (X = -1.30 -> +0.40, Video 1 00:11–00:12!)
+  buildWindowedMahoganySegment('yp_east2', -1.30, 0.40, 2);
 
-  // Wooden Side Bracket Shelf & White Card Box on the West Post of the 2-Bay Partition (X = -2.06, 00:11–00:12!)
-  box('yp_east2_side_shelf', 0.22, 0.03, 0.34, -2.06, woodH - 0.02, z - 0.14, woodMat, false);
-  box('yp_east2_side_wing',  0.03, 0.36, 0.34, -2.15, woodH - 0.18, z - 0.14, woodMat, false);
-  box('yp_east2_card_box',   0.16, 0.12, 0.24, -2.05, woodH + 0.05, z - 0.14, whiteMat, false);
+  // Two-Tier Warm-Wood Side Return Shelf & White Slotted Drop/Card Box on West Post of 2-Bay Partition (X = -1.42, Video 1 00:11–00:12!)
+  box('yp_east2_side_top',   0.22, 0.03, 0.36, -1.42, woodH - 0.02, z - 0.14, woodMat, true);
+  box('yp_east2_side_low',   0.20, 0.025, 0.32, -1.42, woodH * 0.52, z - 0.14, woodMat, false);
+  box('yp_east2_side_wing',  0.03, woodH * 0.62, 0.36, -1.52, woodH * 0.68, z - 0.14, woodMat, false);
+  box('yp_east2_card_box',   0.16, 0.13, 0.24, -1.42, woodH + 0.06, z - 0.14, whiteMat, false);
 
-  // Yellow-Header "SCAN ME" QR Poster on Left Glass Bay of the 2-Bay Partition (00:11-00:12!)
+  // Yellow-Header "SCAN ME" QR Poster on Left Glass Bay of the 2-Bay Partition (Video 1 00:11–00:12!)
   const qr2 = BABYLON.MeshBuilder.CreatePlane('yp_east2_qr_poster', { width: 0.24, height: 0.32 }, scene);
   qr2.parent = parent;
-  qr2.position = new BABYLON.Vector3(-1.60, woodH + glassH * 0.52, z - 0.015);
+  qr2.position = new BABYLON.Vector3(-0.875, woodH + glassH * 0.52, z - 0.015);
   qr2.material = qrPosterMat;
 }
