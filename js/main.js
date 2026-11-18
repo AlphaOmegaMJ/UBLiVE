@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.76';
+import { createScene }           from './scene.js?v=11.77';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
