@@ -17,8 +17,8 @@ import { buildInternetHallway }            from './sections/internetHallway.js?v
 import { buildNorthEastRooms }             from './sections/northEastRooms.js';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
-import { buildEastRooms }                from './sections/eastRooms.js?v=11.75';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=11.68';
+import { buildEastRooms }                from './sections/eastRooms.js?v=11.76';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=11.76';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
 

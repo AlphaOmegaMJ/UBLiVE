@@ -421,32 +421,26 @@ export function buildEastRooms(scene, parent) {
     box(`er_r2_mull_${mx.toFixed(2)}`, 0.085, nTopY, 0.11, mx, nTopY / 2, Z_N, woodTrimMat, true);
   }
 
-  // (b) North-East White Structural Corner Pilaster (X = 0.38, Z = 15.65) & Ceiling Bullet CCTV Camera (media_1794980138640_81fe982e.png left!)
-  box('er_ne_corner_pillar', 0.36, CH, 0.34, neColX, CH / 2, Z_N + 0.02, divMat, true);
-  box('er_ne_pillar_crown',  0.44, 0.10, 0.42, neColX, CH - 0.05, Z_N + 0.02, woodTrimMat, false);
-  box('er_ne_pillar_base',   0.40, 0.09, 0.38, neColX, 0.045, Z_N + 0.02, woodTrimMat, false);
+  // (b) North-East White Structural Corner Pilaster (X = 0.38, Z = 15.65), Beige Wall Switches & Ceiling CCTV (media_1794980146804_20eef396.png right!)
+  box('er_ne_corner_pillar', 0.36, CH, 0.34, neColX, CH / 2, Z_N, divMat, true);
+  box('er_ne_pillar_crown',  0.44, 0.10, 0.42, neColX, CH - 0.05, Z_N, woodTrimMat, false);
+  box('er_ne_pillar_base',   0.40, 0.09, 0.38, neColX, 0.045, Z_N, woodTrimMat, false);
 
-  cyl('er_ne_cctv_mount', 0.08, 0.09, 0.06, 0.82, CH - 0.03, 16.12, divMat, false);
-  const neCctvCam = cyl('er_ne_cctv_body', 0.07, 0.08, 0.14, 0.82, CH - 0.10, 16.12, divMat, false);
+  // Two beige electrical wall switch plates & vertical conduit pipes on NE pilaster (media_1794980146804_20eef396.png!)
+  const switchBeige = mat('switch_beige', 0.86, 0.82, 0.70, { spec: 0.25, power: 24 });
+  box('er_ne_switch_1', 0.075, 0.12, 0.03, neColX + 0.04, 1.68, Z_N + 0.175, switchBeige, false);
+  box('er_ne_switch_2', 0.075, 0.12, 0.03, neColX + 0.12, 1.68, Z_N + 0.175, switchBeige, false);
+  cyl('er_ne_cond_1',   0.02, 0.02, 1.40, neColX + 0.06, 2.42, Z_N + 0.172, divMat, false);
+  cyl('er_ne_cond_2',   0.02, 0.02, 1.40, neColX + 0.11, 2.42, Z_N + 0.172, divMat, false);
+
+  // White bullet/dome CCTV camera mounted on ceiling in front of NE pilaster (media_1794980146804_20eef396.png top-right!)
+  box('er_ne_cctv_box', 0.11, 0.05, 0.11, 0.68, CH - 0.025, 16.08, divMat, false);
+  const neCctvCam = cyl('er_ne_cctv_body', 0.075, 0.085, 0.14, 0.68, CH - 0.09, 16.08, divMat, false);
   neCctvCam.rotation.x = 0.45;
-
-  // Bridge Bay connecting NE Corner Pilaster (X = 0.56) to Law Library Partition (X = 1.45, Z = 15.25 -> 15.60)
-  // Matches the far-left mahogany partition with white vertical folders/binders in media_1794980138640_81fe982e.png!
-  const brX1 = 0.56;
-  const brX2 = 1.45;
-  const brW  = brX2 - brX1; // 0.89 m
-  const brMidX = (brX1 + brX2) / 2; // 1.005
-  const brZ  = 15.45;
-  box('er_law_br_wain',  brW, 1.04, 0.28, brMidX, 0.52, brZ, woodDoorMat, true);
-  box('er_law_br_sill',  brW + 0.04, 0.04, 0.32, brMidX, 1.05, brZ, woodTrimMat, false);
-  box('er_law_br_glass', brW - 0.08, 0.72, 0.03, brMidX, 1.42, brZ + 0.10, glassClear, true);
-  box('er_law_br_top',   brW + 0.04, 0.06, 0.12, brMidX, 1.80, brZ + 0.10, woodTrimMat, false);
-  box('er_law_br_mull',  0.07, 1.82, 0.12, brX2 - 0.03, 0.91, brZ + 0.10, woodTrimMat, false);
-  // Row of white vertical archival folders/binders visible behind the glass on far left of media_1794980138640_81fe982e.png!
-  for (let f = 0; f < 11; f++) {
-    const fx = brX1 + 0.08 + f * 0.072;
-    box(`er_law_br_folder_${f}`, 0.055, 0.26, 0.22, fx, 1.20, brZ - 0.02, divMat, false);
-  }
+  const neCctvLens = BABYLON.MeshBuilder.CreateSphere('er_ne_cctv_lens', { diameter: 0.065 }, scene);
+  neCctvLens.parent = root;
+  neCctvLens.position = new BABYLON.Vector3(0.68, CH - 0.13, 16.12);
+  neCctvLens.material = blackMat;
 
   // (c) Solid White East Wall of Audio-Visual Room (X = 0.42, Z = 10.65 -> 15.65) with 3-Bay Framed Interior Window
   box('er_av_e_bot',   0.10, 1.04, 5.00, 0.42, 0.52, 13.15, divMat, true);
