@@ -155,8 +155,8 @@ export function buildGlassPartition(scene, parent) {
 
     // Entire West Wing Lobby, Discussion Room 1, Depository & both Staircase landings
     addTilePatch('foyer_main', -17.33, -11.33, 5.15, 29.01, 0.003);
-    // Main Reading Hallway & North-West Display Hall East of the Aluminum Glass Doorway
-    addTilePatch('hall_promenade', -11.33, 7.50, 15.65, 24.21, 0.003);
+    // Main Reading Hallway & North-West Display Hall East of the Aluminum Glass Doorway (spans full Z = 15.65 -> 29.01!)
+    addTilePatch('hall_promenade', -11.33, 7.50, 15.65, 29.01, 0.003);
     // Chief Librarian / Office Rooms behind the Lounge Couch (X = -5.33 -> 0.47, Z = 10.65 -> 15.65)
     addTilePatch('east_rooms_floor', -5.33, 0.47, 10.65, 15.65, 0.003);
   };
@@ -165,15 +165,15 @@ export function buildGlassPartition(scene, parent) {
   // ── 2. Concrete Walls Beside Both Staircases (X = -11.33) ───────────────────
   // South staircase wall runs Z = 5.15 -> 9.00 (leaving Z = 9.00 -> 13.92 open for the 4-bay OPAC glass partition!)
   vWall(scene, parent, 'stair_concrete_wall_south', px, Z_PART_S, 9.00, stairWall);
-  vWall(scene, parent, 'stair_concrete_wall_north', px, Z_NWR_S,  Z_N_WALL, stairWall);
+  vWall(scene, parent, 'stair_concrete_wall_north', px, 25.25,    Z_N_WALL, stairWall);
 
   // Continuous ceiling wood cornice molding along Lobby East & West walls
   box('lobby_cornice_e', 0.08, 0.09, 15.20, px - 0.04, CH - 0.045, 16.60, woodTrim, false);
 
-  // ── 3. North 3-Bay Wood-and-Glass Partition & Displays (Z = 17.65 -> 24.21) ─
+  // ── 3. North 3-Bay Wood-and-Glass Partition & Displays (Z = 17.65 -> 25.25) ─
   // Matches left half of media_1794977029601_349f4ab0.png
   const nStart = 17.64;
-  const nEnd   = Z_NWR_S; // 24.21
+  const nEnd   = 25.25;
   const nLen   = nEnd - nStart;
   const nMidZ  = (nStart + nEnd) / 2;
   const wainH  = 0.50;
@@ -188,7 +188,7 @@ export function buildGlassPartition(scene, parent) {
   box('gp_north_trans_gls', 0.05, lintH - 0.08, nLen, px, transY + (lintH - 0.08) / 2, nMidZ, glassMat, false);
   box('gp_north_top_rail',  0.11, 0.08, nLen, px, CH - 0.04, nMidZ, woodDark, false);
 
-  for (const mz of [17.66, 19.65, 21.75, 23.85]) {
+  for (const mz of [17.66, 20.15, 22.65, 25.20]) {
     box(`gp_north_mull_${mz.toFixed(1)}`, 0.11, CH, 0.09, px, CH / 2, mz, woodDark, false);
   }
 
@@ -213,10 +213,10 @@ export function buildGlassPartition(scene, parent) {
     }
   };
 
-  // (a) Left/West Wall Display Table (X = -10.68, Z = 20.35, parallel to West glass partition — 00:03–00:05):
+  // (a) Left/West Wall Display Table (X = -10.68, Z = 21.15, parallel to West glass partition — 00:03–00:05):
   //     Golden-Yellow Top Cloth & Deep Maroon Swag-Pleated Skirt + "80th FOUNDING ANNIVERSARY" Backdrop + 3 Commemorative Plaques!
   const ymX = px + 0.65; // -10.68
-  const ymZ = 20.35;
+  const ymZ = 21.15;
   const ymW = 0.62;
   const ymL = 1.56;
   const ymH = 0.76;
@@ -234,20 +234,16 @@ export function buildGlassPartition(scene, parent) {
   }
 
   // 3 Angled Commemorative Plaques & Flat Display Books on top of Yellow/Maroon table (00:04-00:05):
-  // 1. Left: Tall Gold-Face Plaque on Wooden Stand
   const plq1 = box('ym_plaque_gold_bg', 0.03, 0.42, 0.30, ymX - 0.04, ymH + 0.21, ymZ - 0.46, woodDark, false);
   plq1.rotation.z = -0.22;
   const plq1Face = box('ym_plaque_gold_fg', 0.01, 0.36, 0.24, ymX - 0.02, ymH + 0.21, ymZ - 0.46, goldFoil, false);
   plq1Face.rotation.z = -0.22;
-  // 2. Center: Dark Maroon/Gold Framed Plaque
   const plq2 = box('ym_plaque_mid_bg', 0.03, 0.32, 0.28, ymX - 0.04, ymH + 0.16, ymZ - 0.06, woodDark, false);
   plq2.rotation.z = -0.24;
   const plq2Face = box('ym_plaque_mid_fg', 0.01, 0.24, 0.20, ymX - 0.02, ymH + 0.16, ymZ - 0.06, wallWhite, false);
   plq2Face.rotation.z = -0.24;
-  // 3. Right: Framed Certificate Plaque
   const plq3 = box('ym_plaque_rt_bg', 0.025, 0.28, 0.24, ymX - 0.02, ymH + 0.14, ymZ + 0.34, woodMed, false);
   plq3.rotation.z = -0.24;
-  // Flat brochures/books along the front edge of the yellow table
   for (let b = 0; b < 4; b++) {
     box(`ym_flat_bk_${b}`, 0.18, 0.02, 0.24, ymX + 0.16, ymH + 0.015, ymZ - 0.48 + b * 0.32, wallWhite, false);
   }
@@ -281,13 +277,13 @@ export function buildGlassPartition(scene, parent) {
   dtAnniv.update();
   box('anniv_banner_back', 0.025, 0.94, 1.48, px + 0.14, 1.24, ymZ, woodDark, false);
   plane('anniv_banner', 1.44, 0.90, px + 0.16, 1.24, ymZ, -Math.PI / 2, makeUnlitSignMat('anniv_sign', dtAnniv));
-  plane('anniv_banner_lobby', 1.44, 0.90, px - 0.06, 1.42, 22.15, Math.PI / 2, makeUnlitSignMat('anniv_sign_lob', dtAnniv));
+  plane('anniv_banner_lobby', 1.44, 0.90, px - 0.06, 1.42, 22.85, Math.PI / 2, makeUnlitSignMat('anniv_sign_lob', dtAnniv));
 
   // (a2) Tall Vertical "UB" Photo Collage Standee Board with Yellow Flowers & Green Leaf Garland (00:04–00:05, between Yellow/Maroon & Blue SDG tables!)
   const ubBoardNode = new BABYLON.TransformNode('lp_ub_photo_board_node', scene);
   ubBoardNode.parent = root;
-  ubBoardNode.position = new BABYLON.Vector3(-10.58, 0, 21.82);
-  ubBoardNode.rotation.y = -0.42; // Angled in the corner between the West glass partition and the SDG table (00:04-00:05)
+  ubBoardNode.position = new BABYLON.Vector3(-10.58, 0, 23.25);
+  ubBoardNode.rotation.y = -0.42;
 
   const ubW = 0.84;
   const ubH = 1.82;
@@ -297,7 +293,6 @@ export function buildGlassPartition(scene, parent) {
   const ugCtx = dtUbGrid.getContext();
   ugCtx.fillStyle = '#cbd5e1';
   ugCtx.fillRect(0, 0, 512, 1024);
-  // Top crimson/gold "UB" varsity emblem
   ugCtx.fillStyle = '#991b1b';
   ugCtx.fillRect(156, 16, 200, 96);
   ugCtx.strokeStyle = '#ffffff';
@@ -307,15 +302,12 @@ export function buildGlassPartition(scene, parent) {
   ugCtx.font = '900 76px "Arial Black", Arial, sans-serif';
   ugCtx.textAlign = 'center';
   ugCtx.fillText('UB', 256, 92);
-  // Yellow paper flowers at top-left & top-right corners (00:05)
   ugCtx.fillStyle = '#facc15';
   ugCtx.beginPath(); ugCtx.arc(54, 64, 42, 0, Math.PI * 2); ugCtx.fill();
   ugCtx.beginPath(); ugCtx.arc(458, 64, 42, 0, Math.PI * 2); ugCtx.fill();
-  // Green leafy garland along right & bottom border (00:05)
   ugCtx.fillStyle = '#22c55e';
   ugCtx.fillRect(456, 120, 48, 880);
   ugCtx.fillRect(16, 948, 488, 64);
-  // 3 columns x 4 rows of framed portrait photographs (00:05)
   for (let r = 0; r < 4; r++) {
     for (let c = 0; c < 3; c++) {
       const px0 = 32 + c * 138;
@@ -334,22 +326,21 @@ export function buildGlassPartition(scene, parent) {
   dtUbGrid.update();
   plane('ub_photo_grid_face', ubW - 0.04, ubH - 0.04, 0.024, ubH / 2, 0, -Math.PI / 2, makeUnlitSignMat('ub_grid', dtUbGrid), ubBoardNode);
 
-  // (b) 3 Pleated-Skirt Display Tables along the North Half-Height Partition (Z = 22.85 -> 23.10, facing South -Z in 00:05–00:08!)
-  const dispZ = 23.08;
+  // (b) 3 Pleated-Skirt Display Tables along the North Half-Height Partition (Z = 24.85, facing South -Z in 00:05–00:08!)
+  const dispZ = 24.85;
   const dispD = 0.64;
   const dispH = 0.76;
 
-  // Table 2 (Left, X = -9.52, Z = 22.78, slightly angled in corner — 00:05–00:06):
+  // Table 2 (Left, X = -9.52, Z = 24.55, slightly angled in corner — 00:05–00:06):
   // Bright Sky-Blue Pleated Skirt + White Top + "SUSTAINABLE DEVELOPMENT GOALS" (17 SDGs) Board
   const sdgNode = new BABYLON.TransformNode('lp_sdg_table_node', scene);
   sdgNode.parent = root;
-  sdgNode.position = new BABYLON.Vector3(-9.52, 0, 22.78);
-  sdgNode.rotation.y = 0.26; // Angled across the corner as shown in 00:05-00:06!
+  sdgNode.position = new BABYLON.Vector3(-9.52, 0, 24.55);
+  sdgNode.rotation.y = 0.26;
   const t1W = 1.48;
   box('sdg_table_skirt', t1W, dispH - 0.06, dispD, 0, (dispH - 0.06) / 2, 0, cyanSkirt, true, sdgNode);
   box('sdg_table_top',   t1W + 0.03, 0.07, dispD + 0.03, 0, dispH - 0.03, 0, wallWhite, true, sdgNode);
   addPleatFolds('sdg', 0, 0, t1W, dispH - 0.06, dispD, cyanFold, 14, sdgNode);
-  // 2 stepped tiers of colorful upright face-out books on SDG table (00:05-00:06)
   box('sdg_riser', t1W - 0.24, 0.10, 0.20, 0, dispH + 0.05, 0.06, wallWhite, false, sdgNode);
   for (let b = 0; b < 5; b++) {
     const bx = -0.52 + b * 0.26;
@@ -383,7 +374,7 @@ export function buildGlassPartition(scene, parent) {
   box('sdg_board_backing', 1.36, 0.80, 0.035, 0, dispH + 0.40, 0.22, wallWhite, false, sdgNode);
   plane('sdg_board_face',  1.32, 0.76, 0, dispH + 0.40, 0.198, 0, makeUnlitSignMat('sdg_sign', dtSdg), sdgNode);
 
-  // Table 3 (Center, X = -7.84, Z = 23.08 — 00:06–00:07):
+  // Table 3 (Center, X = -7.84, Z = 24.85 — 00:06–00:07):
   // Solid Hot-Pink Pleated Skirt + White Top + "36th LIBRARY AND INFORMATION SERVICES MONTH — ASEAN LINK" Banner
   const t2X = -7.84;
   const t2W = 1.72;
@@ -419,7 +410,7 @@ export function buildGlassPartition(scene, parent) {
   box('asean_board_backing', 1.62, 0.84, 0.035, t2X, dispH + 0.42, dispZ + 0.22, wallWhite, false);
   plane('asean_board_face',  1.58, 0.80, t2X, dispH + 0.42, dispZ + 0.198, 0, aseanMat);
 
-  // Table 4 (Right, X = -6.24, Z = 23.08 — 00:07–00:08):
+  // Table 4 (Right, X = -6.24, Z = 24.85 — 00:07–00:08):
   // 100% Solid Lime-Green Pleated Skirt + White Top + "Gender and Development Corner" Banner
   const t3X = -6.24;
   const t3W = 1.36;
@@ -465,15 +456,15 @@ export function buildGlassPartition(scene, parent) {
   box('gad_board_backing', 1.30, 0.74, 0.035, t3X, dispH + 0.37, dispZ + 0.22, wallWhite, false);
   plane('gad_header_sign', 1.26, 0.70, t3X, dispH + 0.37, dispZ + 0.198, 0, makeUnlitSignMat('gad_sign', dtGad));
 
-  // (c) North-Central White Structural Column (X = -5.33, Z = 23.36) with 3D Red Fire Extinguisher, "FIRE" Arrow Sign & Variegated Leaf Plant (00:08–00:09!)
+  // (c) North-Central White Structural Column (X = -5.33, Z = 25.15) with 3D Red Fire Extinguisher, "FIRE" Arrow Sign & Variegated Leaf Plant (00:08–00:09!)
   const ncPilX = -5.33;
-  const ncPilZ = 23.36;
-  box('nc_hall_pillar',       0.44, CH, 0.44, ncPilX, CH / 2, ncPilZ, wallWhite, true);
-  box('nc_hall_pillar_crown', 0.50, 0.10, 0.50, ncPilX, CH - 0.05, ncPilZ, woodTrim, false);
-  box('nc_hall_pillar_base',  0.48, 0.09, 0.48, ncPilX, 0.045, ncPilZ, woodTrim, false);
+  const ncPilZ = 25.15;
+  box('nc_hall_pillar',       0.38, CH, 0.38, ncPilX, CH / 2, ncPilZ, wallWhite, true);
+  box('nc_hall_pillar_crown', 0.44, 0.10, 0.44, ncPilX, CH - 0.05, ncPilZ, woodTrim, false);
+  box('nc_hall_pillar_base',  0.42, 0.09, 0.42, ncPilX, 0.045, ncPilZ, woodTrim, false);
 
   // 3D Red Fire Extinguisher Cylinder + White Label Band + Black Hose + "FIRE" Downward-Arrow Sign on South (-Z) Face of Column (00:08-00:09!)
-  const feSouthZ = ncPilZ - 0.22;
+  const feSouthZ = ncPilZ - 0.19;
   cyl('nc_pil_fe_tank',  0.13, 0.13, 0.40, ncPilX, 1.04, feSouthZ - 0.075, fireRed, false);
   const feTop = BABYLON.MeshBuilder.CreateSphere('lp_nc_fe_dome', { diameter: 0.13 }, scene);
   feTop.parent = root;
@@ -506,8 +497,8 @@ export function buildGlassPartition(scene, parent) {
   plane('nc_pil_fe_arrow_sign', 0.09, 0.24, ncPilX, 1.54, feSouthZ - 0.006, 0, makeUnlitSignMat('fe_arrow_lp', dtFeArrow));
 
   // Terracotta Potted Plant with Arching Green & Yellow Leaves at West-South Base of Column (00:08-00:09!)
-  const potX = ncPilX - 0.28;
-  const potZ = ncPilZ - 0.24;
+  const potX = ncPilX - 0.26;
+  const potZ = ncPilZ - 0.22;
   cyl('nc_pil_plant_pot', 0.24, 0.17, 0.25, potX, 0.125, potZ, woodMed, false);
   cyl('nc_pil_plant_rim', 0.26, 0.24, 0.035, potX, 0.24, potZ, woodMed, false);
   for (let lf = 0; lf < 9; lf++) {
@@ -517,9 +508,9 @@ export function buildGlassPartition(scene, parent) {
     leaf.rotation.x = 0.42;
   }
 
-  // (d) Enclosed Periodicals & Staff Work Area Behind the Z = 23.55 Windowed Partition (00:05–00:10):
-  //     Back White Interior Wall at Z = 27.60 (X = -11.33 -> -1.80) with Split-Type AC, Wall Clock, Whiteboard & Brown "EXIT" Door!
-  const nwBackWallZ = 27.60;
+  // (d) Enclosed Periodicals & Staff Work Area Behind the Z = 25.20 Windowed Partition (00:05–00:10):
+  //     Back White Interior Wall at Z = 28.50 (X = -11.33 -> -1.80) with Split-Type AC, Wall Clock, Whiteboard & Brown "EXIT" Door!
+  const nwBackWallZ = 28.50;
   box('nw_staff_back_wall', 9.53, CH, 0.14, (-11.33 + -1.80) / 2, CH / 2, nwBackWallZ, wallWhite, true);
   box('nw_staff_back_crown', 9.53, 0.09, 0.18, (-11.33 + -1.80) / 2, CH - 0.045, nwBackWallZ, woodTrim, false);
   // White Split-Type Air Conditioner on back wall (00:06-00:08 at X = -6.75, Y = 2.68m)
@@ -536,18 +527,18 @@ export function buildGlassPartition(scene, parent) {
   box('nw_staff_exit_door',  0.88, 2.12, 0.06, -2.45, 1.06, nwBackWallZ - 0.06, woodMed, false);
   box('nw_staff_exit_frame', 0.96, 2.16, 0.08, -2.45, 1.08, nwBackWallZ - 0.05, woodDark, false);
   box('nw_staff_exit_sign',  0.34, 0.14, 0.04, -2.45, 2.28, nwBackWallZ - 0.08, plantGreen, false);
-  // Staff Desks, Monitors & Bookshelves inside X = -4.90 -> -2.30, Z = 24.50 -> 26.50 (visible through the 3 glass bays in 00:08-00:10!)
-  box('nw_staff_bookcase', 0.36, 1.85, 2.10, -5.05, 0.925, 25.20, woodDark, false);
+  // Staff Desks, Monitors & Bookshelves inside X = -4.90 -> -2.30, Z = 25.80 -> 27.60 (visible through the 3 glass bays in 00:08-00:10!)
+  box('nw_staff_bookcase', 0.36, 1.85, 2.10, -5.05, 0.925, 26.60, woodDark, false);
   for (const sy of [0.45, 0.85, 1.25, 1.62]) {
-    box(`nw_staff_bks_${sy}`, 0.26, 0.26, 1.90, -5.02, sy + 0.13, 25.20, (sy > 1.0) ? bagBlue : fireRed, false);
+    box(`nw_staff_bks_${sy}`, 0.26, 0.26, 1.90, -5.02, sy + 0.13, 26.60, (sy > 1.0) ? bagBlue : fireRed, false);
   }
-  box('nw_staff_desk', 1.55, 0.75, 0.70, -3.45, 0.375, 25.10, woodMed, false);
-  box('nw_staff_mon1', 0.44, 0.28, 0.03, -3.75, 0.92, 25.10, blackMat, false);
-  box('nw_staff_mon2', 0.44, 0.28, 0.03, -3.10, 0.92, 25.10, blackMat, false);
+  box('nw_staff_desk', 1.55, 0.75, 0.70, -3.45, 0.375, 26.50, woodMed, false);
+  box('nw_staff_mon1', 0.44, 0.28, 0.03, -3.75, 0.92, 26.50, blackMat, false);
+  box('nw_staff_mon2', 0.44, 0.28, 0.03, -3.10, 0.92, 26.50, blackMat, false);
 
   // Ceiling Orbit Fan over Display Area (00:06-00:08)
-  cyl('nw_hall_fan_rod',  0.025, 0.025, 0.26, -7.85, CH - 0.13, 21.10, wallWhite, false);
-  cyl('nw_hall_fan_cage', 0.44, 0.40, 0.14, -7.85, CH - 0.30, 21.10, chromeMat, false);
+  cyl('nw_hall_fan_rod',  0.025, 0.025, 0.26, -7.85, CH - 0.13, 22.40, wallWhite, false);
+  cyl('nw_hall_fan_cage', 0.44, 0.40, 0.14, -7.85, CH - 0.30, 22.40, chromeMat, false);
 
   // ── 4. North White Structural Pillar (X = -11.33, Z = 17.42) with Twin Beige Light Switch Boxes (00:01–00:03) ──
   const nPilZ = 17.42;
@@ -761,16 +752,17 @@ export function buildGlassPartition(scene, parent) {
   box('in_ctrl_ylw_tent', 0.02, 0.23, 0.10, 0.16, idH + 0.115, -0.48, yellowCloth, false, idNode);
   plane('in_ctrl_ylw_face', 0.095, 0.22, 0.172, idH + 0.115, -0.48, -Math.PI / 2, makeUnlitSignMat('ylw_tent', dtYellowTent), idNode);
 
-  // (b) Central White Structural Column & Slanted-Top Dictionary Stand (X = -5.33, Z = 16.45)
-  // Matches the foreground-right column & dictionary lectern in media_1794980106290_21286063.png!
-  const cPilX = -5.33;
-  const cPilZ = 16.45;
-  box('in_hall_pillar',       0.46, CH, 0.46, cPilX, CH / 2, cPilZ, wallWhite, true);
-  box('in_hall_pillar_crown', 0.52, 0.10, 0.52, cPilX, CH - 0.05, cPilZ, woodTrim, false);
-  box('in_hall_pillar_base',  0.50, 0.08, 0.50, cPilX, 0.04, cPilZ, woodTrim, false);
+  // (b) White Structural Column & Slanted-Top Dictionary Stand (X = -2.43, Z = 17.55)
+  // Positioned in front of the divider between the Chief Librarian's Office and Audio-Visual Room
+  // (matching media_1794980106290_21286063.png right foreground, leaving X = -11.33 -> -2.43 100% wide open!)
+  const cPilX = -2.43;
+  const cPilZ = 17.55;
+  box('in_hall_pillar',       0.38, CH, 0.38, cPilX, CH / 2, cPilZ, wallWhite, true);
+  box('in_hall_pillar_crown', 0.44, 0.10, 0.44, cPilX, CH - 0.05, cPilZ, woodTrim, false);
+  box('in_hall_pillar_base',  0.42, 0.08, 0.42, cPilX, 0.04, cPilZ, woodTrim, false);
 
-  // Slanted-Top Dictionary / Reference Stand against West face of column (X = -5.76, Z = 16.45)
-  const lbcX = cPilX - 0.42; // -5.75
+  // Slanted-Top Dictionary / Reference Stand against West face of column (X = -2.81, Z = 17.55)
+  const lbcX = cPilX - 0.38; // -2.81
   const lbcW = 0.88; // along Z
   const lbcD = 0.38; // along X
   box('dict_stand_base',   lbcD, 0.62, lbcW - 0.04, lbcX, 0.31, cPilZ, woodMed, true);
@@ -794,10 +786,11 @@ export function buildGlassPartition(scene, parent) {
   }
 
   // (c) Main Study Hall Structural White Columns (matching media_1794980106290_21286063.png & 00:12!)
-  // Column 2 (South-Center, X = -0.45, Z = 16.45) with red/white "OBSERVE SILENCE" plaque
-  box('in_hall_pillar_2',       0.44, CH, 0.44, -0.45, CH / 2, cPilZ, wallWhite, true);
-  box('in_hall_pillar_2_crown', 0.50, 0.10, 0.50, -0.45, CH - 0.05, cPilZ, woodTrim, false);
-  box('in_hall_pillar_2_base',  0.48, 0.08, 0.48, -0.45, 0.04, cPilZ, woodTrim, false);
+  // Column 2 (South-Center, X = +1.35, Z = 17.55) with red/white "OBSERVE SILENCE" plaque
+  const sCol2X = 1.35;
+  box('in_hall_pillar_2',       0.38, CH, 0.38, sCol2X, CH / 2, cPilZ, wallWhite, true);
+  box('in_hall_pillar_2_crown', 0.44, 0.10, 0.44, sCol2X, CH - 0.05, cPilZ, woodTrim, false);
+  box('in_hall_pillar_2_base',  0.42, 0.08, 0.42, sCol2X, 0.04, cPilZ, woodTrim, false);
 
   const dtHallObs = new BABYLON.DynamicTexture('dt_lp_hall_obs', { width: 256, height: 160 }, scene, false);
   const hoCtx = dtHallObs.getContext();
@@ -812,21 +805,16 @@ export function buildGlassPartition(scene, parent) {
   hoCtx.fillText('OBSERVE', 128, 68);
   hoCtx.fillText('SILENCE', 128, 122);
   dtHallObs.update();
-  plane('in_hall_pil2_plaque', 0.26, 0.16, -0.45 - 0.225, 1.62, cPilZ, Math.PI / 2, makeUnlitSignMat('hall_obs', dtHallObs));
+  plane('in_hall_pil2_plaque', 0.26, 0.16, sCol2X - 0.195, 1.62, cPilZ, Math.PI / 2, makeUnlitSignMat('hall_obs', dtHallObs));
 
-  // Column 3 (North-Center, X = 1.05, Z = 22.85 — right behind the first study carrel in 00:12!)
-  const nColX = 1.05;
-  const nColZ = 22.85;
-  box('in_hall_pillar_3',       0.44, CH, 0.44, nColX, CH / 2, nColZ, wallWhite, true);
-  box('in_hall_pillar_3_crown', 0.50, 0.10, 0.50, nColX, CH - 0.05, nColZ, woodTrim, false);
-  box('in_hall_pillar_3_base',  0.48, 0.08, 0.48, nColX, 0.04, nColZ, woodTrim, false);
+  // Column 3 (North-Center, X = +1.35, Z = 24.65 — right behind the first study carrel in 00:12!)
+  const nColX = 1.35;
+  const nColZ = 24.65;
+  box('in_hall_pillar_3',       0.38, CH, 0.38, nColX, CH / 2, nColZ, wallWhite, true);
+  box('in_hall_pillar_3_crown', 0.44, 0.10, 0.44, nColX, CH - 0.05, nColZ, woodTrim, false);
+  box('in_hall_pillar_3_base',  0.42, 0.08, 0.42, nColX, 0.04, nColZ, woodTrim, false);
 
-  // Column 4 (South-East, X = 4.20, Z = 16.45)
-  box('in_hall_pillar_4',       0.42, CH, 0.42, 4.20, CH / 2, cPilZ, wallWhite, true);
-  box('in_hall_pillar_4_crown', 0.48, 0.10, 0.48, 4.20, CH - 0.05, cPilZ, woodTrim, false);
-  box('in_hall_pillar_4_base',  0.46, 0.08, 0.46, 4.20, 0.04, cPilZ, woodTrim, false);
-
-  // (d) Row of Individual Warm-Brown Wooden Study Carrels (Cubicles) along Z = 23.15 (00:12 right side!)
+  // (d) Row of Individual Warm-Brown Wooden Study Carrels (Cubicles) along Z = 24.85 (00:12 right side!)
   const buildStudyCarrel = (idx, cx, cz) => {
     const cW = 0.86;
     const cD = 0.72;
@@ -839,16 +827,16 @@ export function buildGlassPartition(scene, parent) {
     box(`carrel_ch_seat_${idx}`, 0.42, 0.04, 0.40, cx, 0.44, cz - 0.12, blackMat, false);
     box(`carrel_ch_back_${idx}`, 0.38, 0.32, 0.04, cx, 0.64, cz - 0.30, blackMat, false);
   };
-  [0.25, 1.65, 2.55, 3.45].forEach((cx, idx) => {
-    buildStudyCarrel(idx, cx, 23.15);
+  [0.45, 2.05, 2.95, 3.85].forEach((cx, idx) => {
+    buildStudyCarrel(idx, cx, 24.85);
   });
 
-  // (e) Floor-Standing White Tower Air Conditioner outside Technical Room NW Corner (X = 7.15, Z = 23.45)
-  box('tr_tower_ac_body',   0.54, 1.92, 0.42, 7.15, 0.96, 23.45, wallWhite, true);
-  box('tr_tower_ac_grille', 0.46, 0.28, 0.02, 7.15 - 0.275, 1.62, 23.45, blackMat, false);
-  box('tr_tower_ac_vent',   0.46, 0.12, 0.02, 7.15 - 0.275, 0.24, 23.45, darkGreyMat, false);
+  // (e) Floor-Standing White Tower Air Conditioner outside Technical Room NW Corner (X = 7.15, Z = 24.85)
+  box('tr_tower_ac_body',   0.54, 1.92, 0.42, 7.15, 0.96, 24.85, wallWhite, true);
+  box('tr_tower_ac_grille', 0.46, 0.28, 0.02, 7.15 - 0.275, 1.62, 24.85, blackMat, false);
+  box('tr_tower_ac_vent',   0.46, 0.12, 0.02, 7.15 - 0.275, 0.24, 24.85, darkGreyMat, false);
 
-  // (f) Hanging "GRADUATE STUDIES" Ceiling Sign with Angled V-Wires (00:10–00:11 at X = -1.65, Z = 23.55, Y = 2.66m!)
+  // (f) Hanging "GRADUATE STUDIES" Ceiling Sign with Angled V-Wires (00:10–00:11 at X = -1.75, Z = 24.85, Y = 2.66m!)
   const dtGradSign = new BABYLON.DynamicTexture('dt_lp_grad_sign', { width: 512, height: 140 }, scene, false);
   const gsCtx = dtGradSign.getContext();
   gsCtx.fillStyle = '#ffffff';
@@ -864,7 +852,7 @@ export function buildGlassPartition(scene, parent) {
   dtGradSign.update();
   const gradSignMat = makeUnlitSignMat('grad_sign', dtGradSign);
   const gsX = -1.75;
-  const gsZ = 23.20;
+  const gsZ = 24.85;
   box('grad_hang_board', 0.56, 0.15, 0.02, gsX, 2.66, gsZ, wallWhite, false);
   plane('grad_hang_face_s', 0.54, 0.13, gsX, 2.66, gsZ - 0.012, 0, gradSignMat);
   plane('grad_hang_face_n', 0.54, 0.13, gsX, 2.66, gsZ + 0.012, Math.PI, gradSignMat);
@@ -873,10 +861,10 @@ export function buildGlassPartition(scene, parent) {
   const gWire2 = cyl('grad_wire_2', 0.005, 0.005, 0.52, gsX + 0.18, 2.92, gsZ, chromeMat, false);
   gWire2.rotation.z = -0.22;
 
-  // (g) Grey Slotted-Steel Book Stacks inside Graduate Studies Area (00:10–00:12: Z = 25.00 -> 28.30, X = -1.35 -> 3.45!)
+  // (g) Grey Slotted-Steel Book Stacks inside Graduate Studies Area (00:10–00:12: Z = 25.85 -> 28.55, X = -1.25 -> 3.25!)
   for (const gx of [-1.25, 0.25, 1.75, 3.25]) {
-    const stLen = 3.10;
-    const stZ   = 26.60;
+    const stLen = 2.70;
+    const stZ   = 27.20;
     const stH   = 2.18;
     const stD   = 0.52;
     box(`grad_stack_p1_${gx}`, 0.04, stH, 0.04, gx - stD / 2, stH / 2, stZ - stLen / 2, metalGrey, true);
@@ -894,12 +882,12 @@ export function buildGlassPartition(scene, parent) {
   // (h) Main Study Hall Ceiling Grid of Wood-Framed Fluorescent Troffers & Orbit Fans (media_1794980106290_21286063.png top!)
   const hallTrofferGlow = mat('hall_trof_glow', 0.98, 0.99, 1.0, { emi: [0.90, 0.92, 0.96] });
   for (const hx of [-5.20, -2.10, 1.00, 4.10]) {
-    for (const hz of [16.80, 19.60, 22.40]) {
+    for (const hz of [17.20, 20.50, 23.80]) {
       box(`hall_trof_fr_${hx}_${hz}`, 1.24, 0.04, 0.36, hx, CH - 0.02, hz, woodTrim, false);
       box(`hall_trof_lt_${hx}_${hz}`, 1.16, 0.02, 0.28, hx, CH - 0.035, hz, hallTrofferGlow, false);
     }
   }
-  for (const [fx, fz] of [[-2.10, 18.20], [-2.10, 21.00], [1.00, 18.20], [1.00, 21.00], [4.10, 18.20], [4.10, 21.00]]) {
+  for (const [fx, fz] of [[-2.10, 18.85], [-2.10, 22.15], [1.00, 18.85], [1.00, 22.15], [4.10, 18.85], [4.10, 22.15]]) {
     cyl(`hall_fan_rod_${fx}_${fz}`,  0.025, 0.025, 0.26, fx, CH - 0.13, fz, wallWhite, false);
     cyl(`hall_fan_cage_${fx}_${fz}`, 0.44, 0.40, 0.14, fx, CH - 0.30, fz, chromeMat, false);
   }
@@ -1591,7 +1579,7 @@ export function buildYellowPartition(scene, parent) {
   const woodH  = 0.94;
   const glassH = 0.68;
   const totH   = woodH + glassH; // 1.62 m (authentic eye-level windowed partition height in 00:08-00:12!)
-  const z      = 23.46;
+  const z      = 25.20;
   const thick  = 0.09;
 
   const woodMat = new BABYLON.StandardMaterial('mat_yp_wood', scene);
