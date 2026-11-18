@@ -157,6 +157,8 @@ export function buildGlassPartition(scene, parent) {
     addTilePatch('foyer_main', -17.33, -11.33, 5.15, 29.01, 0.003);
     // Main Reading Hallway & North-West Display Hall East of the Aluminum Glass Doorway
     addTilePatch('hall_promenade', -11.33, 7.50, 15.65, 24.21, 0.003);
+    // Chief Librarian / Office Rooms behind the Lounge Couch (X = -5.33 -> 0.47, Z = 10.65 -> 15.65)
+    addTilePatch('east_rooms_floor', -5.33, 0.47, 10.65, 15.65, 0.003);
   };
   buildLobbyTileFloor();
 
