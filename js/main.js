@@ -24,7 +24,7 @@ import { MiniGame }              from './miniGame.js?v=11.20';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=11.81';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
-import { initTable }             from './furniture/table.js?v=11.82';
+import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.78';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
@@ -635,14 +635,11 @@ async function init() {
     }, 600);
 
 
-    // Rectangular wooden study tables (1.42m x 2.56m) with 6 rounded black padded chairs (spacious layout matching media_1794980106290_21286063.png!)
+    // Rectangular wooden study tables (1.42m x 2.56m) with 6 rounded black padded chairs (central reading bay ONLY — keeping South/East promenade & Technical Room doorway wide open!)
     const studyTables = [
-      // Central Bay Row (Z = 21.40 — 0.86m aisles between tables, wide 1.27m walkway from Z = 18.85 columns & 1.11m from Study Carrels!)
-      { x: -0.60, z: 21.40 },
-      { x:  2.38, z: 21.40 },
-      { x:  5.36, z: 21.40 },
-      // Single Far-East Study Table (Z = 17.25 — matches far-right table in media_1794980106290_21286063.png while keeping entire W/S promenade wide open!)
-      { x:  5.20, z: 17.25 },
+      { x: -1.20, z: 21.40 },
+      { x:  1.65, z: 21.40 },
+      { x:  4.50, z: 21.40 },
     ];
     studyTables.forEach(({ x, z }) => {
       initTable(scene, scene._groundFloor, new BABYLON.Vector3(x, 0, z), 0);

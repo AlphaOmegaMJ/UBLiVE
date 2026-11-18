@@ -94,10 +94,10 @@ export async function initTable(scene, parent, position, rotationY = 0) {
 
   const chairZs = [-0.82, 0, 0.82];
   chairZs.forEach((cz, idx) => {
-    // 3 chairs on West (-X) side facing East (+X)
-    buildBlackPaddedChair(`ch_w_${idx}`, -tW / 2 - 0.14, cz, Math.PI / 2);
-    // 3 chairs on East (+X) side facing West (-X)
-    buildBlackPaddedChair(`ch_e_${idx}`,  tW / 2 + 0.14, cz, -Math.PI / 2);
+    // 3 chairs tucked cleanly along West (-X) side facing East (+X)
+    buildBlackPaddedChair(`ch_w_${idx}`, -tW / 2 - 0.08, cz, Math.PI / 2);
+    // 3 chairs tucked cleanly along East (+X) side facing West (-X)
+    buildBlackPaddedChair(`ch_e_${idx}`,  tW / 2 + 0.08, cz, -Math.PI / 2);
   });
 
   return root;
