@@ -9,14 +9,14 @@ const NPCS = [
   {
     file: 'librarian_v2.glb',
     name: 'Mrs. Paulita A. Javier', // Chief Librarian (Chief Circulation Desk)
-    x: -8.2,
-    z: 22.6,
+    x: 5.4,
+    z: 23.5,
     speed: 1.15,
     waypoints: [
-      { x: -8.5, z: 22.6, pause: 3.0 }, // Behind Chief Circulation Counter
-      { x: -7.7, z: 22.6, pause: 2.5 }, // Cataloging workstation behind desk
-      { x: -7.7, z: 22.4, pause: 2.5 }, // Service counter inner edge
-      { x: -8.5, z: 22.4, pause: 2.5 }, // Circulation terminal
+      { x: 5.1, z: 23.5, pause: 3.0 }, // Behind Chief Circulation Counter
+      { x: 5.8, z: 23.5, pause: 2.5 }, // Cataloging workstation behind desk
+      { x: 5.8, z: 23.3, pause: 2.5 }, // Service counter inner edge
+      { x: 5.1, z: 23.3, pause: 2.5 }, // Circulation terminal
     ],
   },
   {

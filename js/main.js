@@ -15,14 +15,14 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.71';
+import { createScene }           from './scene.js?v=11.72';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.49';
 import { Minimap }               from './minimap.js?v=11.20';
 import { MiniGame }              from './miniGame.js?v=11.20';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=11.69';
+import { initLibrarian }         from './npc/librarian.js?v=11.72';
 import { initDesk }              from './furniture/desk.js?v=11.46';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.20';
@@ -600,14 +600,14 @@ async function init() {
       if (npcs.length) manager.registerNPCs(npcs);
     });
 
-    // Place Grand Chief Circulation Counter inside main reading hall (clear of North lobby glass displays)
-    initDesk(scene, scene._groundFloor, new BABYLON.Vector3(-8.2, 0, 21.8), Math.PI * 0.5);
+    // Place Grand Chief Circulation Counter on East side of reading hall (leaving X = -11.33 -> -5.33 display hall 100% open!)
+    initDesk(scene, scene._groundFloor, new BABYLON.Vector3(5.4, 0, 22.8), Math.PI * 0.5);
 
     // Place OPAC Pedestal Kiosk in Stacks Entrance Promenade (Lobby OPAC terminals are built into the 4-bay OPAC counter at X = -11.67)
     buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.2, 0, 13.8), Math.PI * 0.5, 'opac_kiosk_stacks');
 
     // Place Wheeled Book Return Cart (Demco Style with book stacks) near Circulation Desk
-    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-6.8, 0, 21.8), 0, 'book_return_cart');
+    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(3.8, 0, 22.8), 0, 'book_return_cart');
 
     // Bookshelf array matching the official UB blueprint (groundfloor.png):
     // 1. East Wing / Graduate Collection Stacks (X: 14.5 vs 16.0, Z: 5.5, 8.2, 10.8)
@@ -637,9 +637,9 @@ async function init() {
     }, 600);
 
 
-    // Big maroon chair study tables (Fit cleanly inside study hall: X in [-4.5..4.5], Z in [18.8..22.6])
-    const tableRows = [18.8, 20.7, 22.6];
-    const tableCols = [-4.5, -1.5, 1.5, 4.5];
+    // Big maroon chair study tables East of the X = -5.33 column line (matching Video 3 00:00–00:06!)
+    const tableRows = [16.8, 19.6, 22.4];
+    const tableCols = [-3.4, -0.4, 2.6];
     tableRows.forEach(z => {
       tableCols.forEach(x => {
         initTable(scene, scene._groundFloor, new BABYLON.Vector3(x, 0, z), 0);
