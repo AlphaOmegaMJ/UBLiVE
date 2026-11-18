@@ -724,28 +724,29 @@ export function buildReferenceSection(scene, parent) {
 
   // ─── Foreground Varnished Mahogany Low Counters (Photo 3 & Photo 4) ────────
   const buildAisleForegroundBarrier = () => {
-    const bH = 0.78;
-    const bD = 0.36;
+    const bH = 0.88;
+    const bD = 0.34;
 
     const barNode = new BABYLON.TransformNode('aisle_barrier_node', scene);
     barNode.parent = root;
 
-    // A. Photo 3 Bottom Foreground Counter (in front of Right Shelf & Central Aisle: X = 5.66 -> 7.24, Z = 15.65)
-    // Flush with the East face (X = 5.66) of the X = 5.44 Fire Extinguisher pillar and leaves the Left "OPEN SHELF SYSTEM" rack (X = 7.36 -> 7.94) 100% open!
-    const rW = 1.58;
-    const rX = 5.66 + rW / 2; // 6.45
+    // A. Continuous Front Counter spanning across BOTH General Reference steel stacks (X = 5.66 -> 8.15, Z = 15.65)
+    // Leaves X = 8.15 -> 11.20 completely open for the Nursing/Study Table entrance (media_1794998085599_52a0412e.mp4 00:04-00:07)!
+    const rW = 2.49;
+    const rX = 5.66 + rW / 2; // 6.905
     box('aisle_bar_r_body', rW, bH - 0.04, bD, rX, (bH - 0.04) / 2, 15.65, woodMahogany, true, barNode);
     box('aisle_bar_r_top',  rW + 0.03, 0.04, bD + 0.03, rX, bH - 0.02, 15.65, woodMahogany, true, barNode);
     box('aisle_bar_r_kick', rW, 0.08, bD - 0.04, rX, 0.04, 15.65, woodDark, false, barNode);
 
-    // B. Corridor South Low Mahogany Divider (X = 8.45 -> 11.45, Z = 15.85, matching media_1794997998598_58530689.mp4 00:02-00:04):
+    // B. Short Mahogany L-Return at North tip of th_main_counter (X = 11.25 -> 12.25, Z = 14.85)
+    // Forms clean Theses aisle corner without blocking the Study Table or East corridor entry (00:03-00:04)!
     const lNode = new BABYLON.TransformNode('theses_fg_bar_node', scene);
     lNode.parent = barNode;
-    lNode.position.set(9.95, 0, 15.85);
+    lNode.position.set(11.75, 0, 14.85);
     lNode.rotation.y = Math.PI / 2;
-    const lLen = 3.00;
-    const lBarH = 0.94;
-    const lBarD = 0.24;
+    const lLen = 1.00;
+    const lBarH = 1.06;
+    const lBarD = 0.28;
     box('aisle_bar_l_body', lBarD, lBarH - 0.04, lLen, 0, (lBarH - 0.04) / 2, 0, woodMahogany, true, lNode);
     box('aisle_bar_l_top',  lBarD + 0.05, 0.04, lLen + 0.04, 0, lBarH - 0.02, 0, woodMahogany, true, lNode);
     box('aisle_bar_l_kick', lBarD - 0.04, 0.09, lLen, 0, 0.045, 0, woodDark, false, lNode);
@@ -995,6 +996,7 @@ export function buildReferenceSection(scene, parent) {
 
     box('thesis_east_wall',    0.15, CH, eastWallLen, eastWallX + 0.075, CH / 2, eastWallMidZ, whitePlaster, true, thNode);
     box('thesis_east_cornice', 0.08, 0.10, eastWallLen, eastWallX - 0.02, CH - 0.05, eastWallMidZ, woodTrim, false, thNode);
+    box('thesis_east_base',    0.04, 0.10, eastWallLen, eastWallX - 0.01, 0.05, eastWallMidZ, woodDark, false, thNode);
 
     // White wall pilasters on East Wall matching Photo 4
     box('thesis_pilaster_mid', 0.22, CH, 0.34, eastWallX - 0.10, CH / 2, 12.82, whitePlaster, false, thNode);

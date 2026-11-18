@@ -38,10 +38,9 @@ export function buildNorthEastRooms(scene, parent) {
   // Technical Room (formerly NE Room 1): storefront, door with sign, interior & furniture
   buildTechnicalRoom(scene, parent);
 
-  // Remaining perimeter walls for Room 2 and SE corner alcove
+  // Remaining perimeter walls for Room 2 (South wall se_rm_s built below as mahogany & glass storefront)
   buildGlassPanel(scene, parent, 'ne_s_wall', X_NE_DIV, Z_NE_S, X_E_WALL, Z_NE_S);
   vWall(scene, parent, 'ne_div',    X_NE_DIV, Z_NE_S,   Z_N_WALL, wallMat);
-  hWall(scene, parent, 'se_rm_s',   X_NE_DIV, X_E_WALL,  Z_SE_S,  wallMat);
 
   // ── Corridor & East Storefront Details (media_1794997998598_58530689.mp4 00:00-00:04) ──
   const corrRoot = new BABYLON.TransformNode('ne_corridor_root', scene);
@@ -170,71 +169,85 @@ export function buildNorthEastRooms(scene, parent) {
     });
   });
 
-  // 3. Beige/Cream 4-Drawer Lateral Steel Filing Cabinet (X = 10.37, Z = 18.54)
-  const fcW = 1.02, fcH = 1.33, fcD = 0.52;
+  // Small red/white label badge centered on bookcase upper front lip (00:00)
+  const labelRedMat = mkPMat('bc_red_lbl', 0.72, 0.14, 0.16);
+  cBox('bc_front_badge', 0.34, 0.036, 0.012, 0, bcH - 0.015, -bcD / 2 - 0.012, labelRedMat, false, bcNode);
+  cBox('bc_front_txt',   0.28, 0.018, 0.014, 0, bcH - 0.015, -bcD / 2 - 0.013, plasterMat, false, bcNode);
+
+  // 3. Pair of Beige/Cream 4-Drawer Vertical Steel Filing Cabinets Side-by-Side (X = 9.95..10.97, Z = 18.54)
+  const fcUnitW = 0.49, fcGap = 0.04, fcH = 1.33, fcD = 0.52;
+  const fcW = fcUnitW * 2 + fcGap; // 1.02
   const fcNode = new BABYLON.TransformNode('nec_filing_cabinet', scene);
   fcNode.parent = corrRoot;
   fcNode.position.set(10.37, 0, 18.54);
 
-  cBox('fc_body', fcW, fcH, fcD, 0, fcH / 2, 0, creamCabMat, true, fcNode);
-  cBox('fc_kick', fcW - 0.04, 0.06, fcD - 0.02, 0, 0.03, 0.005, metalPull, false, fcNode);
-  [0.21, 0.52, 0.83, 1.14].forEach((dy, dIdx) => {
-    cBox('fc_drawer_' + dIdx, fcW - 0.06, 0.285, 0.025, 0, dy, -fcD / 2 - 0.008, creamCabMat, false, fcNode);
-    cBox('fc_handle_' + dIdx, 0.34, 0.028, 0.016, 0, dy + 0.06, -fcD / 2 - 0.022, metalPull, false, fcNode);
+  cBox('fc_coll', fcW, fcH, fcD, 0, fcH / 2, 0, creamCabMat, true, fcNode).isVisible = false;
+  [-0.255, 0.255].forEach((ux, uIdx) => {
+    cBox(`fc_unit_${uIdx}`, fcUnitW, fcH, fcD, ux, fcH / 2, 0, creamCabMat, false, fcNode);
+    cBox(`fc_kick_${uIdx}`, fcUnitW - 0.03, 0.06, fcD - 0.02, ux, 0.03, 0.005, metalPull, false, fcNode);
+    [0.21, 0.52, 0.83, 1.14].forEach((dy, dIdx) => {
+      cBox(`fc_drawer_${uIdx}_${dIdx}`, fcUnitW - 0.05, 0.285, 0.025, ux, dy, -fcD / 2 - 0.008, creamCabMat, false, fcNode);
+      cBox(`fc_handle_${uIdx}_${dIdx}`, 0.14, 0.024, 0.016, ux, dy + 0.055, -fcD / 2 - 0.022, metalPull, false, fcNode);
+      cBox(`fc_card_${uIdx}_${dIdx}`,   0.08, 0.04, 0.012, ux - 0.11, dy + 0.055, -fcD / 2 - 0.020, plasterMat, false, fcNode);
+    });
   });
 
-  // Blue Classroom Terrestrial Globe sitting on West top of Filing Cabinet
-  const globeNode = new BABYLON.TransformNode('nec_globe', scene);
-  globeNode.parent = fcNode;
-  globeNode.position.set(-0.24, fcH, -0.02);
+  // Two Terrestrial Classroom Globes (Blue on left cabinet, Green/Antique on right cabinet — 00:01-00:02)
+  const makeGlobe = (tag, gxOffset, seaHex, landHex, tilt) => {
+    const globeNode = new BABYLON.TransformNode('nec_' + tag, scene);
+    globeNode.parent = fcNode;
+    globeNode.position.set(gxOffset, fcH, -0.02);
 
-  const gBase = BABYLON.MeshBuilder.CreateCylinder('nec_globe_base', {
-    diameterTop: 0.14, diameterBottom: 0.20, height: 0.025, tessellation: 18,
-  }, scene);
-  gBase.parent = globeNode;
-  gBase.position.y = 0.0125;
-  gBase.material = metalPull;
+    const gBase = BABYLON.MeshBuilder.CreateCylinder(`nec_${tag}_base`, {
+      diameterTop: 0.14, diameterBottom: 0.20, height: 0.025, tessellation: 18,
+    }, scene);
+    gBase.parent = globeNode;
+    gBase.position.y = 0.0125;
+    gBase.material = metalPull;
 
-  const gStem = BABYLON.MeshBuilder.CreateCylinder('nec_globe_stem', {
-    diameter: 0.022, height: 0.14, tessellation: 12,
-  }, scene);
-  gStem.parent = globeNode;
-  gStem.position.y = 0.09;
-  gStem.material = silverMat;
+    const gStem = BABYLON.MeshBuilder.CreateCylinder(`nec_${tag}_stem`, {
+      diameter: 0.022, height: 0.14, tessellation: 12,
+    }, scene);
+    gStem.parent = globeNode;
+    gStem.position.y = 0.09;
+    gStem.material = silverMat;
 
-  const dtGlobe = new BABYLON.DynamicTexture('dt_nec_globe', { width: 256, height: 128 }, scene, true);
-  const gCtx = dtGlobe.getContext();
-  gCtx.fillStyle = '#1e6bb8';
-  gCtx.fillRect(0, 0, 256, 128);
-  gCtx.fillStyle = '#6db36b';
-  [
-    [40, 32, 42, 26], [62, 68, 24, 34], [122, 28, 52, 28],
-    [130, 56, 28, 36], [178, 34, 48, 28], [198, 76, 26, 22],
-  ].forEach(([gx, gy, gw, gh]) => {
-    gCtx.beginPath();
-    gCtx.ellipse(gx, gy, gw / 2, gh / 2, 0.3, 0, Math.PI * 2);
-    gCtx.fill();
-  });
-  dtGlobe.update();
+    const dtG = new BABYLON.DynamicTexture(`dt_nec_${tag}`, { width: 256, height: 128 }, scene, true);
+    const gCtx = dtG.getContext();
+    gCtx.fillStyle = seaHex;
+    gCtx.fillRect(0, 0, 256, 128);
+    gCtx.fillStyle = landHex;
+    [
+      [40, 32, 42, 26], [62, 68, 24, 34], [122, 28, 52, 28],
+      [130, 56, 28, 36], [178, 34, 48, 28], [198, 76, 26, 22],
+    ].forEach(([gx, gy, gw, gh]) => {
+      gCtx.beginPath();
+      gCtx.ellipse(gx, gy, gw / 2, gh / 2, 0.3, 0, Math.PI * 2);
+      gCtx.fill();
+    });
+    dtG.update();
 
-  const globeMat = new BABYLON.StandardMaterial('mat_nec_globe', scene);
-  globeMat.diffuseTexture = dtGlobe;
-  globeMat.specularColor  = new BABYLON.Color3(0.35, 0.35, 0.35);
-  globeMat.emissiveColor  = new BABYLON.Color3(0.06, 0.12, 0.20);
+    const gMat = new BABYLON.StandardMaterial(`mat_nec_${tag}`, scene);
+    gMat.diffuseTexture = dtG;
+    gMat.specularColor  = new BABYLON.Color3(0.35, 0.35, 0.35);
+    gMat.emissiveColor  = new BABYLON.Color3(0.06, 0.12, 0.16);
 
-  const gSphere = BABYLON.MeshBuilder.CreateSphere('nec_globe_sphere', { diameter: 0.27, segments: 18 }, scene);
-  gSphere.parent = globeNode;
-  gSphere.position.y = 0.22;
-  gSphere.rotation.z = 0.38;
-  gSphere.material = globeMat;
+    const gSphere = BABYLON.MeshBuilder.CreateSphere(`nec_${tag}_sphere`, { diameter: 0.27, segments: 18 }, scene);
+    gSphere.parent = globeNode;
+    gSphere.position.y = 0.22;
+    gSphere.rotation.z = tilt;
+    gSphere.material = gMat;
 
-  const gRing = BABYLON.MeshBuilder.CreateTorus('nec_globe_arc', {
-    diameter: 0.31, thickness: 0.012, tessellation: 24,
-  }, scene);
-  gRing.parent = globeNode;
-  gRing.position.y = 0.22;
-  gRing.rotation.z = 0.38;
-  gRing.material = silverMat;
+    const gRing = BABYLON.MeshBuilder.CreateTorus(`nec_${tag}_arc`, {
+      diameter: 0.31, thickness: 0.012, tessellation: 24,
+    }, scene);
+    gRing.parent = globeNode;
+    gRing.position.y = 0.22;
+    gRing.rotation.z = tilt;
+    gRing.material = silverMat;
+  };
+  makeGlobe('globe',   -0.255, '#1e6bb8', '#6db36b', 0.38);
+  makeGlobe('globe_2',  0.255, '#89a894', '#c5aa73', -0.32);
 
   // 4. Corridor Overhead Linear Troffer + Circular Downlight (Z = 17.18)
   cBox('corr_troffer_frame', 1.32, 0.025, 0.34, 10.35, CH - 0.015, 17.18, woodDarkMat);
@@ -293,20 +306,46 @@ export function buildNorthEastRooms(scene, parent) {
     cBox('ew_post_' + i, FRAME_T + 0.02, TRANS_H, 0.09, X_NE_DIV, TRANS_H / 2, pz, woodMat, true);
   });
 
-  // Wooden door leaf swung 82 deg inward (+X) at North jamb so doorway stays cleanly walkable
+  // Wooden stile-and-rail glass door leaf swung 82 deg inward (+X) at North jamb (00:02-00:03)
   const doorPivot = new BABYLON.TransformNode('nec_ew_door_pivot', scene);
   doorPivot.parent = corrRoot;
   doorPivot.position.set(X_NE_DIV + 0.03, 0, sfEndZ - 0.04);
   doorPivot.rotation.y = -1.43; // swings open inward (+X)
   const leafW = dLen - 0.09;
-  cBox('ew_door_leaf',  0.045, DOOR_H - 0.04, leafW, 0, (DOOR_H - 0.04) / 2, -leafW / 2, woodMat, false, doorPivot);
-  cBox('ew_door_trim',  0.055, DOOR_H - 0.24, leafW - 0.14, 0, DOOR_H / 2, -leafW / 2, woodDarkMat, false, doorPivot);
-  cBox('ew_door_lever', 0.09, 0.03, 0.11, 0, 1.02, -leafW + 0.10, silverMat, false, doorPivot);
+  const leafH = DOOR_H - 0.04;
+  cBox('ew_door_leaf',    0.045, KICK_H, leafW, 0, KICK_H / 2, -leafW / 2, woodMat, false, doorPivot); // solid lower panel
+  cBox('ew_door_stile_n', 0.045, leafH, 0.11, 0, leafH / 2, -0.055, woodMat, false, doorPivot);
+  cBox('ew_door_stile_s', 0.045, leafH, 0.11, 0, leafH / 2, -leafW + 0.055, woodMat, false, doorPivot);
+  cBox('ew_door_toprail', 0.045, 0.12, leafW, 0, leafH - 0.06, -leafW / 2, woodMat, false, doorPivot);
+  cBox('ew_door_midrail', 0.048, 0.06, leafW, 0, KICK_H, -leafW / 2, woodDarkMat, false, doorPivot);
+  cBox('ew_door_glass',   0.016, leafH - KICK_H - 0.12, leafW - 0.22, 0, KICK_H + (leafH - KICK_H - 0.12) / 2, -leafW / 2, glassMat, false, doorPivot);
+  cBox('ew_door_lever',   0.09, 0.03, 0.11, 0, 1.02, -leafW + 0.10, silverMat, false, doorPivot);
 
-  // 6. Brightly Lit East Alcove Interior (X = 13.53 -> 17.33, Z = 15.46 -> 18.90)
+  // 6. East Alcove South Mahogany & Glass Partition (Z = 15.46, X = 13.71 -> 17.33, replaces stark blank se_rm_s wall)
+  const seStartX = X_NE_DIV + COL / 2; // 13.71
+  const seEndX   = X_E_WALL;           // 17.33
+  const seLen    = seEndX - seStartX;
+  const seMidX   = (seStartX + seEndX) / 2;
+  const mkSX     = (name, w, h, d, x, y, mat, coll = false) => cBox(name, w, h, d, x, y, Z_SE_S, mat, coll);
+  mkSX('se_s_soffit', seLen, CH - TRANS_H, 0.16, seMidX, TRANS_H + (CH - TRANS_H) / 2, plasterMat, true);
+  mkSX('se_s_crown',  seLen + 0.04, 0.07, 0.20, seMidX, CH - 0.035, woodDarkMat);
+  mkSX('se_s_strim',  seLen + 0.02, 0.04, 0.18, seMidX, TRANS_H - 0.01, woodMat);
+  const seBayW = seLen / 3;
+  for (let b = 0; b < 3; b++) {
+    const bx = seStartX + (b + 0.5) * seBayW;
+    mkSX(`se_s_bay${b}_kick`,  seBayW, KICK_H, FRAME_T, bx, KICK_H / 2, woodMat, true);
+    mkSX(`se_s_bay${b}_base`,  seBayW, 0.10,   FRAME_T + 0.03, bx, 0.05, woodDarkMat);
+    mkSX(`se_s_bay${b}_krail`, seBayW, 0.06,   FRAME_T + 0.03, bx, KICK_H, woodDarkMat);
+    mkSX(`se_s_bay${b}_glass`, seBayW, DOOR_H - KICK_H, 0.02, bx, (KICK_H + DOOR_H) / 2, glassMat, true);
+    mkSX(`se_s_bay${b}_trail`, seBayW, 0.08,   FRAME_T, bx, DOOR_H, woodMat);
+    mkSX(`se_s_bay${b}_tglas`, seBayW, TRANS_H - DOOR_H, 0.02, bx, (DOOR_H + TRANS_H) / 2, glassMat, true);
+    mkSX(`se_s_post${b}`,      0.09,   TRANS_H, FRAME_T + 0.02, seStartX + b * seBayW, TRANS_H / 2, woodMat, true);
+  }
+
+  // 7. Brightly Lit East Alcove Interior (X = 13.53 -> 17.33, Z = 15.46 -> 18.90)
   cBox('se_alcove_troffer', 1.30, 0.025, 0.36, 15.40, CH - 0.015, 17.20, lightMat);
-  cBox('se_alcove_cred',    2.60, 0.86, 0.44, 15.75, 0.43, 15.82, deskWoodMat, true);
-  cBox('se_alcove_desk',    1.30, 0.74, 0.65, 15.80, 0.37, 17.45, deskWoodMat, true);
-  cBox('se_alcove_chair',   0.46, 0.44, 0.44, 15.10, 0.22, 17.45, darkSeatMat, false);
-  cBox('se_alcove_chair_b', 0.06, 0.44, 0.42, 14.89, 0.64, 17.45, darkSeatMat, false);
+  cBox('se_alcove_cred',    2.40, 0.84, 0.44, 15.85, 0.42, 16.05, deskWoodMat, true);
+  cBox('se_alcove_desk',    1.30, 0.74, 0.65, 15.80, 0.37, 17.55, deskWoodMat, true);
+  cBox('se_alcove_chair',   0.46, 0.44, 0.44, 15.10, 0.22, 17.55, darkSeatMat, false);
+  cBox('se_alcove_chair_b', 0.06, 0.44, 0.42, 14.89, 0.64, 17.55, darkSeatMat, false);
 }
