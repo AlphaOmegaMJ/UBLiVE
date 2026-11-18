@@ -32,7 +32,6 @@ import { settingsManager }       from './systems/settingsManager.js?v=11.20';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=11.20';
-import { buildOPACKiosk }        from './furniture/opacKiosk.js?v=11.20';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=11.20';
 import { buildReturnCart }       from './furniture/returnCart.js?v=11.20';
@@ -600,9 +599,6 @@ async function init() {
     });
 
     // (Authentic Video 2 Green-Glass Scanner Desk & Blue-Edged PC Desk at X = -4.42..-3.35, Z = 27.15 in partitions.js carry the circulation_desk interactive trigger cleanly without overlapping!)
-
-    // Place OPAC Pedestal Kiosk in Stacks Entrance Promenade (Lobby OPAC terminals are built into the 4-bay OPAC counter at X = -11.67)
-    buildOPACKiosk(scene, scene._groundFloor, new BABYLON.Vector3(-3.2, 0, 13.8), Math.PI * 0.5, 'opac_kiosk_stacks');
 
     // Place Wheeled Book Return Cart (Demco Style with book stacks) beside the open Graduate Studies aisle
     buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-2.45, 0, 25.55), 0, 'book_return_cart');
