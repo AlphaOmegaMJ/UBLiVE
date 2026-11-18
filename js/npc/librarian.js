@@ -9,40 +9,40 @@ const NPCS = [
   {
     file: 'librarian_v2.glb',
     name: 'Mrs. Paulita A. Javier', // Chief Librarian (Chief Circulation Desk)
-    x: -3.6,
-    z: 26.25,
+    x: -4.25,
+    z: 26.02,
     speed: 1.15,
     waypoints: [
-      { x: -4.05, z: 26.25, pause: 3.0 }, // Open circulation aisle behind 3-bay window (between front counter & scanner/PC desks)
-      { x: -2.85, z: 26.25, pause: 2.5 }, // Beside Blue-edged Circulation PC desk
-      { x: -2.75, z: 25.85, pause: 2.5 }, // Near Return Cart & open Graduate Studies aisle
-      { x: -4.05, z: 25.85, pause: 2.5 }, // Behind Periodicals front ledger table
+      { x: -4.25, z: 26.02, pause: 1.8 }, // Open aisle in front of Green-Glass Scanner Desk
+      { x: -3.00, z: 26.02, pause: 1.8 }, // Beside Blue-edged Circulation PC desk
+      { x: -3.00, z: 26.18, pause: 1.8 }, // Clear staff walkway near PC desk & Return Cart
+      { x: -4.25, z: 26.18, pause: 1.8 }, // Open aisle behind Periodicals ledger table
     ],
   },
   {
     file: 'librarian_female2_v2.glb',
     name: 'Ms. Honey Grace D. Magpantay', // Technical Services Librarian
-    x: 10.5,
-    z: 22.0,
+    x: 10.50,
+    z: 22.55,
     speed: 1.15,
     waypoints: [
-      { x: 10.5, z: 22.0, pause: 2.5 }, // Technical Services Office
-      { x: 12.0, z: 22.0, pause: 2.0 }, // Cataloging station
-      { x: 12.0, z: 20.5, pause: 2.5 }, // Reference consultation
-      { x: 10.5, z: 20.5, pause: 2.0 }, // Archive desk
+      { x: 10.50, z: 22.55, pause: 1.8 }, // Front aisle inside Technical Room
+      { x: 12.20, z: 22.55, pause: 1.8 }, // East aisle north of archive shelf
+      { x: 12.20, z: 24.10, pause: 1.8 }, // Rear corridor south of archive stacks
+      { x: 10.50, z: 24.10, pause: 1.8 }, // Clear walkway east of Reception L-wing
     ],
   },
   {
     file: 'librarian_male_v2.glb',
     name: 'Mr. Aguido B. Ebreo', // Library Assistant (Stacks Supervisor)
-    x: 2.0,
+    x: 2.2,
     z: 17.2,
     speed: 1.15,
     waypoints: [
-      { x: 2.0,  z: 17.2, pause: 2.0 }, // Promenade outside General Reference Entrance
-      { x: 4.5,  z: 17.2, pause: 2.0 }, // Promenade outside Study Tables
-      { x: 7.0,  z: 17.2, pause: 2.0 }, // Promenade outside Thesis Section
-      { x: 4.5,  z: 17.2, pause: 1.5 }, // Return promenade
+      { x: 2.2, z: 17.2, pause: 1.5 }, // Promenade outside Law Library partition
+      { x: 4.8, z: 17.2, pause: 1.5 }, // Open promenade outside General Reference Entrance
+      { x: 7.0, z: 17.2, pause: 1.5 }, // Promenade outside Technical Room & Thesis Section
+      { x: 4.8, z: 17.2, pause: 1.2 }, // Return promenade
     ],
   },
 ];
@@ -61,6 +61,7 @@ export class NPCController {
     this.speed = cfg.speed || 1.15;
     this.isInteracting = false;
     this.pauseTimer = 0;
+    this._stuckTimer = 0;
     this.scene = scene;
     this.targetRotationY = 0;
 
@@ -80,26 +81,14 @@ export class NPCController {
     if (this._animState === state) return;
     this._animState = state;
 
-    if (state === 'walk') {
-      if (this.animIdle) {
-        this.animIdle.stop();
-        this.animIdle.reset();
-      }
-      if (this.animWalk) {
-        this.animWalk.stop();
-        this.animWalk.reset();
-        this.animWalk.start(true, 1.0);
-      }
-    } else { // 'idle'
-      if (this.animWalk) {
-        this.animWalk.stop();
-        this.animWalk.reset();
-      }
-      if (this.animIdle) {
-        this.animIdle.stop();
-        this.animIdle.reset();
-        this.animIdle.start(true, 1.0);
-      }
+    const target = state === 'walk' ? this.animWalk : this.animIdle;
+    for (const ag of this.animGroups) {
+      if (ag !== target) ag.stop();
+    }
+    if (target) {
+      target.stop();
+      target.reset();
+      target.start(true, 1.0);
     }
   }
 
@@ -124,14 +113,15 @@ export class NPCController {
   endInteraction() {
     this.isInteracting = false;
     this._interactingPlayerPos = null;
-    this.pauseTimer = 0.8; // brief pause before resuming walking
+    this.pauseTimer = 0.6; // brief pause before resuming walking
     this.playAnimation('idle');
   }
 
   _startPatrolLoop() {
     this.scene.onBeforeRenderObservable.add(() => {
-      const dt = Math.min(this.scene.getEngine().getDeltaTime() / 1000, 0.05);
-      if (dt <= 0) return;
+      const engine = this.scene.getEngine();
+      const rawDt = engine ? engine.getDeltaTime() / 1000 : 0.016;
+      const dt = Math.min(rawDt > 0 ? rawDt : 0.016, 0.05);
 
       if (this.isInteracting) {
         // Stop movement and firmly face the player while interacting
@@ -176,7 +166,8 @@ export class NPCController {
       const dz = target.z - curZ;
       const dist = Math.hypot(dx, dz);
 
-      if (dist < 0.35) {
+      if (dist < 0.30) {
+        this._stuckTimer = 0;
         this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
         this.pauseTimer = target.pause || 1.0;
         this.playAnimation('idle');
@@ -185,67 +176,69 @@ export class NPCController {
         const dirX = dx / dist;
         const dirZ = dz / dist;
 
-        // 1. Proactive 3-Ray Environmental Collision Probe Ahead
-        const rayOrigin = new BABYLON.Vector3(curX, 0.9, curZ);
+        // 1. Dual-Height 3-Ray Environmental Collision Probe Ahead (catches both 0.75m desks & waist-high glass partitions)
         let blocked = false;
+        const angles = [0, -0.35, 0.35];
+        for (const probeY of [0.50, 1.05]) {
+          if (blocked) break;
+          const rayOrigin = new BABYLON.Vector3(curX, probeY, curZ);
+          for (const a of angles) {
+            const rx = dirX * Math.cos(a) - dirZ * Math.sin(a);
+            const rz = dirX * Math.sin(a) + dirZ * Math.cos(a);
+            const ray = new BABYLON.Ray(rayOrigin, new BABYLON.Vector3(rx, 0, rz), 0.65);
+            const hit = this.scene.pickWithRay(ray, mesh => {
+              if (!mesh || !mesh.checkCollisions) return false;
+              if (mesh === this.collider || (mesh.isDescendantOf && mesh.isDescendantOf(this.root))) return false;
+              if (mesh.metadata?.type === 'npc') return false;
+              const nm = mesh.name || '';
+              if (nm.includes('floor') || nm.includes('ground') || nm.includes('ceil')) return false;
+              return true;
+            });
 
-        // Check center, left 25 deg, right 25 deg forward rays
-        const angles = [0, -0.4, 0.4];
-        for (const a of angles) {
-          const rx = dirX * Math.cos(a) - dirZ * Math.sin(a);
-          const rz = dirX * Math.sin(a) + dirZ * Math.cos(a);
-          const ray = new BABYLON.Ray(rayOrigin, new BABYLON.Vector3(rx, 0, rz), 0.75);
-          const hit = this.scene.pickWithRay(ray, mesh => {
-            if (!mesh || !mesh.checkCollisions) return false;
-            if (mesh === this.collider || (mesh.isDescendantOf && mesh.isDescendantOf(this.root))) return false;
-            if (mesh.metadata?.type === 'npc') return false;
-            if (mesh.name?.includes('floor') || mesh.name?.includes('ground')) return false;
-            return true;
-          });
-
-          if (hit && hit.hit && hit.distance < 0.60) {
-            blocked = true;
-            break;
+            if (hit && hit.hit && hit.distance < 0.48) {
+              blocked = true;
+              break;
+            }
           }
         }
 
         if (blocked) {
-          // Obstacle directly ahead — safely cycle to next waypoint
+          // Obstacle ahead — cycle cleanly to next waypoint
+          this._stuckTimer = 0;
           this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
-          this.pauseTimer = 0.5;
+          this.pauseTimer = 0.4;
           this.playAnimation('idle');
           return;
         }
 
-        // 2. Continuous Physics Move with Collisions
+        // 2. Continuous Physics Move with Collisions (6cm ellipsoid clearance above y=0 floor plane prevents coplanar stall)
+        const prevX = curX;
+        const prevZ = curZ;
         this._moveVec.set(dirX * step, 0, dirZ * step);
         this.collider.moveWithCollisions(this._moveVec);
 
-        // 3. Strict Glass Partition & Perimeter Walls Boundary Enforcement
-        let clampedX = this.collider.position.x;
-        let clampedZ = this.collider.position.z;
-
-        // Perimeter room boundaries
-        clampedX = Math.max(-14.2, Math.min(14.2, clampedX));
-        clampedZ = Math.max(1.8, Math.min(22.8, clampedZ));
-
-        // Glass partition wall at Z = 9.0 (Single direct doorway at Computer Room [-8.5, -5.5])
-        const isDoorwayX = clampedX >= -8.5 && clampedX <= -5.5;
-        if (!isDoorwayX) {
-          if (curZ >= 9.2 && clampedZ < 9.35) clampedZ = 9.35; // Block crossing south through glass
-          if (curZ <= 8.8 && clampedZ > 8.65) clampedZ = 8.65; // Block crossing north through glass
-        }
-
-        // East-West glass partition at X = -1.5 (Doorway at Z in [10.5, 13.5])
-        const isDoorwayZ = clampedZ >= 10.5 && clampedZ <= 13.5;
-        if (!isDoorwayZ) {
-          if (curX <= -1.7 && clampedX > -1.65) clampedX = -1.65;
-          if (curX >= -1.3 && clampedX < -1.35) clampedX = -1.35;
-        }
+        // 3. True Interior Building Perimeter Boundaries (X in [-16.5, 16.5], Z in [2.5, 28.5])
+        let clampedX = Math.max(-16.5, Math.min(16.5, this.collider.position.x));
+        let clampedZ = Math.max(2.5, Math.min(28.5, this.collider.position.z));
 
         this.collider.position.x = clampedX;
         this.collider.position.z = clampedZ;
-        this.collider.position.y = 0.88; // Keep firmly grounded above floor plane
+        this.collider.position.y = 0.90; // 0.84m ellipsoid bottom sits at y = +0.06m, free of floor friction
+
+        // Verify actual spatial displacement so NPCs never walk in place if clipped by an ellipsoid corner
+        const moved = Math.hypot(clampedX - prevX, clampedZ - prevZ);
+        if (moved < step * 0.15) {
+          this._stuckTimer += dt;
+          if (this._stuckTimer > 0.45) {
+            this._stuckTimer = 0;
+            this.currentWaypointIndex = (this.currentWaypointIndex + 1) % this.waypoints.length;
+            this.pauseTimer = 0.3;
+            this.playAnimation('idle');
+            return;
+          }
+        } else {
+          this._stuckTimer = 0;
+        }
 
         // 4. Smoothly face direction of movement (forward heading)
         const desiredHeading = Math.atan2(dirX, dirZ) + Math.PI;
@@ -271,18 +264,18 @@ export class NPCController {
 }
 
 async function loadNPC(scene, parentNode, cfg) {
-  // 1. Invisible Physics Capsule Collider (1.76m height x 0.35m radius)
+  // 1. Invisible Physics Capsule Collider (1.76m height x 0.30m radius, ellipsoid bottom 6cm above y=0 floor)
   const collider = BABYLON.MeshBuilder.CreateCapsule(`npc_collider_${cfg.name}`, {
-    radius: 0.35,
+    radius: 0.30,
     height: 1.76,
     subdivisions: 4,
     capSubdivisions: 4,
   }, scene);
   collider.parent = parentNode;
-  collider.position = new BABYLON.Vector3(cfg.x, 0.88, cfg.z);
+  collider.position = new BABYLON.Vector3(cfg.x, 0.90, cfg.z);
   collider.isVisible = false;
   collider.checkCollisions = true;
-  collider.ellipsoid = new BABYLON.Vector3(0.35, 0.88, 0.35);
+  collider.ellipsoid = new BABYLON.Vector3(0.30, 0.84, 0.30);
   collider.ellipsoidOffset = new BABYLON.Vector3(0, 0, 0);
 
   // 2. Import 3D Humanoid Mesh and mount inside the Physics Capsule
@@ -292,7 +285,7 @@ async function loadNPC(scene, parentNode, cfg) {
 
   const root = result.meshes[0];
   root.parent = collider;
-  root.position = new BABYLON.Vector3(0, -0.88, 0); // Position feet flush at bottom of capsule
+  root.position = new BABYLON.Vector3(0, -0.90, 0); // Position feet flush at y = 0.00m on floor tile
   root.rotationQuaternion = null;
   root.rotation = new BABYLON.Vector3(0, 0, 0);
 
