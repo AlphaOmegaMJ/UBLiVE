@@ -1153,25 +1153,25 @@ export function buildSecondFloor(scene, parent) {
     cyl(`sf_ent_sw_dial_${sIdx}`, 0.036, 0.036, 0.02, ENT_WALL_X + 0.12, 1.94, sz, steelGrey, false, root, 10);
     box(`sf_ent_sw_cd_${sIdx}`, 0.02, 1.18, 0.02, ENT_WALL_X + 0.095, 2.58, sz, warmWhite, false);
   }
-  // (2) Varnished Open-Legged Wooden Sign-In Desk tucked neatly near the ENT_WALL_X = -7.72 corner against sf_foyer_wall_s (X = -8.55, Z = 21.58)
-  box('sf_ent_signin_top',  1.05, 0.038, 0.52, -8.55, 0.745, 21.58, oakWood, true);
-  box('sf_ent_signin_desk', 0.99, 0.36, 0.03, -8.55, 0.54, 21.82, mahoganyWood, true); // front modesty apron
-  box('sf_ent_signin_sL',   0.03, 0.36, 0.46, -9.04, 0.54, 21.58, mahoganyWood, false);
-  box('sf_ent_signin_sR',   0.03, 0.36, 0.46, -8.06, 0.54, 21.58, mahoganyWood, false);
+  // (2) Varnished Open-Legged Wooden Sign-In Desk + Low Mahogany Stand + Green-Glass PC Desk clustered neatly in the MIDDLE of sf_foyer_wall_s (X ≈ -11.62!)
+  box('sf_ent_signin_top',  1.05, 0.038, 0.52, -11.18, 0.745, 21.64, oakWood, true);
+  box('sf_ent_signin_desk', 0.99, 0.36, 0.03, -11.18, 0.54, 21.88, mahoganyWood, true); // front modesty apron
+  box('sf_ent_signin_sL',   0.03, 0.36, 0.46, -11.67, 0.54, 21.64, mahoganyWood, false);
+  box('sf_ent_signin_sR',   0.03, 0.36, 0.46, -10.69, 0.54, 21.64, mahoganyWood, false);
   for (const [lx, lz] of [[-0.48, -0.21], [0.48, -0.21], [-0.48, 0.21], [0.48, 0.21]]) {
-    box(`sf_ent_signin_lg_${lx}_${lz}`, 0.045, 0.73, 0.045, -8.55 + lx, 0.365, 21.58 + lz, mahoganyWood, false);
+    box(`sf_ent_signin_lg_${lx}_${lz}`, 0.045, 0.73, 0.045, -11.18 + lx, 0.365, 21.64 + lz, mahoganyWood, false);
   }
-  // (3) Low Mahogany Counter / Stand tucked along sf_foyer_wall_s with 1.0 m clean breathing space West of sign-in desk (X = -10.60, Z = 21.65)
-  box('sf_ent_mag_stand', 1.00, 0.78, 0.48, -10.60, 0.39, 21.65, mahoganyWood, true);
-  box('sf_ent_mag_top',   1.04, 0.03, 0.52, -10.60, 0.79, 21.65, oakWood, false);
-  // (4) Green-Glass-Topped Librarian Control PC Desk spaced comfortably ahead of inner oak row (X = -9.55, Z = 19.75 — 1.24 m clear of sign-in desk & 2.17 m clear of tables!)
-  box('sf_sw_ctrl_body',  1.32, 0.74, 0.68, -9.55, 0.37, 19.75, oakWood, true);
-  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.74, -9.55, 0.75, 19.75, greenGlass, false);
-  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -9.42, 0.95, 19.64, matteBlack, false);
-  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -9.42, 0.80, 19.64, matteBlack, false, root, 10);
-  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -9.02, 0.97, 19.75, matteBlack, false);
-  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -9.42, 0.77, 19.86, matteBlack, false);
-  addFacultyWireChair('sf_sw_ctrl_ch', -9.55, 20.42, Math.PI, root);
+  // (3) Low Mahogany Counter / Stand snugged right beside the sign-in desk along sf_foyer_wall_s (X = -12.30, Z = 21.66)
+  box('sf_ent_mag_stand', 1.00, 0.78, 0.48, -12.30, 0.39, 21.66, mahoganyWood, true);
+  box('sf_ent_mag_top',   1.04, 0.03, 0.52, -12.30, 0.79, 21.66, oakWood, false);
+  // (4) Green-Glass-Topped Librarian Control PC Desk centered right in front of the pair (X = -11.60, Z = 20.42 — snug cluster in middle of wall!)
+  box('sf_sw_ctrl_body',  1.32, 0.74, 0.68, -11.60, 0.37, 20.42, oakWood, true);
+  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.74, -11.60, 0.75, 20.42, greenGlass, false);
+  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -11.47, 0.95, 20.31, matteBlack, false);
+  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -11.47, 0.80, 20.31, matteBlack, false, root, 10);
+  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -11.07, 0.97, 20.42, matteBlack, false);
+  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -11.47, 0.77, 20.53, matteBlack, false);
+  addFacultyWireChair('sf_sw_ctrl_ch', -11.60, 21.06, Math.PI, root);
 
   // Warm cream plaster liner closing the South-West end wall cleanly from West window wall (-15.60) to South Mahogany Wall (+1.50, Z = 5.20!)
   const swWallSpan = 1.50 - (-15.60); // 17.10 m
