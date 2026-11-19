@@ -1165,20 +1165,20 @@ export function buildGlassPartition(scene, parent) {
       cyl(`carrel_ch_leg_${idx}_${lx}_${lz}`, 0.022, 0.022, 0.44, cx + lx, 0.22, chZ + lz, chromeMat, false);
     }
   };
-  // Carrel 0 fits snugly between 2-Bay Partition (X = +0.55) and Column 3 (X = +1.26); Carrels 1-3 sit East of Column 3
+  // Carrel 0 sits cleanly in front (South) of yp_east2 Bay 2 & West of Column 3 (X = +1.26); Carrels 1-3 sit East of Column 3 in front of yp_east_long
   [
-    { x: 0.905, w: 0.66 },
-    { x: 2.08,  w: 0.84 },
-    { x: 2.94,  w: 0.84 },
-    { x: 3.80,  w: 0.84 },
+    { x: 0.80, w: 0.82 },
+    { x: 2.08, w: 0.84 },
+    { x: 2.94, w: 0.84 },
+    { x: 3.80, w: 0.84 },
   ].forEach((c, idx) => {
     buildStudyCarrel(idx, c.x, 24.15, c.w);
   });
 
-  // (e) Floor-Standing White Tower Air Conditioner outside Technical Room NW Corner (X = 7.15, Z = 24.85)
-  box('tr_tower_ac_body',   0.54, 1.92, 0.42, 7.15, 0.96, 24.85, wallWhite, true);
-  box('tr_tower_ac_grille', 0.46, 0.28, 0.02, 7.15 - 0.275, 1.62, 24.85, blackMat, false);
-  box('tr_tower_ac_vent',   0.46, 0.12, 0.02, 7.15 - 0.275, 0.24, 24.85, darkGreyMat, false);
+  // (e) Floor-Standing White Tower Air Conditioner outside Technical Room NW Corner (X = 7.15, Z = 24.22 — cleanly South of Z = 24.65 partition!)
+  box('tr_tower_ac_body',   0.54, 1.92, 0.42, 7.15, 0.96, 24.22, wallWhite, true);
+  box('tr_tower_ac_grille', 0.46, 0.28, 0.02, 7.15 - 0.275, 1.62, 24.22, blackMat, false);
+  box('tr_tower_ac_vent',   0.46, 0.12, 0.02, 7.15 - 0.275, 0.24, 24.22, darkGreyMat, false);
 
   // (f) Hanging "GRADUATE STUDIES" Ceiling Sign Centered Directly Over the Open Aisle (X = -1.225, Z = 24.65, Y = 2.66m!)
   const dtGradSign = new BABYLON.DynamicTexture('dt_lp_grad_sign', { width: 512, height: 140 }, scene, false);
@@ -1990,9 +1990,10 @@ export function buildInteriorWalls(scene, parent, suffix, partitions, wallMat, w
  *   2. Center 3-Bay Segment East of Fire Extinguisher Column (X = -5.11 -> -1.75):
  *      3 wide recessed-panel mahogany wainscot bays + 3 upper framed glass bays + "SCAN ME" QR poster on Bay 3.
  *   3. Genuine 1.05m Open Walkable Aisle (X = -1.75 -> -0.70) under "GRADUATE STUDIES" hanging sign.
- *   4. East 2-Bay Freestanding Mahogany-and-Glass Partition (X = -0.70 -> +0.55):
+ *   4. East 2-Bay Mahogany-and-Glass Partition (X = -0.70 -> +1.26, flush to Column 3 West face):
  *      2 recessed-panel mahogany wainscot bays + 2 upper framed glass bays + two-tier wooden drop-box shelf on West post + QR poster on Bay 1.
- *   5. East of X = +0.55: Contoured wooden Study Carrels (X = +0.905 -> +3.80, split by Column 3 at X = +1.45).
+ *   5. Far-East 6-Bay Mahogany-and-Glass Continuation (X = +1.64 -> +7.48, Column 3 East face to Technical Room solid wall):
+ *      Continues the 1.62m windowed mahogany wall behind Study Carrels 1-3 all the way past X = 7.08 to X = 7.48.
  */
 export function buildYellowPartition(scene, parent) {
   const woodH  = 0.94;
@@ -2092,8 +2093,8 @@ export function buildYellowPartition(scene, parent) {
   qr1.position = new BABYLON.Vector3(-2.31, woodH + glassH * 0.52, z - 0.015);
   qr1.material = qrPosterMat;
 
-  // 3. East 2-Bay Freestanding Mahogany-and-Glass Partition East of the 1.05m Open Aisle (X = -0.70 -> +0.55, Video 1 00:11–00:12!)
-  buildWindowedMahoganySegment('yp_east2', -0.70, 0.55, 2);
+  // 3. East 2-Bay Mahogany-and-Glass Partition East of the 1.05m Open Aisle (X = -0.70 -> +1.26, flush to Column 3 West face!)
+  buildWindowedMahoganySegment('yp_east2', -0.70, 1.26, 2);
 
   // Two-Tier Warm-Wood Side Return Shelf & White Slotted Drop/Card Box on West Post of 2-Bay Partition (X = -0.82, Video 1 00:11–00:12!)
   box('yp_east2_side_top',   0.22, 0.03, 0.36, -0.82, woodH - 0.02, z - 0.14, woodMat, true);
@@ -2101,9 +2102,12 @@ export function buildYellowPartition(scene, parent) {
   box('yp_east2_side_wing',  0.03, woodH * 0.62, 0.36, -0.92, woodH * 0.68, z - 0.14, woodMat, false);
   box('yp_east2_card_box',   0.16, 0.13, 0.24, -0.82, woodH + 0.06, z - 0.14, whiteMat, false);
 
-  // Yellow-Header "SCAN ME" QR Poster on Left Glass Bay of the 2-Bay Partition (Video 1 00:11–00:12!)
+  // Yellow-Header "SCAN ME" QR Poster on Left Glass Bay of the 2-Bay Partition (Bay 1: -0.70 -> +0.28, clear of Carrel 0!)
   const qr2 = BABYLON.MeshBuilder.CreatePlane('yp_east2_qr_poster', { width: 0.24, height: 0.32 }, scene);
   qr2.parent = parent;
-  qr2.position = new BABYLON.Vector3(-0.388, woodH + glassH * 0.52, z - 0.015);
+  qr2.position = new BABYLON.Vector3(-0.21, woodH + glassH * 0.52, z - 0.015);
   qr2.material = qrPosterMat;
+
+  // 4. Far-East 6-Bay Mahogany-and-Glass Continuation from Column 3 East face (X = +1.64) all the way to Technical Room Wall (X = +7.48, covering X = 7.08!)
+  buildWindowedMahoganySegment('yp_east_long', 1.64, 7.48, 6);
 }
