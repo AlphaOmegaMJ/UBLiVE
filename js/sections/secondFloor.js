@@ -407,11 +407,12 @@ export function buildSecondFloor(scene, parent) {
   };
   buildEpoxyVinylFloor();
 
-  // ── 2. West Stairwell Landing & Aluminum Double Glass "ENTRANCE" (X = -11.33, Video 1 00:00) ──
+  // ── 2. West Stairwell Landing Box Room & Aluminum Double Glass "ENTRANCE" (Protrudes East to X = -7.72 — Exact User Coordinate & Photo!) ──
+  const ENT_WALL_X = -7.72;
   const buildStairwellAndEntrance = () => {
-    const px = X_W_MID; // -11.33
+    const px = ENT_WALL_X; // -7.72 (aligns Entrance Wall & Dewey chart directly at head of West Wing aisle!)
 
-    // Guardrails on West edge of descending stairs (clean open tubular chrome rail tucked at Z = 27.15..28.85 — never pokes into ENTRANCE doorway!)
+    // Guardrails on West edge of descending stairs (clean open tubular chrome rail tucked at Z = 27.15..28.85)
     box('sf_stairN_well_rail_w', 0.045, 0.045, 1.70, -12.90, 0.94, 28.00, chromeMat, true);
     box('sf_stairN_well_mid_w',  0.035, 0.035, 1.70, -12.90, 0.50, 28.00, chromeMat, false);
     for (const pz of [27.18, 28.00, 28.82]) {
@@ -423,35 +424,35 @@ export function buildSecondFloor(scene, parent) {
       box(`sf_stairS_step_${s}`, 1.48, 0.04, 0.28, -12.10, -s * 0.16,  6.50 - s * 0.28, stairStepMat, false);
     }
 
-    // North Foyer Wall & Aluminum Double Glass ENTRANCE Doorway (Z = 23.20 -> 25.46 — Video 1 00:00!)
+    // North Foyer Wall & Aluminum Double Glass ENTRANCE Doorway (X = -7.72, Z = 23.20 -> 25.46 — Video 1 00:00!)
     const dS = 23.20;
     const dN = 25.46;
     const dMid = (dS + dN) / 2; // 24.33
     const dSpan = dN - dS;      // 2.26m
     const dH = 2.38;
 
-    // Enclosed 2F Stairwell Landing Box Room (X = -16.10 -> -11.25 miter-sealed corner, Z = 22.05 -> 28.95)
-    // Protrudes 2.27 m East of the West Exterior Window Wall (X = -13.60), creating the authentic entrance wall corner & recessed alcove!
+    // Enclosed 2F Stairwell Landing Box Room (X = -16.10 -> -7.64 miter-sealed corner, Z = 22.05 -> 28.95)
+    // Protrudes 5.96 m East of the West Exterior Window Wall (X = -13.60), forming the solid back wall behind BOTH West Reading Wing table rows & PC desk!
     const boxXMin = -16.10;
-    const boxXMax = px + 0.08; // -11.25 (flush with East plaster face of sf_ent_wall_s — zero corner notch!)
-    const boxW    = boxXMax - boxXMin; // 4.85 m
-    const boxMidX = (boxXMin + boxXMax) / 2; // -13.675
+    const boxXMax = px + 0.08; // -7.64 (flush with East plaster face of sf_ent_wall_s — zero corner notch!)
+    const boxW    = boxXMax - boxXMin; // 8.46 m
+    const boxMidX = (boxXMin + boxXMax) / 2; // -11.87
     const boxZMin = 22.05; // 1.15 m South of ENTRANCE door (dS = 23.20) -> creates the solid Dewey wall beside the door!
     const boxZMax = 28.95; // flush inside North perimeter wall
     const boxD    = boxZMax - boxZMin; // 6.90 m
     const boxMidZ = (boxZMin + boxZMax) / 2; // 25.50
 
-    // South wall closing the Box Room & forming the North back wall of the recessed NW Entrance Alcove (miter-sealed at X = -11.25!)
+    // South wall closing the Box Room & forming the North back wall behind BOTH West Wing table columns & recessed NW Entrance Alcove (miter-sealed at X = -7.64!)
     box('sf_foyer_wall_s',  boxW, CH, 0.16, boxMidX, CH / 2, boxZMin, creamWall, true);
     box('sf_foyer_base_s',  boxW - 0.16, 0.10, 0.04, boxMidX - 0.08, 0.05, boxZMin + 0.09, darkWoodTrim, false);
     box('sf_foyer_crown_s', boxW - 0.16, 0.08, 0.06, boxMidX - 0.08, CH - 0.04, boxZMin + 0.09, darkWoodTrim, false);
-    // Exterior trim on South face of Box Room wall facing into the recessed NW Entrance Alcove (flush stop at X = -11.25 — zero overhang!)
+    // Exterior trim on South face of Box Room wall facing into the West Reading Wing alcove (X = -13.60 -> -7.65 — zero overhang!)
     const alcSpan = (px + 0.07) - (-13.60);
     const alcMidX = (px + 0.07 + (-13.60)) / 2;
     box('sf_alcove_base_n',  alcSpan, 0.08, 0.03, alcMidX, 0.04, boxZMin - 0.085, darkWoodTrim, false);
     box('sf_alcove_crown_n', alcSpan, 0.06, 0.03, alcMidX, CH - 0.03, boxZMin - 0.085, darkWoodTrim, false);
 
-    // West wall closing the back of the box room (~1.61 m behind spawn X = -14.49)
+    // West wall closing the back of the box room
     box('sf_foyer_wall_w',  0.16, CH, boxD + 0.16, boxXMin, CH / 2, boxMidZ, creamWall, true);
     box('sf_foyer_base_w',  0.04, 0.10, boxD, boxXMin + 0.09, 0.05, boxMidZ, darkWoodTrim, false);
     box('sf_foyer_crown_w', 0.06, 0.08, boxD, boxXMin + 0.09, CH - 0.04, boxMidZ, darkWoodTrim, false);
@@ -468,7 +469,7 @@ export function buildSecondFloor(scene, parent) {
     const eWallMid = (dN + boxZMax) / 2;
     box('sf_foyer_base_e',  0.04, 0.10, eWallLen, px - 0.09, 0.05, eWallMid, darkWoodTrim, false);
     box('sf_foyer_crown_e', 0.06, 0.08, eWallLen, px - 0.09, CH - 0.04, eWallMid, darkWoodTrim, false);
-    // Solid Entrance South Wing Wall immediately right of the glass door (X = -11.33, Z = 21.97 -> 23.20 miter-sealed! Holds Dewey Chart & rotary switches!)
+    // Solid Entrance South Wing Wall immediately right of the glass door (X = -7.72, Z = 21.97 -> 23.20 miter-sealed! Holds Dewey Chart & rotary switches!)
     const entSDepth = dS - (boxZMin - 0.08); // 1.23 m (flush with South outer face of sf_foyer_wall_s!)
     const entSMidZ  = ((boxZMin - 0.08) + dS) / 2; // 22.585
     box('sf_ent_wall_s',       0.16, CH, entSDepth, px, CH / 2, entSMidZ, creamWall, true);
@@ -477,10 +478,10 @@ export function buildSecondFloor(scene, parent) {
     box('sf_foyer_crown_es',   0.06, 0.08, dS - boxZMin, px - 0.09, CH - 0.04, (boxZMin + dS) / 2, darkWoodTrim, false);
     box('sf_ent_wall_s_swbox', 0.08, 0.16, 0.05, px, 1.00, boxZMin - 0.09, warmWhite, false); // side edge junction switch (Photo!)
 
-    // Two bright recessed ceiling fluorescent fixtures illuminating the box room
-    for (const [idx, lz] of [[1, 24.40], [2, 27.30]]) {
-      box(`sf_foyer_light_fr_${idx}`, 1.34, 0.025, 0.28, boxMidX, CH - 0.015, lz, darkWoodTrim, false);
-      box(`sf_foyer_light_${idx}`,    1.24, 0.022, 0.20, boxMidX, CH - 0.020, lz, trofferGlow, false);
+    // Four bright recessed ceiling fluorescent fixtures evenly illuminating the wider stairwell vestibule box room
+    for (const [idx, lx, lz] of [[1, -13.80, 24.40], [2, -13.80, 27.30], [3, -9.60, 24.40], [4, -9.60, 27.30]]) {
+      box(`sf_foyer_light_fr_${idx}`, 1.34, 0.025, 0.28, lx, CH - 0.015, lz, darkWoodTrim, false);
+      box(`sf_foyer_light_${idx}`,    1.24, 0.022, 0.20, lx, CH - 0.020, lz, trofferGlow, false);
     }
 
     // Wall segments closing the North stairwell north & south of the ENTRANCE door
@@ -580,24 +581,24 @@ export function buildSecondFloor(scene, parent) {
   };
   buildStairwellAndEntrance();
 
-  // ── 3. North Corridor Suites (Z = 25.35 -> 29.01, X = -11.33 -> +17.33 — Videos 1 & 2) ──
+  // ── 3. North Corridor Suites (Z = 25.55 -> 29.01, X = -7.64 -> +17.33 — Flush from ENT_WALL_X = -7.72!) ──
   const buildNorthSuites = () => {
-    // Bright Cream Plaster North Interior Wall Liner + Baseboard & Cornice spanning full 2F Hall (eliminates dull grey wall!)
-    const nSpanW = X_E_WALL - X_W_MID; // 28.66 m (-11.33 -> +17.33)
-    const nMidX  = (X_W_MID + X_E_WALL) / 2;
+    // Bright Cream Plaster North Interior Wall Liner + Baseboard & Cornice spanning East of Entrance Box Room (-7.64 -> +17.33)
+    const nSpanW = X_E_WALL - (ENT_WALL_X + 0.08); // 24.97 m
+    const nMidX  = (ENT_WALL_X + 0.08 + X_E_WALL) / 2;
     box('sf_n_wall_liner', nSpanW, CH, 0.06, nMidX, CH / 2, Z_N_WALL - 0.03, creamWall, true);
     box('sf_n_wall_base',  nSpanW, 0.10, 0.05, nMidX, 0.05, Z_N_WALL - 0.07, darkWoodTrim, false);
     box('sf_n_wall_crown', nSpanW, 0.08, 0.06, nMidX, CH - 0.04, Z_N_WALL - 0.07, darkWoodTrim, false);
 
-    // (A) DISCUSSION ROOM 3 (X = -11.25 -> -4.15, Z = 25.55 -> 28.95 — flush corner against Entrance wall, Video 1 00:04–00:12!)
-    // Includes 3 bays West of the door (-11.25..-6.00), Door (-6.00..-5.16), AND 4th full-height glazed bay East of the door (-5.16..-4.15, Video 00:11–00:12!)
+    // (A) DISCUSSION ROOM 3 (X = -7.64 -> -1.64, Z = 25.55 -> 28.95 — flush corner against ENT_WALL_X = -7.72!)
+    // Includes 3 crisp 1.40 m glazed bays West of door (-7.64..-3.44), Door (-3.44..-2.60), AND 4th glazed bay East of door (-2.60..-1.64!)
     const d3WallZ = 25.55;
-    const d3X1 = -11.25; // exact flush join with East face of sf_ent_wall_n (-11.33 + 0.08 = -11.25 -> zero corner gap!)
-    const d3X2 = -4.15;
-    const d3DoorX1 = -6.00;
-    const d3DoorX2 = -5.16;
-    const d3GlassSpan = d3DoorX1 - d3X1; // -11.25 -> -6.00 (5.25m)
-    const d3GlassMid  = (d3DoorX1 + d3X1) / 2;
+    const d3X1 = ENT_WALL_X + 0.08; // -7.64 (exact flush join with East face of sf_ent_wall_n — zero corner gap!)
+    const d3X2 = -1.64;
+    const d3DoorX1 = -3.44;
+    const d3DoorX2 = -2.60;
+    const d3GlassSpan = d3DoorX1 - d3X1; // -7.64 -> -3.44 (4.20m)
+    const d3GlassMid  = (d3DoorX1 + d3X1) / 2; // -5.54
 
     // West 3 glazed bays: Bottom honey wainscot (0..0.96), middle glass band (0.96..1.60), smooth glossy honey upper paneling (1.60..CH)
     box('sf_d3_bot_panel', d3GlassSpan, 0.96, 0.08, d3GlassMid, 0.48, d3WallZ, amberWood, true);
@@ -607,13 +608,13 @@ export function buildSecondFloor(scene, parent) {
     box('sf_d3_sill',      d3GlassSpan, 0.045, 0.10, d3GlassMid, 0.96, d3WallZ, darkWoodTrim, false);
     box('sf_d3_hdr_rail',  d3GlassSpan, 0.045, 0.10, d3GlassMid, 1.60, d3WallZ, darkWoodTrim, false);
     box('sf_d3_crown',     d3GlassSpan, 0.055, 0.10, d3GlassMid, CH - 0.028, d3WallZ, darkWoodTrim, false);
-    for (const mx of [-11.215, -9.48, -7.74, -6.00]) {
+    for (const mx of [-7.605, -6.22, -4.83, -3.44]) {
       box(`sf_d3_mull_${mx}`, 0.07, CH, 0.10, mx, CH / 2, d3WallZ, darkWoodTrim, false);
     }
 
-    // 4th full-height glazed bay EAST of Discussion Room 3 door (X = -5.16 -> -4.15, Video 00:11–00:12!)
-    const d3EastSpan = d3X2 - d3DoorX2; // 1.01 m
-    const d3EastMid  = (d3DoorX2 + d3X2) / 2; // -4.655
+    // 4th full-height glazed bay EAST of Discussion Room 3 door (X = -2.60 -> -1.64)
+    const d3EastSpan = d3X2 - d3DoorX2; // 0.96 m
+    const d3EastMid  = (d3DoorX2 + d3X2) / 2; // -2.12
     box('sf_d3_e4_bot',   d3EastSpan, 0.96, 0.08, d3EastMid, 0.48, d3WallZ, amberWood, true);
     box('sf_d3_e4_gls',   d3EastSpan, 0.64, 0.025, d3EastMid, 1.28, d3WallZ, glassMat, true);
     box('sf_d3_e4_top',   d3EastSpan, CH - 1.60, 0.08, d3EastMid, 1.60 + (CH - 1.60) / 2, d3WallZ, amberWood, true);
@@ -624,13 +625,13 @@ export function buildSecondFloor(scene, parent) {
     box('sf_d3_mull_e4',  0.07, CH, 0.10, d3X2, CH / 2, d3WallZ, darkWoodTrim, false);
 
     // White electrical conduit & twin sockets along lower amber wainscot (Video 1 00:08–00:12)
-    box('sf_d3_conduit_h', 2.40, 0.024, 0.024, -6.30, 0.24, d3WallZ - 0.045, warmWhite, false);
-    box('sf_d3_conduit_v', 0.024, 2.95, 0.024, -5.14, 1.60, d3WallZ - 0.045, warmWhite, false);
-    box('sf_d3_outlet',    0.12, 0.20, 0.03, -6.95, 0.34, d3WallZ - 0.05, laminateWht, false);
-    box('sf_d3_outlet_2',  0.12, 0.20, 0.03, -4.65, 0.26, d3WallZ - 0.05, laminateWht, false);
+    box('sf_d3_conduit_h', 2.20, 0.024, 0.024, -3.80, 0.24, d3WallZ - 0.045, warmWhite, false);
+    box('sf_d3_conduit_v', 0.024, 2.95, 0.024, -2.58, 1.60, d3WallZ - 0.045, warmWhite, false);
+    box('sf_d3_outlet',    0.12, 0.20, 0.03, -4.40, 0.34, d3WallZ - 0.05, laminateWht, false);
+    box('sf_d3_outlet_2',  0.12, 0.20, 0.03, -2.12, 0.26, d3WallZ - 0.05, laminateWht, false);
 
-    // Solid Honey-Amber Wood Door of Discussion Room 3 (X = -6.00 -> -5.16, Video 1 00:10–00:11)
-    const doorMid = (d3DoorX1 + d3DoorX2) / 2; // -5.58
+    // Solid Honey-Amber Wood Door of Discussion Room 3 (X = -3.44 -> -2.60)
+    const doorMid = (d3DoorX1 + d3DoorX2) / 2; // -3.02
     box('sf_d3_door_hdr',  0.88, CH - 2.15, 0.09, doorMid, 2.15 + (CH - 2.15) / 2, d3WallZ, amberWood, true);
     box('sf_d3_door_leaf', 0.84, 2.15, 0.055, doorMid, 1.075, d3WallZ, amberWood, true);
     const d3Knob = BABYLON.MeshBuilder.CreateSphere('sf_d3_knob', { diameter: 0.055 }, scene);
@@ -656,23 +657,22 @@ export function buildSecondFloor(scene, parent) {
     plane('sf_d3_rules_txt', 0.36, 0.50, doorMid, 1.48, d3WallZ - 0.039, 0, makeUnlitSignMat('d3_rules', dtRules));
 
     // Discussion Room 3 Interior: Long white conference table + 10 black padded chairs + East side table + North window shade
-    box('sf_d3_conf_top', 4.10, 0.04, 1.12, -8.35, 0.74, 27.30, laminateWht, true);
-    box('sf_d3_conf_lw',  0.04, 0.72, 0.90, -10.25, 0.36, 27.30, darkMetal, false);
-    box('sf_d3_conf_le',  0.04, 0.72, 0.90, -6.45, 0.36, 27.30, darkMetal, false);
-    box('sf_d3_side_tbl', 0.85, 0.74, 0.76, -4.65, 0.37, 27.20, laminateWht, true);
+    box('sf_d3_conf_top', 3.60, 0.04, 1.12, -5.25, 0.74, 27.30, laminateWht, true);
+    box('sf_d3_conf_lw',  0.04, 0.72, 0.90, -6.90, 0.36, 27.30, darkMetal, false);
+    box('sf_d3_conf_le',  0.04, 0.72, 0.90, -3.60, 0.36, 27.30, darkMetal, false);
+    box('sf_d3_side_tbl', 0.78, 0.74, 0.76, -2.14, 0.37, 27.20, laminateWht, true);
     for (let i = 0; i < 5; i++) {
-      const cx = -9.90 + i * 0.78;
+      const cx = -6.61 + i * 0.68;
       addPaddedBlackChair(`d3_s_${i}`, cx, 26.58, Math.PI, root);
       addPaddedBlackChair(`d3_n_${i}`, cx, 28.02, 0, root);
     }
-    box('sf_d3_n_shade', 6.70, 1.25, 0.04, -7.75, 1.65, Z_N_WALL - 0.08, rollerShade, false);
+    box('sf_d3_n_shade', 5.60, 1.25, 0.04, -4.64, 1.65, Z_N_WALL - 0.08, rollerShade, false);
     box('sf_d3_wall_e',  0.08, CH, 28.95 - d3WallZ, d3X2, CH / 2, (d3WallZ + 28.95) / 2, amberWood, true);
 
-    // (B) Open-Top Half-Height Glass Partition behind Blue OPAC Desk (X = -4.15 -> -2.90, Video 1 00:12–00:14)
-    // ZERO side wall separating OPAC from New Acquisitions — opens cleanly into New Acquisitions interior!
-    const opX1 = -4.15;
-    const opX2 = -2.90;
-    const opMid = (opX1 + opX2) / 2; // -3.525
+    // (B) Open-Top Half-Height Glass Partition behind Blue OPAC Desk (X = -1.64 -> -0.39, Video 1 00:12–00:14)
+    const opX1 = d3X2;   // -1.64
+    const opX2 = -0.39;
+    const opMid = (opX1 + opX2) / 2; // -1.015
     box('sf_opac_bay_w',   opX2 - opX1, 0.90, 0.08, opMid, 0.45, d3WallZ, amberWood, true);
     box('sf_opac_bay_g',   opX2 - opX1, 0.56, 0.025, opMid, 1.20, d3WallZ, glassMat, true);
     box('sf_opac_bay_cap', opX2 - opX1 + 0.04, 0.06, 0.09, opMid, 1.50, d3WallZ, amberWood, false);
@@ -710,15 +710,16 @@ export function buildSecondFloor(scene, parent) {
     const silMat = makeRedHeaderSignMat('sf_silence_opac', 'SILENCE', { w: 256, h: 72, font: '900 40px Arial, sans-serif' });
     plane('sf_opac_silence', 0.38, 0.11, opMid, 1.40, 25.24, 0, silMat);
 
-    // (C) NEW ACQUISITIONS Enclosed Amber-Wood & Glass Half-Partition + Sleek Low 2-Tier Display Bookcase + Stacks (X = -2.90 -> +2.60, aligned flush on d3WallZ = 25.55!)
-    const naX2 =  2.60;
-    const naZ  = d3WallZ; // 25.55 — single razor-straight partition line from Discussion Room 3 -> OPAC -> New Acquisitions -> Staff Area!
-    const naH  = 1.52;
-    const gateW = 0.90;
-    // Swinging half-gate HINGED ON RIGHT (EAST) POST at X = -2.00, swung open inward (+Z, ~82°) — EXACT Video 1 00:14 & Video 2 00:00–00:01!
+    // (C) NEW ACQUISITIONS Enclosed Amber-Wood & Glass Half-Partition + Sleek Low 2-Tier Display Bookcase + Stacks (X = -0.39 -> +4.81, aligned flush on d3WallZ = 25.55!)
+    const naGateX = 0.51; // East hinge post of the 0.90 m swinging gate (-0.39 -> +0.51)
+    const naX2    = 4.81;
+    const naZ     = d3WallZ; // 25.55 — single razor-straight partition line from Discussion Room 3 -> OPAC -> New Acquisitions -> Staff Area!
+    const naH     = 1.52;
+    const gateW   = 0.90;
+    // Swinging half-gate HINGED ON RIGHT (EAST) POST at X = +0.51, swung open inward (+Z, ~82°)
     const naGatePivot = new BABYLON.TransformNode('sf_na_gate_pivot', scene);
     naGatePivot.parent = root;
-    naGatePivot.position = new BABYLON.Vector3(-2.00, 0, naZ);
+    naGatePivot.position = new BABYLON.Vector3(naGateX, 0, naZ);
     naGatePivot.rotation.y = 1.43; // rotates local -X leaf inward into +Z!
     box('sf_na_gate_frame', gateW, 0.90, 0.06, -gateW / 2, 0.45, 0, amberWood, false, naGatePivot);
     box('sf_na_gate_gls',   gateW - 0.10, 0.54, 0.02, -gateW / 2, 1.20, 0, glassMat, false, naGatePivot);
@@ -726,16 +727,16 @@ export function buildSecondFloor(scene, parent) {
     box('sf_na_gate_hdl',   0.03, 0.22, 0.05, -gateW + 0.09, 0.94, -0.045, chromeMat, false, naGatePivot);
     box('sf_na_gate_stkr',  0.22, 0.14, 0.008, -gateW / 2, 1.22, -0.016, blueTentMat, false, naGatePivot);
 
-    const partSpan = naX2 - (-2.00); // 4.60 m
-    const partMid  = (-2.00 + naX2) / 2;
+    const partSpan = naX2 - naGateX; // 4.30 m
+    const partMid  = (naGateX + naX2) / 2; // 2.66
     box('sf_na_part_base', partSpan, 0.90, 0.08, partMid, 0.45, naZ, amberWood, true);
     box('sf_na_part_gls',  partSpan - 0.10, 0.56, 0.02, partMid, 1.20, naZ, glassMat, true);
     box('sf_na_part_top',  partSpan + 0.04, 0.06, 0.09, partMid, naH - 0.03, naZ, amberWood, false);
-    for (const mx of [-2.00, -0.50, 1.05, 2.60]) {
+    for (const mx of [0.51, 1.94, 3.38, 4.81]) {
       box(`sf_na_post_${mx}`, 0.07, naH, 0.10, mx, naH / 2, naZ, darkWoodTrim, false);
     }
 
-    // "NOTICE: PLEASE CHECK-OUT BOOKS AT THE CIRCULATION DESK..." poster on New Acquisitions left glass bay (Video 2 00:01–00:03)
+    // "NOTICE: PLEASE CHECK-OUT BOOKS AT THE CIRCULATION DESK..." poster on New Acquisitions left glass bay
     const dtNotice = new BABYLON.DynamicTexture('dt_sf_na_notice', { width: 256, height: 256 }, scene, false);
     const nc = dtNotice.getContext();
     nc.fillStyle = '#ffffff'; nc.fillRect(0, 0, 256, 256);
@@ -748,80 +749,79 @@ export function buildSecondFloor(scene, parent) {
     nc.fillText('BEFORE USING THE BOOKS.', 128, 152);
     nc.fillText('THANK YOU!', 128, 192);
     dtNotice.update();
-    plane('sf_na_notice_1', 0.34, 0.34, -1.35, 1.20, naZ - 0.018, 0, makeUnlitSignMat('na_notice', dtNotice));
+    plane('sf_na_notice_1', 0.34, 0.34, 1.15, 1.20, naZ - 0.018, 0, makeUnlitSignMat('na_notice', dtNotice));
 
-    makeHangingSign('na_hang', 'NEW ACQUISITIONS', -2.45, 2.66, 26.25, 0.62, 0);
+    makeHangingSign('na_hang', 'NEW ACQUISITIONS', 0.06, 2.66, 26.25, 0.62, 0);
 
-    // Sleek Low 2-Tier Dark-Mahogany Outward Display Bookcase (0.82 m tall — keeps amber glass clear above it, Video 1 00:14–00:16!)
-    box('sf_na_low_bc',  4.30, 0.80, 0.32, 0.30, 0.40, naZ - 0.21, mahoganyWood, true);
-    box('sf_na_low_top', 4.36, 0.032, 0.36, 0.30, 0.815, naZ - 0.21, darkWoodTrim, false);
+    // Sleek Low 2-Tier Dark-Mahogany Outward Display Bookcase (0.82 m tall, X = +0.66 -> +4.66)
+    box('sf_na_low_bc',  4.00, 0.80, 0.32, 2.66, 0.40, naZ - 0.21, mahoganyWood, true);
+    box('sf_na_low_top', 4.06, 0.032, 0.36, 2.66, 0.815, naZ - 0.21, darkWoodTrim, false);
     for (let s = 0; s < 2; s++) {
-      box(`sf_na_low_sh_${s}`, 4.24, 0.022, 0.28, 0.30, 0.12 + s * 0.34, naZ - 0.24, mahoganyWood, false);
+      box(`sf_na_low_sh_${s}`, 3.94, 0.022, 0.28, 2.66, 0.12 + s * 0.34, naZ - 0.24, mahoganyWood, false);
     }
-    for (const dx of [-1.85, -0.42, 1.02, 2.45]) {
+    for (const dx of [0.66, 2.00, 3.33, 4.66]) {
       box(`sf_na_low_div_${dx}`, 0.035, 0.80, 0.34, dx, 0.40, naZ - 0.22, darkWoodTrim, false);
     }
     const naBookColors = [blueTentMat, maroonChair, oakWood, laminateWht, blueLamMat, amberWood];
     for (let tier = 0; tier < 2; tier++) {
       const baseY = 0.132 + tier * 0.34;
-      for (let b = 0; b < 30; b++) {
+      for (let b = 0; b < 28; b++) {
         const bh = 0.21 + ((b * 3 + tier * 5) % 4) * 0.015;
-        box(`sf_na_lb_${tier}_${b}`, 0.11, bh, 0.18, -1.72 + b * 0.138, baseY + bh / 2, naZ - 0.26, naBookColors[(b + tier) % naBookColors.length], false);
+        box(`sf_na_lb_${tier}_${b}`, 0.11, bh, 0.18, 0.79 + b * 0.138, baseY + bh / 2, naZ - 0.26, naBookColors[(b + tier) % naBookColors.length], false);
       }
     }
 
-    // Inside NEW ACQUISITIONS (Video 2 00:00–00:04): West 2-tier wooden bookcase against Discussion Room 3 East wall (-3.96), North 6-tier dark wooden bookcase (-2.25), 2 long EAST-WEST steel stacks spanning into Staff area, split AC, blinds, portrait & corner CCTV
-    box('sf_na_west_bc', 0.32, 0.88, 1.80, -3.96, 0.44, 27.35, mahoganyWood, true);
+    // Inside NEW ACQUISITIONS: West 2-tier wooden bookcase against Discussion Room 3 East wall (-1.45), North 6-tier dark wooden bookcase (+0.15), 2 long EAST-WEST steel stacks (+0.90 -> +5.80)
+    box('sf_na_west_bc', 0.32, 0.88, 1.80, -1.45, 0.44, 27.35, mahoganyWood, true);
     for (let t = 0; t < 2; t++) {
       const by = 0.25 + t * 0.36;
       for (let b = 0; b < 11; b++) {
-        box(`sf_na_wbc_${t}_${b}`, 0.22, 0.24, 0.12, -3.90, by, 26.58 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
+        box(`sf_na_wbc_${t}_${b}`, 0.22, 0.24, 0.12, -1.39, by, 26.58 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
       }
     }
-    box('sf_na_north_bc', 1.18, 2.18, 0.34, -2.25, 1.09, 28.72, mahoganyWood, true);
+    box('sf_na_north_bc', 1.18, 2.18, 0.34, 0.15, 1.09, 28.72, mahoganyWood, true);
     for (let t = 0; t < 5; t++) {
       const sy = 0.28 + t * 0.39;
-      box(`sf_na_nbc_sh_${t}`, 1.10, 0.025, 0.30, -2.25, sy - 0.14, 28.68, darkWoodTrim, false);
+      box(`sf_na_nbc_sh_${t}`, 1.10, 0.025, 0.30, 0.15, sy - 0.14, 28.68, darkWoodTrim, false);
       for (let b = 0; b < 7; b++) {
-        box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.22, -2.72 + b * 0.155, sy, 28.66, naBookColors[(b + t) % naBookColors.length], false);
+        box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.22, -0.32 + b * 0.155, sy, 28.66, naBookColors[(b + t) % naBookColors.length], false);
       }
     }
-    // 2 long EAST-WEST steel book stacks (X = -1.55 -> +3.85, spines facing South straight through glass — Video 1 00:15–00:16 & Video 2!)
-    buildSteelBookRack('na_stack_0', 1.15, 26.62, 5.40, null, true, '2F New Acquisitions Front Stack (CBA / CICT / NURSING)', null, null, '#4d7c0f', Math.PI / 2);
-    buildSteelBookRack('na_stack_1', 1.15, 27.98, 5.40, null, true, '2F New Acquisitions Rear Stack', null, null, '#4d7c0f', Math.PI / 2);
-    for (const [cIdx, cx, cat] of [[0, -0.75, 'CBA / BUSINESS'], [1, 0.95, 'CICT / IT'], [2, 2.55, 'NURSING / ALLIED']]) {
+    // 2 long EAST-WEST steel book stacks (X = +0.90 -> +5.80, spines facing South straight through glass!)
+    buildSteelBookRack('na_stack_0', 3.35, 26.68, 4.90, null, true, '2F New Acquisitions Front Stack (CBA / CICT / NURSING)', null, null, '#4d7c0f', Math.PI / 2);
+    buildSteelBookRack('na_stack_1', 3.35, 28.00, 4.90, null, true, '2F New Acquisitions Rear Stack', null, null, '#4d7c0f', Math.PI / 2);
+    for (const [cIdx, cx, cat] of [[0, 1.65, 'CBA / BUSINESS'], [1, 3.25, 'CICT / IT'], [2, 4.75, 'NURSING / ALLIED']]) {
       const cMat = makeClassHeaderMat(`na_ew_${cIdx}`, cat, '#4d7c0f');
-      box(`sf_na_cat_${cIdx}_bg`, 0.72, 0.085, 0.018, cx, 2.22, 26.35, laminateWht, false);
-      plane(`sf_na_cat_${cIdx}_s`, 0.70, 0.078, cx, 2.22, 26.338, 0, cMat);
+      box(`sf_na_cat_${cIdx}_bg`, 0.72, 0.085, 0.018, cx, 2.22, 26.40, laminateWht, false);
+      plane(`sf_na_cat_${cIdx}_s`, 0.70, 0.078, cx, 2.22, 26.388, 0, cMat);
     }
-    box('sf_na_split_ac', 1.18, 0.32, 0.26, 0.65, 2.66, Z_N_WALL - 0.19, warmWhite, false);
-    box('sf_na_ac_louv',  1.06, 0.05, 0.02, 0.65, 2.55, Z_N_WALL - 0.32, matteBlack, false);
-    box('sf_na_n_blinds', 1.15, 1.24, 0.04, -3.50, 1.68, Z_N_WALL - 0.08, rollerShade, false);
-    box('sf_na_n_blinds2', 4.60, 1.24, 0.04, 1.10, 1.68, Z_N_WALL - 0.08, rollerShade, false);
-    // Framed portrait & corner white CCTV dome camera inside New Acquisitions (Video 2 00:00–00:03)
-    box('sf_na_port_fr',   0.38, 0.48, 0.03, -1.25, 2.48, Z_N_WALL - 0.08, darkWoodTrim, false);
-    box('sf_na_port_mat',  0.30, 0.40, 0.015, -1.25, 2.48, Z_N_WALL - 0.095, stairStepMat, false);
-    cyl('sf_na_cctv_base', 0.14, 0.16, 0.05, -4.02, CH - 0.03, 28.74, warmWhite, false, root, 14);
+    box('sf_na_split_ac', 1.18, 0.32, 0.26, 2.85, 2.66, Z_N_WALL - 0.19, warmWhite, false);
+    box('sf_na_ac_louv',  1.06, 0.05, 0.02, 2.85, 2.55, Z_N_WALL - 0.32, matteBlack, false);
+    box('sf_na_n_blinds', 1.15, 1.24, 0.04, -1.00, 1.68, Z_N_WALL - 0.08, rollerShade, false);
+    box('sf_na_n_blinds2', 4.30, 1.24, 0.04, 3.30, 1.68, Z_N_WALL - 0.08, rollerShade, false);
+    // Framed portrait & corner white CCTV dome camera inside New Acquisitions
+    box('sf_na_port_fr',   0.38, 0.48, 0.03, 1.15, 2.48, Z_N_WALL - 0.08, darkWoodTrim, false);
+    box('sf_na_port_mat',  0.30, 0.40, 0.015, 1.15, 2.48, Z_N_WALL - 0.095, stairStepMat, false);
+    cyl('sf_na_cctv_base', 0.14, 0.16, 0.05, -1.50, CH - 0.03, 28.74, warmWhite, false, root, 14);
     const naDome = BABYLON.MeshBuilder.CreateSphere('sf_na_cctv_dome', { diameter: 0.11 }, scene);
     naDome.parent = root;
-    naDome.position = new BABYLON.Vector3(-4.02, CH - 0.08, 28.74);
+    naDome.position = new BABYLON.Vector3(-1.50, CH - 0.08, 28.74);
     naDome.material = matteBlack;
-    cyl('sf_na_bin',      0.24, 0.19, 0.36, -3.12, 0.18, 28.55, matteBlack, false);
+    cyl('sf_na_bin',      0.24, 0.19, 0.36, -0.65, 0.18, 28.55, matteBlack, false);
 
-    // (D) 4-TIER ROLLING PC CART, FLAT WHITE CIRCULATION COUNTER & CONTINUOUS AMBER/GLASS PARTITION (X = +2.60 -> +11.20, Exact Close-Up Photo!)
-    // Continuous unbroken straight amber-wood + glass staff half-partition aligned flush with New Acquisitions (Z = 25.35, X = +2.60 -> +8.40!)
-    const staffPartX2 = 8.40;
-    const staffPartSpan = staffPartX2 - naX2; // 5.80 m
-    const staffPartMid  = (naX2 + staffPartX2) / 2; // 5.50
+    // (D) 4-TIER ROLLING PC CART, FLAT WHITE CIRCULATION COUNTER & CONTINUOUS AMBER/GLASS PARTITION (X = +4.81 -> +13.00, Exact Close-Up Photo!)
+    const staffPartX2 = 10.20;
+    const staffPartSpan = staffPartX2 - naX2; // 5.39 m
+    const staffPartMid  = (naX2 + staffPartX2) / 2; // 7.505
     box('sf_staff_rail_s_b', staffPartSpan, 0.90, 0.08, staffPartMid, 0.45, naZ, amberWood, true);
     box('sf_staff_rail_s_g', staffPartSpan - 0.10, 0.56, 0.025, staffPartMid, 1.20, naZ, glassMat, true);
     box('sf_staff_rail_s_t', staffPartSpan + 0.04, 0.06, 0.09, staffPartMid, naH - 0.03, naZ, amberWood, false);
-    for (const mx of [4.05, 5.50, 6.95, 8.40]) {
+    for (const mx of [6.15, 7.50, 8.85, 10.20]) {
       box(`sf_staff_rail_p_${mx}`, 0.07, naH, 0.10, mx, naH / 2, naZ, darkWoodTrim, false);
     }
 
-    // Rolling 4-tier Blue/Grey Metal PC Cart w/ upper paper-stack hutch shelf (X = +3.18, Z = 24.48 — foreground-left of Close-Up Photo!)
-    const pcX = 3.18;
+    // Rolling 4-tier Blue/Grey Metal PC Cart w/ upper paper-stack hutch shelf (X = +5.38, Z = 24.48)
+    const pcX = 5.38;
     const pcZ = 24.48;
     box('sf_pc_cart_base',  0.74, 0.03, 0.52, pcX, 0.10, pcZ, blueLamMat, true);
     box('sf_pc_cart_mid',   0.74, 0.03, 0.52, pcX, 0.44, pcZ, steelGrey, false);
@@ -837,45 +837,44 @@ export function buildSecondFloor(scene, parent) {
     box('sf_pc_cart_cpu', 0.18, 0.34, 0.36, pcX + 0.16, 0.28, pcZ, matteBlack, false);
     addFacultyWireChair('sf_pc_cart_ch', pcX, pcZ + 0.62, Math.PI, root);
 
-    // Clean Flat Single-Tier White Laminated Circulation Counter (X = +4.65 -> +7.65, Z = 24.40 — Exact Close-Up Photo!)
+    // Clean Flat Single-Tier White Laminated Circulation Counter (X = +6.75 -> +9.75, center +8.25, Z = 24.40!)
+    const circX = 8.25;
     const circZ = 24.40;
     const circMeta2F = {
       type: 'circulation_desk',
       name: '2F Circulation Desk',
       prompt: '[E] Borrow / Return Book at 2F Circulation Desk',
-      position: new BABYLON.Vector3(6.15, FLOOR_HEIGHT + 1.0, circZ - 0.55),
+      position: new BABYLON.Vector3(circX, FLOOR_HEIGHT + 1.0, circZ - 0.55),
     };
-    // Sleek slab end-legs + recessed white modesty panel + flat single-tier white laminated top (no bulky teller riser!)
-    const circBase = box('sf_circ_base', 2.94, 0.54, 0.04, 6.15, 0.46, circZ - 0.26, laminateWht, true);
+    const circBase = box('sf_circ_base', 2.94, 0.54, 0.04, circX, 0.46, circZ - 0.26, laminateWht, true);
     circBase.metadata = circMeta2F;
-    box('sf_circ_leg_l', 0.045, 0.74, 0.72, 4.68, 0.37, circZ, laminateWht, true);
-    box('sf_circ_leg_r', 0.045, 0.74, 0.72, 7.62, 0.37, circZ, laminateWht, true);
-    const circTop  = box('sf_circ_top',  3.06, 0.035, 0.78, 6.15, 0.755, circZ, laminateWht, true);
+    box('sf_circ_leg_l', 0.045, 0.74, 0.72, circX - 1.47, 0.37, circZ, laminateWht, true);
+    box('sf_circ_leg_r', 0.045, 0.74, 0.72, circX + 1.47, 0.37, circZ, laminateWht, true);
+    const circTop  = box('sf_circ_top',  3.06, 0.035, 0.78, circX, 0.755, circZ, laminateWht, true);
     circTop.metadata = circMeta2F;
-    box('sf_circ_ledger', 0.34, 0.04, 0.26, 5.45, 0.79, circZ - 0.04, oakWood, false);
-    box('sf_circ_stack2', 0.30, 0.06, 0.24, 6.15, 0.80, circZ, stairStepMat, false);
-    box('sf_circ_caddy',  0.18, 0.14, 0.16, 6.80, 0.84, circZ - 0.04, oakWood, false);
-    box('sf_circ_mon',    0.44, 0.28, 0.03, 7.20, 0.94, circZ + 0.10, matteBlack, false);
-    cyl('sf_circ_mon_st', 0.04, 0.09, 0.10, 7.20, 0.82, circZ + 0.10, matteBlack, false, root, 10);
-    plane('sf_circ_scr',  0.40, 0.24, 7.20, 0.94, circZ + 0.12, Math.PI, makeUnlitSignMat('circ_scr_2f', dtOpac));
-    // Compact CIRCULATION DESK sign mounted neatly on the amber partition rail behind the counter (matches Photo!)
+    box('sf_circ_ledger', 0.34, 0.04, 0.26, circX - 0.70, 0.79, circZ - 0.04, oakWood, false);
+    box('sf_circ_stack2', 0.30, 0.06, 0.24, circX,        0.80, circZ,        stairStepMat, false);
+    box('sf_circ_caddy',  0.18, 0.14, 0.16, circX + 0.65, 0.84, circZ - 0.04, oakWood, false);
+    box('sf_circ_mon',    0.44, 0.28, 0.03, circX + 1.05, 0.94, circZ + 0.10, matteBlack, false);
+    cyl('sf_circ_mon_st', 0.04, 0.09, 0.10, circX + 1.05, 0.82, circZ + 0.10, matteBlack, false, root, 10);
+    plane('sf_circ_scr',  0.40, 0.24, circX + 1.05, 0.94, circZ + 0.12, Math.PI, makeUnlitSignMat('circ_scr_2f', dtOpac));
     const circSignMat = makeRedHeaderSignMat('circ_desk_2f', 'CIRCULATION DESK', { w: 384, h: 88, font: '900 34px Arial, sans-serif' });
-    plane('sf_circ_sign', 0.56, 0.13, 6.15, 1.48, naZ - 0.055, 0, circSignMat);
-    addPaddedBlackChair('sf_circ_ch1', 5.45, circZ + 0.58, Math.PI, root);
-    addPaddedBlackChair('sf_circ_ch2', 6.85, circZ + 0.58, Math.PI, root);
+    plane('sf_circ_sign', 0.56, 0.13, circX, 1.48, naZ - 0.055, 0, circSignMat);
+    addPaddedBlackChair('sf_circ_ch1', circX - 0.70, circZ + 0.58, Math.PI, root);
+    addPaddedBlackChair('sf_circ_ch2', circX + 0.70, circZ + 0.58, Math.PI, root);
 
-    // Low dark-mahogany back bookcase snugged flush against the South face of the continuous amber/glass partition (X = 4.05 -> 8.25, Z = 25.16!)
-    box('sf_circ_low_bc', 4.20, 0.78, 0.30, 6.15, 0.39, naZ - 0.19, mahoganyWood, true);
-    for (let b = 0; b < 22; b++) {
-      box(`sf_circ_lbc_b_${b}`, 0.13, 0.22, 0.20, 4.28 + b * 0.175, 0.54, naZ - 0.22, (b % 3 === 0) ? warmWhite : naBookColors[b % naBookColors.length], false);
+    // Low dark-mahogany back bookcase snugged flush against the South face of the continuous amber/glass partition (X = +6.25 -> +10.05)
+    box('sf_circ_low_bc', 3.80, 0.78, 0.30, 8.15, 0.39, naZ - 0.19, mahoganyWood, true);
+    for (let b = 0; b < 20; b++) {
+      box(`sf_circ_lbc_b_${b}`, 0.13, 0.22, 0.20, 6.45 + b * 0.175, 0.54, naZ - 0.22, (b % 3 === 0) ? warmWhite : naBookColors[b % naBookColors.length], false);
     }
-    // Back Staff Work Table tucked cleanly behind the partition (clear of na_stack_0/1 which end at X = 3.85!)
-    box('sf_staff_desk', 1.85, 0.74, 0.72, 5.80, 0.37, 27.15, laminateWht, true);
-    addPaddedBlackChair('sf_staff_ch', 5.80, 27.72, Math.PI, root);
+    // Back Staff Work Table tucked cleanly behind the partition (clear of na_stack_0/1 ending at +5.80!)
+    box('sf_staff_desk', 1.85, 0.74, 0.72, 7.45, 0.37, 27.15, laminateWht, true);
+    addPaddedBlackChair('sf_staff_ch', 7.45, 27.72, Math.PI, root);
 
-    // North Wall behind Staff Area (X = 4.20 -> 11.20, Z = 28.95 — Exact Close-Up Photo: Credenza, Bulletin Board, Open Staff Doorway + Frosted Sidelight + Blue Notice Poster!)
-    box('sf_circ_credenza', 2.20, 0.76, 0.44, 5.30, 0.38, 28.70, laminateWht, true);
-    box('sf_circ_cred_top', 2.26, 0.04, 0.48, 5.30, 0.78, 28.70, oakWood, false);
+    // North Wall behind Staff Area (X = +6.00 -> +13.00, Z = 28.95 — Credenza, Bulletin Board, Open Staff Doorway + Frosted Sidelight + Blue Notice Poster!)
+    box('sf_circ_credenza', 2.20, 0.76, 0.44, 7.25, 0.38, 28.70, laminateWht, true);
+    box('sf_circ_cred_top', 2.26, 0.04, 0.48, 7.25, 0.78, 28.70, oakWood, false);
     const dtBoard = new BABYLON.DynamicTexture('dt_sf_circ_board', { width: 512, height: 280 }, scene, false);
     {
       const bc = dtBoard.getContext();
@@ -894,16 +893,16 @@ export function buildSecondFloor(scene, parent) {
       }
       dtBoard.update();
     }
-    box('sf_circ_board_fr',   1.64, 0.94, 0.04, 5.30, 1.80, Z_N_WALL - 0.08, darkWoodTrim, false);
-    plane('sf_circ_board_tx', 1.56, 0.86, 5.30, 1.80, Z_N_WALL - 0.105, 0, makeUnlitSignMat('circ_board_2f', dtBoard));
-    // Recessed Open Staff Alcove Doorway + Warm Frosted Glass Sidelight + Tall Blue Notice Poster right before Exit Corner (X = 7.45 -> 10.60, Exact Photo upper-center!)
+    box('sf_circ_board_fr',   1.64, 0.94, 0.04, 7.25, 1.80, Z_N_WALL - 0.08, darkWoodTrim, false);
+    plane('sf_circ_board_tx', 1.56, 0.86, 7.25, 1.80, Z_N_WALL - 0.105, 0, makeUnlitSignMat('circ_board_2f', dtBoard));
+    // Recessed Open Staff Alcove Doorway + Warm Frosted Glass Sidelight + Tall Blue Notice Poster right before Exit Corner (X = 9.45 -> 12.60!)
     const staffAlcDark = mat('staff_alc_dark', 0.42, 0.36, 0.32, { emi: [0.06, 0.05, 0.04] });
     const staffWinGlow = mat('staff_win_glow', 0.56, 0.44, 0.36, { emi: [0.16, 0.11, 0.08] });
-    box('sf_ne_staff_fr',   1.02, 2.22, 0.08, 7.45, 1.11, Z_N_WALL - 0.07, warmWhite, false);
-    box('sf_ne_staff_door', 0.88, 2.14, 0.04, 7.45, 1.07, Z_N_WALL - 0.085, staffAlcDark, true);
-    box('sf_ne_staff_wfr',  1.10, 1.48, 0.04, 8.85, 1.48, Z_N_WALL - 0.07, alumMat, false);
-    box('sf_ne_staff_win',  1.00, 1.38, 0.03, 8.85, 1.48, Z_N_WALL - 0.082, staffWinGlow, false);
-    plane('sf_ne_wall_notice', 0.68, 0.96, 10.28, 1.66, Z_N_WALL - 0.09, 0, makeUnlitSignMat('ne_wall_not', dtNotice));
+    box('sf_ne_staff_fr',   1.02, 2.22, 0.08, 9.45, 1.11, Z_N_WALL - 0.07, warmWhite, false);
+    box('sf_ne_staff_door', 0.88, 2.14, 0.04, 9.45, 1.07, Z_N_WALL - 0.085, staffAlcDark, true);
+    box('sf_ne_staff_wfr',  1.10, 1.48, 0.04, 10.80, 1.48, Z_N_WALL - 0.07, alumMat, false);
+    box('sf_ne_staff_win',  1.00, 1.38, 0.03, 10.80, 1.48, Z_N_WALL - 0.082, staffWinGlow, false);
+    plane('sf_ne_wall_notice', 0.68, 0.96, 12.15, 1.66, Z_N_WALL - 0.09, 0, makeUnlitSignMat('ne_wall_not', dtNotice));
   };
 
   // Multi-spine library book cluster texture generator for 2F slotted-steel stacks
@@ -1148,32 +1147,31 @@ export function buildSecondFloor(scene, parent) {
     });
     dtDeweyChart.update();
   }
-  plane('sf_ent_dewey_poster', 0.78, 1.08, X_W_MID + 0.088, 1.24, 22.62, -Math.PI / 2, makeUnlitSignMat('dewey_chart_2f', dtDeweyChart));
+  plane('sf_ent_dewey_poster', 0.78, 1.08, ENT_WALL_X + 0.088, 1.24, 22.62, -Math.PI / 2, makeUnlitSignMat('dewey_chart_2f', dtDeweyChart));
   for (const [sIdx, sz] of [[0, 22.28], [1, 22.46], [2, 22.64], [3, 22.82]]) {
-    box(`sf_ent_sw_box_${sIdx}`, 0.04, 0.12, 0.10, X_W_MID + 0.095, 1.94, sz, warmWhite, false);
-    cyl(`sf_ent_sw_dial_${sIdx}`, 0.036, 0.036, 0.02, X_W_MID + 0.12, 1.94, sz, steelGrey, false, root, 10);
-    box(`sf_ent_sw_cd_${sIdx}`, 0.02, 1.18, 0.02, X_W_MID + 0.095, 2.58, sz, warmWhite, false);
+    box(`sf_ent_sw_box_${sIdx}`, 0.04, 0.12, 0.10, ENT_WALL_X + 0.095, 1.94, sz, warmWhite, false);
+    cyl(`sf_ent_sw_dial_${sIdx}`, 0.036, 0.036, 0.02, ENT_WALL_X + 0.12, 1.94, sz, steelGrey, false, root, 10);
+    box(`sf_ent_sw_cd_${sIdx}`, 0.02, 1.18, 0.02, ENT_WALL_X + 0.095, 2.58, sz, warmWhite, false);
   }
-  // (2) Varnished Open-Legged Wooden Sign-In Desk right beside the protruding Entrance Wall corner (X = -10.65, Z = 21.72 — Close-Up Photo foreground!)
-  box('sf_ent_signin_top',  1.10, 0.038, 0.58, -10.65, 0.745, 21.72, oakWood, true);
-  box('sf_ent_signin_desk', 1.04, 0.36, 0.03, -10.65, 0.54, 21.98, mahoganyWood, true); // front modesty apron
-  box('sf_ent_signin_sL',   0.03, 0.36, 0.52, -11.16, 0.54, 21.72, mahoganyWood, false);
-  box('sf_ent_signin_sR',   0.03, 0.36, 0.52, -10.14, 0.54, 21.72, mahoganyWood, false);
+  // (2) Varnished Open-Legged Wooden Sign-In Desk tucked cleanly West of the ENT_WALL_X = -7.72 corner against sf_foyer_wall_s (X = -8.45, Z = 21.62 — Exact Close-Up Photo!)
+  box('sf_ent_signin_top',  1.10, 0.038, 0.58, -8.45, 0.745, 21.62, oakWood, true);
+  box('sf_ent_signin_desk', 1.04, 0.36, 0.03, -8.45, 0.54, 21.88, mahoganyWood, true); // front modesty apron
+  box('sf_ent_signin_sL',   0.03, 0.36, 0.52, -8.96, 0.54, 21.62, mahoganyWood, false);
+  box('sf_ent_signin_sR',   0.03, 0.36, 0.52, -7.94, 0.54, 21.62, mahoganyWood, false);
   for (const [lx, lz] of [[-0.50, -0.24], [0.50, -0.24], [-0.50, 0.24], [0.50, 0.24]]) {
-    box(`sf_ent_signin_lg_${lx}_${lz}`, 0.045, 0.73, 0.045, -10.65 + lx, 0.365, 21.72 + lz, mahoganyWood, false);
+    box(`sf_ent_signin_lg_${lx}_${lz}`, 0.045, 0.73, 0.045, -8.45 + lx, 0.365, 21.62 + lz, mahoganyWood, false);
   }
-  // (3) Low Mahogany Counter / Stand tucked against the Box Room South wall right behind the sign-in corner (X = -11.80, Z = 21.72)
-  box('sf_ent_mag_stand', 0.96, 0.78, 0.48, -11.80, 0.39, 21.72, mahoganyWood, true);
-  box('sf_ent_mag_top',   1.00, 0.03, 0.52, -11.80, 0.79, 21.72, oakWood, false);
-  // (4) Green-Glass-Topped Librarian Control PC Desk on the LEFT (East) side of the West Wing aisle (X = -9.90, Z = 20.40 — matches Photo 3 bottom-left!)
-  // Leaves the outer window-side table row (X = -11.80) completely unobstructed with the Entrance Box Room wall behind you!
-  box('sf_sw_ctrl_body',  1.32, 0.74, 0.72, -9.90, 0.37, 20.40, oakWood, true);
-  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.78, -9.90, 0.75, 20.40, greenGlass, false);
-  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -9.75, 0.95, 20.28, matteBlack, false);
-  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -9.75, 0.80, 20.28, matteBlack, false, root, 10);
-  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -9.36, 0.97, 20.40, matteBlack, false);
-  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -9.75, 0.77, 20.52, matteBlack, false);
-  addFacultyWireChair('sf_sw_ctrl_ch', -9.90, 21.08, Math.PI, root);
+  // (3) Low Mahogany Counter / Stand tucked against sf_foyer_wall_s right beside the sign-in desk (X = -9.65, Z = 21.68)
+  box('sf_ent_mag_stand', 0.96, 0.78, 0.48, -9.65, 0.39, 21.68, mahoganyWood, true);
+  box('sf_ent_mag_top',   1.00, 0.03, 0.52, -9.65, 0.79, 21.68, oakWood, false);
+  // (4) Green-Glass-Topped Librarian Control PC Desk tucked cleanly under/West of ENT_WALL_X = -7.72 directly ahead of inner oak row (X = -8.85, Z = 20.42 — Photo 3 & Video f_08!)
+  box('sf_sw_ctrl_body',  1.32, 0.74, 0.72, -8.85, 0.37, 20.42, oakWood, true);
+  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.78, -8.85, 0.75, 20.42, greenGlass, false);
+  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -8.72, 0.95, 20.30, matteBlack, false);
+  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -8.72, 0.80, 20.30, matteBlack, false, root, 10);
+  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -8.32, 0.97, 20.42, matteBlack, false);
+  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -8.72, 0.77, 20.54, matteBlack, false);
+  addFacultyWireChair('sf_sw_ctrl_ch', -8.85, 21.05, Math.PI, root);
 
   // Warm cream plaster liner closing the South-West end wall cleanly up to the South Mahogany Wall (X = -13.60 -> +1.50, Z = 5.20!)
   const swWallSpan = 1.50 - (-13.60); // 15.10 m
@@ -1218,15 +1216,15 @@ export function buildSecondFloor(scene, parent) {
     box(`sf_e_ac_cd_${acz}`, 0.02, 0.72, 0.02, eWallX - 0.10, 2.68, acz + 0.42, warmWhite, false);
   }
 
-  // PROTRUDING NORTH-EAST "DULO" EXIT STAIRWELL BOX ROOM (X = 11.20 -> 17.27, Z = 23.45 -> 28.95 — Exact w_01, w_05 & Close-Up Photo!)
-  // Mirrors the NW Entrance Box Room: puts the Aluminum Double-Glass EXIT Door, Air-Curtain, Green EXIT Sign & Fire Extinguisher Pillar ~3.55m past the Circulation Desk!
-  const duloX    = 11.20;
+  // PROTRUDING NORTH-EAST "DULO" EXIT STAIRWELL BOX ROOM (X = 13.00 -> 17.27, Z = 23.45 -> 28.95 — Exact w_01, w_05 & Close-Up Photo!)
+  // Mirrors the NW Entrance Box Room: puts the Aluminum Double-Glass EXIT Door, Air-Curtain, Green EXIT Sign & Fire Extinguisher Pillar ~3.25m past the Circulation Desk!
+  const duloX    = 13.00;
   const exitZS   = 24.65;
   const exitZN   = 26.65;
   const exitZMid = (exitZS + exitZN) / 2; // 25.65 (aligned dead-ahead down the North Promenade from ENTRANCE!)
   const exitSpan = exitZN - exitZS;       // 2.00 m
   const exitH    = 2.38;
-  const duloBoxW = eWallX - duloX;        // 6.07 m (11.20 -> 17.27)
+  const duloBoxW = eWallX - duloX;        // 4.27 m (13.00 -> 17.27)
   const duloMidX = (duloX + eWallX) / 2;
   // West face of Exit Box Room (X = 11.20, facing -X down the North Promenade): North wall, lintel, & South Fire-Extinguisher pillar!
   box('sf_dulo_wall_n',      0.16, CH, 28.95 - exitZN, duloX, CH / 2, (exitZN + 28.95) / 2, creamWall, true);
@@ -1323,16 +1321,16 @@ export function buildSecondFloor(scene, parent) {
     box(`sf_dulo_win_vb_${gz.toFixed(1)}`, 0.08, 1.50, 0.03, eWallX - 0.13, 1.75, gz, darkWoodTrim, false);
   }
   // Wooden stairwell balustrade & descending steps visible inside the vestibule!
-  box('sf_dulo_stair_rail', 2.40, 0.96, 0.10, 14.30, 0.48, 25.85, amberWood, false);
+  box('sf_dulo_stair_rail', 1.90, 0.96, 0.10, 15.20, 0.48, 25.85, amberWood, false);
   for (let s = 0; s < 6; s++) {
-    box(`sf_dulo_stair_step_${s}`, 1.60, 0.05, 0.30, 14.30, -s * 0.16, 26.35 + s * 0.30, stairStepMat, false);
+    box(`sf_dulo_stair_step_${s}`, 1.45, 0.05, 0.30, 15.20, -s * 0.16, 26.35 + s * 0.30, stairStepMat, false);
   }
-  box('sf_dulo_vest_light', 1.24, 0.025, 0.22, 13.60, CH - 0.02, 25.65, trofferGlow, false);
+  box('sf_dulo_vest_light', 1.24, 0.025, 0.22, 14.95, CH - 0.02, 25.65, trofferGlow, false);
 
   // Invisible walk-through trigger inside the open EXIT door threshold -> teleports player cleanly down to 1st Floor North "EXIT" Staircase (X = -12.10, Z = 23.40!)
   const duloExitTrigger = BABYLON.MeshBuilder.CreateBox('sf_dulo_exit_trigger', { width: 1.40, height: 2.80, depth: 1.90 }, scene);
   duloExitTrigger.parent = root;
-  duloExitTrigger.position = new BABYLON.Vector3(duloX + 0.95, 1.40, exitZMid); // (12.15, 5.40, 25.65) world
+  duloExitTrigger.position = new BABYLON.Vector3(duloX + 0.95, 1.40, exitZMid); // (13.95, 5.40, 25.65) world
   duloExitTrigger.isVisible = false;
   duloExitTrigger.checkCollisions = false;
   scene._sfDuloExit = {
@@ -1435,8 +1433,8 @@ export function buildSecondFloor(scene, parent) {
       box(`sf_fl_tube_${lx}_${lz}`, 0.07, 0.022, 1.24, lx, CH - 0.038, lz, trofferGlow, false);
     }
   }
-  // North Promenade cross-corridor ceiling fluorescent line (Panorama Video 00:00–00:02!)
-  for (const lx of [-8.80, -4.60, -0.40, 3.80, 8.00, 12.20]) {
+  // North Promenade cross-corridor ceiling fluorescent line (clear of ENT_WALL_X = -7.72 and shining over NE alcove!)
+  for (const lx of [-6.20, -2.20, 1.80, 5.80, 9.80, 13.80]) {
     box(`sf_fl_prom_b_${lx}`, 0.14, 0.035, 1.32, lx, CH - 0.018, 23.80, warmWhite, false);
     box(`sf_fl_prom_t_${lx}`, 0.07, 0.022, 1.24, lx, CH - 0.038, 23.80, trofferGlow, false);
   }
@@ -1469,7 +1467,7 @@ export function buildSecondFloor(scene, parent) {
     }
   };
   for (const [fx, fz] of [
-    [-5.50, 23.65], [1.80, 23.65], [8.80, 23.65],
+    [-5.50, 23.65], [1.80, 23.65], [10.80, 23.65],
     [-10.20, 13.80], [-10.20, 19.20], [-2.00, 14.20], [-2.00, 20.60],
     [ 5.60, 14.20], [ 5.60, 20.60], [12.40, 10.60], [12.40, 16.40], [12.40, 21.80],
   ]) {

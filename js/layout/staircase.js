@@ -197,9 +197,9 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
   const sUp   = mkTrigger('libSTriggerUp',  sEntry + 0.5, gfNode);
   const sDown = mkTrigger('libSTriggerDown', Z_PART_S + 0.50, sfNode);
 
-  // Both Ground-Floor staircases land inside the enclosed 2F Entrance Landing Box Room facing the 2F glass ENTRANCE (Yaw ~91 deg)
-  const sfBoxSpawn  = new BABYLON.Vector3(-14.49, FLOOR_HEIGHT + 1.55, 24.39);
-  const sfBoxTarget = new BABYLON.Vector3(-11.33, FLOOR_HEIGHT + 1.55, 24.34);
+  // Both Ground-Floor staircases land inside the enclosed 2F Entrance Landing Box Room facing the 2F glass ENTRANCE at X = -7.72 (Yaw ~91 deg)
+  const sfBoxSpawn  = new BABYLON.Vector3(-10.88, FLOOR_HEIGHT + 1.55, 24.39);
+  const sfBoxTarget = new BABYLON.Vector3(-7.72,  FLOOR_HEIGHT + 1.55, 24.34);
 
   return [
     {
