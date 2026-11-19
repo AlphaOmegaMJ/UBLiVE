@@ -58,7 +58,7 @@ export function buildSecondFloor(scene, parent) {
     return m;
   };
 
-  const creamWall    = mat('cream_wall',   0.94, 0.93, 0.89, { spec: 0.06, emi: [0.16, 0.16, 0.14] });
+  const creamWall    = mat('cream_wall',   0.94, 0.93, 0.89, { spec: 0.06, emi: [0.11, 0.11, 0.10] });
   const warmWhite    = mat('warm_white',   0.96, 0.96, 0.95, { spec: 0.14, power: 24, emi: [0.10, 0.10, 0.10] });
   const amberWood    = mat('amber_wood',   0.68, 0.42, 0.17, { spec: 0.28, power: 32, emi: [0.05, 0.03, 0.01] }); // Discussion Room 3 & New Acquisitions paneling
   const oakWood      = mat('oak_wood',     0.64, 0.39, 0.20, { spec: 0.24, power: 32, emi: [0.05, 0.03, 0.01] }); // Warm golden-oak study tables
@@ -113,6 +113,32 @@ export function buildSecondFloor(scene, parent) {
     p.material = m;
     return p;
   };
+
+  // Louvered white/silver window-AC grille face texture (Photos 1 & 3 — replaces dark monitor-like rectangles)
+  const dtWinAc = new BABYLON.DynamicTexture('dt_sf_win_ac', { width: 256, height: 160 }, scene, false);
+  {
+    const ac = dtWinAc.getContext();
+    ac.fillStyle = '#e5e7eb'; ac.fillRect(0, 0, 256, 160);
+    ac.strokeStyle = '#9ca3af'; ac.lineWidth = 4; ac.strokeRect(4, 4, 248, 152);
+    // Left intake horizontal vent louvers (70% width)
+    for (let y = 16; y < 146; y += 10) {
+      ac.fillStyle = '#6b7280'; ac.fillRect(14, y, 166, 4);
+      ac.fillStyle = '#f3f4f6'; ac.fillRect(14, y + 4, 166, 3);
+    }
+    // Right discharge vent & control dials
+    ac.fillStyle = '#cbd5e1'; ac.fillRect(190, 14, 54, 72);
+    for (let x = 196; x < 240; x += 9) { ac.fillStyle = '#475569'; ac.fillRect(x, 18, 3, 64); }
+    ac.fillStyle = '#374151';
+    ac.fillRect(196, 102, 18, 18);
+    ac.fillRect(220, 102, 18, 18);
+    ac.fillStyle = '#94a3b8'; ac.fillRect(196, 130, 42, 10);
+    dtWinAc.update();
+  }
+  const winAcFaceMat = new BABYLON.StandardMaterial('mat_sf_win_ac_face', scene);
+  winAcFaceMat.diffuseTexture = dtWinAc;
+  winAcFaceMat.emissiveColor  = new BABYLON.Color3(0.24, 0.24, 0.25);
+  winAcFaceMat.specularColor  = new BABYLON.Color3(0.16, 0.16, 0.16);
+  winAcFaceMat.maxSimultaneousLights = 12;
 
   // Sign texture builders
   const makeRedHeaderSignMat = (name, text, { w = 512, h = 128, font = '900 44px "Arial Narrow", Arial, sans-serif' } = {}) => {
@@ -417,7 +443,8 @@ export function buildSecondFloor(scene, parent) {
     }
     for (const acz of [10.8, 14.4, 18.0, 21.4]) {
       box(`sf_w_ac_fr_${acz}`, 0.20, 0.46, 0.66, px + 0.06, 2.34, acz, warmWhite, false);
-      box(`sf_w_ac_gr_${acz}`, 0.10, 0.34, 0.54, px + 0.13, 2.34, acz, darkMetal, false);
+      box(`sf_w_ac_gr_${acz}`, 0.10, 0.34, 0.54, px + 0.13, 2.34, acz, steelGrey, false);
+      plane(`sf_w_ac_face_${acz}`, 0.54, 0.34, px + 0.184, 2.34, acz, -Math.PI / 2, winAcFaceMat);
       box(`sf_w_ac_sw_${acz}`, 0.04, 0.11, 0.08, px + 0.09, 2.34, acz - 0.42, warmWhite, false);
       box(`sf_w_ac_cd_${acz}`, 0.02, 0.72, 0.02, px + 0.09, 2.74, acz - 0.42, warmWhite, false);
     }
@@ -962,26 +989,28 @@ export function buildSecondFloor(scene, parent) {
   buildStudyTable('fac_wht_m',   6.85, 15.80, laminateWht, laminateWht, 'maroon', { w: 1.42, l: 2.50, rotY: 0,           deskTent: true });
   buildStudyTable('fac_wht_s',   6.85, 11.60, laminateWht, laminateWht, 'maroon', { w: 1.42, l: 2.50, rotY: 0,           deskTent: true });
 
-  // ── 6. West Reading Wing: Study Carrels, Golden-Oak Tables & Control Desk (Photo 2 Right & Photo 3) ──
+  // ── 6. West Reading Wing: Single Row of Study Carrels + TWO LONG Parallel Columns of Golden-Oak Tables & Control Desk (Photo 3!) ──
   const buildMahoganyCarrel = (name, cx, cz) => {
-    const cW = 0.72; // depth East-West (facing West toward aisle & oak tables)
+    const cW = 0.68; // depth East-West (open West toward the 2 long table columns, solid back East toward Stack 1)
     const cD = 0.86; // width along Z
     const cH = 1.32;
     box(`${name}_side_s`, cW, cH, 0.032, cx, cH / 2, cz - cD / 2, mahoganyWood, true);
     box(`${name}_side_n`, cW, cH, 0.032, cx, cH / 2, cz + cD / 2, mahoganyWood, true);
     box(`${name}_back`,   0.032, cH, cD, cx + cW / 2, cH / 2, cz, mahoganyWood, true); // solid back on East (+X)
     box(`${name}_desk`,   cW - 0.04, 0.032, cD - 0.04, cx, 0.74, cz, mahoganyWood, false);
-    addMaroonMonoblocChair(`${name}_ch`, cx - 0.24, cz, -Math.PI / 2, root);
+    // Chair on West side facing EAST (+X) cleanly into the mahogany carrel desk!
+    addMaroonMonoblocChair(`${name}_ch`, cx - 0.24, cz, Math.PI / 2, root);
   };
-  // 2 Tandem columns of 10 reddish-mahogany study carrels (X = -6.00 & X = -7.35, Z = 9.80 -> 18.60)
-  for (let i = 0; i < 10; i++) {
-    const cz = 10.00 + i * 0.90;
-    buildMahoganyCarrel(`carrel_e_${i}`, -6.00, cz);
-    buildMahoganyCarrel(`carrel_w_${i}`, -7.35, cz);
+  // Single continuous row of 13 reddish-mahogany study carrels directly West of Stack 1 (X = -5.20, Z = 9.50 -> 20.06 — Photo 3 Left!)
+  for (let i = 0; i < 13; i++) {
+    const cz = 9.50 + i * 0.88;
+    buildMahoganyCarrel(`carrel_e_${i}`, -5.20, cz);
   }
-  // Row of 4 Warm Golden-Oak Reading Tables with maroon chairs along West Window Wall (Photo 3 Right)
-  for (const tz of [10.60, 14.00, 17.40, 20.80]) {
-    buildStudyTable(`west_oak_${tz}`, -9.55, tz, oakWood, oakWood, 'maroon', { w: 1.32, l: 2.40 });
+  // TWO LONG parallel columns of Warm Golden-Oak Reading Tables pushed closely end-to-end (Photo 3 Center & Right!)
+  // Outer Window-side long column (X = -10.00) + Inner Carrel-side long column (X = -7.15) with 1.05m center walkway aisle
+  for (const tz of [10.20, 12.64, 15.70, 18.14, 20.58]) {
+    buildStudyTable(`west_oak_w_${tz}`, -10.00, tz, oakWood, oakWood, 'maroon', { w: 1.12, l: 2.40 });
+    buildStudyTable(`west_oak_e_${tz}`,  -7.15, tz, oakWood, oakWood, 'maroon', { w: 1.12, l: 2.40 });
   }
   // South-West Corner Green-Glass Control/Monitor Desk (X = -10.20, Z = 7.40 — Photo 3 Bottom-Left!)
   box('sf_sw_ctrl_body',  1.12, 0.74, 0.72, -10.20, 0.37, 7.40, oakWood, true);
@@ -1016,7 +1045,8 @@ export function buildSecondFloor(scene, parent) {
   }
   for (const acz of [7.8, 11.6, 15.4, 19.2, 23.0]) {
     box(`sf_e_ac_fr_${acz}`, 0.20, 0.46, 0.66, eWallX - 0.09, 2.34, acz, warmWhite, false);
-    box(`sf_e_ac_gr_${acz}`, 0.10, 0.34, 0.54, eWallX - 0.15, 2.34, acz, darkMetal, false);
+    box(`sf_e_ac_gr_${acz}`, 0.10, 0.34, 0.54, eWallX - 0.15, 2.34, acz, steelGrey, false);
+    plane(`sf_e_ac_face_${acz}`, 0.54, 0.34, eWallX - 0.204, 2.34, acz, Math.PI / 2, winAcFaceMat);
     box(`sf_e_ac_sw_${acz}`, 0.04, 0.11, 0.08, eWallX - 0.10, 2.34, acz + 0.42, warmWhite, false);
     box(`sf_e_ac_cd_${acz}`, 0.02, 0.72, 0.02, eWallX - 0.10, 2.74, acz + 0.42, warmWhite, false);
   }
@@ -1088,14 +1118,14 @@ export function buildSecondFloor(scene, parent) {
     cyl(`sf_fan_rod_${fx}_${fz}`,  0.024, 0.024, 0.24, fx, CH - 0.12, fz, warmWhite, false);
     cyl(`sf_fan_cage_${fx}_${fz}`, 0.44,  0.40,  0.14, fx, CH - 0.28, fz, chromeMat, false);
   }
-  // Broad warm-white ceiling PointLights parented to 2F root (auto-toggled with 2F hall visibility)
+  // Broad warm-white ceiling PointLights parented to 2F root (balanced fill without wall hotspots)
   if (typeof BABYLON.PointLight === 'function') {
     for (const [lKey, lx, lz] of [['w', -3.5, 17.5], ['e', 10.0, 20.0]]) {
       const pt = new BABYLON.PointLight(`sf_pt_light_${lKey}`, new BABYLON.Vector3(lx, 2.85, lz), scene);
       pt.parent    = root;
       pt.diffuse   = new BABYLON.Color3(1.0, 0.98, 0.94);
-      pt.specular  = new BABYLON.Color3(0.30, 0.30, 0.30);
-      pt.intensity = 0.44;
+      pt.specular  = new BABYLON.Color3(0.12, 0.12, 0.12);
+      pt.intensity = 0.24;
       pt.range     = 28.0;
     }
   }
