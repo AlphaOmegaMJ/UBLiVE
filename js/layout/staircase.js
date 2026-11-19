@@ -206,15 +206,15 @@ export function buildLibraryStairs(scene, gfNode, sfNode) {
       stairTriggerUp: nUp, stairTriggerDown: nDown,
       upDest:     sfBoxSpawn.clone(),
       upTarget:   sfBoxTarget.clone(),
-      downDest:   new BABYLON.Vector3(xCenter, 1.7, nEntry - 1.0),
-      downTarget: new BABYLON.Vector3(xCenter, 1.5, nEntry - 4.0),
+      downDest:   new BABYLON.Vector3(xCenter, 1.7, 23.40),
+      downTarget: new BABYLON.Vector3(xCenter, 1.5, 20.00),
     },
     {
       stairTriggerUp: sUp, stairTriggerDown: sDown,
       upDest:     sfBoxSpawn.clone(),
       upTarget:   sfBoxTarget.clone(),
-      downDest:   new BABYLON.Vector3(xCenter, 1.7, sEntry - 1.0),
-      downTarget: new BABYLON.Vector3(xCenter, 1.5, sEntry - 4.0),
+      downDest:   new BABYLON.Vector3(xCenter, 1.7, 10.65),
+      downTarget: new BABYLON.Vector3(xCenter, 1.5, 14.00),
     },
   ];
 }

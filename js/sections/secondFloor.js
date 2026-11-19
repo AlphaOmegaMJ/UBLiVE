@@ -1275,7 +1275,7 @@ export function buildSecondFloor(scene, parent) {
     dtExit.update();
   }
   plane('sf_dulo_exit_sign', 0.48, 0.18, eWallX - 0.11, exitH + 0.24, exitZMid, Math.PI / 2, makeUnlitSignMat('dulo_exit_2f', dtExit));
-  // Invisible walk-through trigger taking the player back down to the 1st Floor Exit Stairs!
+  // Invisible walk-through trigger taking the player back down to the 1st Floor North "EXIT" Staircase (X = -12.10, Z = 23.40, facing South into 1F Lobby!)
   const duloExitTrigger = BABYLON.MeshBuilder.CreateBox('sf_dulo_exit_trigger', { width: 1.40, height: 2.80, depth: 1.90 }, scene);
   duloExitTrigger.parent = root;
   duloExitTrigger.position = new BABYLON.Vector3(eWallX - 0.82, 1.40, exitZMid); // (16.45, 5.40, 24.45) world
@@ -1283,8 +1283,8 @@ export function buildSecondFloor(scene, parent) {
   duloExitTrigger.checkCollisions = false;
   scene._sfDuloExit = {
     trigger:    duloExitTrigger,
-    downDest:   new BABYLON.Vector3(-12.10, 1.7, 10.20),
-    downTarget: new BABYLON.Vector3(-12.10, 1.5, 14.00),
+    downDest:   new BABYLON.Vector3(-12.10, 1.7, 23.40),
+    downTarget: new BABYLON.Vector3(-12.10, 1.5, 20.00),
   };
   // Authentic red/white triangular "SILENCE" wall plaque on East pilaster/wall (Photo 1 Left!)
   const dtTriSil = new BABYLON.DynamicTexture('dt_sf_tri_sil', { width: 256, height: 224 }, scene, false);
