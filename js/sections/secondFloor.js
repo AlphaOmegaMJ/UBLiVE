@@ -58,13 +58,88 @@ export function buildSecondFloor(scene, parent) {
     return m;
   };
 
+  // Procedural Canvas2D wood-grain material generator (replaces flat solid colors on tables, carrels & paneling!)
+  const makeWoodMat = (name, baseHex, streakHex, darkHex, { spec = 0.34, power = 52, emi = [0.05, 0.03, 0.01], vertical = false } = {}) => {
+    const dt = new BABYLON.DynamicTexture('dt_sf_wood_' + name, { width: 256, height: 256 }, scene, false);
+    const ctx = dt.getContext();
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 64; i++) {
+      const pos = i * 4;
+      const tone = (i % 3 === 0) ? darkHex : streakHex;
+      ctx.fillStyle = tone;
+      const thickness = 1 + (i % 2);
+      if (vertical) ctx.fillRect(pos, 0, thickness, 256);
+      else          ctx.fillRect(0, pos, 256, thickness);
+    }
+    ctx.strokeStyle = darkHex;
+    ctx.lineWidth = 1.2;
+    for (let k = 0; k < 10; k++) {
+      ctx.beginPath();
+      const offset = 12 + k * 25;
+      if (vertical) {
+        ctx.moveTo(offset, 0);
+        ctx.quadraticCurveTo(offset + ((k % 2 === 0) ? 7 : -7), 128, offset, 256);
+      } else {
+        ctx.moveTo(0, offset);
+        ctx.quadraticCurveTo(128, offset + ((k % 2 === 0) ? 7 : -7), 256, offset);
+      }
+      ctx.stroke();
+    }
+    dt.update();
+    dt.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+    dt.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+    const m = new BABYLON.StandardMaterial('mat_sf_w_' + name, scene);
+    m.diffuseTexture = dt;
+    m.specularColor  = new BABYLON.Color3(spec, spec, spec);
+    m.specularPower  = power;
+    m.emissiveColor  = new BABYLON.Color3(emi[0], emi[1], emi[2]);
+    m.maxSimultaneousLights = 12;
+    return m;
+  };
+
+  // Sunlit translucent frosted roller-blind texture (Photos 1 & 3 — warm daylight gradient + backlit pane silhouettes)
+  const makeSunlitRollerShadeMat = (name) => {
+    const dt = new BABYLON.DynamicTexture('dt_sf_shade_' + name, { width: 512, height: 256 }, scene, false);
+    const ctx = dt.getContext();
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#ead9c7');
+    grad.addColorStop(0.45, '#f6ebe0');
+    grad.addColorStop(0.85, '#eee0d0');
+    grad.addColorStop(1.0, '#d8c9ba');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 256);
+    // Faint backlit silhouettes of exterior window panes & jalousie slats behind translucent fabric
+    ctx.fillStyle = 'rgba(130, 110, 95, 0.13)';
+    for (let y = 18; y < 236; y += 22) ctx.fillRect(0, y, 512, 3);
+    for (let x = 0; x < 512; x += 128) ctx.fillRect(x, 0, 6, 256);
+    // Crisp roller-blind panel vertical seam + chrome weighted bottom bar
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.fillRect(255, 0, 2, 256);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(0, 242, 512, 10);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(0, 251, 512, 5);
+    dt.update();
+    dt.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+    dt.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+    dt.uScale = 5;
+    const m = new BABYLON.StandardMaterial('mat_sf_shade_' + name, scene);
+    m.diffuseTexture = dt;
+    m.specularColor  = new BABYLON.Color3(0.08, 0.08, 0.08);
+    m.specularPower  = 18;
+    m.emissiveColor  = new BABYLON.Color3(0.24, 0.21, 0.18);
+    m.maxSimultaneousLights = 12;
+    return m;
+  };
+
   const creamWall    = mat('cream_wall',   0.94, 0.93, 0.89, { spec: 0.06, emi: [0.11, 0.11, 0.10] });
   const warmWhite    = mat('warm_white',   0.96, 0.96, 0.95, { spec: 0.14, power: 24, emi: [0.10, 0.10, 0.10] });
-  const amberWood    = mat('amber_wood',   0.68, 0.42, 0.17, { spec: 0.28, power: 32, emi: [0.05, 0.03, 0.01] }); // Discussion Room 3 & New Acquisitions paneling
-  const oakWood      = mat('oak_wood',     0.64, 0.39, 0.20, { spec: 0.24, power: 32, emi: [0.05, 0.03, 0.01] }); // Warm golden-oak study tables
-  const mahoganyWood = mat('mahogany',     0.42, 0.18, 0.09, { spec: 0.24, power: 32, emi: [0.04, 0.02, 0.01] }); // Study Carrels, Low Bookcase & South Back Wall
+  const amberWood    = makeWoodMat('amber_wood', '#c27a2c', '#aa661f', '#854a12', { spec: 0.42, power: 64, emi: [0.06, 0.04, 0.01], vertical: true });
+  const oakWood      = makeWoodMat('oak_wood',   '#b06d33', '#985924', '#794216', { spec: 0.34, power: 52, emi: [0.05, 0.03, 0.01], vertical: false });
+  const mahoganyWood = makeWoodMat('mahogany',   '#742d1b', '#5d2112', '#42150a', { spec: 0.30, power: 48, emi: [0.05, 0.02, 0.01], vertical: true });
   const darkWoodTrim = mat('dark_trim',    0.28, 0.13, 0.06, { spec: 0.18, power: 24 });
-  const laminateWht  = mat('lam_white',    0.92, 0.93, 0.94, { spec: 0.30, power: 36, emi: [0.08, 0.08, 0.08] }); // White Faculty Area & Circulation desks
+  const laminateWht  = mat('lam_white',    0.92, 0.93, 0.94, { spec: 0.32, power: 40, emi: [0.08, 0.08, 0.08] }); // White Faculty Area & Circulation desks
   const matteBlack   = mat('matte_black',  0.10, 0.11, 0.13, { spec: 0.32, power: 32 });
   const steelGrey    = mat('steel_grey',   0.64, 0.67, 0.70, { spec: 0.38, power: 36, emi: [0.08, 0.08, 0.09] }); // Slotted steel stacks
   const darkMetal    = mat('dark_metal',   0.32, 0.35, 0.38, { spec: 0.35, power: 32 });
@@ -75,10 +150,10 @@ export function buildSecondFloor(scene, parent) {
   const plantLeafMat = mat('plant_leaf',   0.14, 0.42, 0.18, { spec: 0.16, power: 20, emi: [0.02, 0.06, 0.02] });
   const blueLamMat   = mat('opac_blue',    0.14, 0.36, 0.68, { spec: 0.30, power: 32 });
   const blueTentMat  = mat('tent_blue',    0.16, 0.48, 0.80, { spec: 0.18, power: 20 });
-  const maroonChair  = mat('maroon_chr',   0.48, 0.07, 0.14, { spec: 0.22, power: 28 }); // Maroon monobloc chairs
+  const maroonChair  = mat('maroon_chr',   0.46, 0.06, 0.13, { spec: 0.45, power: 64, emi: [0.04, 0.01, 0.01] }); // Glossy molded maroon monobloc chairs
   const tanPadMat    = mat('tan_pad',      0.72, 0.50, 0.28, { spec: 0.22, power: 24 }); // Black wire-frame tan Faculty chairs
   const stairStepMat = mat('stair_cream',  0.89, 0.83, 0.73, { spec: 0.15, power: 20 });
-  const rollerShade  = mat('roller_shade', 0.89, 0.85, 0.78, { spec: 0.08, power: 16, emi: [0.12, 0.11, 0.09] }); // Frosted/amber horizontal window shades
+  const rollerShade  = makeSunlitRollerShadeMat('main'); // Sunlit frosted horizontal window roller blinds
   const glassMat     = mat('glass_clear',  0.86, 0.93, 0.97, { spec: 0.90, power: 64, alpha: 0.18 });
   const greenGlass   = mat('glass_green',  0.64, 0.88, 0.78, { spec: 0.90, power: 64, alpha: 0.54 });
   const trofferGlow  = mat('trof_glow',    0.98, 0.99, 1.0,  { emi: [0.94, 0.96, 1.0] });
@@ -174,18 +249,34 @@ export function buildSecondFloor(scene, parent) {
     cyl(`${name}_w2`, 0.005, 0.005, dropH, x + wX, y + dropH / 2 + 0.06, z + wZ, chromeMat, false);
   };
 
-  // Reusable monobloc & wire-frame chair builders
+  // Reusable molded armless maroon monobloc chair (Photos 1–3: contoured reclined backrest + splayed tapered legs!)
   const addMaroonMonoblocChair = (pfx, cx, cz, rotY, par = root) => {
     const ch = new BABYLON.TransformNode('sf_ch_' + pfx, scene);
     ch.parent = par;
     ch.position = new BABYLON.Vector3(cx, 0, cz);
     ch.rotation.y = rotY;
-    box(`${pfx}_seat`, 0.40, 0.036, 0.38, 0, 0.44, 0, maroonChair, false, ch);
-    box(`${pfx}_back`, 0.38, 0.38, 0.028, 0, 0.64, -0.18, maroonChair, false, ch);
-    box(`${pfx}_armL`, 0.032, 0.03, 0.28, -0.19, 0.56, -0.02, maroonChair, false, ch);
-    box(`${pfx}_armR`, 0.032, 0.03, 0.28,  0.19, 0.56, -0.02, maroonChair, false, ch);
-    for (const [lx, lz] of [[-0.16, -0.15], [0.16, -0.15], [-0.16, 0.15], [0.16, 0.15]]) {
-      cyl(`${pfx}_lg_${lx}_${lz}`, 0.028, 0.022, 0.43, lx, 0.215, lz, maroonChair, false, ch, 8);
+    // Molded seat pan + subtle recessed apron skirt
+    box(`${pfx}_seat`,  0.40, 0.028, 0.39, 0, 0.445, 0, maroonChair, false, ch);
+    box(`${pfx}_apron`, 0.36, 0.036, 0.35, 0, 0.415, 0, maroonChair, false, ch);
+    // Reclined contoured backrest assembly (armless monobloc silhouette with ergonomic vertical vent slots)
+    const br = new BABYLON.TransformNode('sf_chbr_' + pfx, scene);
+    br.parent = ch;
+    br.position = new BABYLON.Vector3(0, 0.45, -0.175);
+    br.rotation.x = -0.14;
+    box(`${pfx}_bstL`,  0.044, 0.36, 0.022, -0.165, 0.18, 0, maroonChair, false, br);
+    box(`${pfx}_bstR`,  0.044, 0.36, 0.022,  0.165, 0.18, 0, maroonChair, false, br);
+    box(`${pfx}_bmid`,  0.068, 0.22, 0.018,  0,     0.12, 0, maroonChair, false, br);
+    box(`${pfx}_btop`,  0.37,  0.14, 0.022,  0,     0.31, 0, maroonChair, false, br);
+    const crest = cyl(`${pfx}_bcr`, 0.026, 0.026, 0.36, 0, 0.382, 0, maroonChair, false, br, 8);
+    crest.rotation.z = Math.PI / 2;
+    // 4 slightly splayed tapered molded legs
+    for (const [lx, lz, rx, rz] of [
+      [-0.165, -0.155, -0.09, -0.07], [ 0.165, -0.155, -0.09,  0.07],
+      [-0.165,  0.155,  0.08, -0.07], [ 0.165,  0.155,  0.08,  0.07],
+    ]) {
+      const lg = cyl(`${pfx}_lg_${lx}_${lz}`, 0.030, 0.018, 0.44, lx, 0.215, lz, maroonChair, false, ch, 8);
+      lg.rotation.x = rx;
+      lg.rotation.z = rz;
     }
   };
 
@@ -240,10 +331,13 @@ export function buildSecondFloor(scene, parent) {
     tn.position = new BABYLON.Vector3(tx, 0, tz);
     tn.rotation.y = rotY;
     const h = 0.75;
-    box(`${name}_top`,   w, 0.04, l, 0, h - 0.02, 0, topMat, true, tn);
+    box(`${name}_top`,   w, 0.038, l, 0, h - 0.019, 0, topMat, true, tn);
+    box(`${name}_aprn`,  w - 0.10, 0.045, l - 0.10, 0, h - 0.06, 0, panelMat, false, tn);
     box(`${name}_panN`,  w - 0.08, h - 0.04, 0.04, 0, (h - 0.04) / 2,  l / 2 - 0.07, panelMat, true, tn);
     box(`${name}_panS`,  w - 0.08, h - 0.04, 0.04, 0, (h - 0.04) / 2, -l / 2 + 0.07, panelMat, true, tn);
     box(`${name}_mod`,   0.03, 0.42, l - 0.18, 0, h - 0.25, 0, panelMat, false, tn);
+    box(`${name}_footN`, w - 0.06, 0.018, 0.055, 0, 0.009,  l / 2 - 0.07, darkMetal, false, tn);
+    box(`${name}_footS`, w - 0.06, 0.018, 0.055, 0, 0.009, -l / 2 + 0.07, darkMetal, false, tn);
 
     const chairZs = chairType === 'wire' ? [-0.58, 0.58] : [-0.78, 0, 0.78];
     chairZs.forEach((cz, idx) => {
@@ -423,20 +517,21 @@ export function buildSecondFloor(scene, parent) {
     box('sf_ent_air_grille', 0.02, 0.12, 0.96, px + 0.255, dH + 0.12, dMid, matteBlack, false);
 
     // West Hall Interior Window Wall south of Entrance (Z = 8.40 -> 23.20, X = -11.33 — Photo 3 Right Wall!)
-    // Leaves South Stairwell doorway open at Z = 5.40 -> 8.20 to access libS stairs
+    // Clean light plaster wall + silver aluminum sill & roller-blind valance + sunlit frosted roller shades (no heavy brown dado!)
     const wSpan = 23.20 - 8.40;
     const wMidZ = (8.40 + 23.20) / 2;
     box('sf_w_wall_low',  0.16, 1.02, wSpan, px, 0.51, wMidZ, creamWall, true);
     box('sf_w_wall_high', 0.16, 0.88, wSpan, px, CH - 0.44, wMidZ, creamWall, true);
-    box('sf_w_wall_dado', 0.20, 0.05, wSpan, px + 0.02, 1.02, wMidZ, darkWoodTrim, false);
-    box('sf_w_wall_base', 0.20, 0.09, wSpan, px + 0.02, 0.045, wMidZ, darkWoodTrim, false);
+    box('sf_w_wall_dado', 0.20, 0.036, wSpan, px + 0.02, 1.02, wMidZ, alumMat, false);
+    box('sf_w_wall_val',  0.19, 0.045, wSpan, px + 0.02, 2.31, wMidZ, warmWhite, false);
+    box('sf_w_wall_base', 0.19, 0.08, wSpan, px + 0.02, 0.04, wMidZ, steelGrey, false);
     box('sf_w_win_shade', 0.06, 1.30, wSpan - 0.20, px, 1.67, wMidZ, rollerShade, true);
-    // Crisp frosted window horizontal/vertical mullion grid (Photo 3 right wall!)
-    for (const wy of [1.34, 1.68, 2.02]) {
-      box(`sf_w_win_hbar_${wy}`, 0.08, 0.024, wSpan - 0.20, px + 0.01, wy, wMidZ, alumMat, false);
+    // Subtle silver aluminum roller-blind dividers (Photo 3 right wall!)
+    for (const wy of [1.05, 2.28]) {
+      box(`sf_w_win_hbar_${wy}`, 0.08, 0.022, wSpan - 0.20, px + 0.01, wy, wMidZ, alumMat, false);
     }
-    for (let wz = 9.9; wz < 22.8; wz += 1.2) {
-      box(`sf_w_win_vbar_${wz.toFixed(1)}`, 0.08, 1.30, 0.024, px + 0.01, 1.67, wz, alumMat, false);
+    for (let wz = 10.8; wz < 22.8; wz += 1.8) {
+      box(`sf_w_win_vbar_${wz.toFixed(1)}`, 0.08, 1.30, 0.02, px + 0.01, 1.67, wz, alumMat, false);
     }
     for (const pz of [9.0, 12.6, 16.2, 19.8, 23.0]) {
       box(`sf_w_pil_${pz}`, 0.24, CH, 0.30, px + 0.04, CH / 2, pz, creamWall, true);
@@ -526,15 +621,18 @@ export function buildSecondFloor(scene, parent) {
     box('sf_d3_n_shade', 5.80, 1.25, 0.04, -8.20, 1.65, Z_N_WALL - 0.08, rollerShade, false);
     box('sf_d3_wall_e',  0.08, CH, 29.01 - d3WallZ, d3X2, CH / 2, (d3WallZ + 29.01) / 2, amberWood, true);
 
-    // (B) Glass OPAC Corner Bay + Blue Two-Tier OPAC Computer Desk & "SILENCE" (X = -5.10 -> -3.35, Video 1 00:12–00:13)
+    // (B) Open-Top Half-Height Amber-Wood & Glass OPAC Bay + Blue Two-Tier OPAC Desk (X = -5.10 -> -3.35, Video 1 00:12–00:14)
     const opX1 = -5.10;
     const opX2 = -3.35;
     const opMid = (opX1 + opX2) / 2; // -4.225
-    box('sf_opac_bay_w', opX2 - opX1, 1.00, 0.08, opMid, 0.50, d3WallZ, amberWood, true);
-    box('sf_opac_bay_g', opX2 - opX1, 1.40, 0.025, opMid, 1.70, d3WallZ, glassMat, true);
-    box('sf_opac_bay_t', opX2 - opX1, 0.80, 0.08, opMid, 2.80, d3WallZ, amberWood, true);
-    box('sf_opac_bay_e', 0.08, 1.56, 29.01 - d3WallZ, opX2, 0.78, (d3WallZ + 29.01) / 2, amberWood, true);
-    box('sf_opac_in_tbl', 1.10, 0.74, 0.76, opMid, 0.37, 27.15, laminateWht, true);
+    // Half-height (1.56 m) open-top amber/glass partition matching Video 1 00:12–00:14 (open sightline into New Acquisitions!)
+    box('sf_opac_bay_w',   opX2 - opX1, 0.94, 0.08, opMid, 0.47, d3WallZ, amberWood, true);
+    box('sf_opac_bay_g',   opX2 - opX1, 0.56, 0.025, opMid, 1.24, d3WallZ, glassMat, true);
+    box('sf_opac_bay_cap', opX2 - opX1 + 0.04, 0.06, 0.09, opMid, 1.53, d3WallZ, darkWoodTrim, false);
+    box('sf_opac_bay_e',   0.08, 0.94, 28.95 - d3WallZ, opX2, 0.47, (d3WallZ + 28.95) / 2, amberWood, true);
+    box('sf_opac_bay_eg',  0.025, 0.56, 28.95 - d3WallZ, opX2, 1.24, (d3WallZ + 28.95) / 2, glassMat, false);
+    box('sf_opac_bay_ec',  0.09, 0.06, 28.95 - d3WallZ, opX2, 1.53, (d3WallZ + 28.95) / 2, darkWoodTrim, false);
+    box('sf_opac_in_tbl',  1.10, 0.74, 0.76, opMid, 0.37, 27.15, laminateWht, true);
 
     const opacMeta = {
       type: 'opac_kiosk',
@@ -632,37 +730,43 @@ export function buildSecondFloor(scene, parent) {
       }
     }
 
-    // Inside NEW ACQUISITIONS (Video 2 00:00–00:04): West 2-tier wooden bookcase, North 6-tier dark wooden bookcase, 3 slotted-steel stacks w/ green category tags, split AC, blinds, portrait & corner CCTV
-    box('sf_na_west_bc', 0.32, 0.90, 1.46, -3.14, 0.45, 27.35, mahoganyWood, true);
+    // Inside NEW ACQUISITIONS (Video 2 00:00–00:04): West 2-tier wooden bookcase along Discussion Room 3 East wall, North 6-tier wooden bookcase, 2 long EAST-WEST steel stacks facing South w/ green category tags, split AC, blinds, portrait & corner CCTV
+    box('sf_na_west_bc', 0.32, 0.90, 1.60, -4.90, 0.45, 27.35, mahoganyWood, true);
     for (let t = 0; t < 2; t++) {
       const by = 0.26 + t * 0.38;
-      for (let b = 0; b < 9; b++) {
-        box(`sf_na_wbc_${t}_${b}`, 0.22, 0.24, 0.12, -3.08, by, 26.75 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
+      for (let b = 0; b < 10; b++) {
+        box(`sf_na_wbc_${t}_${b}`, 0.22, 0.24, 0.12, -4.84, by, 26.68 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
       }
     }
-    box('sf_na_north_bc', 1.18, 2.18, 0.34, -2.25, 1.09, 28.72, mahoganyWood, true);
+    box('sf_na_north_bc', 1.18, 2.18, 0.34, -2.55, 1.09, 28.72, mahoganyWood, true);
     for (let t = 0; t < 5; t++) {
       const sy = 0.28 + t * 0.39;
-      box(`sf_na_nbc_sh_${t}`, 1.10, 0.025, 0.30, -2.25, sy - 0.14, 28.68, darkWoodTrim, false);
+      box(`sf_na_nbc_sh_${t}`, 1.10, 0.025, 0.30, -2.55, sy - 0.14, 28.68, darkWoodTrim, false);
       for (let b = 0; b < 7; b++) {
-        box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.22, -2.72 + b * 0.155, sy, 28.66, naBookColors[(b + t) % naBookColors.length], false);
+        box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.22, -3.02 + b * 0.155, sy, 28.66, naBookColors[(b + t) % naBookColors.length], false);
       }
     }
-    for (const [idx, sx, cat] of [[0, -0.95, 'CBA'], [1, 0.35, 'CICT'], [2, 1.65, 'NURSING']]) {
-      buildSteelBookRack(`na_stack_${idx}`, sx, 27.18, 2.04, null, true, `2F New Acquisitions (${cat})`, null, cat, '#15803d');
+    // 2 long EAST-WEST steel book stacks (book spines facing South straight through the glass partition — Video 2 00:01–00:04!)
+    buildSteelBookRack('na_stack_0', 0.15, 26.62, 4.10, null, true, '2F New Acquisitions Front Stack (CBA / CICT / NURSING)', null, null, '#15803d', Math.PI / 2);
+    buildSteelBookRack('na_stack_1', 0.15, 27.98, 4.10, null, true, '2F New Acquisitions Rear Stack', null, null, '#15803d', Math.PI / 2);
+    for (const [cIdx, cx, cat] of [[0, -1.15, 'CBA'], [1, 0.15, 'CICT'], [2, 1.45, 'NURSING']]) {
+      const cMat = makeClassHeaderMat(`na_ew_${cIdx}`, cat, '#15803d');
+      box(`sf_na_cat_${cIdx}_bg`, 0.56, 0.12, 0.02, cx, 2.24, 26.35, laminateWht, false);
+      plane(`sf_na_cat_${cIdx}_s`, 0.54, 0.11, cx, 2.24, 26.336, 0, cMat);
     }
     box('sf_na_split_ac', 1.18, 0.32, 0.26, 0.35, 2.64, Z_N_WALL - 0.19, warmWhite, false);
     box('sf_na_ac_louv',  1.06, 0.05, 0.02, 0.35, 2.53, Z_N_WALL - 0.32, matteBlack, false);
-    box('sf_na_n_blinds', 3.70, 1.24, 0.04, 0.45, 1.68, Z_N_WALL - 0.08, rollerShade, false);
-    // Framed portrait & corner white CCTV dome camera inside New Acquisitions (Video 2 00:02–00:04)
-    box('sf_na_port_fr',   0.44, 0.56, 0.03, -1.42, 1.78, Z_N_WALL - 0.08, darkWoodTrim, false);
-    box('sf_na_port_mat',  0.36, 0.48, 0.015, -1.42, 1.78, Z_N_WALL - 0.095, stairStepMat, false);
-    cyl('sf_na_cctv_base', 0.14, 0.16, 0.05, -3.16, CH - 0.03, 28.74, warmWhite, false, root, 14);
+    box('sf_na_n_blinds', 1.80, 1.24, 0.04, -4.15, 1.68, Z_N_WALL - 0.08, rollerShade, false);
+    box('sf_na_n_blinds2', 3.40, 1.24, 0.04, 0.55, 1.68, Z_N_WALL - 0.08, rollerShade, false);
+    // Framed portrait & corner white CCTV dome camera inside New Acquisitions (Video 2 00:00–00:03)
+    box('sf_na_port_fr',   0.44, 0.56, 0.03, -1.55, 2.48, Z_N_WALL - 0.08, darkWoodTrim, false);
+    box('sf_na_port_mat',  0.36, 0.48, 0.015, -1.55, 2.48, Z_N_WALL - 0.095, stairStepMat, false);
+    cyl('sf_na_cctv_base', 0.14, 0.16, 0.05, -4.96, CH - 0.03, 28.74, warmWhite, false, root, 14);
     const naDome = BABYLON.MeshBuilder.CreateSphere('sf_na_cctv_dome', { diameter: 0.11 }, scene);
     naDome.parent = root;
-    naDome.position = new BABYLON.Vector3(-3.16, CH - 0.08, 28.74);
+    naDome.position = new BABYLON.Vector3(-4.96, CH - 0.08, 28.74);
     naDome.material = matteBlack;
-    cyl('sf_na_bin',      0.24, 0.19, 0.36, -3.05, 0.18, 28.55, matteBlack, false);
+    cyl('sf_na_bin',      0.24, 0.19, 0.36, -3.28, 0.18, 28.55, matteBlack, false);
 
     // (D) CIRCULATION DESK, STAFF CREDENZA & NE STAFF WORKROOM / OFFICE (X = +2.65 -> +17.28, Z = 25.25 -> 28.95, Video 1 00:15–00:17)
     // Rolling 3-tier Grey/Blue Metal PC Cart (X = +3.10, Z = 25.25)
@@ -891,41 +995,45 @@ export function buildSecondFloor(scene, parent) {
   function buildSteelBookRack(
     name, sx, sz, stLen, stackNum = null, interactive = false,
     shelfLabel = '2F General Circulation Stack', southNum = null,
-    classLabel = null, classColor = '#991b1b'
+    classLabel = null, classColor = '#991b1b', rotY = 0
   ) {
+    const rack = new BABYLON.TransformNode(`sf_rack_${name}`, scene);
+    rack.parent = root;
+    rack.position = new BABYLON.Vector3(sx, 0, sz);
+    rack.rotation.y = rotY;
+
     const stH = 2.18;
     const stD = 0.50;
     const bays = Math.max(2, Math.round(stLen / 1.1));
     for (let p = 0; p <= bays; p++) {
-      const pz = sz - stLen / 2 + p * (stLen / bays);
-      box(`${name}_pl_${p}`, 0.04, stH, 0.04, sx - stD / 2, stH / 2, pz, steelGrey, true);
-      box(`${name}_pr_${p}`, 0.04, stH, 0.04, sx + stD / 2, stH / 2, pz, steelGrey, true);
+      const pz = -stLen / 2 + p * (stLen / bays);
+      box(`${name}_pl_${p}`, 0.04, stH, 0.04, -stD / 2, stH / 2, pz, steelGrey, true, rack);
+      box(`${name}_pr_${p}`, 0.04, stH, 0.04,  stD / 2, stH / 2, pz, steelGrey, true, rack);
     }
-    box(`${name}_topbar`, 0.05, 0.04, stLen + 0.04, sx, stH + 0.01, sz, steelGrey, false);
+    box(`${name}_topbar`, 0.05, 0.04, stLen + 0.04, 0, stH + 0.01, 0, steelGrey, false, rack);
 
     if (stackNum !== null) {
       const nMat = makeBlueNumberCardMat(stackNum);
-      box(`${name}_ncard_bg`, 0.28, 0.22, 0.02, sx, stH + 0.04, sz + stLen / 2 + 0.02, laminateWht, false);
-      plane(`${name}_ncard_n`, 0.26, 0.20, sx, stH + 0.04, sz + stLen / 2 + 0.034, Math.PI, nMat);
-      plane(`${name}_ncard_s`, 0.26, 0.20, sx, stH + 0.04, sz + stLen / 2 + 0.006, 0, nMat);
+      box(`${name}_ncard_bg`, 0.28, 0.22, 0.02, 0, stH + 0.04, stLen / 2 + 0.02, laminateWht, false, rack);
+      plane(`${name}_ncard_n`, 0.26, 0.20, 0, stH + 0.04, stLen / 2 + 0.034, Math.PI, nMat, rack);
+      plane(`${name}_ncard_s`, 0.26, 0.20, 0, stH + 0.04, stLen / 2 + 0.006, 0, nMat, rack);
       if (classLabel) {
         const cMat = makeClassHeaderMat(`${name}_n`, classLabel, classColor);
-        box(`${name}_ncls_bg`, 0.44, 0.11, 0.02, sx, stH + 0.22, sz + stLen / 2 + 0.02, laminateWht, false);
-        plane(`${name}_ncls_n`, 0.42, 0.10, sx, stH + 0.22, sz + stLen / 2 + 0.034, Math.PI, cMat);
-        plane(`${name}_ncls_s`, 0.42, 0.10, sx, stH + 0.22, sz + stLen / 2 + 0.006, 0, cMat);
+        box(`${name}_ncls_bg`, 0.44, 0.11, 0.02, 0, stH + 0.22, stLen / 2 + 0.02, laminateWht, false, rack);
+        plane(`${name}_ncls_n`, 0.42, 0.10, 0, stH + 0.22, stLen / 2 + 0.034, Math.PI, cMat, rack);
+        plane(`${name}_ncls_s`, 0.42, 0.10, 0, stH + 0.22, stLen / 2 + 0.006, 0, cMat, rack);
       }
     } else if (classLabel && southNum === null) {
-      // Green/Red category tag on New Acquisitions steel stack end panel facing the corridor (Video 2 00:02–00:04)
       const cMat = makeClassHeaderMat(`${name}_cat`, classLabel, classColor);
-      box(`${name}_cat_bg`, 0.44, 0.12, 0.02, sx, stH - 0.12, sz - stLen / 2 - 0.02, laminateWht, false);
-      plane(`${name}_cat_s`, 0.42, 0.11, sx, stH - 0.12, sz - stLen / 2 - 0.034, 0, cMat);
+      box(`${name}_cat_bg`, 0.44, 0.12, 0.02, 0, stH - 0.12, -stLen / 2 - 0.02, laminateWht, false, rack);
+      plane(`${name}_cat_s`, 0.42, 0.11, 0, stH - 0.12, -stLen / 2 - 0.034, 0, cMat, rack);
     }
     if (southNum !== null) {
       const sMat = makeBlueNumberCardMat(southNum);
-      plane(`${name}_scard_s`, 0.26, 0.20, sx, stH + 0.04, sz - stLen / 2 - 0.02, 0, sMat);
+      plane(`${name}_scard_s`, 0.26, 0.20, 0, stH + 0.04, -stLen / 2 - 0.02, 0, sMat, rack);
       if (classLabel) {
         const scMat = makeClassHeaderMat(`${name}_s`, classLabel, classColor);
-        plane(`${name}_scls_s`, 0.42, 0.10, sx, stH + 0.22, sz - stLen / 2 - 0.02, 0, scMat);
+        plane(`${name}_scls_s`, 0.42, 0.10, 0, stH + 0.22, -stLen / 2 - 0.02, 0, scMat, rack);
       }
     }
 
@@ -938,20 +1046,20 @@ export function buildSecondFloor(scene, parent) {
     } : null;
 
     [0.18, 0.58, 0.98, 1.38, 1.78, 2.14].forEach((sy, tIdx) => {
-      const sh = box(`${name}_sh_${tIdx}`, stD, 0.024, stLen, sx, sy, sz, steelGrey, false);
+      const sh = box(`${name}_sh_${tIdx}`, stD, 0.024, stLen, 0, sy, 0, steelGrey, false, rack);
       if (shelfMeta && tIdx === 2) sh.metadata = shelfMeta;
       if (tIdx < 5) {
         const clusters = Math.max(2, Math.round(stLen / 0.85));
         const step = stLen / clusters;
         for (let cl = 0; cl < clusters; cl++) {
-          const clZ = sz - stLen / 2 + step * (cl + 0.5);
+          const clZ = -stLen / 2 + step * (cl + 0.5);
           const clL = step * 0.86;
           const clH = 0.25 + ((tIdx + cl + (stackNum || 0)) % 3) * 0.022;
           const clD = stD - 0.08;
           const sMat = spineMats[(tIdx + cl + (stackNum || 0)) % spineMats.length];
-          box(`${name}_bc_${tIdx}_${cl}`, clD, clH, clL, sx, sy + clH / 2 + 0.012, clZ, darkMetal, false);
-          plane(`${name}_bw_${tIdx}_${cl}`, clL, clH, sx - clD / 2 - 0.002, sy + clH / 2 + 0.012, clZ,  Math.PI / 2, sMat);
-          plane(`${name}_be_${tIdx}_${cl}`, clL, clH, sx + clD / 2 + 0.002, sy + clH / 2 + 0.012, clZ, -Math.PI / 2, sMat);
+          box(`${name}_bc_${tIdx}_${cl}`, clD, clH, clL, 0, sy + clH / 2 + 0.012, clZ, darkMetal, false, rack);
+          plane(`${name}_bw_${tIdx}_${cl}`, clL, clH, -clD / 2 - 0.002, sy + clH / 2 + 0.012, clZ,  Math.PI / 2, sMat, rack);
+          plane(`${name}_be_${tIdx}_${cl}`, clL, clH,  clD / 2 + 0.002, sy + clH / 2 + 0.012, clZ, -Math.PI / 2, sMat, rack);
         }
       }
     });
@@ -973,21 +1081,24 @@ export function buildSecondFloor(scene, parent) {
   });
 
   // Low tilted warm-brown wooden atlas stand + open reference atlas in front of Stack 5–6 (Photo 2 center-left)
-  box('sf_atlas_stand', 0.72, 0.88, 0.56, 3.65, 0.44, 18.65, mahoganyWood, true);
-  const atlasTop = box('sf_atlas_top', 0.76, 0.03, 0.62, 3.65, 0.90, 18.65, oakWood, false);
+  box('sf_atlas_stand', 0.72, 0.88, 0.56, 3.25, 0.44, 18.55, mahoganyWood, true);
+  const atlasTop = box('sf_atlas_top', 0.76, 0.03, 0.62, 3.25, 0.90, 18.55, oakWood, false);
   atlasTop.rotation.x = 0.22;
   box('sf_atlas_book_cov', 0.56, 0.014, 0.38, 0, 0.022, 0, maroonChair, false, atlasTop);
   box('sf_atlas_book_pgL', 0.25, 0.018, 0.34, -0.135, 0.034, 0, warmWhite, false, atlasTop);
   box('sf_atlas_book_pgR', 0.25, 0.018, 0.34,  0.135, 0.034, 0, warmWhite, false, atlasTop);
 
-  // ── 5. FACULTY AREA White Tables & Signage (Photo 1 Right & Photo 2 Left) ──
-  makeHangingSign('faculty_hang', 'FACULTY AREA', 5.65, 2.68, 21.40, 0.76, 0);
-  // Front-center white table with black wire-frame tan chairs (Photo 2 foreground & Video 1 00:02)
-  buildStudyTable('fac_wire_fg', 3.45, 20.55, laminateWht, laminateWht, 'wire',   { w: 1.50, l: 2.05, rotY: Math.PI / 2, deskTent: false });
-  // East column of 3 white FACULTY AREA tables with maroon chairs & blue desk tents (Photo 1 Right & Photo 2 Left)
-  buildStudyTable('fac_wht_n',   6.85, 19.80, laminateWht, laminateWht, 'maroon', { w: 1.42, l: 2.50, rotY: 0,           deskTent: true });
-  buildStudyTable('fac_wht_m',   6.85, 15.80, laminateWht, laminateWht, 'maroon', { w: 1.42, l: 2.50, rotY: 0,           deskTent: true });
-  buildStudyTable('fac_wht_s',   6.85, 11.60, laminateWht, laminateWht, 'maroon', { w: 1.42, l: 2.50, rotY: 0,           deskTent: true });
+  // ── 5. FACULTY AREA White Tables & Signage (Exact Photo 1 Right + Photo 2 Foreground + Video 1 00:01–00:03!) ──
+  makeHangingSign('faculty_hang', 'FACULTY AREA', 2.80, 2.68, 21.85, 0.78, 0);
+  // Foreground East-West white table row in front of General Circulation stacks (Photo 2 & Video 1 00:02!)
+  // Right (Stacks 1-2): White table w/ black wire-frame tan chairs; Center & Left (Stacks 3-6): White tables w/ maroon chairs & blue FACULTY AREA tents
+  buildStudyTable('fac_wire_fg', -2.35, 20.75, laminateWht, laminateWht, 'wire',   { w: 1.45, l: 2.10, rotY: Math.PI / 2, deskTent: false });
+  buildStudyTable('fac_fg_c',     0.95, 20.75, laminateWht, laminateWht, 'maroon', { w: 1.45, l: 2.20, rotY: Math.PI / 2, deskTent: true });
+  buildStudyTable('fac_fg_e',     4.10, 20.75, laminateWht, laminateWht, 'maroon', { w: 1.45, l: 2.20, rotY: Math.PI / 2, deskTent: true });
+  // Continuous flush end-to-end East column of 3 white FACULTY AREA tables right alongside Stack 6 & 12 (Photo 1 Right!)
+  buildStudyTable('fac_wht_n',    6.65, 17.50, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
+  buildStudyTable('fac_wht_m',    6.65, 14.98, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
+  buildStudyTable('fac_wht_s',    6.65, 12.46, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
 
   // ── 6. West Reading Wing: Single Row of Study Carrels + TWO LONG Parallel Columns of Golden-Oak Tables & Control Desk (Photo 3!) ──
   const buildMahoganyCarrel = (name, cx, cz) => {
@@ -998,7 +1109,9 @@ export function buildSecondFloor(scene, parent) {
     box(`${name}_side_n`, cW, cH, 0.032, cx, cH / 2, cz + cD / 2, mahoganyWood, true);
     box(`${name}_back`,   0.032, cH, cD, cx + cW / 2, cH / 2, cz, mahoganyWood, true); // solid back on East (+X)
     box(`${name}_desk`,   cW - 0.04, 0.032, cD - 0.04, cx, 0.74, cz, mahoganyWood, false);
-    // Chair on West side facing EAST (+X) cleanly into the mahogany carrel desk!
+    box(`${name}_shelf`,  0.22, 0.024, cD - 0.04, cx + cW / 2 - 0.12, 1.12, cz, mahoganyWood, false); // interior upper book ledge
+    box(`${name}_mod`,    0.024, 0.50, cD - 0.04, cx + cW / 2 - 0.14, 0.44, cz, mahoganyWood, false); // recessed lower modesty panel
+    // Molded armless maroon monobloc chair on West side facing EAST (+X) cleanly into the carrel desk!
     addMaroonMonoblocChair(`${name}_ch`, cx - 0.24, cz, Math.PI / 2, root);
   };
   // Single continuous row of 13 reddish-mahogany study carrels directly West of Stack 1 (X = -5.20, Z = 9.50 -> 20.06 — Photo 3 Left!)
@@ -1017,6 +1130,12 @@ export function buildSecondFloor(scene, parent) {
   box('sf_sw_ctrl_glass', 1.18, 0.02, 0.78, -10.20, 0.75, 7.40, greenGlass, false);
   box('sf_sw_ctrl_mon',   0.46, 0.30, 0.03, -10.45, 0.94, 7.36, matteBlack, false);
   box('sf_sw_ctrl_kb',    0.36, 0.015, 0.14, -10.45, 0.77, 7.56, matteBlack, false);
+  // Warm cream plaster liner closing the South-West end wall cleanly (eliminates raw grey shell wall at Z = 5.20!)
+  const swWallSpan = 5.40 - X_W_MID; // -11.33 -> +5.40 (16.73 m)
+  const swWallMidX = (X_W_MID + 5.40) / 2;
+  box('sf_sw_end_wall',  swWallSpan, CH, 0.08, swWallMidX, CH / 2, 5.20, creamWall, true);
+  box('sf_sw_end_base',  swWallSpan, 0.09, 0.05, swWallMidX, 0.045, 5.26, steelGrey, false);
+  box('sf_sw_end_crown', swWallSpan, 0.08, 0.06, swWallMidX, CH - 0.04, 5.26, darkWoodTrim, false);
 
   // ── 7. East Reading Wing: Golden-Oak Tables, East Window Wall & South Mahogany Double-Door Wall (Photo 1) ──
   // 2 Columns x 5 Rows = 10 Warm Golden-Oak 6-seat tables (X = +12.10 & +15.05, Photo 1 Left + North extension!)
@@ -1025,20 +1144,21 @@ export function buildSecondFloor(scene, parent) {
     buildStudyTable(`east_oak_e_${tz}`, 15.05, tz, oakWood, oakWood, 'maroon', { w: 1.36, l: 2.42 });
   }
 
-  // East Exterior Window Wall Features (X = +17.27, Z = 5.30 -> 28.95: dado, mullions, frosted shades, 5 boxed ACs & triangular SILENCE plaque — Photo 1 Left Wall!)
+  // East Exterior Window Wall Features (X = +17.27, Z = 5.30 -> 28.95: clean aluminum sill, sunlit roller blinds, 5 louvered ACs & triangular SILENCE plaque — Photo 1 Left Wall!)
   const eWallX = X_E_WALL - 0.06; // 17.27
   const eLen   = 28.95 - 5.30;    // 23.65 m
   const eMidZ  = (5.30 + 28.95) / 2; // 17.125
   box('sf_e_wall_low',  0.14, 1.02, eLen, eWallX, 0.51, eMidZ, creamWall, true);
   box('sf_e_wall_high', 0.14, 0.88, eLen, eWallX, CH - 0.44, eMidZ, creamWall, true);
-  box('sf_e_wall_dado', 0.18, 0.05, eLen, eWallX - 0.02, 1.02, eMidZ, darkWoodTrim, false);
-  box('sf_e_wall_base', 0.18, 0.09, eLen, eWallX - 0.02, 0.045, eMidZ, darkWoodTrim, false);
+  box('sf_e_wall_dado', 0.18, 0.036, eLen, eWallX - 0.02, 1.02, eMidZ, alumMat, false);
+  box('sf_e_wall_val',  0.17, 0.045, eLen, eWallX - 0.02, 2.31, eMidZ, warmWhite, false);
+  box('sf_e_wall_base', 0.17, 0.08, eLen, eWallX - 0.02, 0.04, eMidZ, steelGrey, false);
   box('sf_e_win_shade', 0.05, 1.30, eLen - 0.20, eWallX - 0.02, 1.67, eMidZ, rollerShade, false);
-  for (const ey of [1.34, 1.68, 2.02]) {
-    box(`sf_e_win_hbar_${ey}`, 0.08, 0.024, eLen - 0.20, eWallX - 0.03, ey, eMidZ, alumMat, false);
+  for (const ey of [1.05, 1.68, 2.28]) {
+    box(`sf_e_win_hbar_${ey}`, 0.08, 0.022, eLen - 0.20, eWallX - 0.03, ey, eMidZ, alumMat, false);
   }
-  for (let ez = 6.6; ez < 28.4; ez += 1.2) {
-    box(`sf_e_win_vbar_${ez.toFixed(1)}`, 0.08, 1.30, 0.024, eWallX - 0.03, 1.67, ez, alumMat, false);
+  for (let ez = 6.6; ez < 28.4; ez += 1.8) {
+    box(`sf_e_win_vbar_${ez.toFixed(1)}`, 0.08, 1.30, 0.02, eWallX - 0.03, 1.67, ez, alumMat, false);
   }
   for (const pz of [6.0, 9.8, 13.6, 17.4, 21.2, 25.0, 28.7]) {
     box(`sf_e_pil_${pz}`, 0.24, CH, 0.30, eWallX - 0.08, CH / 2, pz, creamWall, true);
@@ -1104,19 +1224,46 @@ export function buildSecondFloor(scene, parent) {
   const sExitMat = makeRedHeaderSignMat('sf_s_exit', 'EXIT', { w: 192, h: 84, font: '900 44px Arial, sans-serif' });
   plane('sf_s_exit_sign', 0.34, 0.14, 9.70, 2.40, sWallZ + 0.10, Math.PI, sExitMat);
 
-  // ── 8. Ceiling Fluorescent Strip Lights, Point Fill Lights & Oscillating Chrome Fans (Photos 1–3 & Video 1) ──
+  // ── 8. Ceiling Fluorescent Strip Lights, Point Fill Lights & Open Wire-Cage Orbit Ceiling Fans (Photos 1–3 & Video 1) ──
   for (const lx of [-8.80, -3.40, 2.00, 7.60, 13.40]) {
     for (const lz of [7.50, 12.00, 16.50, 21.00, 25.00]) {
-      box(`sf_fl_base_${lx}_${lz}`, 0.18, 0.04, 1.32, lx, CH - 0.02, lz, warmWhite, false);
-      box(`sf_fl_tube_${lx}_${lz}`, 0.12, 0.02, 1.24, lx, CH - 0.04, lz, trofferGlow, false);
+      box(`sf_fl_base_${lx}_${lz}`, 0.14, 0.035, 1.32, lx, CH - 0.018, lz, warmWhite, false);
+      box(`sf_fl_tube_${lx}_${lz}`, 0.07, 0.022, 1.24, lx, CH - 0.038, lz, trofferGlow, false);
     }
   }
+  const buildCeilingOrbitFan = (fx, fz) => {
+    cyl(`sf_fan_can_${fx}_${fz}`, 0.12, 0.12, 0.03, fx, CH - 0.015, fz, warmWhite, false, root, 12);
+    cyl(`sf_fan_rod_${fx}_${fz}`, 0.022, 0.022, 0.22, fx, CH - 0.12, fz, warmWhite, false, root, 10);
+    const fanHead = new BABYLON.TransformNode(`sf_fan_hd_${fx}_${fz}`, scene);
+    fanHead.parent = root;
+    fanHead.position = new BABYLON.Vector3(fx, CH - 0.26, fz);
+    fanHead.rotation.x = 0.22; // authentic slight downward orbit tilt (Photo 3 & Video 1!)
+    cyl(`sf_fan_hub_${fx}_${fz}`, 0.10, 0.11, 0.08, 0, 0.02, 0, warmWhite, false, fanHead, 12);
+    const outerRing = BABYLON.MeshBuilder.CreateTorus(`sf_fan_cage_${fx}_${fz}`, {
+      diameter: 0.44, thickness: 0.014, tessellation: 20,
+    }, scene);
+    outerRing.parent = fanHead;
+    outerRing.material = chromeMat;
+    const innerRing = BABYLON.MeshBuilder.CreateTorus(`sf_fan_in_${fx}_${fz}`, {
+      diameter: 0.24, thickness: 0.009, tessellation: 16,
+    }, scene);
+    innerRing.parent = fanHead;
+    innerRing.material = chromeMat;
+    box(`sf_fan_st1_${fx}_${fz}`, 0.43, 0.007, 0.007, 0, -0.01, 0, chromeMat, false, fanHead);
+    box(`sf_fan_st2_${fx}_${fz}`, 0.007, 0.007, 0.43, 0, -0.01, 0, chromeMat, false, fanHead);
+    // 3 angled fan blades inside the open wire cage
+    for (let b = 0; b < 3; b++) {
+      const ang = (b * Math.PI * 2) / 3;
+      const blade = box(`sf_fan_bl_${fx}_${fz}_${b}`, 0.16, 0.006, 0.062, Math.cos(ang) * 0.105, 0, Math.sin(ang) * 0.105, alumMat, false, fanHead);
+      blade.rotation.y = -ang;
+      blade.rotation.x = 0.22;
+    }
+  };
   for (const [fx, fz] of [
-    [-9.50, 14.20], [-9.50, 19.60], [-2.00, 14.20], [-2.00, 20.60],
+    [-8.60, 13.80], [-8.60, 19.60], [-2.00, 14.20], [-2.00, 20.60],
     [ 5.60, 14.20], [ 5.60, 20.60], [12.40, 10.60], [12.40, 16.40], [12.40, 21.80],
   ]) {
-    cyl(`sf_fan_rod_${fx}_${fz}`,  0.024, 0.024, 0.24, fx, CH - 0.12, fz, warmWhite, false);
-    cyl(`sf_fan_cage_${fx}_${fz}`, 0.44,  0.40,  0.14, fx, CH - 0.28, fz, chromeMat, false);
+    buildCeilingOrbitFan(fx, fz);
   }
   // Broad warm-white ceiling PointLights parented to 2F root (balanced fill without wall hotspots)
   if (typeof BABYLON.PointLight === 'function') {
