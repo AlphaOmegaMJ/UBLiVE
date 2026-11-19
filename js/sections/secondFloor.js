@@ -446,9 +446,9 @@ export function buildSecondFloor(scene, parent) {
     box('sf_foyer_wall_s',  boxW, CH, 0.16, boxMidX, CH / 2, boxZMin, creamWall, true);
     box('sf_foyer_base_s',  boxW - 0.16, 0.10, 0.04, boxMidX - 0.08, 0.05, boxZMin + 0.09, darkWoodTrim, false);
     box('sf_foyer_crown_s', boxW - 0.16, 0.08, 0.06, boxMidX - 0.08, CH - 0.04, boxZMin + 0.09, darkWoodTrim, false);
-    // Exterior trim on South face of Box Room wall facing into the West Reading Wing alcove (X = -13.60 -> -7.65 — zero overhang!)
-    const alcSpan = (px + 0.07) - (-13.60);
-    const alcMidX = (px + 0.07 + (-13.60)) / 2;
+    // Exterior trim on South face of Box Room wall facing into the spacious West Reading Wing alcove (X = -15.60 -> -7.65 — zero overhang!)
+    const alcSpan = (px + 0.07) - (-15.60);
+    const alcMidX = (px + 0.07 + (-15.60)) / 2;
     box('sf_alcove_base_n',  alcSpan, 0.08, 0.03, alcMidX, 0.04, boxZMin - 0.085, darkWoodTrim, false);
     box('sf_alcove_crown_n', alcSpan, 0.06, 0.03, alcMidX, CH - 0.03, boxZMin - 0.085, darkWoodTrim, false);
 
@@ -550,9 +550,9 @@ export function buildSecondFloor(scene, parent) {
     box('sf_ent_aircurtain', 0.22, 0.20, 1.10, px + 0.14, dH + 0.14, dMid, warmWhite, false);
     box('sf_ent_air_grille', 0.02, 0.12, 0.96, px + 0.255, dH + 0.12, dMid, matteBlack, false);
 
-    // West Exterior Window Wall recessed 2.27 m WEST of the ENTRANCE Box Room (X = -13.60, Z = 5.20 -> 22.05 — Photo 3 & Entrance Video!)
+    // West Exterior Window Wall positioned spaciously at X = -15.60 (7.88 m West Wing width to ENT_WALL_X = -7.72 — airy & uncluttered!)
     // Clean light plaster wall + silver aluminum sill & roller-blind valance + sunlit frosted roller shades + 4 louvered window ACs
-    const wWallX = -13.60;
+    const wWallX = -15.60;
     const wSpan  = 22.05 - 5.20; // 16.85 m
     const wMidZ  = (5.20 + 22.05) / 2; // 13.625
     box('sf_w_wall_low',  0.16, 1.02, wSpan, wWallX, 0.51, wMidZ, creamWall, true);
@@ -560,15 +560,15 @@ export function buildSecondFloor(scene, parent) {
     box('sf_w_wall_dado', 0.20, 0.036, wSpan, wWallX + 0.02, 1.02, wMidZ, alumMat, false);
     box('sf_w_wall_val',  0.19, 0.045, wSpan, wWallX + 0.02, 2.31, wMidZ, warmWhite, false);
     box('sf_w_wall_base', 0.19, 0.08, wSpan, wWallX + 0.02, 0.04, wMidZ, steelGrey, false);
-    box('sf_w_win_shade', 0.06, 1.30, wSpan - 0.20, wWallX, 1.67, wMidZ, rollerShade, true);
+    box('sf_w_win_shade', 0.06, 1.30, wSpan - 0.40, wWallX, 1.67, wMidZ - 0.08, rollerShade, true);
     // Subtle silver aluminum roller-blind dividers (Photo 3 right wall!)
     for (const wy of [1.05, 2.28]) {
-      box(`sf_w_win_hbar_${wy}`, 0.08, 0.022, wSpan - 0.20, wWallX + 0.01, wy, wMidZ, alumMat, false);
+      box(`sf_w_win_hbar_${wy}`, 0.08, 0.022, wSpan - 0.40, wWallX + 0.01, wy, wMidZ - 0.08, alumMat, false);
     }
-    for (let wz = 6.8; wz < 21.6; wz += 1.8) {
+    for (let wz = 6.8; wz < 21.5; wz += 1.8) {
       box(`sf_w_win_vbar_${wz.toFixed(1)}`, 0.08, 1.30, 0.02, wWallX + 0.01, 1.67, wz, alumMat, false);
     }
-    for (const pz of [6.2, 10.0, 13.8, 17.6, 21.6]) {
+    for (const pz of [6.2, 10.0, 13.8, 17.6, 21.92]) {
       box(`sf_w_pil_${pz}`, 0.24, CH, 0.30, wWallX + 0.04, CH / 2, pz, creamWall, true);
     }
     for (const acz of [8.1, 11.9, 15.7, 19.6]) {
@@ -1110,11 +1110,11 @@ export function buildSecondFloor(scene, parent) {
     addMaroonMonoblocChair(`carrel_w_${i}_ch`, carrelBackX - 0.66, cz, Math.PI / 2, root);
   }
 
-  // TWO LONG Full-Width Parallel Columns of Warm Golden-Oak Reading Tables (Z = 7.24 -> 19.40, Panorama Video 00:04–00:08 & Photo 3!)
-  // Outer Window-side long column (X = -11.80) + Inner Carrel-side long column (X = -8.60) with wide 1.22 m center walkway aisle!
-  for (const tz of [8.44, 10.88, 13.32, 15.76, 18.20]) {
-    buildStudyTable(`west_oak_w_${tz}`, -11.80, tz, oakWood, oakWood, 'maroon', { w: 1.32, l: 2.40 });
-    buildStudyTable(`west_oak_e_${tz}`,  -8.60, tz, oakWood, oakWood, 'maroon', { w: 1.32, l: 2.40 });
+  // TWO LONG Spacious Parallel Columns of Warm Golden-Oak Reading Tables (Z = 5.76 -> 17.24, leaves wide 2.17 m open walkway ahead of PC Desk!)
+  // Outer Window-side column (X = -13.45, 1.15 m off window wall) + Inner Carrel-side column (X = -9.60, 1.85 m center aisle & 2.45 m carrel aisle!)
+  for (const tz of [6.90, 9.20, 11.50, 13.80, 16.10]) {
+    buildStudyTable(`west_oak_w_${tz}`, -13.45, tz, oakWood, oakWood, 'maroon', { w: 1.32, l: 2.28 });
+    buildStudyTable(`west_oak_e_${tz}`,  -9.60, tz, oakWood, oakWood, 'maroon', { w: 1.32, l: 2.28 });
   }
 
   // RECESSED NORTH-WEST ENTRANCE ALCOVE & DEWEY WALL RIGHT BESIDE 2F ENTRANCE DOOR (Panorama Video 00:06–00:09 & Close-Up Photo!)
@@ -1153,29 +1153,29 @@ export function buildSecondFloor(scene, parent) {
     cyl(`sf_ent_sw_dial_${sIdx}`, 0.036, 0.036, 0.02, ENT_WALL_X + 0.12, 1.94, sz, steelGrey, false, root, 10);
     box(`sf_ent_sw_cd_${sIdx}`, 0.02, 1.18, 0.02, ENT_WALL_X + 0.095, 2.58, sz, warmWhite, false);
   }
-  // (2) Varnished Open-Legged Wooden Sign-In Desk tucked cleanly West of the ENT_WALL_X = -7.72 corner against sf_foyer_wall_s (X = -8.45, Z = 21.62 — Exact Close-Up Photo!)
-  box('sf_ent_signin_top',  1.10, 0.038, 0.58, -8.45, 0.745, 21.62, oakWood, true);
-  box('sf_ent_signin_desk', 1.04, 0.36, 0.03, -8.45, 0.54, 21.88, mahoganyWood, true); // front modesty apron
-  box('sf_ent_signin_sL',   0.03, 0.36, 0.52, -8.96, 0.54, 21.62, mahoganyWood, false);
-  box('sf_ent_signin_sR',   0.03, 0.36, 0.52, -7.94, 0.54, 21.62, mahoganyWood, false);
-  for (const [lx, lz] of [[-0.50, -0.24], [0.50, -0.24], [-0.50, 0.24], [0.50, 0.24]]) {
-    box(`sf_ent_signin_lg_${lx}_${lz}`, 0.045, 0.73, 0.045, -8.45 + lx, 0.365, 21.62 + lz, mahoganyWood, false);
+  // (2) Varnished Open-Legged Wooden Sign-In Desk tucked neatly near the ENT_WALL_X = -7.72 corner against sf_foyer_wall_s (X = -8.55, Z = 21.58)
+  box('sf_ent_signin_top',  1.05, 0.038, 0.52, -8.55, 0.745, 21.58, oakWood, true);
+  box('sf_ent_signin_desk', 0.99, 0.36, 0.03, -8.55, 0.54, 21.82, mahoganyWood, true); // front modesty apron
+  box('sf_ent_signin_sL',   0.03, 0.36, 0.46, -9.04, 0.54, 21.58, mahoganyWood, false);
+  box('sf_ent_signin_sR',   0.03, 0.36, 0.46, -8.06, 0.54, 21.58, mahoganyWood, false);
+  for (const [lx, lz] of [[-0.48, -0.21], [0.48, -0.21], [-0.48, 0.21], [0.48, 0.21]]) {
+    box(`sf_ent_signin_lg_${lx}_${lz}`, 0.045, 0.73, 0.045, -8.55 + lx, 0.365, 21.58 + lz, mahoganyWood, false);
   }
-  // (3) Low Mahogany Counter / Stand tucked against sf_foyer_wall_s right beside the sign-in desk (X = -9.65, Z = 21.68)
-  box('sf_ent_mag_stand', 0.96, 0.78, 0.48, -9.65, 0.39, 21.68, mahoganyWood, true);
-  box('sf_ent_mag_top',   1.00, 0.03, 0.52, -9.65, 0.79, 21.68, oakWood, false);
-  // (4) Green-Glass-Topped Librarian Control PC Desk tucked cleanly under/West of ENT_WALL_X = -7.72 directly ahead of inner oak row (X = -8.85, Z = 20.42 — Photo 3 & Video f_08!)
-  box('sf_sw_ctrl_body',  1.32, 0.74, 0.72, -8.85, 0.37, 20.42, oakWood, true);
-  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.78, -8.85, 0.75, 20.42, greenGlass, false);
-  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -8.72, 0.95, 20.30, matteBlack, false);
-  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -8.72, 0.80, 20.30, matteBlack, false, root, 10);
-  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -8.32, 0.97, 20.42, matteBlack, false);
-  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -8.72, 0.77, 20.54, matteBlack, false);
-  addFacultyWireChair('sf_sw_ctrl_ch', -8.85, 21.05, Math.PI, root);
+  // (3) Low Mahogany Counter / Stand tucked along sf_foyer_wall_s with 1.0 m clean breathing space West of sign-in desk (X = -10.60, Z = 21.65)
+  box('sf_ent_mag_stand', 1.00, 0.78, 0.48, -10.60, 0.39, 21.65, mahoganyWood, true);
+  box('sf_ent_mag_top',   1.04, 0.03, 0.52, -10.60, 0.79, 21.65, oakWood, false);
+  // (4) Green-Glass-Topped Librarian Control PC Desk spaced comfortably ahead of inner oak row (X = -9.55, Z = 19.75 — 1.24 m clear of sign-in desk & 2.17 m clear of tables!)
+  box('sf_sw_ctrl_body',  1.32, 0.74, 0.68, -9.55, 0.37, 19.75, oakWood, true);
+  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.74, -9.55, 0.75, 19.75, greenGlass, false);
+  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -9.42, 0.95, 19.64, matteBlack, false);
+  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -9.42, 0.80, 19.64, matteBlack, false, root, 10);
+  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -9.02, 0.97, 19.75, matteBlack, false);
+  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -9.42, 0.77, 19.86, matteBlack, false);
+  addFacultyWireChair('sf_sw_ctrl_ch', -9.55, 20.42, Math.PI, root);
 
-  // Warm cream plaster liner closing the South-West end wall cleanly up to the South Mahogany Wall (X = -13.60 -> +1.50, Z = 5.20!)
-  const swWallSpan = 1.50 - (-13.60); // 15.10 m
-  const swWallMidX = (-13.60 + 1.50) / 2;
+  // Warm cream plaster liner closing the South-West end wall cleanly from West window wall (-15.60) to South Mahogany Wall (+1.50, Z = 5.20!)
+  const swWallSpan = 1.50 - (-15.60); // 17.10 m
+  const swWallMidX = (-15.60 + 1.50) / 2;
   box('sf_sw_end_wall',  swWallSpan, CH, 0.08, swWallMidX, CH / 2, 5.20, creamWall, true);
   box('sf_sw_end_base',  swWallSpan, 0.09, 0.05, swWallMidX, 0.045, 5.26, steelGrey, false);
   box('sf_sw_end_crown', swWallSpan, 0.08, 0.06, swWallMidX, CH - 0.04, 5.26, darkWoodTrim, false);
@@ -1427,7 +1427,7 @@ export function buildSecondFloor(scene, parent) {
   sfCeilMesh.material = sfCeilMat;
   sfCeilMesh.checkCollisions = false;
 
-  for (const lx of [-11.80, -8.60, -3.40, 2.00, 7.60, 13.40]) {
+  for (const lx of [-13.45, -9.60, -3.40, 2.00, 7.60, 13.40]) {
     for (const lz of [7.50, 12.00, 16.50, 21.00]) {
       box(`sf_fl_base_${lx}_${lz}`, 0.14, 0.035, 1.32, lx, CH - 0.018, lz, warmWhite, false);
       box(`sf_fl_tube_${lx}_${lz}`, 0.07, 0.022, 1.24, lx, CH - 0.038, lz, trofferGlow, false);
@@ -1468,7 +1468,7 @@ export function buildSecondFloor(scene, parent) {
   };
   for (const [fx, fz] of [
     [-5.50, 23.65], [1.80, 23.65], [10.80, 23.65],
-    [-10.20, 13.80], [-10.20, 19.20], [-2.00, 14.20], [-2.00, 20.60],
+    [-11.50, 13.80], [-11.50, 19.20], [-2.00, 14.20], [-2.00, 20.60],
     [ 5.60, 14.20], [ 5.60, 20.60], [12.40, 10.60], [12.40, 16.40], [12.40, 21.80],
   ]) {
     buildCeilingOrbitFan(fx, fz);
