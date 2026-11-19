@@ -1067,13 +1067,13 @@ export function buildSecondFloor(scene, parent) {
 
   buildNorthSuites();
 
-  // ── 4. GENERAL CIRCULATION Numbered Steel Stacks 1..6 (Photo 1, Photo 2, Photo 3) ──
-  // 6 long parallel North-South ranges (Z = 9.40 -> 18.20) numbered 1 (West) to 6 (East), plus South bays #7..12
-  makeHangingSign('gen_circ_hang', 'GENERAL CIRCULATION', 0.25, 2.68, 18.48, 0.84, 0);
-  const stackXs = [-4.00, -2.30, -0.60, 1.10, 2.80, 4.50];
+  // ── 4. GENERAL CIRCULATION Numbered Steel Stacks 1..6 (Photo 1, Photo 2, Panorama Video 00:02–00:04) ──
+  // 6 long parallel North-South ranges (Z = 9.40 -> 18.00) numbered 1 (West) to 6 (East), plus South bays #7..12
+  makeHangingSign('gen_circ_hang', 'GENERAL CIRCULATION', 0.72, 2.68, 18.48, 0.84, 0);
+  const stackXs = [-3.40, -1.75, -0.10, 1.55, 3.20, 4.85];
   const deweyBands = ['000-199', '200-399', '400-599', '600-699', '700-899', '900-999'];
   stackXs.forEach((sx, idx) => {
-    const numNorth = idx + 1;       // 1..6 visible in Photo 2 (all 6 interactive!)
+    const numNorth = idx + 1;       // 1..6 visible in Photo 2 & Video 00:02–00:04 (all 6 interactive!)
     const numSouth = idx + 7;       // 7..12 visible in Photo 1
     const band     = deweyBands[idx];
     buildSteelBookRack(`gc_stack_n_${numNorth}`, sx, 16.00, 4.00, numNorth, true,  `2F General Circulation Stack ${numNorth} (${band})`, null, band, '#991b1b');
@@ -1081,55 +1081,124 @@ export function buildSecondFloor(scene, parent) {
   });
 
   // Low tilted warm-brown wooden atlas stand + open reference atlas in front of Stack 5–6 (Photo 2 center-left)
-  box('sf_atlas_stand', 0.72, 0.88, 0.56, 3.25, 0.44, 18.55, mahoganyWood, true);
-  const atlasTop = box('sf_atlas_top', 0.76, 0.03, 0.62, 3.25, 0.90, 18.55, oakWood, false);
+  box('sf_atlas_stand', 0.72, 0.88, 0.56, 3.85, 0.44, 18.55, mahoganyWood, true);
+  const atlasTop = box('sf_atlas_top', 0.76, 0.03, 0.62, 3.85, 0.90, 18.55, oakWood, false);
   atlasTop.rotation.x = 0.22;
   box('sf_atlas_book_cov', 0.56, 0.014, 0.38, 0, 0.022, 0, maroonChair, false, atlasTop);
   box('sf_atlas_book_pgL', 0.25, 0.018, 0.34, -0.135, 0.034, 0, warmWhite, false, atlasTop);
   box('sf_atlas_book_pgR', 0.25, 0.018, 0.34,  0.135, 0.034, 0, warmWhite, false, atlasTop);
 
-  // ── 5. FACULTY AREA White Tables & Signage (Exact Photo 1 Right + Photo 2 Foreground + Video 1 00:01–00:03!) ──
-  makeHangingSign('faculty_hang', 'FACULTY AREA', 2.80, 2.68, 21.85, 0.78, 0);
-  // Foreground East-West white table row in front of General Circulation stacks (Photo 2 & Video 1 00:02!)
-  // Right (Stacks 1-2): White table w/ black wire-frame tan chairs; Center & Left (Stacks 3-6): White tables w/ maroon chairs & blue FACULTY AREA tents
-  buildStudyTable('fac_wire_fg', -2.35, 20.75, laminateWht, laminateWht, 'wire',   { w: 1.45, l: 2.10, rotY: Math.PI / 2, deskTent: false });
-  buildStudyTable('fac_fg_c',     0.95, 20.75, laminateWht, laminateWht, 'maroon', { w: 1.45, l: 2.20, rotY: Math.PI / 2, deskTent: true });
-  buildStudyTable('fac_fg_e',     4.10, 20.75, laminateWht, laminateWht, 'maroon', { w: 1.45, l: 2.20, rotY: Math.PI / 2, deskTent: true });
+  // ── 5. FACULTY AREA White Tables & Signage (Exact Panorama Video 00:00–00:03 + Photo 1 + Photo 2!) ──
+  makeHangingSign('faculty_hang', 'FACULTY AREA', 2.20, 2.68, 22.05, 0.78, 0);
+  // Foreground East-West white table line parallel to North Promenade (Video 00:00–00:03 & Photo 2!)
+  // West table (Stacks 1-2): tan wire-frame chairs; Center & East tables (Stacks 3-6): maroon chairs + blue FACULTY AREA tents
+  buildStudyTable('fac_wire_fg', -2.15, 21.10, laminateWht, laminateWht, 'wire',   { w: 1.45, l: 2.10, rotY: Math.PI / 2, deskTent: false });
+  buildStudyTable('fac_fg_c',     0.90, 21.10, laminateWht, laminateWht, 'maroon', { w: 1.45, l: 2.20, rotY: Math.PI / 2, deskTent: true });
+  buildStudyTable('fac_fg_e',     3.20, 21.10, laminateWht, laminateWht, 'maroon', { w: 1.45, l: 2.20, rotY: Math.PI / 2, deskTent: true });
   // Continuous flush end-to-end East column of 3 white FACULTY AREA tables right alongside Stack 6 & 12 (Photo 1 Right!)
-  buildStudyTable('fac_wht_n',    6.65, 17.50, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
-  buildStudyTable('fac_wht_m',    6.65, 14.98, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
-  buildStudyTable('fac_wht_s',    6.65, 12.46, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
+  buildStudyTable('fac_wht_n',    6.95, 17.50, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
+  buildStudyTable('fac_wht_m',    6.95, 14.98, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
+  buildStudyTable('fac_wht_s',    6.95, 12.46, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
 
-  // ── 6. West Reading Wing: Single Row of Study Carrels + TWO LONG Parallel Columns of Golden-Oak Tables & Control Desk (Photo 3!) ──
-  const buildMahoganyCarrel = (name, cx, cz) => {
-    const cW = 0.68; // depth East-West (open West toward the 2 long table columns, solid back East toward Stack 1)
-    const cD = 0.86; // width along Z
-    const cH = 1.32;
-    box(`${name}_side_s`, cW, cH, 0.032, cx, cH / 2, cz - cD / 2, mahoganyWood, true);
-    box(`${name}_side_n`, cW, cH, 0.032, cx, cH / 2, cz + cD / 2, mahoganyWood, true);
-    box(`${name}_back`,   0.032, cH, cD, cx + cW / 2, cH / 2, cz, mahoganyWood, true); // solid back on East (+X)
-    box(`${name}_desk`,   cW - 0.04, 0.032, cD - 0.04, cx, 0.74, cz, mahoganyWood, false);
-    box(`${name}_shelf`,  0.22, 0.024, cD - 0.04, cx + cW / 2 - 0.12, 1.12, cz, mahoganyWood, false); // interior upper book ledge
-    box(`${name}_mod`,    0.024, 0.50, cD - 0.04, cx + cW / 2 - 0.14, 0.44, cz, mahoganyWood, false); // recessed lower modesty panel
-    // Molded armless maroon monobloc chair on West side facing EAST (+X) cleanly into the carrel desk!
-    addMaroonMonoblocChair(`${name}_ch`, cx - 0.24, cz, Math.PI / 2, root);
-  };
-  // Single continuous row of 13 reddish-mahogany study carrels directly West of Stack 1 (X = -5.20, Z = 9.50 -> 20.06 — Photo 3 Left!)
-  for (let i = 0; i < 13; i++) {
-    const cz = 9.50 + i * 0.88;
-    buildMahoganyCarrel(`carrel_e_${i}`, -5.20, cz);
+  // ── 6. West Reading Wing: Back-to-Back Double-Sided Sloped Carrel Island, 2 Continuous Long Oak Table Columns & NW Entrance Control Station (Panorama Video 00:03–00:09 & Photo 3!) ──
+  // Back-to-back double-sided mahogany study carrel island (X = -5.10, Z = 8.50 -> 19.30 — Video 00:04–00:06 trapezoid profile!)
+  const carrelAxisX = -5.10;
+  const carrelHalfW = 0.58; // total island width 1.16 m (-5.68 .. -4.52)
+  const carrelBayD  = 0.90;
+  const carrelCount = 12;
+  const carrelZ0    = 8.95;
+  const carrelLen   = carrelCount * carrelBayD; // 10.80 m (Z = 8.50 .. 19.30)
+  const carrelMidZ  = carrelZ0 + (carrelCount - 1) * carrelBayD / 2;
+  // Shared center vertical mahogany spine dividing East-facing & West-facing study booths
+  box('sf_carrel_spine', 0.04, 1.36, carrelLen, carrelAxisX, 0.68, carrelMidZ, mahoganyWood, true);
+  // Iconic trapezoid stepped end-caps at North (Z = 19.32) & South (Z = 8.48) ends (Video 00:04–00:06!)
+  for (const [endKey, ez] of [['n', carrelMidZ + carrelLen / 2 + 0.015], ['s', carrelMidZ - carrelLen / 2 - 0.015]]) {
+    box(`sf_carrel_cap_${endKey}_lo`, 1.16, 0.78, 0.036, carrelAxisX, 0.39, ez, mahoganyWood, true);
+    box(`sf_carrel_cap_${endKey}_m1`, 0.96, 0.20, 0.036, carrelAxisX, 0.88, ez, mahoganyWood, false);
+    box(`sf_carrel_cap_${endKey}_m2`, 0.76, 0.20, 0.036, carrelAxisX, 1.08, ez, mahoganyWood, false);
+    box(`sf_carrel_cap_${endKey}_hi`, 0.54, 0.18, 0.036, carrelAxisX, 1.27, ez, mahoganyWood, false);
   }
-  // TWO LONG parallel columns of Warm Golden-Oak Reading Tables pushed closely end-to-end (Photo 3 Center & Right!)
-  // Outer Window-side long column (X = -10.00) + Inner Carrel-side long column (X = -7.15) with 1.05m center walkway aisle
-  for (const tz of [10.20, 12.64, 15.70, 18.14, 20.58]) {
-    buildStudyTable(`west_oak_w_${tz}`, -10.00, tz, oakWood, oakWood, 'maroon', { w: 1.12, l: 2.40 });
-    buildStudyTable(`west_oak_e_${tz}`,  -7.15, tz, oakWood, oakWood, 'maroon', { w: 1.12, l: 2.40 });
+  for (let i = 0; i < carrelCount; i++) {
+    const cz = carrelZ0 + i * carrelBayD;
+    // Shared stepped divider walls between booths
+    if (i > 0) {
+      const dz = cz - carrelBayD / 2;
+      box(`sf_carrel_div_${i}_lo`, 1.16, 0.78, 0.03, carrelAxisX, 0.39, dz, mahoganyWood, true);
+      box(`sf_carrel_div_${i}_hi`, 0.82, 0.58, 0.03, carrelAxisX, 1.07, dz, mahoganyWood, true);
+    }
+    // West-facing booth (opens toward the 2 long golden-oak table columns — Photo 3 Left!)
+    const wx = carrelAxisX - carrelHalfW / 2; // -5.39
+    box(`carrel_w_${i}_desk`,  carrelHalfW - 0.03, 0.032, carrelBayD - 0.04, wx, 0.74, cz, mahoganyWood, false);
+    box(`carrel_w_${i}_shelf`, 0.20, 0.024, carrelBayD - 0.04, carrelAxisX - 0.12, 1.12, cz, mahoganyWood, false);
+    addMaroonMonoblocChair(`carrel_w_${i}_ch`, carrelAxisX - 0.56, cz, Math.PI / 2, root);
+    // East-facing booth (opens toward General Circulation Stack 1 — Photo 2 Right!)
+    const ex = carrelAxisX + carrelHalfW / 2; // -4.81
+    box(`carrel_e_${i}_desk`,  carrelHalfW - 0.03, 0.032, carrelBayD - 0.04, ex, 0.74, cz, mahoganyWood, false);
+    box(`carrel_e_${i}_shelf`, 0.20, 0.024, carrelBayD - 0.04, carrelAxisX + 0.12, 1.12, cz, mahoganyWood, false);
+    addMaroonMonoblocChair(`carrel_e_${i}_ch`, carrelAxisX + 0.56, cz, -Math.PI / 2, root);
   }
-  // South-West Corner Green-Glass Control/Monitor Desk (X = -10.20, Z = 7.40 — Photo 3 Bottom-Left!)
-  box('sf_sw_ctrl_body',  1.12, 0.74, 0.72, -10.20, 0.37, 7.40, oakWood, true);
-  box('sf_sw_ctrl_glass', 1.18, 0.02, 0.78, -10.20, 0.75, 7.40, greenGlass, false);
-  box('sf_sw_ctrl_mon',   0.46, 0.30, 0.03, -10.45, 0.94, 7.36, matteBlack, false);
-  box('sf_sw_ctrl_kb',    0.36, 0.015, 0.14, -10.45, 0.77, 7.56, matteBlack, false);
+
+  // TWO LONG Continuous Parallel Columns of Warm Golden-Oak Reading Tables (Z = 7.24 -> 19.40, Panorama Video 00:04–00:08 & Photo 3!)
+  // Outer Window-side long column (X = -10.10) + Inner Carrel-side long column (X = -7.50) with 0.90 m center walkway aisle
+  for (const tz of [8.44, 10.88, 13.32, 15.76, 18.20]) {
+    buildStudyTable(`west_oak_w_${tz}`, -10.10, tz, oakWood, oakWood, 'maroon', { w: 1.06, l: 2.40 });
+    buildStudyTable(`west_oak_e_${tz}`,  -7.50, tz, oakWood, oakWood, 'maroon', { w: 1.06, l: 2.40 });
+  }
+
+  // NORTH-WEST ENTRANCE CONTROL & DEWEY STATION IMMEDIATELY RIGHT OF 2F ENTRANCE DOOR (Panorama Video 00:06–00:09 & Photo 3 Bottom-Left!)
+  // (1) Large "Dewey Decimal Classification" wall chart + 4 rotary fan/AC switches on West Entrance pillar (Z = 22.75)
+  box('sf_ent_dewey_back', 0.18, CH, 0.96, X_W_MID + 0.08, CH / 2, 22.75, creamWall, true);
+  const dtDeweyChart = new BABYLON.DynamicTexture('dt_sf_dewey_chart', { width: 384, height: 540 }, scene, false);
+  {
+    const dc = dtDeweyChart.getContext();
+    dc.fillStyle = '#ffffff'; dc.fillRect(0, 0, 384, 540);
+    dc.strokeStyle = '#1e293b'; dc.lineWidth = 6; dc.strokeRect(4, 4, 376, 532);
+    dc.fillStyle = '#111827'; dc.font = '900 24px Arial, sans-serif'; dc.textAlign = 'center';
+    dc.fillText('Dewey Decimal Classification', 192, 42);
+    dc.fillStyle = '#b91c1c'; dc.fillRect(18, 56, 348, 4);
+    const rows = [
+      ['000-099', 'Computer Science & General'],
+      ['100-199', 'Philosophy & Psychology'],
+      ['200-299', 'Religion'],
+      ['300-399', 'Social Sciences'],
+      ['400-499', 'Language'],
+      ['500-599', 'Science'],
+      ['600-699', 'Technology'],
+      ['700-799', 'Arts & Recreation'],
+      ['800-899', 'Literature'],
+      ['900-999', 'History & Geography'],
+    ];
+    dc.textAlign = 'left';
+    rows.forEach(([code, desc], rIdx) => {
+      const y = 96 + rIdx * 43;
+      dc.fillStyle = '#111827'; dc.font = '900 18px Arial, sans-serif'; dc.fillText(code, 22, y);
+      dc.fillStyle = '#334155'; dc.font = 'bold 16px Arial, sans-serif'; dc.fillText(desc, 110, y);
+    });
+    dtDeweyChart.update();
+  }
+  plane('sf_ent_dewey_poster', 0.72, 1.02, X_W_MID + 0.175, 1.24, 22.75, -Math.PI / 2, makeUnlitSignMat('dewey_chart_2f', dtDeweyChart));
+  for (const [sIdx, sz] of [[0, 22.50], [1, 22.66], [2, 22.82], [3, 22.98]]) {
+    box(`sf_ent_sw_box_${sIdx}`, 0.04, 0.11, 0.09, X_W_MID + 0.18, 1.92, sz, warmWhite, false);
+    cyl(`sf_ent_sw_dial_${sIdx}`, 0.03, 0.03, 0.02, X_W_MID + 0.205, 1.92, sz, steelGrey, false, root, 10);
+    box(`sf_ent_sw_cd_${sIdx}`, 0.02, 1.22, 0.02, X_W_MID + 0.18, 2.58, sz, warmWhite, false);
+  }
+  // (2) Tilted Mahogany Periodical / Notice Stand against West wall right beside Entrance (Z = 21.85, Video 00:08–00:09)
+  box('sf_ent_mag_stand', 0.36, 0.94, 0.64, -10.94, 0.47, 21.85, mahoganyWood, true);
+  const magTop = box('sf_ent_mag_top', 0.40, 0.03, 0.66, -10.94, 0.96, 21.85, mahoganyWood, false);
+  magTop.rotation.z = -0.35;
+  box('sf_ent_mag_card', 0.26, 0.012, 0.44, 0, 0.02, 0, laminateWht, false, magTop);
+  // (3) Varnished Mahogany Entrance Sign-In / Check Desk facing North right inside Entrance (Z = 22.15, Video 00:06–00:09)
+  box('sf_ent_signin_desk', 1.06, 0.75, 0.60, -9.90, 0.375, 22.15, mahoganyWood, true);
+  box('sf_ent_signin_top',  1.12, 0.035, 0.66, -9.90, 0.765, 22.15, oakWood, false);
+  // (4) Green-Glass-Topped Librarian Control PC Desk + Desktop Monitor + Black PC Tower (Z = 20.65, Video 00:06–00:09 & Photo 3!)
+  box('sf_sw_ctrl_body',  1.32, 0.74, 0.72, -10.10, 0.37, 20.65, oakWood, true);
+  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.78, -10.10, 0.75, 20.65, greenGlass, false);
+  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -10.15, 0.95, 20.52, matteBlack, false);
+  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -10.15, 0.80, 20.52, matteBlack, false, root, 10);
+  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -9.62, 0.97, 20.62, matteBlack, false);
+  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -10.15, 0.77, 20.76, matteBlack, false);
+  addMaroonMonoblocChair('sf_sw_ctrl_ch', -10.10, 21.38, Math.PI, root);
+
   // Warm cream plaster liner closing the South-West end wall cleanly (eliminates raw grey shell wall at Z = 5.20!)
   const swWallSpan = 5.40 - X_W_MID; // -11.33 -> +5.40 (16.73 m)
   const swWallMidX = (X_W_MID + 5.40) / 2;
@@ -1224,12 +1293,17 @@ export function buildSecondFloor(scene, parent) {
   const sExitMat = makeRedHeaderSignMat('sf_s_exit', 'EXIT', { w: 192, h: 84, font: '900 44px Arial, sans-serif' });
   plane('sf_s_exit_sign', 0.34, 0.14, 9.70, 2.40, sWallZ + 0.10, Math.PI, sExitMat);
 
-  // ── 8. Ceiling Fluorescent Strip Lights, Point Fill Lights & Open Wire-Cage Orbit Ceiling Fans (Photos 1–3 & Video 1) ──
+  // ── 8. Ceiling Fluorescent Strip Lights, Point Fill Lights & Open Wire-Cage Orbit Ceiling Fans (Photos 1–3 & Panorama Video) ──
   for (const lx of [-8.80, -3.40, 2.00, 7.60, 13.40]) {
-    for (const lz of [7.50, 12.00, 16.50, 21.00, 25.00]) {
+    for (const lz of [7.50, 12.00, 16.50, 21.00]) {
       box(`sf_fl_base_${lx}_${lz}`, 0.14, 0.035, 1.32, lx, CH - 0.018, lz, warmWhite, false);
       box(`sf_fl_tube_${lx}_${lz}`, 0.07, 0.022, 1.24, lx, CH - 0.038, lz, trofferGlow, false);
     }
+  }
+  // North Promenade cross-corridor ceiling fluorescent line (Panorama Video 00:00–00:02!)
+  for (const lx of [-8.80, -4.60, -0.40, 3.80, 8.00, 12.20]) {
+    box(`sf_fl_prom_b_${lx}`, 0.14, 0.035, 1.32, lx, CH - 0.018, 23.80, warmWhite, false);
+    box(`sf_fl_prom_t_${lx}`, 0.07, 0.022, 1.24, lx, CH - 0.038, 23.80, trofferGlow, false);
   }
   const buildCeilingOrbitFan = (fx, fz) => {
     cyl(`sf_fan_can_${fx}_${fz}`, 0.12, 0.12, 0.03, fx, CH - 0.015, fz, warmWhite, false, root, 12);
@@ -1260,6 +1334,7 @@ export function buildSecondFloor(scene, parent) {
     }
   };
   for (const [fx, fz] of [
+    [-5.50, 23.65], [1.80, 23.65], [8.80, 23.65],
     [-8.60, 13.80], [-8.60, 19.60], [-2.00, 14.20], [-2.00, 20.60],
     [ 5.60, 14.20], [ 5.60, 20.60], [12.40, 10.60], [12.40, 16.40], [12.40, 21.80],
   ]) {
