@@ -15,7 +15,7 @@ import {
   signOut,
   signUp,
 } from './firebaseConfig.js';
-import { createScene }           from './scene.js?v=11.98';
+import { createScene }           from './scene.js?v=11.99';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
 import { InteractionManager }    from './interactionManager.js?v=11.93';
@@ -716,6 +716,12 @@ function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
           switchFloor(0, ls.downDest, ls.downTarget);
           return;
         }
+      }
+      // Far-East 2F "Dulo" Exit Doorway -> returns player cleanly down to the 1st Floor Exit Stairs
+      const dulo = scene._sfDuloExit;
+      if (dulo?.trigger && BABYLON.Vector3.Distance(pp, dulo.trigger.getAbsolutePosition()) < 1.35) {
+        switchFloor(0, dulo.downDest, dulo.downTarget);
+        return;
       }
     }
   });
