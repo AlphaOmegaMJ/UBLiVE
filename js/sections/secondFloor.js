@@ -271,6 +271,46 @@ export function buildSecondFloor(scene, parent) {
     const dSpan = dN - dS;      // 2.26m
     const dH = 2.38;
 
+    // Enclosed 2F Stairwell Landing Box Room (X = -16.10 -> -11.33, Z = 23.08 -> 28.95)
+    // Encloses the spawn landing (-14.49, 5.51, 24.39) cleanly on South, West, and North, facing the East ENTRANCE doorway
+    const boxXMin = -16.10;
+    const boxXMax = px;    // -11.33
+    const boxW    = boxXMax - boxXMin; // 4.77 m
+    const boxMidX = (boxXMin + boxXMax) / 2; // -13.715
+    const boxZMin = 23.08; // flush at South edge of ENTRANCE doorway (dS = 23.20)
+    const boxZMax = 28.95; // flush inside North perimeter wall
+    const boxD    = boxZMax - boxZMin; // 5.87 m
+    const boxMidZ = (boxZMin + boxZMax) / 2; // 26.015
+
+    // South wall closing the landing off from the exterior West corridor
+    box('sf_foyer_wall_s',  boxW, CH, 0.16, boxMidX, CH / 2, boxZMin, creamWall, true);
+    box('sf_foyer_base_s',  boxW, 0.10, 0.04, boxMidX, 0.05, boxZMin + 0.09, darkWoodTrim, false);
+    box('sf_foyer_crown_s', boxW, 0.08, 0.06, boxMidX, CH - 0.04, boxZMin + 0.09, darkWoodTrim, false);
+
+    // West wall closing the back of the box room (~1.61 m behind spawn X = -14.49)
+    box('sf_foyer_wall_w',  0.16, CH, boxD + 0.16, boxXMin, CH / 2, boxMidZ, creamWall, true);
+    box('sf_foyer_base_w',  0.04, 0.10, boxD, boxXMin + 0.09, 0.05, boxMidZ, darkWoodTrim, false);
+    box('sf_foyer_crown_w', 0.06, 0.08, boxD, boxXMin + 0.09, CH - 0.04, boxMidZ, darkWoodTrim, false);
+
+    // North interior wall liner + trim + "STAIRS TO 1F" sign above descending North stairwell
+    box('sf_foyer_wall_n',  boxW, CH, 0.12, boxMidX, CH / 2, boxZMax, creamWall, true);
+    box('sf_foyer_base_n',  boxW, 0.10, 0.04, boxMidX, 0.05, boxZMax - 0.07, darkWoodTrim, false);
+    box('sf_foyer_crown_n', boxW, 0.08, 0.06, boxMidX, CH - 0.04, boxZMax - 0.07, darkWoodTrim, false);
+    const stairsDownSignMat = makeRedHeaderSignMat('sf_stairs_down', 'STAIRS TO 1F', { w: 320, h: 96, font: '900 34px Arial, sans-serif' });
+    plane('sf_foyer_stairs_sign', 0.62, 0.19, -12.10, 2.25, boxZMax - 0.07, 0, stairsDownSignMat);
+
+    // Matching East-side trim on sf_ent_wall_n facing into the box room
+    const eWallLen = boxZMax - dN;
+    const eWallMid = (dN + boxZMax) / 2;
+    box('sf_foyer_base_e',  0.04, 0.10, eWallLen, px - 0.09, 0.05, eWallMid, darkWoodTrim, false);
+    box('sf_foyer_crown_e', 0.06, 0.08, eWallLen, px - 0.09, CH - 0.04, eWallMid, darkWoodTrim, false);
+
+    // Two bright recessed ceiling fluorescent fixtures illuminating the box room
+    for (const [idx, lz] of [[1, 24.40], [2, 27.30]]) {
+      box(`sf_foyer_light_fr_${idx}`, 1.34, 0.025, 0.28, boxMidX, CH - 0.015, lz, darkWoodTrim, false);
+      box(`sf_foyer_light_${idx}`,    1.24, 0.022, 0.20, boxMidX, CH - 0.020, lz, trofferGlow, false);
+    }
+
     // Wall segments closing the North stairwell north & south of the ENTRANCE door
     box('sf_ent_wall_n', 0.16, CH, 29.01 - dN, px, CH / 2, (dN + 29.01) / 2, creamWall, true);
     box('sf_ent_lintel', 0.16, CH - dH, dSpan + 0.12, px, dH + (CH - dH) / 2, dMid, creamWall, true);
