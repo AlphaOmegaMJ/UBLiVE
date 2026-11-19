@@ -1156,25 +1156,26 @@ export function buildSecondFloor(scene, parent) {
     cyl(`sf_ent_sw_dial_${sIdx}`, 0.036, 0.036, 0.02, X_W_MID + 0.12, 1.94, sz, steelGrey, false, root, 10);
     box(`sf_ent_sw_cd_${sIdx}`, 0.02, 1.18, 0.02, X_W_MID + 0.095, 2.58, sz, warmWhite, false);
   }
-  // (2) Varnished Open-Legged Wooden Sign-In Desk tucked snug against the South-East Entrance wall corner (X = -11.95, Z = 21.55 — Photo foreground!)
-  box('sf_ent_signin_top',  1.10, 0.038, 0.60, -11.95, 0.745, 21.55, oakWood, true);
-  box('sf_ent_signin_desk', 1.04, 0.36, 0.03, -11.95, 0.54, 21.82, mahoganyWood, true); // front modesty apron
-  box('sf_ent_signin_sL',   0.03, 0.36, 0.54, -12.46, 0.54, 21.55, mahoganyWood, false);
-  box('sf_ent_signin_sR',   0.03, 0.36, 0.54, -11.44, 0.54, 21.55, mahoganyWood, false);
-  for (const [lx, lz] of [[-0.50, -0.25], [0.50, -0.25], [-0.50, 0.25], [0.50, 0.25]]) {
-    box(`sf_ent_signin_lg_${lx}_${lz}`, 0.045, 0.73, 0.045, -11.95 + lx, 0.365, 21.55 + lz, mahoganyWood, false);
+  // (2) Varnished Open-Legged Wooden Sign-In Desk right beside the protruding Entrance Wall corner (X = -10.65, Z = 21.72 — Close-Up Photo foreground!)
+  box('sf_ent_signin_top',  1.10, 0.038, 0.58, -10.65, 0.745, 21.72, oakWood, true);
+  box('sf_ent_signin_desk', 1.04, 0.36, 0.03, -10.65, 0.54, 21.98, mahoganyWood, true); // front modesty apron
+  box('sf_ent_signin_sL',   0.03, 0.36, 0.52, -11.16, 0.54, 21.72, mahoganyWood, false);
+  box('sf_ent_signin_sR',   0.03, 0.36, 0.52, -10.14, 0.54, 21.72, mahoganyWood, false);
+  for (const [lx, lz] of [[-0.50, -0.24], [0.50, -0.24], [-0.50, 0.24], [0.50, 0.24]]) {
+    box(`sf_ent_signin_lg_${lx}_${lz}`, 0.045, 0.73, 0.045, -10.65 + lx, 0.365, 21.72 + lz, mahoganyWood, false);
   }
-  // (3) Low Mahogany Counter / Stand tucked deeper inside the recessed alcove against Box Room South wall (X = -13.02, Z = 21.68)
-  box('sf_ent_mag_stand', 0.96, 0.78, 0.50, -13.02, 0.39, 21.68, mahoganyWood, true);
-  box('sf_ent_mag_top',   1.00, 0.03, 0.54, -13.02, 0.79, 21.68, oakWood, false);
-  // (4) Green-Glass-Topped Librarian Control PC Desk + Black PC Tower + Monitor + Wire-Frame Tan Chair (X = -12.15, Z = 20.18 — Photo center!)
-  box('sf_sw_ctrl_body',  1.32, 0.74, 0.72, -12.15, 0.37, 20.18, oakWood, true);
-  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.78, -12.15, 0.75, 20.18, greenGlass, false);
-  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -12.18, 0.95, 20.06, matteBlack, false);
-  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -12.18, 0.80, 20.06, matteBlack, false, root, 10);
-  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -11.62, 0.97, 20.18, matteBlack, false);
-  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -12.18, 0.77, 20.30, matteBlack, false);
-  addFacultyWireChair('sf_sw_ctrl_ch', -12.15, 20.88, Math.PI, root);
+  // (3) Low Mahogany Counter / Stand tucked against the Box Room South wall right behind the sign-in corner (X = -11.80, Z = 21.72)
+  box('sf_ent_mag_stand', 0.96, 0.78, 0.48, -11.80, 0.39, 21.72, mahoganyWood, true);
+  box('sf_ent_mag_top',   1.00, 0.03, 0.52, -11.80, 0.79, 21.72, oakWood, false);
+  // (4) Green-Glass-Topped Librarian Control PC Desk on the LEFT (East) side of the West Wing aisle (X = -9.90, Z = 20.40 — matches Photo 3 bottom-left!)
+  // Leaves the outer window-side table row (X = -11.80) completely unobstructed with the Entrance Box Room wall behind you!
+  box('sf_sw_ctrl_body',  1.32, 0.74, 0.72, -9.90, 0.37, 20.40, oakWood, true);
+  box('sf_sw_ctrl_glass', 1.38, 0.02, 0.78, -9.90, 0.75, 20.40, greenGlass, false);
+  box('sf_sw_ctrl_mon',   0.48, 0.32, 0.03, -9.75, 0.95, 20.28, matteBlack, false);
+  cyl('sf_sw_ctrl_mst',   0.04, 0.10, 0.10, -9.75, 0.80, 20.28, matteBlack, false, root, 10);
+  box('sf_sw_ctrl_cpu',   0.20, 0.42, 0.42, -9.36, 0.97, 20.40, matteBlack, false);
+  box('sf_sw_ctrl_kb',    0.38, 0.015, 0.14, -9.75, 0.77, 20.52, matteBlack, false);
+  addFacultyWireChair('sf_sw_ctrl_ch', -9.90, 21.08, Math.PI, root);
 
   // Warm cream plaster liner closing the South-West end wall cleanly up to the South Mahogany Wall (X = -13.60 -> +1.50, Z = 5.20!)
   const swWallSpan = 1.50 - (-13.60); // 15.10 m
@@ -1363,9 +1364,9 @@ export function buildSecondFloor(scene, parent) {
   }
   const sfCeilMat = new BABYLON.StandardMaterial('mat_sf_ceiling', scene);
   sfCeilMat.diffuseTexture = dtCeil;
-  sfCeilMat.specularColor  = new BABYLON.Color3(0.45, 0.45, 0.44);
-  sfCeilMat.specularPower  = 72;
-  sfCeilMat.emissiveColor  = new BABYLON.Color3(0.14, 0.14, 0.13);
+  sfCeilMat.specularColor  = new BABYLON.Color3(0.18, 0.18, 0.18);
+  sfCeilMat.specularPower  = 56;
+  sfCeilMat.emissiveColor  = new BABYLON.Color3(0.12, 0.12, 0.11);
   sfCeilMat.maxSimultaneousLights = 12;
   const sfCeilMesh = BABYLON.MeshBuilder.CreateGround('sf_ceiling_main', { width: 33.54, height: 23.90 }, scene);
   sfCeilMesh.parent = root;
@@ -1423,11 +1424,11 @@ export function buildSecondFloor(scene, parent) {
   // Broad warm-white ceiling PointLights parented to 2F root (balanced fill without wall hotspots)
   if (typeof BABYLON.PointLight === 'function') {
     for (const [lKey, lx, lz] of [['w', -3.5, 17.5], ['e', 10.0, 20.0]]) {
-      const pt = new BABYLON.PointLight(`sf_pt_light_${lKey}`, new BABYLON.Vector3(lx, 2.85, lz), scene);
+      const pt = new BABYLON.PointLight(`sf_pt_light_${lKey}`, new BABYLON.Vector3(lx, 2.55, lz), scene);
       pt.parent    = root;
       pt.diffuse   = new BABYLON.Color3(1.0, 0.98, 0.94);
-      pt.specular  = new BABYLON.Color3(0.12, 0.12, 0.12);
-      pt.intensity = 0.24;
+      pt.specular  = new BABYLON.Color3(0.10, 0.10, 0.10);
+      pt.intensity = 0.22;
       pt.range     = 28.0;
     }
   }
