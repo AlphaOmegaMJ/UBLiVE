@@ -18,11 +18,11 @@ import {
 import { createScene }           from './scene.js?v=11.92';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=11.49';
-import { InteractionManager }    from './interactionManager.js?v=11.85';
+import { InteractionManager }    from './interactionManager.js?v=11.93';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=11.20';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=11.84';
+import { initLibrarian }         from './npc/librarian.js?v=11.93';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';

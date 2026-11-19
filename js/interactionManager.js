@@ -45,6 +45,24 @@ export class InteractionManager {
   setCirculationSystem(circ) { this.circulationSystem = circ; }
   setShelfBrowser(shelf) { this.shelfBrowser = shelf; }
 
+  _getActiveFloor() {
+    if (this.scene && typeof this.scene._onFloor === 'number') {
+      return this.scene._onFloor;
+    }
+    return (this.player?.position?.y ?? 0) >= 3.2 ? 1 : 0;
+  }
+
+  _isNPCOnActiveFloor(npc) {
+    if (!npc) return false;
+    const activeFloor = this._getActiveFloor();
+    const npcFloor = typeof npc.floor === 'number'
+      ? npc.floor
+      : ((npc.root?.getAbsolutePosition?.().y ?? 0) >= 3.2 ? 1 : 0);
+    if (npcFloor !== activeFloor) return false;
+    if (npc.collider?.isEnabled && !npc.collider.isEnabled(true)) return false;
+    return true;
+  }
+
   _setupClickPicking() {
     this.scene.onPointerObservable.add(info => {
       if (info.type !== BABYLON.PointerEventTypes.POINTERPICK) return;
@@ -54,11 +72,13 @@ export class InteractionManager {
       const mesh = hit.pickedMesh;
       const pp = this.player.position;
 
-      // 1. Check NPC click
+      // 1. Check NPC click (strictly on active floor only)
       const targetNPC = this.npcs.find(n =>
-        n.root === mesh ||
-        (mesh.isDescendantOf && mesh.isDescendantOf(n.root)) ||
-        (n.collider && (mesh === n.collider || (mesh.isDescendantOf && mesh.isDescendantOf(n.collider))))
+        this._isNPCOnActiveFloor(n) && (
+          n.root === mesh ||
+          (mesh.isDescendantOf && mesh.isDescendantOf(n.root)) ||
+          (n.collider && (mesh === n.collider || (mesh.isDescendantOf && mesh.isDescendantOf(n.collider))))
+        )
       );
 
       if (targetNPC) {
@@ -74,7 +94,7 @@ export class InteractionManager {
         return;
       }
 
-      // 2. Check metadata on clicked mesh or ancestors
+      // 2. Check metadata on clicked mesh or ancestors (active floor only)
       let cur = mesh;
       let meta = null;
       while (cur && !meta) {
@@ -84,6 +104,7 @@ export class InteractionManager {
 
       if (meta) {
         const mp = meta.position || mesh.getAbsolutePosition();
+        if (Math.abs(pp.y - mp.y) > 2.8) return;
         const dist = Math.hypot(pp.x - mp.x, pp.z - mp.z);
         if (dist > OBJECT_RADIUS + 1.5) {
           showFeedback('Step closer to interact with this station.', 'info', 2000);
@@ -93,11 +114,11 @@ export class InteractionManager {
         return;
       }
 
-      // 3. If standing in front of an NPC (e.g. across the Circulation Desk) and clicking the counter/monitor
-      if (this._nearNPC && !this._dialogueOpen) {
+      // 3. If standing in front of an NPC on the same floor and clicking the counter/monitor
+      if (this._nearNPC && this._isNPCOnActiveFloor(this._nearNPC) && !this._dialogueOpen) {
         const hitPos = hit.pickedPoint || mesh.getAbsolutePosition();
         const np = this._nearNPC.collider ? this._nearNPC.collider.position : this._nearNPC.root.getAbsolutePosition();
-        if (hitPos && Math.hypot(hitPos.x - np.x, hitPos.z - np.z) < 2.5) {
+        if (hitPos && Math.abs(pp.y - hitPos.y) <= 2.8 && Math.hypot(hitPos.x - np.x, hitPos.z - np.z) < 2.5) {
           this._onNPCInteract();
         }
       }
@@ -107,28 +128,29 @@ export class InteractionManager {
   _setupProximityLoop() {
     this.scene.onBeforeRenderObservable.add(() => {
       const pp = this.player.position;
+      const activeFloor = this._getActiveFloor();
 
       // Section proximity (same floor only)
       this.sections.forEach(section => {
         if (section.visited) return;
         if (section.root?.isEnabled && !section.root.isEnabled(true)) return;
         const sp = section.root.getAbsolutePosition();
-        if (Math.abs(pp.y - sp.y) > 3.2) return;
+        if (Math.abs(pp.y - sp.y) > 2.8) return;
         const dist = Math.hypot(pp.x - sp.x, pp.z - sp.z);
         if (dist < SECTION_RADIUS) {
           this._visitSection(section);
         }
       });
 
-      // Find nearest NPC (active floor only)
+      // Find nearest NPC (strictly active floor only)
       let nearestNPC = null;
       let nearestNPCDist = NPC_RADIUS;
-      const inSouthCorridor = pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
+      const inSouthCorridor = activeFloor === 0 && pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
-        if (npc.collider?.isEnabled && !npc.collider.isEnabled(true)) continue;
+        if (!this._isNPCOnActiveFloor(npc)) continue;
         const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
         const npAbsY = npc.root?.getAbsolutePosition?.().y ?? 0;
-        if (Math.abs(pp.y - npAbsY) > 3.2) continue;
+        if (Math.abs(pp.y - npAbsY) > 2.8) continue;
         if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue; // Prevent prompts bleeding through corridor walls
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (dist < nearestNPCDist) {
@@ -145,7 +167,8 @@ export class InteractionManager {
         if (inSouthCorridor && obj.type === 'circulation_desk') continue; // Never show circulation desk in south corridor
         const op = obj.position || (obj.mesh ? obj.mesh.getAbsolutePosition() : null);
         if (!op) continue;
-        if (Math.abs(pp.y - op.y) > 3.2) continue;
+        const objFloor = op.y >= 3.2 ? 1 : 0;
+        if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 2.8) continue;
         if (inSouthCorridor && (op.z >= 19.35 || op.x > -5.2)) continue;
         const dist = Math.hypot(pp.x - op.x, pp.z - op.z);
         if (dist < nearestObjDist) {
@@ -172,7 +195,7 @@ export class InteractionManager {
 
       const heldBook = this.circulationSystem?.getHeldBook?.();
 
-      // Always prioritize the Librarian NPC when in range (especially across the circulation counter!)
+      // Always prioritize a same-floor Librarian NPC when in range
       if (nearestNPC && (nearestNPCDist <= nearestObjDist || nearestObj?.type === 'circulation_desk')) {
         this._npcNear = true;
         this._nearNPC = nearestNPC;
@@ -195,9 +218,11 @@ export class InteractionManager {
           showInteractPrompt('[E] Sort Returned Books (Dewey Decimal Challenge)');
         } else if (nearestObj.type === 'circulation_desk') {
           if (heldBook) {
-            showInteractPrompt(`[E] Borrow "${heldBook.title}" at Circulation Counter`);
-          } else {
+            showInteractPrompt(`[E] Borrow "${heldBook.title}" at ${nearestObj.name || 'Circulation Counter'}`);
+          } else if (activeFloor === 0) {
             showInteractPrompt('[E] Talk to Mrs. Paulita A. Javier (Chief Librarian)');
+          } else {
+            showInteractPrompt(nearestObj.prompt || '[E] Borrow / Return Book at 2F Circulation Desk');
           }
         } else {
           showInteractPrompt(nearestObj.prompt || '[E] Interact');
@@ -309,15 +334,16 @@ export class InteractionManager {
     } else if (meta.type === 'circulation_desk') {
       const heldBook = this.circulationSystem?.getHeldBook?.();
       if (heldBook) {
-        this.circulationSystem.startBorrowWorkflow('Circulation Counter');
+        this.circulationSystem.startBorrowWorkflow(meta.name || 'Circulation Counter');
       } else {
-        const chiefNPC = this.npcs.find(n => n.name.includes('Javier')) || this.npcs[0];
-        if (chiefNPC) {
-          this._nearNPC = chiefNPC;
+        const sameFloorChief = this.npcs.find(n => this._isNPCOnActiveFloor(n) && n.name.includes('Javier'))
+          || this.npcs.find(n => this._isNPCOnActiveFloor(n));
+        if (sameFloorChief) {
+          this._nearNPC = sameFloorChief;
           this._npcNear = true;
           this._onNPCInteract();
         } else {
-          showFeedback('Circulation Counter: Pick up an available book from the stacks to borrow.', 'info', 3500);
+          showFeedback(`${meta.name || 'Circulation Counter'}: Pick up an available book from the stacks to borrow or return here.`, 'info', 3500);
         }
       }
     } else if (meta.type === 'outdoor_study_area') {

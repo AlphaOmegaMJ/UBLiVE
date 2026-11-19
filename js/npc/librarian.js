@@ -52,6 +52,7 @@ export class NPCController {
     this.collider = collider; // Physics Capsule Collider with moveWithCollisions
     this.root = root;         // 3D Visual Humanoid Mesh
     this.name = name;
+    this.floor = cfg.floor ?? 0; // Ground Floor = 0, Second Floor = 1
     this.animGroups = animGroups || [];
     this.animIdle = this.animGroups.find(ag => ag.name === 'Idle' || ag.name.toLowerCase().includes('idle'));
     this.animWalk = this.animGroups.find(ag => ag.name === 'Walk' || ag.name.toLowerCase().includes('walk'));
