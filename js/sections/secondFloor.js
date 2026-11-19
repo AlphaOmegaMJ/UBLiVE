@@ -1082,42 +1082,35 @@ export function buildSecondFloor(scene, parent) {
   buildStudyTable('fac_wht_m',    6.95, 14.98, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
   buildStudyTable('fac_wht_s',    6.95, 12.46, laminateWht, laminateWht, 'maroon', { w: 1.38, l: 2.48, rotY: 0,           deskTent: true });
 
-  // ── 6. West Reading Wing: Back-to-Back Double-Sided Sloped Carrel Island, 2 Full-Width Long Oak Table Columns & Recessed NW Entrance Alcove (Panorama Video 00:03–00:09 & Photo 3!) ──
-  // Back-to-back double-sided mahogany study carrel island (X = -5.70, Z = 8.50 -> 19.30 — Video 00:04–00:06 trapezoid profile!)
-  const carrelAxisX = -5.70;
-  const carrelHalfW = 0.58; // total island width 1.16 m (-6.28 .. -5.12)
+  // ── 6. West Reading Wing: Single-Sided West-Facing Mahogany Study Carrels, 2 Full-Width Long Oak Table Columns & Recessed NW Entrance Alcove ──
+  // Single-sided mahogany study carrels (flat solid back on East/Stack-1 side at X = -5.15; booths & chairs ONLY on West/Right side facing tables!)
+  const carrelBackX = -5.15; // East solid vertical back panel facing Stack 1
+  const carrelW     = 0.72;  // depth extending West (-5.87 .. -5.15)
   const carrelBayD  = 0.90;
   const carrelCount = 12;
   const carrelZ0    = 8.95;
   const carrelLen   = carrelCount * carrelBayD; // 10.80 m (Z = 8.50 .. 19.30)
   const carrelMidZ  = carrelZ0 + (carrelCount - 1) * carrelBayD / 2;
-  // Shared center vertical mahogany spine dividing East-facing & West-facing study booths
-  box('sf_carrel_spine', 0.04, 1.36, carrelLen, carrelAxisX, 0.68, carrelMidZ, mahoganyWood, true);
-  // Iconic trapezoid stepped end-caps at North (Z = 19.32) & South (Z = 8.48) ends (Video 00:04–00:06!)
+  // Flat solid vertical mahogany back wall along Stack 1 side (ZERO East-side desks or chairs!)
+  box('sf_carrel_spine', 0.04, 1.36, carrelLen, carrelBackX, 0.68, carrelMidZ, mahoganyWood, true);
+  // Single-sided stepped end-caps flush on East back (-5.15), sloping down ONLY toward the West (Right) seating side!
   for (const [endKey, ez] of [['n', carrelMidZ + carrelLen / 2 + 0.015], ['s', carrelMidZ - carrelLen / 2 - 0.015]]) {
-    box(`sf_carrel_cap_${endKey}_lo`, 1.16, 0.78, 0.036, carrelAxisX, 0.39, ez, mahoganyWood, true);
-    box(`sf_carrel_cap_${endKey}_m1`, 0.96, 0.20, 0.036, carrelAxisX, 0.88, ez, mahoganyWood, false);
-    box(`sf_carrel_cap_${endKey}_m2`, 0.76, 0.20, 0.036, carrelAxisX, 1.08, ez, mahoganyWood, false);
-    box(`sf_carrel_cap_${endKey}_hi`, 0.54, 0.18, 0.036, carrelAxisX, 1.27, ez, mahoganyWood, false);
+    box(`sf_carrel_cap_${endKey}_lo`, 0.72, 0.78, 0.036, carrelBackX - 0.36, 0.39, ez, mahoganyWood, true);
+    box(`sf_carrel_cap_${endKey}_m1`, 0.62, 0.20, 0.036, carrelBackX - 0.31, 0.88, ez, mahoganyWood, false);
+    box(`sf_carrel_cap_${endKey}_m2`, 0.52, 0.20, 0.036, carrelBackX - 0.26, 1.08, ez, mahoganyWood, false);
+    box(`sf_carrel_cap_${endKey}_hi`, 0.42, 0.18, 0.036, carrelBackX - 0.21, 1.27, ez, mahoganyWood, false);
   }
   for (let i = 0; i < carrelCount; i++) {
     const cz = carrelZ0 + i * carrelBayD;
-    // Shared stepped divider walls between booths
     if (i > 0) {
       const dz = cz - carrelBayD / 2;
-      box(`sf_carrel_div_${i}_lo`, 1.16, 0.78, 0.03, carrelAxisX, 0.39, dz, mahoganyWood, true);
-      box(`sf_carrel_div_${i}_hi`, 0.82, 0.58, 0.03, carrelAxisX, 1.07, dz, mahoganyWood, true);
+      box(`sf_carrel_div_${i}_lo`, 0.72, 0.78, 0.03, carrelBackX - 0.36, 0.39, dz, mahoganyWood, true);
+      box(`sf_carrel_div_${i}_hi`, 0.52, 0.58, 0.03, carrelBackX - 0.26, 1.07, dz, mahoganyWood, true);
     }
-    // West-facing booth (opens toward the 2 long golden-oak table columns — Photo 3 Left!)
-    const wx = carrelAxisX - carrelHalfW / 2; // -5.99
-    box(`carrel_w_${i}_desk`,  carrelHalfW - 0.03, 0.032, carrelBayD - 0.04, wx, 0.74, cz, mahoganyWood, false);
-    box(`carrel_w_${i}_shelf`, 0.20, 0.024, carrelBayD - 0.04, carrelAxisX - 0.12, 1.12, cz, mahoganyWood, false);
-    addMaroonMonoblocChair(`carrel_w_${i}_ch`, carrelAxisX - 0.56, cz, Math.PI / 2, root);
-    // East-facing booth (opens toward General Circulation Stack 1 — Photo 2 Right!)
-    const ex = carrelAxisX + carrelHalfW / 2; // -5.41
-    box(`carrel_e_${i}_desk`,  carrelHalfW - 0.03, 0.032, carrelBayD - 0.04, ex, 0.74, cz, mahoganyWood, false);
-    box(`carrel_e_${i}_shelf`, 0.20, 0.024, carrelBayD - 0.04, carrelAxisX + 0.12, 1.12, cz, mahoganyWood, false);
-    addMaroonMonoblocChair(`carrel_e_${i}_ch`, carrelAxisX + 0.56, cz, -Math.PI / 2, root);
+    // West-facing study booth ONLY (opens right toward the 2 long golden-oak table columns)
+    box(`carrel_w_${i}_desk`,  carrelW - 0.04, 0.032, carrelBayD - 0.04, carrelBackX - carrelW / 2, 0.74, cz, mahoganyWood, false);
+    box(`carrel_w_${i}_shelf`, 0.24, 0.024, carrelBayD - 0.04, carrelBackX - 0.14, 1.12, cz, mahoganyWood, false);
+    addMaroonMonoblocChair(`carrel_w_${i}_ch`, carrelBackX - 0.66, cz, Math.PI / 2, root);
   }
 
   // TWO LONG Full-Width Parallel Columns of Warm Golden-Oak Reading Tables (Z = 7.24 -> 19.40, Panorama Video 00:04–00:08 & Photo 3!)
