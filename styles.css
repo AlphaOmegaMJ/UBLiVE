@@ -1957,23 +1957,124 @@ body {
 
 .auth-field {
   display: grid;
-  gap: 6px;
+  gap: 5px;
 }
 
+.auth-field label,
 .auth-field span {
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.auth-field .auth-hint {
+  display: block;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  margin-bottom: 2px;
 }
 
 .auth-field input,
 .auth-field select {
+  width: 100%;
   min-height: 46px;
   padding: 0 14px;
-  border: 1px solid rgba(126, 184, 255, 0.18);
+  border: 1px solid rgba(126, 184, 255, 0.22);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.05);
   color: var(--text);
   font: inherit;
+}
+
+.auth-field select option {
+  background: #101628;
+  color: #f8fafc;
+}
+
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password-wrap input {
+  padding-right: 76px;
+}
+
+.auth-pw-toggle {
+  position: absolute;
+  right: 8px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(126, 184, 255, 0.26);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-error-msg {
+  display: none;
+  color: #fca5a5;
+  font-size: 0.82rem;
+  margin-top: 2px;
+}
+
+.auth-field :is(input:user-invalid, select:user-invalid, input.user-invalid-fallback, select.user-invalid-fallback) {
+  border-color: #f87171;
+  background-color: rgba(248, 113, 113, 0.12);
+}
+
+.auth-field :is(input:user-invalid, select:user-invalid, input.user-invalid-fallback, select.user-invalid-fallback) + .auth-error-msg,
+.auth-password-wrap:has(:is(input:user-invalid, input.user-invalid-fallback)) + .auth-error-msg {
+  display: block;
+}
+
+.auth-field :is(input:user-valid, input.user-valid-fallback) {
+  border-color: #34d399;
+}
+
+.auth-admin-link {
+  display: block;
+  text-align: center;
+  margin-top: 4px;
+  color: #fde68a;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+
+.auth-admin-link:hover {
+  text-decoration: underline;
+}
+
+.menu-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.menu-admin-actions .menu-secondary-btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 0.84rem;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
 }
 
 .auth-submit-btn {

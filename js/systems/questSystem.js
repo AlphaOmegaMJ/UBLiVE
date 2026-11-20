@@ -4,7 +4,7 @@
  * XP rewards, badges, and cloud persistence.
  */
 
-import { getCurrentUser, loadQuestProgress, saveQuestProgress } from '../firebaseConfig.js';
+import { getCurrentUser, loadQuestProgress, saveQuestProgress } from '../firebaseConfig.js?v=12.08';
 import { updateQuestUI, displayActiveQuest } from '../ui.js';
 
 const ALL_SECTIONS = [

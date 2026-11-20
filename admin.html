@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBLiVE Admin Dashboard • Visitor Log &amp; Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
+  <style>
+    :root {
+      --bg: #0c0608;
+      --surface: #170b10;
+      --surface-2: #221017;
+      --border: rgba(245, 197, 66, 0.22);
+      --gold: #f5c542;
+      --maroon: #7c1831;
+      --text: #f8f5f0;
+      --muted: #cbbec2;
+      --ok: #34d399;
+      --err: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Outfit', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(124, 24, 49, 0.42), transparent 44%),
+        radial-gradient(circle at 88% 85%, rgba(245, 197, 66, 0.12), transparent 42%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .admin-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: rgba(23, 11, 16, 0.92);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn:hover { background: rgba(245, 197, 66, 0.14); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      border: 0;
+      background: linear-gradient(135deg, #f5c542, #e09f1f);
+      color: #1a0b0e;
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Admin Sign-In Card */
+    .login-card {
+      max-width: 460px;
+      margin: 48px auto;
+      padding: 30px 28px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: rgba(23, 11, 16, 0.95);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
+    }
+
+    .login-card h2 {
+      margin: 0 0 6px;
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-size: 1.3rem;
+    }
+
+    .login-card .lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .admin-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .input-wrap input {
+      padding-right: 78px;
+    }
+
+    .toggle-pw-btn {
+      position: absolute;
+      right: 8px;
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 197, 66, 0.24);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--gold);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--err);
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    :is(input:user-invalid, input.user-invalid-fallback) {
+      border-color: var(--err);
+      background: rgba(248, 113, 113, 0.09);
+    }
+
+    :is(input:user-invalid, input.user-invalid-fallback) + .error-msg,
+    .input-wrap:has(:is(input:user-invalid, input.user-invalid-fallback)) + .error-msg {
+      display: block;
+    }
+
+    input:user-valid {
+      border-color: var(--ok);
+    }
+
+    .status-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 197, 66, 0.09);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .status-banner:empty { display: none; }
+    .status-banner.error {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+    }
+
+    /* Dashboard Metrics */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .metric-card {
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(23, 11, 16, 0.9);
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .metric-value {
+      margin-top: 6px;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1 1 320px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(23, 11, 16, 0.94);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .toolbar input {
+      flex: 1 1 240px;
+    }
+
+    /* Responsive Sticky Data Table (modern-web-guidance: responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(620px, 72vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(23, 11, 16, 0.94);
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+      --label-1: "Email";
+      --label-2: "Display Name";
+      --label-3: "Role";
+      --label-4: "Sessions";
+      --label-5: "Sections";
+      --label-6: "Quests & XP";
+      --label-7: "Mini-Games";
+      --label-8: "Last Active";
+    }
+
+    caption {
+      text-align: left;
+      padding: 14px 18px 10px;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--surface);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-2);
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 14px;
+      color: var(--gold);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody th,
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover th {
+      background: rgba(245, 197, 66, 0.07);
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      background: rgba(245, 197, 66, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 197, 66, 0.3);
+    }
+
+    .role-badge.teacher {
+      background: rgba(96, 165, 250, 0.14);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.3);
+    }
+
+    .role-badge.guest {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @container (width < 680px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        margin: 12px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-2);
+        color: var(--gold);
+        border-bottom: 1px solid var(--border);
+      }
+
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        white-space: normal;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      tbody td:nth-child(2)::before { content: var(--label-2) ": "; color: var(--muted); font-weight: 600; }
+      tbody td:nth-child(3)::before { content: var(--label-3) ": "; color: var(--muted); font-weight: 600; }
+      tbody td:nth-child(4)::before { content: var(--label-4) ": "; color: var(--muted); font-weight: 600; }
+      tbody td:nth-child(5)::before { content: var(--label-5) ": "; color: var(--muted); font-weight: 600; }
+      tbody td:nth-child(6)::before { content: var(--label-6) ": "; color: var(--muted); font-weight: 600; }
+      tbody td:nth-child(7)::before { content: var(--label-7) ": "; color: var(--muted); font-weight: 600; }
+      tbody td:nth-child(8)::before { content: var(--label-8) ": "; color: var(--muted); font-weight: 600; }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/images/ub_seal.png" alt="University of Batangas Seal" />
+        <div>
+          <h1>UBLiVE Admin Console</h1>
+          <p id="admin-subtitle">Learning Resource Center • Visitor Registry &amp; Engagement Analytics</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn">← Back to Virtual Library</a>
+        <button id="admin-refresh-btn" class="btn hidden" type="button">↻ Refresh</button>
+        <button id="admin-export-btn" class="btn btn-primary hidden" type="button">⬇ Export CSV</button>
+        <button id="admin-signout-btn" class="btn btn-danger hidden" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Admin Email + Password Sign-In -->
+    <section id="admin-login-section" class="login-card" aria-labelledby="admin-login-title">
+      <h2 id="admin-login-title">Admin Sign In</h2>
+      <p class="lead">
+        Sign in with your authorized UBLiVE administrator account to view all checked-in visitor emails, roles, sessions, and quest activity.
+      </p>
+      <form id="admin-login-form" class="admin-form" novalidate>
+        <div class="field">
+          <label for="admin-email">Admin Email Address</label>
+          <span id="admin-email-hint" class="field-hint">Authorized administrator email (e.g. 1601011@ub.edu.ph)</span>
+          <input
+            type="email"
+            id="admin-email"
+            name="email"
+            required
+            autocomplete="username"
+            spellcheck="false"
+            enterkeyhint="next"
+            value="1601011@ub.edu.ph"
+            aria-describedby="admin-email-hint"
+            data-error="admin-email-error"
+          />
+          <div id="admin-email-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> Enter a valid admin email address in the format you@example.com.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="admin-password">Password</label>
+          <span id="admin-password-hint" class="field-hint">Enter your Firebase Admin password</span>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="admin-password"
+              name="password"
+              required
+              minlength="6"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              aria-describedby="admin-password-hint"
+              data-error="admin-password-error"
+            />
+            <button id="admin-toggle-pw" class="toggle-pw-btn" type="button" aria-pressed="false" aria-label="Show password">
+              Show
+            </button>
+          </div>
+          <div id="admin-password-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> Enter your administrator password (at least 6 characters).
+          </div>
+        </div>
+
+        <button id="admin-submit-btn" class="btn btn-primary" type="submit">Sign In as Admin</button>
+        <button id="admin-reset-pw-btn" class="btn" type="button">Forgot or First-Time Setup? Send Password Reset Email</button>
+      </form>
+      <div id="admin-login-status" class="status-banner" role="status"></div>
+    </section>
+
+    <!-- Admin Analytics Dashboard -->
+    <main id="admin-dashboard-section" class="hidden">
+      <div class="summary-grid" id="admin-summary-grid">
+        <div class="metric-card">
+          <div class="metric-label">Total Visitors</div>
+          <div class="metric-value" id="stat-total-users">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Check-In Sessions</div>
+          <div class="metric-value" id="stat-total-sessions">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Tour Completed</div>
+          <div class="metric-value" id="stat-completed-users">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Mini-Games Played</div>
+          <div class="metric-value" id="stat-total-minigames">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input
+            id="admin-search-input"
+            type="search"
+            placeholder="Search by email or display name…"
+            aria-label="Search visitors by email or display name"
+            enterkeyhint="search"
+          />
+          <select id="admin-role-filter" aria-label="Filter visitors by role">
+            <option value="all">All Roles</option>
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+            <option value="guest">Guest</option>
+          </select>
+        </div>
+        <div id="admin-result-count" style="color: var(--muted); font-size: 0.88rem;"></div>
+      </div>
+
+      <div id="admin-dashboard-status" class="status-banner" role="status"></div>
+
+      <div tabindex="0" role="region" aria-labelledby="visitors-table-caption" class="table-wrapper">
+        <table>
+          <caption id="visitors-table-caption">Checked-In UBLiVE Visitors (Live Cloud Firestore)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Email</th>
+              <th scope="col">Display Name</th>
+              <th scope="col">Role</th>
+              <th scope="col">Sessions</th>
+              <th scope="col">Sections</th>
+              <th scope="col">Quests &amp; XP</th>
+              <th scope="col">Mini-Games</th>
+              <th scope="col">Last Active</th>
+            </tr>
+          </thead>
+          <tbody id="admin-visitors-tbody">
+            <tr>
+              <td colspan="8" class="empty-state">Loading visitor records…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/admin.js?v=12.08"></script>
+</body>
+</html>

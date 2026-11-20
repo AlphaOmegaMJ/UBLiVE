@@ -6,7 +6,7 @@
  *   3. hideBook() restores the camera and removes the mesh on game end
  */
 
-import { logMiniGameResult } from './firebaseConfig.js';
+import { logMiniGameResult } from './firebaseConfig.js?v=12.08';
 import { showBook, hideBook } from './bookDisplay.js';
 
 const DEFAULT_DB3 = {

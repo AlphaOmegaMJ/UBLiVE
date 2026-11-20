@@ -6,7 +6,7 @@
 
 import { playStampThud, playScannerBeep, playPageTurn } from './libraryAudio.js';
 import { showFeedback } from '../ui.js';
-import { getCurrentUser } from '../firebaseConfig.js';
+import { getCurrentUser } from '../firebaseConfig.js?v=12.08';
 
 export class CirculationSystem {
   constructor(scene, player, questSystem) {

@@ -3,24 +3,28 @@
  */
 
 import {
+  checkAdminStatus,
+  checkInVisitor,
   ensureUserProfile,
   fetchAdminReports,
   getCurrentUser,
   initFirebase,
   isFirebaseEnabled,
+  loadLocalVisitorProfile,
   loadUserProfile,
   logSessionStart,
   onUserChange,
-  signIn,
+  sendAdminPasswordReset,
+  signInAdmin,
   signOut,
-  signUp,
-} from './firebaseConfig.js';
+} from './firebaseConfig.js?v=12.08';
+import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
 import { createScene }           from './scene.js?v=12.07';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
-import { QuestSystem }           from './systems/questSystem.js?v=11.49';
+import { QuestSystem }           from './systems/questSystem.js?v=12.08';
 import { InteractionManager }    from './interactionManager.js?v=11.93';
 import { Minimap }               from './minimap.js?v=11.85';
-import { MiniGame }              from './miniGame.js?v=11.20';
+import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=11.93';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
@@ -33,7 +37,7 @@ import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=11.20';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
-import { CirculationSystem }     from './systems/circulationSystem.js?v=11.20';
+import { CirculationSystem }     from './systems/circulationSystem.js?v=12.08';
 import { buildReturnCart }       from './furniture/returnCart.js?v=11.20';
 
 
@@ -67,16 +71,20 @@ const pauseContinueButton = document.getElementById('pause-continue-btn');
 const pauseRespawnButton = document.getElementById('pause-respawn-btn');
 const pauseMainMenuButton = document.getElementById('pause-main-menu-btn');
 const openAuthButton = document.getElementById('open-auth-btn-main');
+const openAdminLoginButton = document.getElementById('open-admin-login-btn');
 const authModal = document.getElementById('auth-modal');
 const closeAuthButton = document.getElementById('close-auth-btn');
-const authLoginTab = document.getElementById('auth-login-tab');
-const authSignupTab = document.getElementById('auth-signup-tab');
-const authLoginForm = document.getElementById('auth-login-form');
-const authSignupForm = document.getElementById('auth-signup-form');
+const authVisitorTab = document.getElementById('auth-visitor-tab');
+const authAdminTab = document.getElementById('auth-admin-tab');
+const visitorCheckinForm = document.getElementById('visitor-checkin-form');
+const adminModalLoginForm = document.getElementById('admin-modal-login-form');
 const authModalMessage = document.getElementById('auth-modal-message');
 const accountDisplayNameInput = document.getElementById('account-display-name');
+const accountEmailInput = document.getElementById('account-email');
 const accountRoleSelect = document.getElementById('account-role-select');
 const accountContinueButton = document.getElementById('account-continue-btn');
+const adminModalSubmitButton = document.getElementById('admin-modal-submit-btn');
+const loginTogglePwButton = document.getElementById('login-toggle-pw');
 const authStatusPill = document.getElementById('auth-status-pill');
 const authHelperText = document.getElementById('auth-helper-text');
 const openReportsButton = document.getElementById('open-reports-btn');
@@ -97,17 +105,7 @@ let isPaused = false;
 let pendingStartAfterAuth = false;
 
 function endSession() {
-  // DB1 "session end": clear locally stored current user.
-  try {
-    clearDummyCurrent();
-  } catch (_) {}
-
-  // If a backend auth provider exists in the future, end it too.
-  try {
-    signOut?.();
-  } catch (_) {}
-
-  // Stop render loop / free resources if the VR engine was started.
+  // Dispose Babylon engine resources cleanly on tab unload (keep Firebase visitor/admin session persistent across refreshes & admin.html navigation).
   try {
     currentScene?.dispose?.();
     currentEngine?.stopRenderLoop?.();
@@ -115,63 +113,13 @@ function endSession() {
   } catch (_) {}
 }
 
-// End session when the tab/window is closed or navigated away.
 window.addEventListener('pagehide', endSession);
-window.addEventListener('beforeunload', endSession);
 
-const DUMMY_ACCOUNTS_KEY = 'ublive_dummy_accounts_v1';
-const DUMMY_CURRENT_KEY = 'ublive_dummy_current_v1';
-
-function safeJsonParse(raw, fallback) {
-  try {
-    return raw ? JSON.parse(raw) : fallback;
-  } catch (_) {
-    return fallback;
-  }
-}
-
-function loadDummyAccounts() {
-  return safeJsonParse(localStorage.getItem(DUMMY_ACCOUNTS_KEY), []);
-}
-
-function saveDummyAccounts(accounts) {
-  try {
-    localStorage.setItem(DUMMY_ACCOUNTS_KEY, JSON.stringify(accounts));
-  } catch (_) {}
-}
-
-function loadDummyCurrent() {
-  return safeJsonParse(localStorage.getItem(DUMMY_CURRENT_KEY), null);
-}
-
-function saveDummyCurrent(profile) {
-  try {
-    localStorage.setItem(DUMMY_CURRENT_KEY, JSON.stringify(profile));
-  } catch (_) {}
-}
-
-function clearDummyCurrent() {
-  try {
-    localStorage.removeItem(DUMMY_CURRENT_KEY);
-  } catch (_) {}
-}
-
-function getDummyUserAndProfile() {
-  const profile = loadDummyCurrent();
-  if (!profile) return { user: null, profile: null };
-  const user = { uid: profile.uid, email: profile.email, isAnonymous: false };
-  return { user, profile };
-}
-
-function hasAuthenticatedAccount() {
-  // Flow requirement: Login/Signup must happen before entering VR.
-  // In demo mode, DB1 = localStorage dummy accounts; in production, DB1 = Firebase Auth.
-  if (!isFirebaseEnabled()) {
-    const dummy = getDummyUserAndProfile();
-    return Boolean(dummy.user && dummy.profile);
-  }
-  const user = getCurrentUser();
-  return Boolean(user && !user.isAnonymous && currentUserProfile);
+function hasCheckedInVisitor() {
+  if (currentUserProfile?.email) return true;
+  if (currentUserProfile?.role === 'admin') return true;
+  const local = loadLocalVisitorProfile();
+  return Boolean(local?.email && local?.displayName);
 }
 
 // ─── University of Batangas PVMGO & Game Lore Loading Quotes ────────────────
@@ -310,9 +258,23 @@ function setLandingView(view) {
   aboutView?.classList.toggle('landing-view-active', view === 'about');
 }
 
-function openAuthModal(message = 'Use Firebase Authentication to log in and save user progress.') {
-  authModalMessage.textContent = message;
+function openAuthModal(mode = 'visitor', message = '') {
+  setAuthMode(mode);
+  if (authModalMessage) authModalMessage.textContent = message;
   authModal?.classList.remove('hidden');
+  const existing = loadLocalVisitorProfile();
+  if (mode === 'visitor' && existing) {
+    if (accountDisplayNameInput && !accountDisplayNameInput.value) accountDisplayNameInput.value = existing.displayName || '';
+    if (accountEmailInput && !accountEmailInput.value) accountEmailInput.value = existing.email || '';
+    if (accountRoleSelect && existing.role) accountRoleSelect.value = existing.role;
+  }
+  setTimeout(() => {
+    if (mode === 'admin') {
+      document.getElementById('login-password')?.focus?.();
+    } else {
+      (accountDisplayNameInput?.value ? accountEmailInput : accountDisplayNameInput)?.focus?.();
+    }
+  }, 0);
 }
 
 function closeAuthModal() {
@@ -320,23 +282,17 @@ function closeAuthModal() {
 }
 
 function setAuthMode(mode) {
-  authLoginTab?.classList.toggle('auth-tab-active', mode === 'login');
-  authSignupTab?.classList.toggle('auth-tab-active', mode === 'signup');
-  authLoginForm?.classList.toggle('hidden', mode !== 'login');
-  authSignupForm?.classList.toggle('hidden', mode !== 'signup');
+  const isAdminMode = mode === 'admin';
+  authVisitorTab?.classList.toggle('auth-tab-active', !isAdminMode);
+  authAdminTab?.classList.toggle('auth-tab-active', isAdminMode);
+  authVisitorTab?.setAttribute('aria-selected', isAdminMode ? 'false' : 'true');
+  authAdminTab?.setAttribute('aria-selected', isAdminMode ? 'true' : 'false');
+  visitorCheckinForm?.classList.toggle('hidden', isAdminMode);
+  adminModalLoginForm?.classList.toggle('hidden', !isAdminMode);
 }
 
-function openSignupGate(message) {
-  openAuthModal(message);
-  if (authModalMessage) authModalMessage.textContent = '';
-  // Simplified gate: Display Name + Role only.
-  authLoginTab?.classList.add('hidden');
-  authSignupTab?.classList.add('hidden');
-  authLoginForm?.classList.add('hidden');
-  authSignupForm?.classList.add('hidden');
-  setTimeout(() => {
-    accountDisplayNameInput?.focus?.();
-  }, 0);
+function openSignupGate(message = '') {
+  openAuthModal('visitor', message);
 }
 
 function openReportsModal() {
@@ -483,43 +439,35 @@ function proceedToEnvironment() {
 function renderAuthState(user, profile) {
   currentUserProfile = profile ?? null;
 
-  if (user && !user.isAnonymous && profile) {
-    authStatusPill.textContent = `${profile.displayName || user.email || 'User'} • ${profile.role}`;
-    authHelperText.textContent = 'Your account is active. Progress and analytics can now be saved.';
-    openReportsButton?.classList.toggle('hidden', profile.role !== 'admin');
+  if (profile?.role === 'admin') {
+    if (authStatusPill) authStatusPill.textContent = `Admin • ${profile.email || user?.email || '1601011@ub.edu.ph'}`;
+    if (authHelperText) authHelperText.textContent = 'Administrator session active. View all checked-in visitor emails and analytics in Visitor Reports or admin.html.';
+    openReportsButton?.classList.remove('hidden');
     return;
   }
 
-  if (!isFirebaseEnabled()) {
-    const dummy = getDummyUserAndProfile();
-    if (dummy.user && dummy.profile) {
-      authStatusPill.textContent = `${dummy.profile.displayName || dummy.profile.email || 'User'} • ${dummy.profile.role}`;
-      authHelperText.textContent = 'Demo account active (stored locally). Add Firebase later to enable real authentication and cloud reports.';
-      openReportsButton?.classList.add('hidden');
-      return;
-    }
-
-    authStatusPill.textContent = 'Login required';
-    authHelperText.textContent =
-      'Demo mode: create an account (stored locally) or log in first before starting the experience.';
+  if (profile?.email) {
+    if (authStatusPill) authStatusPill.textContent = `${profile.displayName || 'Visitor'} (${profile.email}) • ${profile.role || 'student'}`;
+    if (authHelperText) authHelperText.textContent = 'Checked in! Your visitor record and library quest progress are synced to Cloud Firestore.';
     openReportsButton?.classList.add('hidden');
     return;
   }
 
-  authStatusPill.textContent = 'Login required';
-  authHelperText.textContent = 'Create an account or log in first before starting the experience.';
+  if (authStatusPill) authStatusPill.textContent = 'Visitor Check-In Required';
+  if (authHelperText) authHelperText.textContent = 'Enter your name and email address for library visitor legitimacy — no password required.';
   openReportsButton?.classList.add('hidden');
 }
 
 async function refreshAuthState() {
   const user = getCurrentUser();
-  if (!user || user.isAnonymous) {
-    renderAuthState(null, null);
+  if (!user) {
+    const local = loadLocalVisitorProfile();
+    renderAuthState(null, local);
     return;
   }
 
   const profile = await loadUserProfile(user.uid);
-  renderAuthState(user, profile);
+  renderAuthState(user, profile || loadLocalVisitorProfile());
 }
 
 async function init() {
@@ -528,9 +476,9 @@ async function init() {
 
     if (isFirebaseEnabled()) {
       try {
-        initFirebase();
+        await initFirebase();
         const user = getCurrentUser();
-        if (user && !user.isAnonymous) {
+        if (user) {
           await ensureUserProfile(user, currentUserProfile?.role || 'student', currentUserProfile?.displayName || '');
           await logSessionStart(user.uid);
           await refreshAuthState();
@@ -761,63 +709,72 @@ function setupLandingPage() {
   hud?.classList.add('hidden');
   pauseMenu?.classList.add('hidden');
   setLandingView('hero');
-  setAuthMode('login');
+  setAuthMode('visitor');
 
-  if (isFirebaseEnabled()) {
-    initFirebase();
-    onUserChange(async user => {
-      if (!user || user.isAnonymous) {
-        renderAuthState(null, null);
-        return;
-      }
-      const profile = await loadUserProfile(user.uid);
-      renderAuthState(user, profile);
-    });
+  attachFormValidation(visitorCheckinForm);
+  attachFormValidation(adminModalLoginForm);
+
+  // Pre-render cached visitor profile while Firebase SDK initializes cleanly in background
+  const cachedLocal = loadLocalVisitorProfile();
+  if (cachedLocal?.email) {
+    renderAuthState({ uid: cachedLocal.uid, email: cachedLocal.email, isAnonymous: true }, cachedLocal);
   } else {
-    const dummy = getDummyUserAndProfile();
-    renderAuthState(dummy.user, dummy.profile);
+    renderAuthState(null, null);
   }
 
-  startExperienceButton?.addEventListener('click', async () => {
-    if (hasAuthenticatedAccount()) {
+  if (isFirebaseEnabled()) {
+    initFirebase().then(() => {
+      onUserChange(async user => {
+        if (!user) {
+          const local = loadLocalVisitorProfile();
+          renderAuthState(null, local?.email ? local : null);
+          return;
+        }
+        const profile = await loadUserProfile(user.uid);
+        renderAuthState(user, profile || loadLocalVisitorProfile());
+      });
+    });
+  }
+
+  startExperienceButton?.addEventListener('click', () => {
+    if (hasCheckedInVisitor()) {
       proceedToEnvironment();
       return;
     }
-
     pendingStartAfterAuth = true;
-    openSignupGate(
-      isFirebaseEnabled()
-        ? 'Before entering the VR Environment, please sign up and select your role (Student / Teacher / Guest).'
-        : 'Demo mode: before entering the VR Environment, please sign up and select your role (stored locally).'
-    );
+    openSignupGate('');
   });
 
-  aboutStartButton?.addEventListener('click', async () => {
-    if (hasAuthenticatedAccount()) {
+  aboutStartButton?.addEventListener('click', () => {
+    if (hasCheckedInVisitor()) {
       proceedToEnvironment();
       return;
     }
-
     pendingStartAfterAuth = true;
-    openSignupGate(
-      isFirebaseEnabled()
-        ? 'Before entering the VR Environment, please sign up and select your role (Student / Teacher / Guest).'
-        : 'Demo mode: before entering the VR Environment, please sign up and select your role (stored locally).'
-    );
+    openSignupGate('');
   });
 
   openAboutButton?.addEventListener('click', () => creditsManager.open('about'));
   backToHomeButton?.addEventListener('click', () => setLandingView('hero'));
   openAuthButton?.addEventListener('click', () => {
-    if (!isFirebaseEnabled()) {
-      openAuthModal('Demo mode: you can Login/Signup locally (role-based) now. Add Firebase config later to enable real cloud accounts.');
+    pendingStartAfterAuth = false;
+    openAuthModal('visitor', '');
+  });
+  authStatusPill?.addEventListener('click', () => {
+    pendingStartAfterAuth = false;
+    openAuthModal(currentUserProfile?.role === 'admin' ? 'admin' : 'visitor', '');
+  });
+  openAdminLoginButton?.addEventListener('click', async () => {
+    if (currentUserProfile?.role === 'admin' || await checkAdminStatus()) {
+      handleOpenReports();
       return;
     }
-    openAuthModal();
+    pendingStartAfterAuth = false;
+    openAuthModal('admin', 'Sign in with your administrator email & password to view visitor records.');
   });
   closeAuthButton?.addEventListener('click', closeAuthModal);
-  authLoginTab?.addEventListener('click', () => setAuthMode('login'));
-  authSignupTab?.addEventListener('click', () => setAuthMode('signup'));
+  authVisitorTab?.addEventListener('click', () => setAuthMode('visitor'));
+  authAdminTab?.addEventListener('click', () => setAuthMode('admin'));
   openReportsButton?.addEventListener('click', handleOpenReports);
   closeReportsButton?.addEventListener('click', closeReportsModal);
   questsButton?.addEventListener('click', openQuestsModal);
@@ -825,12 +782,35 @@ function setupLandingPage() {
   document.querySelectorAll('.quest-tab').forEach(tab => {
     tab.addEventListener('click', () => _setQuestsTab(tab.getAttribute('data-tab')));
   });
-  authLoginForm?.addEventListener('submit', handleLoginSubmit);
-  authSignupForm?.addEventListener('submit', handleSignupSubmit);
-  accountContinueButton?.addEventListener('click', handleAccountContinue);
+  visitorCheckinForm?.addEventListener('submit', handleVisitorCheckinSubmit);
+  adminModalLoginForm?.addEventListener('submit', handleAdminLoginSubmit);
+  loginTogglePwButton?.addEventListener('click', () => {
+    const pw = document.getElementById('login-password');
+    if (!pw) return;
+    const showing = pw.type === 'text';
+    pw.type = showing ? 'password' : 'text';
+    loginTogglePwButton.textContent = showing ? 'Show' : 'Hide';
+    loginTogglePwButton.setAttribute('aria-pressed', showing ? 'false' : 'true');
+    loginTogglePwButton.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  });
+  document.getElementById('admin-modal-reset-pw')?.addEventListener('click', async () => {
+    const emailEl = document.getElementById('login-email');
+    const email = (emailEl?.value || '').trim();
+    if (!isValidEmailAddress(email)) {
+      if (authModalMessage) authModalMessage.textContent = 'Enter a valid administrator email address above first.';
+      emailEl?.focus?.();
+      return;
+    }
+    try {
+      await sendAdminPasswordReset(email);
+      if (authModalMessage) authModalMessage.textContent = `Password setup/reset email sent to ${email}. Check your inbox (and spam folder), set your password, then sign in.`;
+    } catch (err) {
+      if (authModalMessage) authModalMessage.textContent = err?.message || 'Could not send password reset email.';
+    }
+  });
   quitLandingButton?.addEventListener('click', () => {
     window.close();
-    authHelperText.textContent = 'Close this tab or window to quit the application.';
+    if (authHelperText) authHelperText.textContent = 'Close this tab or window to quit the application.';
   });
 
   const menuSplash = document.getElementById('menu-splash');
@@ -858,18 +838,49 @@ function setupLandingPage() {
   }
 }
 
-function handleAccountContinue() {
-  const displayName = accountDisplayNameInput?.value?.trim() || 'User';
-  const role = accountRoleSelect?.value || 'guest';
-  const uid = 'role_' + role + '_' + Math.random().toString(16).slice(2) + Date.now().toString(16);
-  const profile = { uid, displayName, email: '', role };
-  saveDummyCurrent(profile);
-  renderAuthState({ uid, email: profile.email, isAnonymous: false }, profile);
-  if (pendingStartAfterAuth) {
-    pendingStartAfterAuth = false;
-    proceedToEnvironment();
-  } else {
-    closeAuthModal();
+async function handleVisitorCheckinSubmit(event) {
+  event.preventDefault();
+  if (authModalMessage) authModalMessage.textContent = '';
+
+  const displayName = (accountDisplayNameInput?.value || '').trim();
+  const email = (accountEmailInput?.value || '').trim();
+  const role = accountRoleSelect?.value || 'student';
+
+  if (accountEmailInput) {
+    accountEmailInput.setCustomValidity(
+      email && !isValidEmailAddress(email)
+        ? 'Enter an email address in the format you@example.com.'
+        : ''
+    );
+  }
+
+  if (visitorCheckinForm && !visitorCheckinForm.reportValidity()) {
+    visitorCheckinForm.querySelector(':invalid')?.focus?.();
+    return;
+  }
+
+  if (accountContinueButton) {
+    accountContinueButton.disabled = true;
+    accountContinueButton.textContent = 'Checking in…';
+  }
+
+  try {
+    const { user, profile } = await checkInVisitor({ displayName, email, role });
+    renderAuthState(user, profile);
+    if (authModalMessage) authModalMessage.textContent = 'Check-in recorded! Entering UBLiVE…';
+    if (pendingStartAfterAuth) {
+      pendingStartAfterAuth = false;
+      proceedToEnvironment();
+    } else {
+      closeAuthModal();
+    }
+  } catch (error) {
+    if (authModalMessage) authModalMessage.textContent = error?.message || 'Check-in failed. Please try again.';
+  } finally {
+    if (accountContinueButton) {
+      accountContinueButton.disabled = false;
+      accountContinueButton.textContent = 'Check In & Enter Virtual Library';
+    }
   }
 }
 
@@ -973,106 +984,70 @@ function returnToMainMenu(engine, scene) {
   setLandingView('hero');
 }
 
-async function handleLoginSubmit(event) {
-  event.preventDefault();
-  if (!isFirebaseEnabled()) {
-    try {
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const password = document.getElementById('login-password').value;
-      const accounts = loadDummyAccounts();
-      const match = accounts.find(acc => acc.email === email);
-      if (!match) throw new Error('No local demo account found. Please sign up first.');
-      if (match.password !== password) throw new Error('Incorrect password.');
-
-      const profile = { uid: match.uid, displayName: match.displayName, email: match.email, role: match.role };
-      saveDummyCurrent(profile);
-      renderAuthState({ uid: profile.uid, email: profile.email, isAnonymous: false }, profile);
-      authModalMessage.textContent = 'Login successful (demo mode).';
-      closeAuthModal();
-      if (pendingStartAfterAuth) {
-        pendingStartAfterAuth = false;
-        proceedToEnvironment();
-      }
-    } catch (error) {
-      authModalMessage.textContent = error.message || 'Login failed.';
-    }
-    return;
-  }
-
-  try {
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
-    const user = await signIn(email, password);
-    await ensureUserProfile(user);
-    await refreshAuthState();
-    authModalMessage.textContent = 'Login successful.';
-    closeAuthModal();
-    if (pendingStartAfterAuth) {
-      pendingStartAfterAuth = false;
-      proceedToEnvironment();
-    }
-  } catch (error) {
-    authModalMessage.textContent = error.message || 'Login failed.';
-  }
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-async function handleSignupSubmit(event) {
+async function handleAdminLoginSubmit(event) {
   event.preventDefault();
-  if (!isFirebaseEnabled()) {
-    try {
-      const displayName = document.getElementById('signup-name').value.trim();
-      const role = document.getElementById('signup-role').value;
+  if (authModalMessage) authModalMessage.textContent = '';
 
-      if (!displayName) throw new Error('Please enter a display name.');
+  const emailEl = document.getElementById('login-email');
+  const pwEl = document.getElementById('login-password');
+  const email = (emailEl?.value || '').trim();
+  const password = pwEl?.value || '';
 
-      const uid = 'demo_' + Math.random().toString(16).slice(2) + Date.now().toString(16);
-      const profile = { uid, displayName, email: '', role };
-      saveDummyCurrent(profile);
-      renderAuthState({ uid, email: '', isAnonymous: false }, profile);
-      authModalMessage.textContent = 'Role selected (demo mode). Entering VR...';
-      closeAuthModal();
-      if (pendingStartAfterAuth) {
-        pendingStartAfterAuth = false;
-        proceedToEnvironment();
-      }
-    } catch (error) {
-      authModalMessage.textContent = error.message || 'Signup failed.';
-    }
+  if (emailEl) {
+    emailEl.setCustomValidity(
+      email && !isValidEmailAddress(email)
+        ? 'Enter an email address in the format you@example.com.'
+        : ''
+    );
+  }
+  if (adminModalLoginForm && !adminModalLoginForm.reportValidity()) {
+    adminModalLoginForm.querySelector(':invalid')?.focus?.();
     return;
   }
 
+  if (adminModalSubmitButton) {
+    adminModalSubmitButton.disabled = true;
+    adminModalSubmitButton.textContent = 'Signing in…';
+  }
   try {
-    const displayName = document.getElementById('signup-name').value.trim();
-    const email = document.getElementById('signup-email').value.trim();
-    const password = document.getElementById('signup-password').value;
-    const role = document.getElementById('signup-role').value;
-
-    const user = await signUp(email, password, role, displayName);
-    await ensureUserProfile(user, role, displayName);
-    await refreshAuthState();
-    authModalMessage.textContent = 'Account created successfully.';
+    const { user, adminProfile } = await signInAdmin(email, password);
+    renderAuthState(user, adminProfile);
+    if (authModalMessage) authModalMessage.textContent = 'Admin sign-in successful.';
     closeAuthModal();
-    if (pendingStartAfterAuth) {
-      pendingStartAfterAuth = false;
-      proceedToEnvironment();
-    }
+    await handleOpenReports();
   } catch (error) {
-    authModalMessage.textContent = error.message || 'Signup failed.';
+    let msg = error?.message || 'Admin sign-in failed.';
+    if (error?.code === 'auth/invalid-credential' || error?.code === 'auth/wrong-password' || error?.code === 'auth/user-not-found') {
+      msg = 'Invalid admin email or password.';
+    }
+    if (authModalMessage) authModalMessage.textContent = msg;
+  } finally {
+    if (adminModalSubmitButton) {
+      adminModalSubmitButton.disabled = false;
+      adminModalSubmitButton.textContent = 'Sign In as Admin';
+    }
   }
 }
 
 async function handleOpenReports() {
-  if (currentUserProfile?.role !== 'admin') return;
-
-  openReportsModal();
-  reportsSummaryGrid.innerHTML = '<div class="report-card"><div class="report-card-label">Status</div><div class="report-card-value">Loading...</div></div>';
-  reportsUsersList.innerHTML = '';
-
-  if (!isFirebaseEnabled()) {
-    reportsSummaryGrid.innerHTML = '<div class="report-card"><div class="report-card-label">Firebase</div><div class="report-card-value">Disabled</div></div>';
-    reportsUsersList.innerHTML = '<div class="report-user-row"><strong>Demo mode</strong><span>Add your Firebase config to load admin analytics.</span></div>';
+  const isAdmin = currentUserProfile?.role === 'admin' || await checkAdminStatus();
+  if (!isAdmin) {
+    openAuthModal('admin', 'Sign in as an authorized administrator to view visitor logs.');
     return;
   }
+
+  openReportsModal();
+  reportsSummaryGrid.innerHTML = '<div class="report-card"><div class="report-card-label">Status</div><div class="report-card-value">Loading…</div></div>';
+  reportsUsersList.innerHTML = '';
 
   try {
     const report = await fetchAdminReports();
@@ -1083,7 +1058,7 @@ async function handleOpenReports() {
 
     const { summary, users } = report;
     reportsSummaryGrid.innerHTML = [
-      renderReportCard('Users', summary.totalUsers),
+      renderReportCard('Visitors', summary.totalUsers),
       renderReportCard('Completed', summary.completedUsers),
       renderReportCard('Sessions', summary.totalSessions),
       renderReportCard('Mini-Games', summary.totalMiniGames),
@@ -1091,31 +1066,35 @@ async function handleOpenReports() {
 
     reportsUsersList.innerHTML = users.length
       ? users.map(user => renderUserReportRow(user)).join('')
-      : '<div class="report-user-row"><strong>No users yet</strong><span>Accounts will appear here after signup.</span></div>';
+      : '<div class="report-user-row"><strong>No visitors yet</strong><span>Visitor emails and activity will appear here as soon as someone checks in.</span></div>';
   } catch (error) {
     reportsSummaryGrid.innerHTML = '<div class="report-card"><div class="report-card-label">Error</div><div class="report-card-value">Failed</div></div>';
-    reportsUsersList.innerHTML = `<div class="report-user-row"><strong>Reports failed</strong><span>${error.message || error}</span></div>`;
+    reportsUsersList.innerHTML = `<div class="report-user-row"><strong>Reports failed</strong><span>${escapeHtml(error?.message || error)}</span></div>`;
   }
 }
 
 function renderReportCard(label, value) {
   return `
     <div class="report-card">
-      <div class="report-card-label">${label}</div>
-      <div class="report-card-value">${value}</div>
+      <div class="report-card-label">${escapeHtml(label)}</div>
+      <div class="report-card-value">${escapeHtml(value)}</div>
     </div>
   `;
 }
 
 function renderUserReportRow(user) {
-  const visited = user.questProgress?.visitedSections?.length ?? 0;
+  const visited = user.areasVisited?.length ?? user.questProgress?.visitedSections?.length ?? 0;
+  const questsDone = user.questProgress?.questsCompleted?.length ?? user.questProgress?.completedQuests?.length ?? 0;
+  const xp = user.questProgress?.totalXP ?? 0;
   const completed = user.questProgress?.completed ? 'Yes' : 'No';
+  const lastSeen = user.lastActiveAt instanceof Date
+    ? user.lastActiveAt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '—';
   return `
     <div class="report-user-row">
-      <strong>${user.displayName || user.email || user.id}</strong>
-      <span>Role: ${user.role || 'unknown'}</span>
-      <span>Visited sections: ${visited}</span>
-      <span>Quest completed: ${completed}</span>
+      <strong>${escapeHtml(user.email || '(no email)')} — ${escapeHtml(user.displayName || 'Visitor')}</strong>
+      <span>Role: ${escapeHtml(user.role || 'guest')} • Sessions: ${user.sessionCount || 1} • Last active: ${escapeHtml(lastSeen)}</span>
+      <span>Sections visited: ${visited} • Quests: ${questsDone} (${xp} XP) • Mini-games: ${user.miniGamesPassed || 0}/${user.miniGamesPlayed || 0} • Completed: ${completed}</span>
     </div>
   `;
 }

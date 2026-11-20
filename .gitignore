@@ -16,3 +16,8 @@ Thumbs.db
 *.suo
 *.user
 *.blend1
+
+# Firebase CLI logs & cache
+firebase-debug.log*
+firestore-debug.log*
+.firebase/
