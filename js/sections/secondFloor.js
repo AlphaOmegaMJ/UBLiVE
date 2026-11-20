@@ -689,7 +689,7 @@ export function buildSecondFloor(scene, parent) {
       type: 'opac_kiosk',
       name: '2F OPAC Catalog Terminal',
       prompt: '[E] Search Library OPAC Catalog',
-      position: new BABYLON.Vector3(opMid, FLOOR_HEIGHT + 1.0, 25.85),
+      position: new BABYLON.Vector3(opMid, FLOOR_HEIGHT + 1.0, 25.60),
     };
     const opDesk = box('sf_opac_desk', 0.92, 0.75, 0.56, opMid, 0.375, opDeskZ, blueLamMat, true);
     opDesk.metadata = opacMeta;
@@ -724,16 +724,15 @@ export function buildSecondFloor(scene, parent) {
     const naZ     = glassWallZ;
     const naH     = 1.52;
     const gateW   = 0.90;
-    // Swinging half-gate HINGED ON RIGHT (EAST) POST at X = +0.51, swung open inward (+Z, ~82°)
+    // Swinging half-gate HINGED ON RIGHT (EAST) POST at X = +0.51, folded wide open (~171°) flat against inner glass partition so it NEVER blocks the aisle!
     const naGatePivot = new BABYLON.TransformNode('sf_na_gate_pivot', scene);
     naGatePivot.parent = root;
     naGatePivot.position = new BABYLON.Vector3(naGateX, 0, naZ);
-    naGatePivot.rotation.y = 1.43; // rotates local -X leaf inward into +Z!
+    naGatePivot.rotation.y = 2.98; // folds local -X leaf cleanly flat along inner +Z side of partition (X = 0.51 -> 1.40, Z = 27.19)!
     box('sf_na_gate_frame', gateW, 0.90, 0.06, -gateW / 2, 0.45, 0, amberWood, false, naGatePivot);
     box('sf_na_gate_gls',   gateW - 0.10, 0.54, 0.02, -gateW / 2, 1.20, 0, glassMat, false, naGatePivot);
     box('sf_na_gate_top',   gateW, 0.05, 0.07, -gateW / 2, naH - 0.025, 0, amberWood, false, naGatePivot);
     box('sf_na_gate_hdl',   0.03, 0.22, 0.05, -gateW + 0.09, 0.94, -0.045, chromeMat, false, naGatePivot);
-    box('sf_na_gate_stkr',  0.22, 0.14, 0.008, -gateW / 2, 1.22, -0.016, blueTentMat, false, naGatePivot);
 
     const partSpan = naX2 - naGateX; // 4.30 m
     const partMid  = (naGateX + naX2) / 2; // 2.66
@@ -794,8 +793,8 @@ export function buildSecondFloor(scene, parent) {
         box(`sf_na_wbc_${t}_${b}`, 0.20, 0.24, 0.12, -1.42, by, 27.40 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
       }
     }
-    // North open-front 5-tier dark wooden bookcase tucked neatly at X = -0.25 (zero z-fighting!)
-    const nbcX = -0.25;
+    // North open-front 5-tier dark wooden bookcase tucked neatly at X = -0.55 (leaves clean 0.66 m reveal at gate entry!)
+    const nbcX = -0.55;
     box('sf_na_north_bc',  1.18, 2.18, 0.04, nbcX, 1.09, 28.88, mahoganyWood, true);
     box('sf_na_north_top', 1.22, 0.04, 0.34, nbcX, 2.18, 28.73, darkWoodTrim, false);
     box('sf_na_north_sL',  0.04, 2.18, 0.32, nbcX - 0.57, 1.09, 28.74, mahoganyWood, false);
@@ -807,11 +806,11 @@ export function buildSecondFloor(scene, parent) {
         box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.20, nbcX - 0.465 + b * 0.155, sy, 28.73, naBookColors[(b + t) % naBookColors.length], false);
       }
     }
-    // 2 Spacious End-to-End EAST-WEST steel book stacks lined along the North wall (Z = 28.68, X = 0.60 -> 4.95)
+    // 2 Spacious End-to-End EAST-WEST steel book stacks lined along the North wall (Z = 28.68, X = 0.70 -> 5.05)
     // Leaves a comfortable 1.34 m-deep wide-open browsing gallery from Z = 27.09 -> 28.43!
-    buildSteelBookRack('na_stack_0', 1.65, 28.68, 2.10, null, true, '2F New Acquisitions West Stack (CBA / CICT)', null, null, '#4d7c0f', Math.PI / 2);
-    buildSteelBookRack('na_stack_1', 3.90, 28.68, 2.10, null, true, '2F New Acquisitions East Stack (NURSING / ALLIED)', null, null, '#4d7c0f', Math.PI / 2);
-    for (const [cIdx, cx, cat] of [[0, 1.25, 'CBA / BUSINESS'], [1, 2.80, 'CICT / IT'], [2, 4.35, 'NURSING / ALLIED']]) {
+    buildSteelBookRack('na_stack_0', 1.75, 28.68, 2.10, null, true, '2F New Acquisitions West Stack (CBA / CICT)', null, null, '#4d7c0f', Math.PI / 2);
+    buildSteelBookRack('na_stack_1', 4.00, 28.68, 2.10, null, true, '2F New Acquisitions East Stack (NURSING / ALLIED)', null, null, '#4d7c0f', Math.PI / 2);
+    for (const [cIdx, cx, cat] of [[0, 1.35, 'CBA / BUSINESS'], [1, 2.90, 'CICT / IT'], [2, 4.45, 'NURSING / ALLIED']]) {
       const cMat = makeClassHeaderMat(`na_ew_${cIdx}`, cat, '#4d7c0f');
       box(`sf_na_cat_${cIdx}_bg`, 0.72, 0.085, 0.018, cx, 2.24, 28.40, laminateWht, false);
       plane(`sf_na_cat_${cIdx}_s`, 0.70, 0.078, cx, 2.24, 28.388, 0, cMat);
@@ -821,8 +820,8 @@ export function buildSecondFloor(scene, parent) {
     box('sf_na_n_blinds', 1.15, 1.24, 0.04, -1.00, 1.68, Z_N_WALL - 0.08, rollerShade, false);
     box('sf_na_n_blinds2', 4.30, 1.24, 0.04, 3.30, 1.68, Z_N_WALL - 0.08, rollerShade, false);
     // Framed portrait & corner white CCTV dome camera inside New Acquisitions
-    box('sf_na_port_fr',   0.38, 0.48, 0.03, 0.48, 2.48, Z_N_WALL - 0.08, darkWoodTrim, false);
-    box('sf_na_port_mat',  0.30, 0.40, 0.015, 0.48, 2.48, Z_N_WALL - 0.095, stairStepMat, false);
+    box('sf_na_port_fr',   0.38, 0.48, 0.03, 0.36, 2.48, Z_N_WALL - 0.08, darkWoodTrim, false);
+    box('sf_na_port_mat',  0.30, 0.40, 0.015, 0.36, 2.48, Z_N_WALL - 0.095, stairStepMat, false);
     cyl('sf_na_cctv_base', 0.14, 0.16, 0.05, -1.50, CH - 0.03, 28.74, warmWhite, false, root, 14);
     const naDome = BABYLON.MeshBuilder.CreateSphere('sf_na_cctv_dome', { diameter: 0.11 }, scene);
     naDome.parent = root;
