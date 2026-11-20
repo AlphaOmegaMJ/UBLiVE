@@ -9,5 +9,39 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json",
     "location": "asia-southeast1"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.py",
+      "**/*.blend",
+      "**/*.blend1",
+      "scratch/**",
+      "docs/**",
+      "serve.js",
+      "CLAUDE.md",
+      "README.md",
+      "Anchor Reference",
+      "GF WIRE.png",
+      "groundfloor.png",
+      "firebase-debug.log*",
+      "firestore-debug.log*"
+    ],
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
   }
 }
