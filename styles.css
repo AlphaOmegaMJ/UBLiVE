@@ -2077,6 +2077,62 @@ body {
   white-space: nowrap !important;
 }
 
+.floor-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(32, 10, 18, 0.88), rgba(10, 5, 8, 0.96));
+  backdrop-filter: blur(10px);
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+.floor-transition-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.floor-transition-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 34px;
+  border: 1px solid rgba(245, 197, 66, 0.32);
+  border-radius: 20px;
+  background: rgba(20, 9, 14, 0.92);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.floor-transition-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(245, 197, 66, 0.22);
+  border-top-color: #f5c542;
+  animation: floorSpin 0.85s linear infinite;
+}
+
+.floor-transition-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #f5c542;
+  letter-spacing: 0.04em;
+}
+
+.floor-transition-sub {
+  font-size: 0.86rem;
+  color: #d8ccd0;
+}
+
+@keyframes floorSpin {
+  to { transform: rotate(360deg); }
+}
+
 .auth-submit-btn {
   min-height: 50px;
   border: 0;

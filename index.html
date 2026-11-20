@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
   <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
-  <link rel="stylesheet" href="styles.css?v=12.08" />
+  <link rel="stylesheet" href="styles.css?v=12.09" />
   <link rel="stylesheet" href="dialogue.css" />
   <link rel="stylesheet" href="miniGame.css" />
 
@@ -187,6 +187,15 @@
   </div>
 
   <canvas id="renderCanvas"></canvas>
+
+  <!-- Smooth Floor Transition Overlay (gives GPU time to settle shaders & textures when moving between 1F and 2F) -->
+  <div id="floor-transition-overlay" class="floor-transition-overlay hidden" aria-live="polite">
+    <div class="floor-transition-card">
+      <div class="floor-transition-spinner" aria-hidden="true"></div>
+      <div class="floor-transition-title" id="floor-transition-title">Entering Second Floor</div>
+      <div class="floor-transition-sub" id="floor-transition-sub">Preparing lighting &amp; reading wings…</div>
+    </div>
+  </div>
 
   <div id="hud" class="hidden">
     <div id="controls-hint">
@@ -826,6 +835,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=12.08"></script>
+  <script type="module" src="js/main.js?v=12.09"></script>
 </body>
 </html>

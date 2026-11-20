@@ -42,7 +42,7 @@ export function buildSecondFloor(scene, parent) {
     m.diffuseColor  = new BABYLON.Color3(r, g, b);
     m.specularColor = new BABYLON.Color3(spec, spec, spec);
     m.specularPower = power;
-    m.maxSimultaneousLights = 12;
+    m.maxSimultaneousLights = 4;
     if (emi) m.emissiveColor = new BABYLON.Color3(emi[0], emi[1], emi[2]);
     if (alpha < 1) { m.alpha = alpha; m.backFaceCulling = false; }
     return m;
@@ -104,7 +104,7 @@ export function buildSecondFloor(scene, parent) {
     m.specularColor  = new BABYLON.Color3(spec, spec, spec);
     m.specularPower  = power;
     m.emissiveColor  = new BABYLON.Color3(emi[0], emi[1], emi[2]);
-    m.maxSimultaneousLights = 12;
+    m.maxSimultaneousLights = 4;
     return m;
   };
 
@@ -139,7 +139,7 @@ export function buildSecondFloor(scene, parent) {
     m.specularColor  = new BABYLON.Color3(0.08, 0.08, 0.08);
     m.specularPower  = 18;
     m.emissiveColor  = new BABYLON.Color3(0.24, 0.21, 0.18);
-    m.maxSimultaneousLights = 12;
+    m.maxSimultaneousLights = 4;
     return m;
   };
 
@@ -223,7 +223,7 @@ export function buildSecondFloor(scene, parent) {
   winAcFaceMat.diffuseTexture = dtWinAc;
   winAcFaceMat.emissiveColor  = new BABYLON.Color3(0.24, 0.24, 0.25);
   winAcFaceMat.specularColor  = new BABYLON.Color3(0.16, 0.16, 0.16);
-  winAcFaceMat.maxSimultaneousLights = 12;
+  winAcFaceMat.maxSimultaneousLights = 4;
 
   // Sign texture builders
   const makeRedHeaderSignMat = (name, text, { w = 512, h = 128, font = '900 44px "Arial Narrow", Arial, sans-serif' } = {}) => {
@@ -392,7 +392,7 @@ export function buildSecondFloor(scene, parent) {
       fMat.specularColor  = new BABYLON.Color3(0.55, 0.58, 0.55);
       fMat.specularPower  = 96;
       fMat.emissiveColor  = new BABYLON.Color3(0.14, 0.15, 0.14);
-      fMat.maxSimultaneousLights = 12;
+      fMat.maxSimultaneousLights = 4;
       const g = BABYLON.MeshBuilder.CreateGround('sf_epoxy_' + name, { width: w, height: d }, scene);
       g.parent = root;
       g.position = new BABYLON.Vector3((x1 + x2) / 2, 0.012, (z1 + z2) / 2);
@@ -933,7 +933,7 @@ export function buildSecondFloor(scene, parent) {
     m.diffuseTexture = dt;
     m.emissiveColor  = new BABYLON.Color3(0.22, 0.22, 0.22);
     m.specularColor  = new BABYLON.Color3(0.12, 0.12, 0.12);
-    m.maxSimultaneousLights = 12;
+    m.maxSimultaneousLights = 4;
     return m;
   });
 
@@ -1419,7 +1419,7 @@ export function buildSecondFloor(scene, parent) {
   sfCeilMat.specularColor  = new BABYLON.Color3(0.18, 0.18, 0.18);
   sfCeilMat.specularPower  = 56;
   sfCeilMat.emissiveColor  = new BABYLON.Color3(0.34, 0.33, 0.31);
-  sfCeilMat.maxSimultaneousLights = 12;
+  sfCeilMat.maxSimultaneousLights = 4;
   const sfCeilMesh = BABYLON.MeshBuilder.CreateGround('sf_ceiling_main', { width: 33.54, height: 23.90 }, scene);
   sfCeilMesh.parent = root;
   sfCeilMesh.position = new BABYLON.Vector3(0.57, CH - 0.006, 17.08);
@@ -1473,7 +1473,7 @@ export function buildSecondFloor(scene, parent) {
   ]) {
     buildCeilingOrbitFan(fx, fz);
   }
-  // Broad warm-white ceiling PointLights parented to 2F root (balanced fill without wall hotspots)
+  // Broad warm-white ceiling PointLights parented to 2F root (disabled while on 1F; enabled by syncFloorLights when on 2F so only 4 total lights compile!)
   if (typeof BABYLON.PointLight === 'function') {
     for (const [lKey, lx, lz] of [['w', -3.5, 17.5], ['e', 10.0, 20.0]]) {
       const pt = new BABYLON.PointLight(`sf_pt_light_${lKey}`, new BABYLON.Vector3(lx, 2.55, lz), scene);
@@ -1482,6 +1482,7 @@ export function buildSecondFloor(scene, parent) {
       pt.specular  = new BABYLON.Color3(0.10, 0.10, 0.10);
       pt.intensity = 0.22;
       pt.range     = 28.0;
+      pt.setEnabled?.(false);
     }
   }
 

@@ -19,7 +19,7 @@ import {
   signOut,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.07';
+import { createScene }           from './scene.js?v=12.09';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
 import { InteractionManager }    from './interactionManager.js?v=11.93';
@@ -96,6 +96,134 @@ const quitLandingButton = document.getElementById('quit-landing-btn');
 
 const SPAWN_POSITION = new BABYLON.Vector3(-26.0, 1.7, 16.03);
 const SPAWN_TARGET = new BABYLON.Vector3(-17.33, 2.3, 16.03);
+const floorTransitionOverlay = document.getElementById('floor-transition-overlay');
+const floorTransitionTitle = document.getElementById('floor-transition-title');
+const floorTransitionSub = document.getElementById('floor-transition-sub');
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+function waitFrames(count = 2) {
+  return new Promise(resolve => {
+    let rem = Math.max(1, count);
+    const step = () => {
+      rem -= 1;
+      if (rem <= 0) resolve();
+      else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function waitSceneReady(scene, timeoutMs = 4500) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    try {
+      scene.executeWhenReady(() => {
+        clearTimeout(timer);
+        finish();
+      });
+    } catch (_) {
+      clearTimeout(timer);
+      finish();
+    }
+  });
+}
+
+/**
+ * Floor-scoped lighting: on Floor 2, disable the 8 Ground Floor PointLights so
+ * only 4 lights (hemi, sun, sf_pt_light_w, sf_pt_light_e) compile into 2F shaders.
+ * Prevents Windows ANGLE/D3D11 fragment shader uniform/compilation failures!
+ */
+function syncFloorLights(scene, floor) {
+  const onSecondFloor = floor === 1;
+  for (const light of (scene?.lights || [])) {
+    if (!light?.setEnabled) continue;
+    if (light.name === 'hemi' || light.name === 'sun') {
+      light.setEnabled(true);
+    } else if (light.name.startsWith('sf_pt_light_')) {
+      light.setEnabled(onSecondFloor);
+    } else {
+      light.setEnabled(!onSecondFloor);
+    }
+  }
+}
+
+/**
+ * Explicitly compile every unique active material under the given floor root nodes
+ * in small paced batches so Windows ANGLE / D3D11 (KHR_parallel_shader_compile) finishes
+ * compiling ALL lit shaders BEFORE the loading screen or floor-transition veil lifts.
+ */
+async function warmFloorMaterials(scene, rootNodes = [], timeoutMs = 4500) {
+  if (!scene) return;
+  const uniqueMatToMesh = new Map();
+  const candidates = [];
+  for (const root of rootNodes) {
+    if (!root) continue;
+    if (typeof root.getChildMeshes === 'function') {
+      candidates.push(...root.getChildMeshes(false));
+    }
+  }
+  const list = candidates.length > 0 ? candidates : (scene.meshes || []);
+  for (const mesh of list) {
+    if (!mesh || !mesh.material) continue;
+    if (typeof mesh.isEnabled === 'function' && !mesh.isEnabled(true)) continue;
+    if (mesh.isVisible === false) continue;
+    if (typeof mesh.getTotalVertices === 'function' && mesh.getTotalVertices() === 0) continue;
+    if (!uniqueMatToMesh.has(mesh.material)) {
+      uniqueMatToMesh.set(mesh.material, mesh);
+    }
+  }
+  const pairs = Array.from(uniqueMatToMesh.entries());
+  if (pairs.length === 0) return;
+
+  const deadline = performance.now() + timeoutMs;
+  const BATCH_SIZE = 6;
+  for (let i = 0; i < pairs.length; i += BATCH_SIZE) {
+    if (performance.now() >= deadline) break;
+    const batch = pairs.slice(i, i + BATCH_SIZE);
+    const remaining = Math.max(250, deadline - performance.now());
+    await Promise.race([
+      Promise.allSettled(
+        batch.map(([mat, mesh]) => {
+          if (typeof mat.forceCompilationAsync === 'function') {
+            return mat.forceCompilationAsync(mesh);
+          }
+          return Promise.resolve();
+        })
+      ),
+      sleep(remaining),
+    ]);
+    await waitFrames(1);
+  }
+}
+
+function showFloorTransition(onSecondFloor) {
+  if (!floorTransitionOverlay) return;
+  if (floorTransitionTitle) {
+    floorTransitionTitle.textContent = onSecondFloor ? 'Entering Second Floor' : 'Returning to Ground Floor';
+  }
+  if (floorTransitionSub) {
+    floorTransitionSub.textContent = onSecondFloor
+      ? 'Preparing General Circulation, Reading Wings & lighting…'
+      : 'Preparing Ground Floor Lobby & Reference Sections…';
+  }
+  floorTransitionOverlay.classList.remove('hidden', 'fade-out');
+}
+
+function hideFloorTransition() {
+  if (!floorTransitionOverlay) return;
+  floorTransitionOverlay.classList.add('fade-out');
+  setTimeout(() => {
+    floorTransitionOverlay.classList.add('hidden');
+    floorTransitionOverlay.classList.remove('fade-out');
+  }, 360);
+}
 
 let currentEngine = null;
 let currentScene = null;
@@ -471,8 +599,10 @@ async function refreshAuthState() {
 }
 
 async function init() {
+  const loadStartMs = performance.now();
   try {
     showLoader();
+    setProgress(8, 'Initializing UBLiVE session & graphics context...');
 
     if (isFirebaseEnabled()) {
       try {
@@ -597,7 +727,7 @@ async function init() {
     const minimapCanvas = document.getElementById('minimap-canvas');
     if (minimapCanvas) new Minimap(minimapCanvas, player, [], scene);
 
-    setProgress(88, 'Wiring UB floor navigation & collegiate lighting...');
+    setProgress(80, 'Wiring UB floor navigation & collegiate lighting...');
     setupStairLogic(scene, player, stairTriggerUp, stairTriggerDown, libStairs);
     setupPauseMenu();
     await setupVR(scene, player, quest, manager);
@@ -607,6 +737,49 @@ async function init() {
 
     // Load the open-book GLB for mini-game display (non-blocking)
     initBookDisplay(scene, canvas).catch(e => console.warn('Book display init:', e));
+
+    // Pre-warm Second Floor 4-light shaders & DynamicTextures behind the loading screen
+    // with the camera inside 2F so frustum-culled meshes & ANGLE/D3D11 shaders fully compile
+    // BEFORE the user ever walks upstairs!
+    setProgress(82, 'Pre-compiling Second Floor shaders & lighting...');
+    if (scene._secondFloorInterior) {
+      const prevGravity = player.applyGravity;
+      player.applyGravity = false;
+      scene._isPrewarming = true;
+      try {
+        scene._groundFloor?.setEnabled(false);
+        scene._secondFloor?.setEnabled(true);
+        scene._secondFloorInterior.setEnabled(true);
+        syncFloorLights(scene, 1);
+
+        // Temporarily place camera inside 2F looking across General Circulation & West Wing
+        player.position.set(-10.88, 5.55, 24.39);
+        player.setTarget(new BABYLON.Vector3(8.0, 5.2, 20.0));
+        await warmFloorMaterials(scene, [scene._secondFloor], 5000);
+        await waitSceneReady(scene, 3000);
+        if (scene.activeCamera) {
+          scene.render();
+          await waitFrames(2);
+          player.setTarget(new BABYLON.Vector3(-14.5, 5.2, 14.0));
+          scene.render();
+          await waitFrames(2);
+        }
+      } finally {
+        // Restore clean Ground Floor state & player spawn pose
+        scene._isPrewarming = false;
+        scene._secondFloorInterior.setEnabled(false);
+        scene._secondFloor?.setEnabled(true);
+        scene._groundFloor?.setEnabled(true);
+        player.position.copyFrom(SPAWN_POSITION);
+        player.setTarget(SPAWN_TARGET);
+        player.applyGravity = prevGravity;
+      }
+    }
+    syncFloorLights(scene, 0);
+
+    setProgress(92, 'Settling Ground Floor environment & textures...');
+    await warmFloorMaterials(scene, [scene._groundFloor, scene._secondFloor], 4000);
+    await waitSceneReady(scene, 3500);
 
     let lastFpsUpdate = 0;
     const fpsVal = document.getElementById('fps-val');
@@ -620,9 +793,19 @@ async function init() {
         }
       }
     });
+
+    // Give the GPU several live rendered frames + a calm, unhurried load window so slower devices keep up
+    await waitFrames(8);
+    const elapsed = performance.now() - loadStartMs;
+    const minLoadMs = 3200;
+    if (elapsed < minLoadMs) {
+      await sleep(minLoadMs - elapsed);
+    }
+
     hud?.classList.remove('hidden');
     setProgress(100, 'Welcome to UBLiVE, Ubian!');
-    setTimeout(hideLoader, 900);
+    await sleep(700);
+    hideLoader();
   } catch (err) {
     console.error('Init error:', err);
     if (loaderText) loaderText.textContent = 'Error: ' + (err?.message || err);
@@ -647,7 +830,7 @@ function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
   let cooldown = false;
 
   scene.onBeforeRenderObservable.add(() => {
-    if (cooldown || isPaused || !libStairs) return;
+    if (cooldown || isPaused || !libStairs || scene._isPrewarming) return;
     const pp = player.position;
     const onSecondFloor = scene._onFloor === 1;
 
@@ -674,33 +857,57 @@ function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
     }
   });
 
-  function switchFloor(floor, dest, target) {
+  async function switchFloor(floor, dest, target) {
     cooldown = true;
     const onSecondFloor = floor === 1;
-    scene._onFloor = floor;
+    const prevGravity = player.applyGravity;
+    const prevSpeed = player.speed;
+    showFloorTransition(onSecondFloor);
+    player.applyGravity = false;
+    player.speed = 0;
 
-    const ground = scene._groundFloor;
-    const second = scene._secondFloor;
+    try {
+      await waitFrames(2);
 
-    if (onSecondFloor) {
-      ground.setEnabled(false);
-      second.setEnabled(true);
-      scene._secondFloorInterior?.setEnabled(true);
-    } else {
-      scene._secondFloorInterior?.setEnabled(false);
-      second.setEnabled(true);
-      ground.setEnabled(true);
+      scene._onFloor = floor;
+
+      const ground = scene._groundFloor;
+      const second = scene._secondFloor;
+
+      if (onSecondFloor) {
+        ground.setEnabled(false);
+        second.setEnabled(true);
+        scene._secondFloorInterior?.setEnabled(true);
+      } else {
+        scene._secondFloorInterior?.setEnabled(false);
+        second.setEnabled(true);
+        ground.setEnabled(true);
+      }
+      syncFloorLights(scene, floor);
+
+      if (dest) player.position.copyFrom(dest);
+      if (target) player.setTarget(target);
+
+      // Notify WebXR manager to teleport VR camera and swap floor meshes
+      if (scene._vrManager) {
+        scene._vrManager.onFloorChanged(floor, dest, target);
+      }
+
+      // Explicitly ensure every material on the target floor is compiled & rendered for several frames
+      // before fading out the floor transition veil
+      await warmFloorMaterials(scene, [onSecondFloor ? second : ground], 4000);
+      await waitSceneReady(scene, 2500);
+      await waitFrames(6);
+      await sleep(550);
+
+      if (dest) player.position.copyFrom(dest);
+      if (target) player.setTarget(target);
+    } finally {
+      player.applyGravity = prevGravity;
+      player.speed = prevSpeed;
+      hideFloorTransition();
+      setTimeout(() => { cooldown = false; }, 1200);
     }
-
-    if (dest) player.position.copyFrom(dest);
-    if (target) player.setTarget(target);
-
-    // Notify WebXR manager to teleport VR camera and swap floor meshes
-    if (scene._vrManager) {
-      scene._vrManager.onFloorChanged(floor, dest, target);
-    }
-
-    setTimeout(() => { cooldown = false; }, 1200);
   }
 }
 
@@ -964,6 +1171,7 @@ function respawnPlayer(player, scene) {
   scene._groundFloor?.setEnabled(true);
   scene._secondFloor?.setEnabled(true);
   scene._secondFloorInterior?.setEnabled(false);
+  syncFloorLights(scene, 0);
   player.position.copyFrom(SPAWN_POSITION);
   player.setTarget(SPAWN_TARGET);
 }

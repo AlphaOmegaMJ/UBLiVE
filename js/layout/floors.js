@@ -46,7 +46,7 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
     mat.diffuseTexture = tex;
     mat.specularColor  = new BABYLON.Color3(0.65, 0.65, 0.68);
     mat.specularPower  = 64;
-    mat.maxSimultaneousLights = 8;
+    mat.maxSimultaneousLights = (suffix === 'sf') ? 4 : 8;
     return mat;
   }
 
