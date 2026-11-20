@@ -669,12 +669,17 @@ export function buildSecondFloor(scene, parent) {
     box('sf_d3_n_shade', 5.60, 1.25, 0.04, -4.64, 1.65, Z_N_WALL - 0.08, rollerShade, false);
     box('sf_d3_wall_e',  0.08, CH, 28.95 - d3WallZ, d3X2, CH / 2, (d3WallZ + 28.95) / 2, amberWood, true);
 
-    // (B) Recessed Open-Top Half-Height Glass Partition & Blue OPAC Desk (X = -1.64 -> -0.39, recessed cleanly behind Z = 25.55 so Entrance -> Exit corridor is 100% straight & clear!)
+    // Single continuous aligned amber-wood & glass half-height partition line across OPAC -> New Acquisitions -> Circulation/Staff (Z = 27.05!)
+    // Keeps OPAC desk, New Acquisitions display bookcase, 4-Tier PC Cart & Circulation Counter neatly in front of the glass
+    // while leaving BOTH the straight Entrance <-> Exit corridor (Z = 24.33..25.46) AND the New Acquisitions gallery (1.34 m) wide open!
+    const glassWallZ = 27.05;
+
+    // (B) Open-Top Half-Height Glass Partition & Blue OPAC Desk (X = -1.64 -> -0.39, aligned on glassWallZ = 27.05!)
     const opX1 = d3X2;   // -1.64
     const opX2 = -0.39;
     const opMid = (opX1 + opX2) / 2; // -1.015
-    const opWallZ = 26.25;
-    const opDeskZ = 25.88; // front face at Z = 25.60 — completely clear of straight Entrance -> Exit walkway!
+    const opWallZ = glassWallZ;
+    const opDeskZ = 26.64; // tucked cleanly in front of glassWallZ = 27.05 (front face Z = 26.36, 100% clear of straight Entrance -> Exit walkway!)
     box('sf_opac_bay_w',   opX2 - opX1, 0.90, 0.08, opMid, 0.45, opWallZ, amberWood, true);
     box('sf_opac_bay_g',   opX2 - opX1, 0.56, 0.025, opMid, 1.20, opWallZ, glassMat, true);
     box('sf_opac_bay_cap', opX2 - opX1 + 0.04, 0.06, 0.09, opMid, 1.50, opWallZ, amberWood, false);
@@ -684,7 +689,7 @@ export function buildSecondFloor(scene, parent) {
       type: 'opac_kiosk',
       name: '2F OPAC Catalog Terminal',
       prompt: '[E] Search Library OPAC Catalog',
-      position: new BABYLON.Vector3(opMid, FLOOR_HEIGHT + 1.0, 25.45),
+      position: new BABYLON.Vector3(opMid, FLOOR_HEIGHT + 1.0, 25.85),
     };
     const opDesk = box('sf_opac_desk', 0.92, 0.75, 0.56, opMid, 0.375, opDeskZ, blueLamMat, true);
     opDesk.metadata = opacMeta;
@@ -708,15 +713,15 @@ export function buildSecondFloor(scene, parent) {
     box('sf_opac_kb', 0.38, 0.015, 0.14, opMid, 0.67, opDeskZ - 0.22, matteBlack, false);
     box('sf_opac_standee', 0.24, 0.34, 0.18, opMid + 0.58, 0.93, opDeskZ, laminateWht, false);
     plane('sf_opac_standee_f', 0.22, 0.30, opMid + 0.58, 0.93, opDeskZ - 0.095, 0, makeUnlitSignMat('opac_guide_2f', dtRules));
-    addFacultyWireChair('sf_opac_ch', opMid, opDeskZ - 0.26, 0, root);
+    addFacultyWireChair('sf_opac_ch', opMid, opDeskZ - 0.62, 0, root);
     const silMat = makeRedHeaderSignMat('sf_silence_opac', 'SILENCE', { w: 256, h: 72, font: '900 40px Arial, sans-serif' });
     plane('sf_opac_silence', 0.38, 0.11, opMid, 1.40, opDeskZ + 0.12, 0, silMat);
 
     // (C) NEW ACQUISITIONS Enclosed Amber-Wood & Glass Half-Partition + Sleek Low 2-Tier Display Bookcase + Stacks (X = -0.39 -> +4.81)
-    // Partition sits at Z = 25.88 so the low outward bookcase sits flush at Z = 25.51 (exact same straight edge as Discussion Room 3!)
+    // Aligned dead-straight on glassWallZ = 27.05 matching OPAC and Staff/Circulation partitions!
     const naGateX = 0.51; // East hinge post of the 0.90 m swinging gate (-0.39 -> +0.51)
     const naX2    = 4.81;
-    const naZ     = 25.88;
+    const naZ     = glassWallZ;
     const naH     = 1.52;
     const gateW   = 0.90;
     // Swinging half-gate HINGED ON RIGHT (EAST) POST at X = +0.51, swung open inward (+Z, ~82°)
@@ -755,9 +760,9 @@ export function buildSecondFloor(scene, parent) {
     plane('sf_na_notice_1', 0.34, 0.34, 1.15, 1.20, naZ - 0.018, 0, makeUnlitSignMat('na_notice', dtNotice));
     box('sf_na_notice_1_bk', 0.34, 0.34, 0.004, 1.15, 1.20, naZ - 0.013, laminateWht, false);
 
-    makeHangingSign('na_hang', 'NEW ACQUISITIONS', 0.06, 2.66, 26.40, 0.62, 0);
+    makeHangingSign('na_hang', 'NEW ACQUISITIONS', 0.06, 2.66, 27.35, 0.62, 0);
 
-    // Sleek Low 2-Tier Dark-Mahogany Outward Display Bookcase (open-front shelving w/ zero z-fighting, South face at Z = 25.51!)
+    // Sleek Low 2-Tier Dark-Mahogany Outward Display Bookcase (open-front shelving flush against glassWallZ = 27.05!)
     box('sf_na_low_bc',  4.00, 0.80, 0.04, 2.66, 0.40, naZ - 0.07, mahoganyWood, true);
     box('sf_na_low_top', 4.06, 0.032, 0.36, 2.66, 0.815, naZ - 0.21, darkWoodTrim, false);
     box('sf_na_low_bot', 4.00, 0.04, 0.32, 2.66, 0.02, naZ - 0.21, darkWoodTrim, false);
@@ -776,17 +781,17 @@ export function buildSecondFloor(scene, parent) {
       }
     }
 
-    // Inside NEW ACQUISITIONS (SPACIOUS 2.41 m open browsing gallery! All racks hug the perimeter walls — zero narrow double-row squeeze!)
-    // West open-front 2-tier wooden bookcase against Discussion Room 3 East wall (X = -1.58.. -1.28)
-    box('sf_na_west_bc',  0.04, 0.88, 1.80, -1.58, 0.44, 27.45, mahoganyWood, true);
-    box('sf_na_west_top', 0.32, 0.035, 1.84, -1.44, 0.895, 27.45, darkWoodTrim, false);
-    box('sf_na_west_s1',  0.30, 0.88, 0.035, -1.44, 0.44, 26.56, mahoganyWood, false);
-    box('sf_na_west_s2',  0.30, 0.88, 0.035, -1.44, 0.44, 28.34, mahoganyWood, false);
+    // Inside NEW ACQUISITIONS (Spacious 1.34 m open browsing gallery! Racks hug the perimeter walls — zero narrow double-row squeeze!)
+    // West open-front 2-tier wooden bookcase against Discussion Room 3 East wall (Z = 27.25..28.75, cleanly inside glassWallZ = 27.05!)
+    box('sf_na_west_bc',  0.04, 0.88, 1.50, -1.58, 0.44, 28.00, mahoganyWood, true);
+    box('sf_na_west_top', 0.32, 0.035, 1.54, -1.44, 0.895, 28.00, darkWoodTrim, false);
+    box('sf_na_west_s1',  0.30, 0.88, 0.035, -1.44, 0.44, 27.26, mahoganyWood, false);
+    box('sf_na_west_s2',  0.30, 0.88, 0.035, -1.44, 0.44, 28.74, mahoganyWood, false);
     for (let t = 0; t < 2; t++) {
       const by = 0.25 + t * 0.36;
-      box(`sf_na_wbc_sh_${t}`, 0.28, 0.024, 1.74, -1.44, by - 0.13, 27.45, darkWoodTrim, false);
-      for (let b = 0; b < 11; b++) {
-        box(`sf_na_wbc_${t}_${b}`, 0.20, 0.24, 0.12, -1.42, by, 26.68 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
+      box(`sf_na_wbc_sh_${t}`, 0.28, 0.024, 1.44, -1.44, by - 0.13, 28.00, darkWoodTrim, false);
+      for (let b = 0; b < 9; b++) {
+        box(`sf_na_wbc_${t}_${b}`, 0.20, 0.24, 0.12, -1.42, by, 27.40 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
       }
     }
     // North open-front 5-tier dark wooden bookcase tucked neatly at X = -0.25 (zero z-fighting!)
@@ -802,14 +807,14 @@ export function buildSecondFloor(scene, parent) {
         box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.20, nbcX - 0.465 + b * 0.155, sy, 28.73, naBookColors[(b + t) % naBookColors.length], false);
       }
     }
-    // 2 Spacious End-to-End EAST-WEST steel book stacks lined along the North wall (Z = 28.58, X = 0.60 -> 4.95)
-    // Leaves a generous 2.41 m-deep wide-open browsing gallery from Z = 25.92 -> 28.33!
-    buildSteelBookRack('na_stack_0', 1.65, 28.58, 2.10, null, true, '2F New Acquisitions West Stack (CBA / CICT)', null, null, '#4d7c0f', Math.PI / 2);
-    buildSteelBookRack('na_stack_1', 3.90, 28.58, 2.10, null, true, '2F New Acquisitions East Stack (NURSING / ALLIED)', null, null, '#4d7c0f', Math.PI / 2);
+    // 2 Spacious End-to-End EAST-WEST steel book stacks lined along the North wall (Z = 28.68, X = 0.60 -> 4.95)
+    // Leaves a comfortable 1.34 m-deep wide-open browsing gallery from Z = 27.09 -> 28.43!
+    buildSteelBookRack('na_stack_0', 1.65, 28.68, 2.10, null, true, '2F New Acquisitions West Stack (CBA / CICT)', null, null, '#4d7c0f', Math.PI / 2);
+    buildSteelBookRack('na_stack_1', 3.90, 28.68, 2.10, null, true, '2F New Acquisitions East Stack (NURSING / ALLIED)', null, null, '#4d7c0f', Math.PI / 2);
     for (const [cIdx, cx, cat] of [[0, 1.25, 'CBA / BUSINESS'], [1, 2.80, 'CICT / IT'], [2, 4.35, 'NURSING / ALLIED']]) {
       const cMat = makeClassHeaderMat(`na_ew_${cIdx}`, cat, '#4d7c0f');
-      box(`sf_na_cat_${cIdx}_bg`, 0.72, 0.085, 0.018, cx, 2.24, 28.30, laminateWht, false);
-      plane(`sf_na_cat_${cIdx}_s`, 0.70, 0.078, cx, 2.24, 28.288, 0, cMat);
+      box(`sf_na_cat_${cIdx}_bg`, 0.72, 0.085, 0.018, cx, 2.24, 28.40, laminateWht, false);
+      plane(`sf_na_cat_${cIdx}_s`, 0.70, 0.078, cx, 2.24, 28.388, 0, cMat);
     }
     box('sf_na_split_ac', 1.18, 0.32, 0.26, 2.85, 2.66, Z_N_WALL - 0.19, warmWhite, false);
     box('sf_na_ac_louv',  1.06, 0.05, 0.02, 2.85, 2.55, Z_N_WALL - 0.32, matteBlack, false);
@@ -825,11 +830,11 @@ export function buildSecondFloor(scene, parent) {
     naDome.material = matteBlack;
     cyl('sf_na_bin',      0.24, 0.19, 0.36, -0.65, 0.18, 28.55, matteBlack, false);
 
-    // (D) 4-TIER ROLLING PC CART & FLAT WHITE CIRCULATION COUNTER RECESSED FLUSH ALONG NORTH SUITE LINE (front edge Z = 25.56 -> 100% clear Entrance -> Exit corridor!)
+    // (D) 4-TIER ROLLING PC CART & FLAT WHITE CIRCULATION COUNTER IN FRONT OF CONTINUOUS ALIGNED GLASS PARTITION (glassWallZ = 27.05!)
     const staffPartX2 = 10.20;
     const staffPartSpan = staffPartX2 - naX2; // 5.39 m
     const staffPartMid  = (naX2 + staffPartX2) / 2; // 7.505
-    const staffBackZ    = 27.35; // Backdrop partition behind the staff seating pocket
+    const staffBackZ    = glassWallZ; // 27.05 — ONE single continuous razor-straight glass wall from OPAC -> New Acquisitions -> Circulation!
     box('sf_staff_rail_s_b', staffPartSpan, 0.90, 0.08, staffPartMid, 0.45, staffBackZ, amberWood, true);
     box('sf_staff_rail_s_g', staffPartSpan - 0.10, 0.56, 0.025, staffPartMid, 1.20, staffBackZ, glassMat, true);
     box('sf_staff_rail_s_t', staffPartSpan + 0.04, 0.06, 0.09, staffPartMid, naH - 0.03, staffBackZ, amberWood, false);
@@ -837,9 +842,9 @@ export function buildSecondFloor(scene, parent) {
       box(`sf_staff_rail_p_${mx}`, 0.07, naH, 0.10, mx, naH / 2, staffBackZ, darkWoodTrim, false);
     }
 
-    // Rolling 4-tier Blue/Grey Metal PC Cart w/ upper paper-stack hutch shelf (recessed at Z = 25.88 -> front edge Z = 25.62!)
+    // Rolling 4-tier Blue/Grey Metal PC Cart w/ upper paper-stack hutch shelf (front edge Z = 25.66 — clear of Entrance <-> Exit lane!)
     const pcX = 5.38;
-    const pcZ = 25.88;
+    const pcZ = 25.92;
     box('sf_pc_cart_base',  0.74, 0.03, 0.52, pcX, 0.10, pcZ, blueLamMat, true);
     box('sf_pc_cart_mid',   0.74, 0.03, 0.52, pcX, 0.44, pcZ, steelGrey, false);
     box('sf_pc_cart_top',   0.74, 0.03, 0.52, pcX, 0.78, pcZ, blueLamMat, true);
@@ -852,11 +857,11 @@ export function buildSecondFloor(scene, parent) {
     box('sf_pc_cart_mon', 0.46, 0.30, 0.03, pcX, 0.96, pcZ - 0.06, matteBlack, false);
     box('sf_pc_cart_kb',  0.34, 0.015, 0.13, pcX, 0.805, pcZ + 0.12, matteBlack, false);
     box('sf_pc_cart_cpu', 0.18, 0.34, 0.36, pcX + 0.16, 0.28, pcZ, matteBlack, false);
-    addFacultyWireChair('sf_pc_cart_ch', pcX, pcZ + 0.62, Math.PI, root);
+    addFacultyWireChair('sf_pc_cart_ch', pcX, pcZ + 0.56, Math.PI, root);
 
-    // Clean Flat Single-Tier White Laminated Circulation Counter (X = +6.75 -> +9.75, center +8.25, Z = 25.95 -> front edge Z = 25.56 flush with Discussion Room 3!)
+    // Clean Flat Single-Tier White Laminated Circulation Counter (X = +6.75 -> +9.75, Z = 25.92 -> front edge Z = 25.53 flush with Discussion Room 3!)
     const circX = 8.25;
-    const circZ = 25.95;
+    const circZ = 25.92;
     const circMeta2F = {
       type: 'circulation_desk',
       name: '2F Circulation Desk',
@@ -877,19 +882,19 @@ export function buildSecondFloor(scene, parent) {
     plane('sf_circ_scr',  0.40, 0.24, circX + 1.05, 0.94, circZ + 0.12, Math.PI, makeUnlitSignMat('circ_scr_2f', dtOpac));
     const circSignMat = makeRedHeaderSignMat('circ_desk_2f', 'CIRCULATION DESK', { w: 384, h: 88, font: '900 34px Arial, sans-serif' });
     plane('sf_circ_sign', 0.56, 0.13, circX, 1.48, staffBackZ - 0.055, 0, circSignMat);
-    addPaddedBlackChair('sf_circ_ch1', circX - 0.70, circZ + 0.56, Math.PI, root);
-    addPaddedBlackChair('sf_circ_ch2', circX + 0.70, circZ + 0.56, Math.PI, root);
+    addPaddedBlackChair('sf_circ_ch1', circX - 0.70, circZ + 0.52, Math.PI, root);
+    addPaddedBlackChair('sf_circ_ch2', circX + 0.70, circZ + 0.52, Math.PI, root);
 
-    // Low dark-mahogany back bookcase snugged flush against the South face of the staff backdrop partition (open-front, zero z-fighting!)
+    // Low dark-mahogany back bookcase snugged flush against the South face of the aligned glass partition (matches sf_na_low_bc depth cleanly!)
     box('sf_circ_low_bc',  3.80, 0.78, 0.04, 8.15, 0.39, staffBackZ - 0.06, mahoganyWood, true);
-    box('sf_circ_low_top', 3.84, 0.03, 0.30, 8.15, 0.79, staffBackZ - 0.19, darkWoodTrim, false);
-    box('sf_circ_low_sh',  3.76, 0.025, 0.26, 8.15, 0.42, staffBackZ - 0.19, darkWoodTrim, false);
+    box('sf_circ_low_top', 3.84, 0.03, 0.28, 8.15, 0.79, staffBackZ - 0.18, darkWoodTrim, false);
+    box('sf_circ_low_sh',  3.76, 0.025, 0.24, 8.15, 0.42, staffBackZ - 0.18, darkWoodTrim, false);
     for (let b = 0; b < 20; b++) {
-      box(`sf_circ_lbc_b_${b}`, 0.13, 0.22, 0.20, 6.45 + b * 0.175, 0.54, staffBackZ - 0.19, (b % 3 === 0) ? warmWhite : naBookColors[b % naBookColors.length], false);
+      box(`sf_circ_lbc_b_${b}`, 0.13, 0.22, 0.18, 6.45 + b * 0.175, 0.54, staffBackZ - 0.18, (b % 3 === 0) ? warmWhite : naBookColors[b % naBookColors.length], false);
     }
-    // Back Staff Work Table tucked cleanly in NE Staff Zone (X = 11.45, Z = 27.60 — clear of credenza, staff doorway & duloX = 13.00!)
-    box('sf_staff_desk', 1.65, 0.74, 0.68, 11.45, 0.37, 27.60, laminateWht, true);
-    addPaddedBlackChair('sf_staff_ch', 11.45, 28.25, Math.PI, root);
+    // Back Staff Work Table tucked cleanly in NE Staff Zone (X = 11.45, Z = 27.70 — clear of credenza, staff doorway & duloX = 13.00!)
+    box('sf_staff_desk', 1.65, 0.74, 0.68, 11.45, 0.37, 27.70, laminateWht, true);
+    addPaddedBlackChair('sf_staff_ch', 11.45, 28.32, Math.PI, root);
 
     // North Wall behind Staff Area (X = +6.00 -> +13.00, Z = 28.95 — Credenza, Bulletin Board, Open Staff Doorway + Frosted Sidelight + Blue Notice Poster!)
     box('sf_circ_credenza', 2.20, 0.76, 0.44, 7.25, 0.38, 28.70, laminateWht, true);
