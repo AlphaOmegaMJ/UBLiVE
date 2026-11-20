@@ -753,58 +753,71 @@ export function buildSecondFloor(scene, parent) {
     nc.fillText('THANK YOU!', 128, 192);
     dtNotice.update();
     plane('sf_na_notice_1', 0.34, 0.34, 1.15, 1.20, naZ - 0.018, 0, makeUnlitSignMat('na_notice', dtNotice));
+    box('sf_na_notice_1_bk', 0.34, 0.34, 0.004, 1.15, 1.20, naZ - 0.013, laminateWht, false);
 
     makeHangingSign('na_hang', 'NEW ACQUISITIONS', 0.06, 2.66, 26.40, 0.62, 0);
 
-    // Sleek Low 2-Tier Dark-Mahogany Outward Display Bookcase (0.82 m tall, X = +0.66 -> +4.66; South face at Z = 25.51!)
-    box('sf_na_low_bc',  4.00, 0.80, 0.32, 2.66, 0.40, naZ - 0.21, mahoganyWood, true);
+    // Sleek Low 2-Tier Dark-Mahogany Outward Display Bookcase (open-front shelving w/ zero z-fighting, South face at Z = 25.51!)
+    box('sf_na_low_bc',  4.00, 0.80, 0.04, 2.66, 0.40, naZ - 0.07, mahoganyWood, true);
     box('sf_na_low_top', 4.06, 0.032, 0.36, 2.66, 0.815, naZ - 0.21, darkWoodTrim, false);
+    box('sf_na_low_bot', 4.00, 0.04, 0.32, 2.66, 0.02, naZ - 0.21, darkWoodTrim, false);
     for (let s = 0; s < 2; s++) {
-      box(`sf_na_low_sh_${s}`, 3.94, 0.022, 0.28, 2.66, 0.12 + s * 0.34, naZ - 0.24, mahoganyWood, false);
+      box(`sf_na_low_sh_${s}`, 3.94, 0.022, 0.28, 2.66, 0.12 + s * 0.34, naZ - 0.22, mahoganyWood, false);
     }
     for (const dx of [0.66, 2.00, 3.33, 4.66]) {
-      box(`sf_na_low_div_${dx}`, 0.035, 0.80, 0.34, dx, 0.40, naZ - 0.22, darkWoodTrim, false);
+      box(`sf_na_low_div_${dx}`, 0.035, 0.80, 0.34, dx, 0.40, naZ - 0.21, darkWoodTrim, false);
     }
     const naBookColors = [blueTentMat, maroonChair, oakWood, laminateWht, blueLamMat, amberWood];
     for (let tier = 0; tier < 2; tier++) {
       const baseY = 0.132 + tier * 0.34;
       for (let b = 0; b < 28; b++) {
         const bh = 0.21 + ((b * 3 + tier * 5) % 4) * 0.015;
-        box(`sf_na_lb_${tier}_${b}`, 0.11, bh, 0.18, 0.79 + b * 0.138, baseY + bh / 2, naZ - 0.26, naBookColors[(b + tier) % naBookColors.length], false);
+        box(`sf_na_lb_${tier}_${b}`, 0.11, bh, 0.18, 0.79 + b * 0.138, baseY + bh / 2, naZ - 0.21, naBookColors[(b + tier) % naBookColors.length], false);
       }
     }
 
-    // Inside NEW ACQUISITIONS: West 2-tier wooden bookcase against Discussion Room 3 East wall (-1.45), North 6-tier dark wooden bookcase (+0.15), 2 long EAST-WEST steel stacks (+0.90 -> +5.80)
-    box('sf_na_west_bc', 0.32, 0.88, 1.80, -1.45, 0.44, 27.35, mahoganyWood, true);
+    // Inside NEW ACQUISITIONS (SPACIOUS 2.41 m open browsing gallery! All racks hug the perimeter walls — zero narrow double-row squeeze!)
+    // West open-front 2-tier wooden bookcase against Discussion Room 3 East wall (X = -1.58.. -1.28)
+    box('sf_na_west_bc',  0.04, 0.88, 1.80, -1.58, 0.44, 27.45, mahoganyWood, true);
+    box('sf_na_west_top', 0.32, 0.035, 1.84, -1.44, 0.895, 27.45, darkWoodTrim, false);
+    box('sf_na_west_s1',  0.30, 0.88, 0.035, -1.44, 0.44, 26.56, mahoganyWood, false);
+    box('sf_na_west_s2',  0.30, 0.88, 0.035, -1.44, 0.44, 28.34, mahoganyWood, false);
     for (let t = 0; t < 2; t++) {
       const by = 0.25 + t * 0.36;
+      box(`sf_na_wbc_sh_${t}`, 0.28, 0.024, 1.74, -1.44, by - 0.13, 27.45, darkWoodTrim, false);
       for (let b = 0; b < 11; b++) {
-        box(`sf_na_wbc_${t}_${b}`, 0.22, 0.24, 0.12, -1.39, by, 26.58 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
+        box(`sf_na_wbc_${t}_${b}`, 0.20, 0.24, 0.12, -1.42, by, 26.68 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
       }
     }
-    box('sf_na_north_bc', 1.18, 2.18, 0.34, 0.15, 1.09, 28.72, mahoganyWood, true);
+    // North open-front 5-tier dark wooden bookcase tucked neatly at X = -0.25 (zero z-fighting!)
+    const nbcX = -0.25;
+    box('sf_na_north_bc',  1.18, 2.18, 0.04, nbcX, 1.09, 28.88, mahoganyWood, true);
+    box('sf_na_north_top', 1.22, 0.04, 0.34, nbcX, 2.18, 28.73, darkWoodTrim, false);
+    box('sf_na_north_sL',  0.04, 2.18, 0.32, nbcX - 0.57, 1.09, 28.74, mahoganyWood, false);
+    box('sf_na_north_sR',  0.04, 2.18, 0.32, nbcX + 0.57, 1.09, 28.74, mahoganyWood, false);
     for (let t = 0; t < 5; t++) {
       const sy = 0.28 + t * 0.39;
-      box(`sf_na_nbc_sh_${t}`, 1.10, 0.025, 0.30, 0.15, sy - 0.14, 28.68, darkWoodTrim, false);
+      box(`sf_na_nbc_sh_${t}`, 1.10, 0.025, 0.30, nbcX, sy - 0.14, 28.73, darkWoodTrim, false);
       for (let b = 0; b < 7; b++) {
-        box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.22, -0.32 + b * 0.155, sy, 28.66, naBookColors[(b + t) % naBookColors.length], false);
+        box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.20, nbcX - 0.465 + b * 0.155, sy, 28.73, naBookColors[(b + t) % naBookColors.length], false);
       }
     }
-    // 2 long EAST-WEST steel book stacks (X = +0.90 -> +5.80, spines facing South straight through glass!)
-    buildSteelBookRack('na_stack_0', 3.35, 26.86, 4.90, null, true, '2F New Acquisitions Front Stack (CBA / CICT / NURSING)', null, null, '#4d7c0f', Math.PI / 2);
-    buildSteelBookRack('na_stack_1', 3.35, 28.08, 4.90, null, true, '2F New Acquisitions Rear Stack', null, null, '#4d7c0f', Math.PI / 2);
-    for (const [cIdx, cx, cat] of [[0, 1.65, 'CBA / BUSINESS'], [1, 3.25, 'CICT / IT'], [2, 4.75, 'NURSING / ALLIED']]) {
+    // 2 Spacious End-to-End EAST-WEST steel book stacks lined along the North wall (Z = 28.58, X = 0.60 -> 4.95)
+    // Leaves a generous 2.41 m-deep wide-open browsing gallery from Z = 25.92 -> 28.33!
+    buildSteelBookRack('na_stack_0', 1.65, 28.58, 2.10, null, true, '2F New Acquisitions West Stack (CBA / CICT)', null, null, '#4d7c0f', Math.PI / 2);
+    buildSteelBookRack('na_stack_1', 3.90, 28.58, 2.10, null, true, '2F New Acquisitions East Stack (NURSING / ALLIED)', null, null, '#4d7c0f', Math.PI / 2);
+    for (const [cIdx, cx, cat] of [[0, 1.25, 'CBA / BUSINESS'], [1, 2.80, 'CICT / IT'], [2, 4.35, 'NURSING / ALLIED']]) {
       const cMat = makeClassHeaderMat(`na_ew_${cIdx}`, cat, '#4d7c0f');
-      box(`sf_na_cat_${cIdx}_bg`, 0.72, 0.085, 0.018, cx, 2.22, 26.58, laminateWht, false);
-      plane(`sf_na_cat_${cIdx}_s`, 0.70, 0.078, cx, 2.22, 26.568, 0, cMat);
+      box(`sf_na_cat_${cIdx}_bg`, 0.72, 0.085, 0.018, cx, 2.24, 28.30, laminateWht, false);
+      plane(`sf_na_cat_${cIdx}_s`, 0.70, 0.078, cx, 2.24, 28.288, 0, cMat);
     }
     box('sf_na_split_ac', 1.18, 0.32, 0.26, 2.85, 2.66, Z_N_WALL - 0.19, warmWhite, false);
     box('sf_na_ac_louv',  1.06, 0.05, 0.02, 2.85, 2.55, Z_N_WALL - 0.32, matteBlack, false);
     box('sf_na_n_blinds', 1.15, 1.24, 0.04, -1.00, 1.68, Z_N_WALL - 0.08, rollerShade, false);
     box('sf_na_n_blinds2', 4.30, 1.24, 0.04, 3.30, 1.68, Z_N_WALL - 0.08, rollerShade, false);
     // Framed portrait & corner white CCTV dome camera inside New Acquisitions
-    box('sf_na_port_fr',   0.38, 0.48, 0.03, 1.15, 2.48, Z_N_WALL - 0.08, darkWoodTrim, false);
-    box('sf_na_port_mat',  0.30, 0.40, 0.015, 1.15, 2.48, Z_N_WALL - 0.095, stairStepMat, false);
+    box('sf_na_port_fr',   0.38, 0.48, 0.03, 0.48, 2.48, Z_N_WALL - 0.08, darkWoodTrim, false);
+    box('sf_na_port_mat',  0.30, 0.40, 0.015, 0.48, 2.48, Z_N_WALL - 0.095, stairStepMat, false);
     cyl('sf_na_cctv_base', 0.14, 0.16, 0.05, -1.50, CH - 0.03, 28.74, warmWhite, false, root, 14);
     const naDome = BABYLON.MeshBuilder.CreateSphere('sf_na_cctv_dome', { diameter: 0.11 }, scene);
     naDome.parent = root;
@@ -867,10 +880,12 @@ export function buildSecondFloor(scene, parent) {
     addPaddedBlackChair('sf_circ_ch1', circX - 0.70, circZ + 0.56, Math.PI, root);
     addPaddedBlackChair('sf_circ_ch2', circX + 0.70, circZ + 0.56, Math.PI, root);
 
-    // Low dark-mahogany back bookcase snugged flush against the South face of the staff backdrop partition (X = +6.25 -> +10.05)
-    box('sf_circ_low_bc', 3.80, 0.78, 0.30, 8.15, 0.39, staffBackZ - 0.19, mahoganyWood, true);
+    // Low dark-mahogany back bookcase snugged flush against the South face of the staff backdrop partition (open-front, zero z-fighting!)
+    box('sf_circ_low_bc',  3.80, 0.78, 0.04, 8.15, 0.39, staffBackZ - 0.06, mahoganyWood, true);
+    box('sf_circ_low_top', 3.84, 0.03, 0.30, 8.15, 0.79, staffBackZ - 0.19, darkWoodTrim, false);
+    box('sf_circ_low_sh',  3.76, 0.025, 0.26, 8.15, 0.42, staffBackZ - 0.19, darkWoodTrim, false);
     for (let b = 0; b < 20; b++) {
-      box(`sf_circ_lbc_b_${b}`, 0.13, 0.22, 0.20, 6.45 + b * 0.175, 0.54, staffBackZ - 0.22, (b % 3 === 0) ? warmWhite : naBookColors[b % naBookColors.length], false);
+      box(`sf_circ_lbc_b_${b}`, 0.13, 0.22, 0.20, 6.45 + b * 0.175, 0.54, staffBackZ - 0.19, (b % 3 === 0) ? warmWhite : naBookColors[b % naBookColors.length], false);
     }
     // Back Staff Work Table tucked cleanly in NE Staff Zone (X = 11.45, Z = 27.60 — clear of credenza, staff doorway & duloX = 13.00!)
     box('sf_staff_desk', 1.65, 0.74, 0.68, 11.45, 0.37, 27.60, laminateWht, true);
