@@ -3,10 +3,8 @@
  */
 
 import {
-  checkAdminStatus,
   checkInVisitor,
   ensureUserProfile,
-  fetchAdminReports,
   getCurrentUser,
   initFirebase,
   isFirebaseEnabled,
@@ -14,9 +12,6 @@ import {
   loadUserProfile,
   logSessionStart,
   onUserChange,
-  sendAdminPasswordReset,
-  signInAdmin,
-  signOut,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
 import { createScene }           from './scene.js?v=12.09';
@@ -70,29 +65,26 @@ const pauseMenu = document.getElementById('pause-menu');
 const pauseContinueButton = document.getElementById('pause-continue-btn');
 const pauseRespawnButton = document.getElementById('pause-respawn-btn');
 const pauseMainMenuButton = document.getElementById('pause-main-menu-btn');
-const openAuthButton = document.getElementById('open-auth-btn-main');
-const openAdminLoginButton = document.getElementById('open-admin-login-btn');
 const authModal = document.getElementById('auth-modal');
 const closeAuthButton = document.getElementById('close-auth-btn');
-const authVisitorTab = document.getElementById('auth-visitor-tab');
-const authAdminTab = document.getElementById('auth-admin-tab');
 const visitorCheckinForm = document.getElementById('visitor-checkin-form');
-const adminModalLoginForm = document.getElementById('admin-modal-login-form');
 const authModalMessage = document.getElementById('auth-modal-message');
 const accountDisplayNameInput = document.getElementById('account-display-name');
 const accountEmailInput = document.getElementById('account-email');
 const accountRoleSelect = document.getElementById('account-role-select');
 const accountContinueButton = document.getElementById('account-continue-btn');
-const adminModalSubmitButton = document.getElementById('admin-modal-submit-btn');
-const loginTogglePwButton = document.getElementById('login-toggle-pw');
-const authStatusPill = document.getElementById('auth-status-pill');
-const authHelperText = document.getElementById('auth-helper-text');
-const openReportsButton = document.getElementById('open-reports-btn');
-const reportsModal = document.getElementById('reports-modal');
-const closeReportsButton = document.getElementById('close-reports-btn');
-const reportsSummaryGrid = document.getElementById('reports-summary-grid');
-const reportsUsersList = document.getElementById('reports-users-list');
 const quitLandingButton = document.getElementById('quit-landing-btn');
+
+// World Architect overlay is hidden by default for normal users.
+// Re-enable anytime via `?architect=1` in the URL or by setting this flag to `true`.
+const ENABLE_WORLD_ARCHITECT = false;
+function isWorldArchitectEnabled() {
+  try {
+    return ENABLE_WORLD_ARCHITECT || new URLSearchParams(window.location.search).get('architect') === '1';
+  } catch (_) {
+    return ENABLE_WORLD_ARCHITECT;
+  }
+}
 
 const SPAWN_POSITION = new BABYLON.Vector3(-26.0, 1.7, 16.03);
 const SPAWN_TARGET = new BABYLON.Vector3(-17.33, 2.3, 16.03);
@@ -386,22 +378,17 @@ function setLandingView(view) {
   aboutView?.classList.toggle('landing-view-active', view === 'about');
 }
 
-function openAuthModal(mode = 'visitor', message = '') {
-  setAuthMode(mode);
+function openAuthModal(message = '') {
   if (authModalMessage) authModalMessage.textContent = message;
   authModal?.classList.remove('hidden');
   const existing = loadLocalVisitorProfile();
-  if (mode === 'visitor' && existing) {
+  if (existing) {
     if (accountDisplayNameInput && !accountDisplayNameInput.value) accountDisplayNameInput.value = existing.displayName || '';
     if (accountEmailInput && !accountEmailInput.value) accountEmailInput.value = existing.email || '';
     if (accountRoleSelect && existing.role) accountRoleSelect.value = existing.role;
   }
   setTimeout(() => {
-    if (mode === 'admin') {
-      document.getElementById('login-password')?.focus?.();
-    } else {
-      (accountDisplayNameInput?.value ? accountEmailInput : accountDisplayNameInput)?.focus?.();
-    }
+    (accountDisplayNameInput?.value ? accountEmailInput : accountDisplayNameInput)?.focus?.();
   }, 0);
 }
 
@@ -409,26 +396,8 @@ function closeAuthModal() {
   authModal?.classList.add('hidden');
 }
 
-function setAuthMode(mode) {
-  const isAdminMode = mode === 'admin';
-  authVisitorTab?.classList.toggle('auth-tab-active', !isAdminMode);
-  authAdminTab?.classList.toggle('auth-tab-active', isAdminMode);
-  authVisitorTab?.setAttribute('aria-selected', isAdminMode ? 'false' : 'true');
-  authAdminTab?.setAttribute('aria-selected', isAdminMode ? 'true' : 'false');
-  visitorCheckinForm?.classList.toggle('hidden', isAdminMode);
-  adminModalLoginForm?.classList.toggle('hidden', !isAdminMode);
-}
-
 function openSignupGate(message = '') {
-  openAuthModal('visitor', message);
-}
-
-function openReportsModal() {
-  reportsModal?.classList.remove('hidden');
-}
-
-function closeReportsModal() {
-  reportsModal?.classList.add('hidden');
+  openAuthModal(message);
 }
 
 function openQuestsModal(tab = 'quest-line') {
@@ -560,30 +529,11 @@ function populateQuestsList() {
 function proceedToEnvironment() {
   landingPage?.classList.add('hidden');
   closeAuthModal();
-  closeReportsModal();
   init();
 }
 
-function renderAuthState(user, profile) {
+function renderAuthState(_user, profile) {
   currentUserProfile = profile ?? null;
-
-  if (profile?.role === 'admin') {
-    if (authStatusPill) authStatusPill.textContent = `Admin • ${profile.email || user?.email || '1601011@ub.edu.ph'}`;
-    if (authHelperText) authHelperText.textContent = 'Administrator session active. View all checked-in visitor emails and analytics in Visitor Reports or admin.html.';
-    openReportsButton?.classList.remove('hidden');
-    return;
-  }
-
-  if (profile?.email) {
-    if (authStatusPill) authStatusPill.textContent = `${profile.displayName || 'Visitor'} (${profile.email}) • ${profile.role || 'student'}`;
-    if (authHelperText) authHelperText.textContent = 'Checked in! Your visitor record and library quest progress are synced to Cloud Firestore.';
-    openReportsButton?.classList.add('hidden');
-    return;
-  }
-
-  if (authStatusPill) authStatusPill.textContent = 'Visitor Check-In Required';
-  if (authHelperText) authHelperText.textContent = 'Enter your name and email address for library visitor legitimacy — no password required.';
-  openReportsButton?.classList.add('hidden');
 }
 
 async function refreshAuthState() {
@@ -650,8 +600,17 @@ async function init() {
     const player = setupPlayerController(scene, canvas);
     currentPlayer = player;
 
-    // World Architect Grid & Real-time Coordinates HUD
-    addWorldGridOverlay(scene, { player });
+    // World Architect Grid & Real-time Coordinates HUD (hidden by default; pass ?architect=1 to show)
+    const architectHud = document.getElementById('architect-hud');
+    const worldGridHint = document.getElementById('world-grid-hint');
+    if (isWorldArchitectEnabled()) {
+      architectHud?.classList.remove('hidden');
+      worldGridHint?.classList.remove('hidden');
+      addWorldGridOverlay(scene, { player });
+    } else {
+      architectHud?.classList.add('hidden');
+      worldGridHint?.classList.add('hidden');
+    }
 
     // Initialize unified quest system
     const quest = new QuestSystem();
@@ -916,10 +875,8 @@ function setupLandingPage() {
   hud?.classList.add('hidden');
   pauseMenu?.classList.add('hidden');
   setLandingView('hero');
-  setAuthMode('visitor');
 
   attachFormValidation(visitorCheckinForm);
-  attachFormValidation(adminModalLoginForm);
 
   // Pre-render cached visitor profile while Firebase SDK initializes cleanly in background
   const cachedLocal = loadLocalVisitorProfile();
@@ -963,61 +920,15 @@ function setupLandingPage() {
 
   openAboutButton?.addEventListener('click', () => creditsManager.open('about'));
   backToHomeButton?.addEventListener('click', () => setLandingView('hero'));
-  openAuthButton?.addEventListener('click', () => {
-    pendingStartAfterAuth = false;
-    openAuthModal('visitor', '');
-  });
-  authStatusPill?.addEventListener('click', () => {
-    pendingStartAfterAuth = false;
-    openAuthModal(currentUserProfile?.role === 'admin' ? 'admin' : 'visitor', '');
-  });
-  openAdminLoginButton?.addEventListener('click', async () => {
-    if (currentUserProfile?.role === 'admin' || await checkAdminStatus()) {
-      handleOpenReports();
-      return;
-    }
-    pendingStartAfterAuth = false;
-    openAuthModal('admin', 'Sign in with your administrator email & password to view visitor records.');
-  });
   closeAuthButton?.addEventListener('click', closeAuthModal);
-  authVisitorTab?.addEventListener('click', () => setAuthMode('visitor'));
-  authAdminTab?.addEventListener('click', () => setAuthMode('admin'));
-  openReportsButton?.addEventListener('click', handleOpenReports);
-  closeReportsButton?.addEventListener('click', closeReportsModal);
   questsButton?.addEventListener('click', openQuestsModal);
   closeQuestsButton?.addEventListener('click', closeQuestsModal);
   document.querySelectorAll('.quest-tab').forEach(tab => {
     tab.addEventListener('click', () => _setQuestsTab(tab.getAttribute('data-tab')));
   });
   visitorCheckinForm?.addEventListener('submit', handleVisitorCheckinSubmit);
-  adminModalLoginForm?.addEventListener('submit', handleAdminLoginSubmit);
-  loginTogglePwButton?.addEventListener('click', () => {
-    const pw = document.getElementById('login-password');
-    if (!pw) return;
-    const showing = pw.type === 'text';
-    pw.type = showing ? 'password' : 'text';
-    loginTogglePwButton.textContent = showing ? 'Show' : 'Hide';
-    loginTogglePwButton.setAttribute('aria-pressed', showing ? 'false' : 'true');
-    loginTogglePwButton.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
-  });
-  document.getElementById('admin-modal-reset-pw')?.addEventListener('click', async () => {
-    const emailEl = document.getElementById('login-email');
-    const email = (emailEl?.value || '').trim();
-    if (!isValidEmailAddress(email)) {
-      if (authModalMessage) authModalMessage.textContent = 'Enter a valid administrator email address above first.';
-      emailEl?.focus?.();
-      return;
-    }
-    try {
-      await sendAdminPasswordReset(email);
-      if (authModalMessage) authModalMessage.textContent = `Password setup/reset email sent to ${email}. Check your inbox (and spam folder), set your password, then sign in.`;
-    } catch (err) {
-      if (authModalMessage) authModalMessage.textContent = err?.message || 'Could not send password reset email.';
-    }
-  });
   quitLandingButton?.addEventListener('click', () => {
     window.close();
-    if (authHelperText) authHelperText.textContent = 'Close this tab or window to quit the application.';
   });
 
   const menuSplash = document.getElementById('menu-splash');
@@ -1190,121 +1101,6 @@ function returnToMainMenu(engine, scene) {
   currentPlayer = null;
   landingPage?.classList.remove('hidden');
   setLandingView('hero');
-}
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-async function handleAdminLoginSubmit(event) {
-  event.preventDefault();
-  if (authModalMessage) authModalMessage.textContent = '';
-
-  const emailEl = document.getElementById('login-email');
-  const pwEl = document.getElementById('login-password');
-  const email = (emailEl?.value || '').trim();
-  const password = pwEl?.value || '';
-
-  if (emailEl) {
-    emailEl.setCustomValidity(
-      email && !isValidEmailAddress(email)
-        ? 'Enter an email address in the format you@example.com.'
-        : ''
-    );
-  }
-  if (adminModalLoginForm && !adminModalLoginForm.reportValidity()) {
-    adminModalLoginForm.querySelector(':invalid')?.focus?.();
-    return;
-  }
-
-  if (adminModalSubmitButton) {
-    adminModalSubmitButton.disabled = true;
-    adminModalSubmitButton.textContent = 'Signing in…';
-  }
-  try {
-    const { user, adminProfile } = await signInAdmin(email, password);
-    renderAuthState(user, adminProfile);
-    if (authModalMessage) authModalMessage.textContent = 'Admin sign-in successful.';
-    closeAuthModal();
-    await handleOpenReports();
-  } catch (error) {
-    let msg = error?.message || 'Admin sign-in failed.';
-    if (error?.code === 'auth/invalid-credential' || error?.code === 'auth/wrong-password' || error?.code === 'auth/user-not-found') {
-      msg = 'Invalid admin email or password.';
-    }
-    if (authModalMessage) authModalMessage.textContent = msg;
-  } finally {
-    if (adminModalSubmitButton) {
-      adminModalSubmitButton.disabled = false;
-      adminModalSubmitButton.textContent = 'Sign In as Admin';
-    }
-  }
-}
-
-async function handleOpenReports() {
-  const isAdmin = currentUserProfile?.role === 'admin' || await checkAdminStatus();
-  if (!isAdmin) {
-    openAuthModal('admin', 'Sign in as an authorized administrator to view visitor logs.');
-    return;
-  }
-
-  openReportsModal();
-  reportsSummaryGrid.innerHTML = '<div class="report-card"><div class="report-card-label">Status</div><div class="report-card-value">Loading…</div></div>';
-  reportsUsersList.innerHTML = '';
-
-  try {
-    const report = await fetchAdminReports();
-    if (!report) {
-      reportsSummaryGrid.innerHTML = '<div class="report-card"><div class="report-card-label">Reports</div><div class="report-card-value">No Data</div></div>';
-      return;
-    }
-
-    const { summary, users } = report;
-    reportsSummaryGrid.innerHTML = [
-      renderReportCard('Visitors', summary.totalUsers),
-      renderReportCard('Completed', summary.completedUsers),
-      renderReportCard('Sessions', summary.totalSessions),
-      renderReportCard('Mini-Games', summary.totalMiniGames),
-    ].join('');
-
-    reportsUsersList.innerHTML = users.length
-      ? users.map(user => renderUserReportRow(user)).join('')
-      : '<div class="report-user-row"><strong>No visitors yet</strong><span>Visitor emails and activity will appear here as soon as someone checks in.</span></div>';
-  } catch (error) {
-    reportsSummaryGrid.innerHTML = '<div class="report-card"><div class="report-card-label">Error</div><div class="report-card-value">Failed</div></div>';
-    reportsUsersList.innerHTML = `<div class="report-user-row"><strong>Reports failed</strong><span>${escapeHtml(error?.message || error)}</span></div>`;
-  }
-}
-
-function renderReportCard(label, value) {
-  return `
-    <div class="report-card">
-      <div class="report-card-label">${escapeHtml(label)}</div>
-      <div class="report-card-value">${escapeHtml(value)}</div>
-    </div>
-  `;
-}
-
-function renderUserReportRow(user) {
-  const visited = user.areasVisited?.length ?? user.questProgress?.visitedSections?.length ?? 0;
-  const questsDone = user.questProgress?.questsCompleted?.length ?? user.questProgress?.completedQuests?.length ?? 0;
-  const xp = user.questProgress?.totalXP ?? 0;
-  const completed = user.questProgress?.completed ? 'Yes' : 'No';
-  const lastSeen = user.lastActiveAt instanceof Date
-    ? user.lastActiveAt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '—';
-  return `
-    <div class="report-user-row">
-      <strong>${escapeHtml(user.email || '(no email)')} — ${escapeHtml(user.displayName || 'Visitor')}</strong>
-      <span>Role: ${escapeHtml(user.role || 'guest')} • Sessions: ${user.sessionCount || 1} • Last active: ${escapeHtml(lastSeen)}</span>
-      <span>Sections visited: ${visited} • Quests: ${questsDone} (${xp} XP) • Mini-games: ${user.miniGamesPassed || 0}/${user.miniGamesPlayed || 0} • Completed: ${completed}</span>
-    </div>
-  `;
 }
 
 // --- Quest & Mini-Game Integration ---

@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
   <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
-  <link rel="stylesheet" href="styles.css?v=12.09" />
+  <link rel="stylesheet" href="styles.css?v=12.10" />
   <link rel="stylesheet" href="dialogue.css" />
   <link rel="stylesheet" href="miniGame.css" />
 
@@ -202,12 +202,12 @@
       <div class="keycap-chip"><span class="keycap-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keycap-lbl">Walk Stacks</span></div>
       <div class="keycap-chip"><kbd>Mouse</kbd><span class="keycap-lbl">Browse Shelves</span></div>
       <div class="keycap-chip"><kbd>E</kbd><span class="keycap-lbl">Consult Staff</span></div>
-      <div class="keycap-chip"><kbd>G</kbd><span class="keycap-lbl">World Grid</span></div>
+      <div id="world-grid-hint" class="keycap-chip hidden"><kbd>G</kbd><span class="keycap-lbl">World Grid</span></div>
       <div class="keycap-chip"><kbd>ESC</kbd><span class="keycap-lbl">Catalog Menu</span></div>
     </div>
 
-    <!-- World Architect Real-Time Coordinates HUD -->
-    <div id="architect-hud" class="architect-hud">
+    <!-- World Architect Real-Time Coordinates HUD (hidden by default; re-enable via ?architect=1) -->
+    <div id="architect-hud" class="architect-hud hidden">
       <div class="architect-header">
         <span class="architect-badge">📐 WORLD ARCHITECT</span>
         <button id="toggle-grid-btn" class="architect-toggle-btn" type="button" title="Toggle floor grid (or press G)">Grid: ON</button>
@@ -693,15 +693,6 @@
         <button id="close-auth-btn" class="modal-close-btn" type="button">Close</button>
       </div>
 
-      <div class="auth-tab-row" role="tablist" aria-label="Access mode">
-        <button id="auth-visitor-tab" class="auth-tab auth-tab-active" type="button" role="tab" aria-selected="true">
-          Visitor Check-In
-        </button>
-        <button id="auth-admin-tab" class="auth-tab" type="button" role="tab" aria-selected="false">
-          Admin Sign In
-        </button>
-      </div>
-
       <!-- Passwordless Visitor Check-In Form (Email for legitimacy, logged to Cloud Firestore) -->
       <form id="visitor-checkin-form" class="auth-form" novalidate>
         <div class="auth-field">
@@ -759,82 +750,10 @@
         </button>
       </form>
 
-      <!-- Admin Email + Password Form (Firebase Auth) -->
-      <form id="admin-modal-login-form" class="auth-form hidden" novalidate>
-        <div class="auth-field">
-          <label for="login-email">Admin Email Address</label>
-          <span id="login-email-hint" class="auth-hint">Authorized administrator email (e.g. 1601011@ub.edu.ph)</span>
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            required
-            autocomplete="username"
-            spellcheck="false"
-            enterkeyhint="next"
-            value="1601011@ub.edu.ph"
-            aria-describedby="login-email-hint"
-            data-error="login-email-error"
-          />
-          <div id="login-email-error" class="auth-error-msg">
-            <span role="img" aria-label="Error">❌</span> Enter an email address in the format you@example.com.
-          </div>
-        </div>
-
-        <div class="auth-field">
-          <label for="login-password">Admin Password</label>
-          <span id="login-password-hint" class="auth-hint">Firebase Auth password for administrator access</span>
-          <div class="auth-password-wrap">
-            <input
-              id="login-password"
-              name="password"
-              type="password"
-              required
-              minlength="6"
-              autocomplete="current-password"
-              enterkeyhint="done"
-              placeholder="Enter admin password"
-              aria-describedby="login-password-hint"
-              data-error="login-password-error"
-            />
-            <button id="login-toggle-pw" class="auth-pw-toggle" type="button" aria-pressed="false" aria-label="Show password">
-              Show
-            </button>
-          </div>
-          <div id="login-password-error" class="auth-error-msg">
-            <span role="img" aria-label="Error">❌</span> Enter your administrator password (at least 6 characters).
-          </div>
-        </div>
-
-        <button id="admin-modal-submit-btn" class="auth-submit-btn" type="submit">
-          Sign In as Admin
-        </button>
-        <button id="admin-modal-reset-pw" class="modal-close-btn" type="button" style="width:100%;border-radius:12px;">
-          Forgot / First-Time Password? Send Reset Email
-        </button>
-        <a href="./admin.html" class="auth-admin-link">Open Full-Screen Admin Dashboard (admin.html) →</a>
-      </form>
-
       <p id="auth-modal-message" class="auth-modal-message" role="status"></p>
     </div>
   </div>
 
-  <div id="reports-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="reports-modal-title">
-    <div class="modal-panel reports-modal-panel">
-      <div class="modal-header">
-        <div>
-          <p class="pause-menu-kicker" id="reports-modal-title">Admin Reports &amp; Visitor Log</p>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <a href="./admin.html" class="modal-close-btn" style="text-decoration:none;display:inline-flex;align-items:center;">Full Dashboard &amp; CSV ↗</a>
-          <button id="close-reports-btn" class="modal-close-btn" type="button">Close</button>
-        </div>
-      </div>
-      <div id="reports-summary-grid" class="reports-summary-grid"></div>
-      <div id="reports-users-list" class="reports-users-list"></div>
-    </div>
-  </div>
-
-  <script type="module" src="js/main.js?v=12.09"></script>
+  <script type="module" src="js/main.js?v=12.10"></script>
 </body>
 </html>
