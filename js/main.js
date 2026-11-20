@@ -14,7 +14,7 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.14';
+import { createScene }           from './scene.js?v=12.15';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
 import { InteractionManager }    from './interactionManager.js?v=11.93';
@@ -712,8 +712,8 @@ async function init() {
         syncFloorLights(scene, 1);
 
         // Temporarily place camera inside 2F looking straight down Entrance -> Exit corridor
-        player.position.set(-10.88, 5.55, 24.86);
-        player.setTarget(new BABYLON.Vector3(13.0, 5.4, 24.86));
+        player.position.set(-10.88, 5.55, 23.52);
+        player.setTarget(new BABYLON.Vector3(13.0, 5.4, 23.52));
         await warmFloorMaterials(scene, [scene._secondFloor], 5000);
         await waitSceneReady(scene, 3000);
         if (scene.activeCamera) {
