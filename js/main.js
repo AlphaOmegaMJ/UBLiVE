@@ -14,10 +14,10 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.17';
+import { createScene }           from './scene.js?v=12.18';
 import { setupPlayerController } from './player/playerController.js?v=12.17';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
-import { InteractionManager }    from './interactionManager.js?v=12.17';
+import { InteractionManager }    from './interactionManager.js?v=12.18';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
@@ -25,7 +25,7 @@ import { initLibrarian }         from './npc/librarian.js?v=11.93';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
-import { initCyberCafeSection }    from './furniture/cyberStation.js?v=11.78';
+import { initCyberCafeSection }    from './furniture/cyberStation.js?v=12.18';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
 import { settingsManager }       from './systems/settingsManager.js?v=11.20';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
@@ -669,8 +669,8 @@ async function init() {
           interactiveObjs.push({
             type: m.metadata.type,
             mesh: m,
-            position: m.metadata.position || m.getAbsolutePosition(),
             ...m.metadata,
+            position: m.metadata.position || null,
           });
         }
       });

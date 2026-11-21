@@ -71,7 +71,19 @@ export function buildDiscussionRoom1(scene, parent) {
   trigger.position        = new BABYLON.Vector3(midX + 0.4, 1.2, midZ);
   trigger.isVisible       = false;
   trigger.checkCollisions = false;
-  trigger.metadata        = { type: 'section', id: 'discussion_room_1', label: 'Discussion Room 1' };
+  trigger.metadata        = {
+    type: 'section',
+    id: 'discussion_room_1',
+    label: 'Discussion Room 1',
+    bounds: {
+      minX: x_w + 0.08,
+      maxX: x_e - 0.03,
+      minZ: z_s + 0.05,
+      maxZ: z_n - 0.05,
+      minY: -0.5,
+      maxY: 3.2,
+    },
+  };
 
   // ── 1. Solid South Back Wall, West White Wall Liner & Interior White Pillar ──
   createWall(scene, root, 'dr1_south_wall', roomW + thick, CH, thick,

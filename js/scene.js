@@ -7,18 +7,18 @@ import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
 import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=12.09';
 import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=12.15';
 import { buildOutdoorArea }                from './layout/outdoor.js';
-import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js';
+import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js?v=12.18';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
 import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.17';
-import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=11.71';
+import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=12.18';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=11.71';
-import { buildInternetRoom }               from './sections/internetRoom.js?v=11.48';
+import { buildInternetRoom }               from './sections/internetRoom.js?v=12.18';
 import { buildInternetHallway }            from './sections/internetHallway.js?v=11.78';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=11.87';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js?v=11.76';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=11.87';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=12.18';
 import { buildSecondFloor }              from './sections/secondFloor.js?v=12.15';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
@@ -112,7 +112,13 @@ export async function createScene(engine, canvas) {
 
   const sections = scene.meshes
     .filter(m => m.metadata?.type === 'section')
-    .map(m => ({ id: m.metadata.id, label: m.metadata.label, root: m, visited: false }));
+    .map(m => ({
+      id: m.metadata.id,
+      label: m.metadata.label,
+      bounds: m.metadata.bounds || null,
+      root: m,
+      visited: false,
+    }));
 
   return { scene, stairTriggerUp, stairTriggerDown, libStairs, floorMeshes, sections };
 }

@@ -7,10 +7,83 @@
 import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=11.49';
 import { MiniGame } from './miniGame.js?v=11.49';
 
-const SECTION_RADIUS = 5.0;
+const SECTION_RADIUS = 2.4;
 const NPC_RADIUS     = 3.6;
 const OBJECT_RADIUS  = 2.4;
 const EXHIBIT_RADIUS = 3.2;
+
+function _segmentsIntersect2D(ax, az, bx, bz, cx, cz, dx, dz) {
+  const ccw = (p1x, p1z, p2x, p2z, p3x, p3z) =>
+    (p3z - p1z) * (p2x - p1x) > (p2z - p1z) * (p3x - p1x);
+  return (ccw(ax, az, cx, cz, dx, dz) !== ccw(bx, bz, cx, cz, dx, dz)) &&
+         (ccw(ax, az, bx, bz, cx, cz) !== ccw(ax, az, bx, bz, dx, dz));
+}
+
+// Exact Ground Floor building envelope matching floors.js / anchors.js wall centerlines
+function _isInsideGroundBuilding(x, z) {
+  if (x < -17.50 || x > 17.50 || z > 29.20) return false;
+  if (x < 0.50) return z >= 5.00;   // West Lobby & Internet Room South wall (Z = 4.75..5.15)
+  if (x < 7.57) return z >= -0.20;  // Central South wing
+  return z >= 3.04;                 // East wing South wall (Z = 3.24)
+}
+
+// Solid ground-floor interior walls & glass partitions (leaving all doorways wide open)
+const GF_WALL_SEGMENTS = [
+  // West Lobby glass/concrete partition (X = -11.33); open aluminum main door at Z = 15.05..17.25
+  [-11.33,  5.00, -11.33, 15.05],
+  [-11.33, 17.25, -11.33, 29.01],
+  // Internet Room North partition wall (Z = 10.65); open sliding door at X = -9.18..-7.48
+  [-11.33, 10.65,  -9.18, 10.65],
+  [ -7.48, 10.65,   0.47, 10.65],
+  // Discussion Room 1 South & East glass walls; door at Z = 13.20..14.35
+  [-17.33,  9.00, -14.58,  9.00],
+  [-14.58,  9.00, -14.58, 13.20],
+  // North half-height partition behind the 3 front-facing lobby pop-up booths (Z = 24.65)
+  [-11.33, 24.65,  -5.55, 24.65],
+];
+
+function _isBlockedByWall(px, pz, tx, tz, floor) {
+  if (floor !== 0) return false;
+  // Never bleed prompts, clicks, or NPCs across the exterior building walls (Outdoor <-> Indoor)
+  if (_isInsideGroundBuilding(px, pz) !== _isInsideGroundBuilding(tx, tz)) {
+    return true;
+  }
+  for (let i = 0; i < GF_WALL_SEGMENTS.length; i++) {
+    const [x1, z1, x2, z2] = GF_WALL_SEGMENTS[i];
+    if (_segmentsIntersect2D(px, pz, tx, tz, x1, z1, x2, z2)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function _isPointInSection(pp, section) {
+  if (!pp || !section) return false;
+  const b = section.bounds || section.root?.metadata?.bounds;
+  if (b) {
+    return (
+      pp.x >= b.minX && pp.x <= b.maxX &&
+      pp.z >= b.minZ && pp.z <= b.maxZ &&
+      pp.y >= (b.minY ?? -1) && pp.y <= (b.maxY ?? 4.0)
+    );
+  }
+  // Fallback to mesh world bounding box when available
+  const bb = section.root?.getBoundingInfo?.()?.boundingBox;
+  if (bb?.minimumWorld && bb?.maximumWorld) {
+    const min = bb.minimumWorld;
+    const max = bb.maximumWorld;
+    if (max.x > min.x && max.z > min.z) {
+      return (
+        pp.x >= min.x && pp.x <= max.x &&
+        pp.z >= min.z && pp.z <= max.z &&
+        Math.abs(pp.y - (min.y + max.y) / 2) <= 2.8
+      );
+    }
+  }
+  const sp = section.root?.getAbsolutePosition?.();
+  if (!sp || Math.abs(pp.y - sp.y) > 2.8) return false;
+  return Math.hypot(pp.x - sp.x, pp.z - sp.z) < SECTION_RADIUS;
+}
 
 export class InteractionManager {
   constructor(scene, player, quest) {
@@ -98,6 +171,7 @@ export class InteractionManager {
 
       if (targetNPC) {
         const np = targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition();
+        if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, this._getActiveFloor())) return;
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (dist > NPC_RADIUS + 1.2) {
           showFeedback('Too far away — please step closer to talk.', 'info', 2000);
@@ -120,6 +194,7 @@ export class InteractionManager {
       if (meta) {
         const mp = meta.position || mesh.getAbsolutePosition();
         if (Math.abs(pp.y - mp.y) > 2.8) return;
+        if (_isBlockedByWall(pp.x, pp.z, mp.x, mp.z, this._getActiveFloor())) return;
         const dist = Math.hypot(pp.x - mp.x, pp.z - mp.z);
         const clickReach = meta.type === 'exhibit_popup' ? EXHIBIT_RADIUS + 1.5 : OBJECT_RADIUS + 1.5;
         if (dist > clickReach) {
@@ -146,19 +221,27 @@ export class InteractionManager {
       const pp = this.player.position;
       const activeFloor = this._getActiveFloor();
 
-      // Section proximity (same floor only)
-      this.sections.forEach(section => {
-        if (section.visited) return;
-        if (section.root?.isEnabled && !section.root.isEnabled(true)) return;
-        const sp = section.root.getAbsolutePosition();
-        if (Math.abs(pp.y - sp.y) > 2.8) return;
-        const dist = Math.hypot(pp.x - sp.x, pp.z - sp.z);
-        if (dist < SECTION_RADIUS) {
-          this._visitSection(section);
+      // Section detection using exact room bounding boxes (never bleeds through walls!)
+      let activeSection = null;
+      for (const section of this.sections) {
+        if (section.root?.isEnabled && !section.root.isEnabled(true)) continue;
+        if (_isPointInSection(pp, section)) {
+          activeSection = section;
+          if (!section.visited) {
+            this._visitSection(section);
+          }
+          break;
         }
-      });
+      }
+      if (activeSection) {
+        this.scene._currentSectionName = activeSection.label;
+      } else if (activeFloor === 0) {
+        this.scene._currentSectionName = _isInsideGroundBuilding(pp.x, pp.z) ? 'Main Lobby & Reading Hall' : 'UB-LRC Courtyard';
+      } else {
+        this.scene._currentSectionName = 'Second Floor Reading Hall';
+      }
 
-      // Find nearest NPC (strictly active floor only)
+      // Find nearest NPC (strictly active floor & unobstructed by walls)
       let nearestNPC = null;
       let nearestNPCDist = NPC_RADIUS;
       const inSouthCorridor = activeFloor === 0 && pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
@@ -168,6 +251,7 @@ export class InteractionManager {
         const npAbsY = npc.root?.getAbsolutePosition?.().y ?? 0;
         if (Math.abs(pp.y - npAbsY) > 2.8) continue;
         if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue; // Prevent prompts bleeding through corridor walls
+        if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, activeFloor)) continue;
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (dist < nearestNPCDist) {
           nearestNPCDist = dist;
@@ -175,7 +259,7 @@ export class InteractionManager {
         }
       }
 
-      // Find nearest interactive object (active floor only)
+      // Find nearest interactive object (active floor & unobstructed by walls)
       // Uses a gentle camera-gaze preference for adjacent pop-up exhibit booths so the booth
       // the visitor is actually facing wins over a neighboring table to their side.
       let nearestObj = null;
@@ -202,6 +286,7 @@ export class InteractionManager {
         const objFloor = op.y >= 3.2 ? 1 : 0;
         if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 2.8) continue;
         if (inSouthCorridor && (op.z >= 19.35 || op.x > -5.2)) continue;
+        if (_isBlockedByWall(pp.x, pp.z, op.x, op.z, activeFloor)) continue;
         const maxRadius = obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS;
         const dx = op.x - pp.x;
         const dz = op.z - pp.z;
@@ -320,18 +405,20 @@ export class InteractionManager {
       return;
     }
 
-    // Fallback proximity check in case E was pressed right on the boundary (active floor only)
+    // Fallback proximity check in case E was pressed right on the boundary (active floor & unobstructed by walls)
     const pp = this.player?.position;
+    const activeFloor = this._getActiveFloor();
     if (pp && this.npcs?.length) {
       let bestNPC = null;
       let bestDist = NPC_RADIUS + 0.8;
       const inSouthCorridor = pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
-        if (npc.collider?.isEnabled && !npc.collider.isEnabled(true)) continue;
+        if (!this._isNPCOnActiveFloor(npc)) continue;
         const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
         const npAbsY = npc.root?.getAbsolutePosition?.().y ?? 0;
         if (Math.abs(pp.y - npAbsY) > 3.2) continue;
         if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue;
+        if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, activeFloor)) continue;
         const d = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (d < bestDist) {
           bestDist = d;
@@ -347,7 +434,6 @@ export class InteractionManager {
     }
 
     if (pp && this.interactiveObjects?.length) {
-      const activeFloor = this._getActiveFloor();
       let bestObj = null;
       let bestDist = Infinity;
       for (const obj of this.interactiveObjects) {
@@ -356,6 +442,7 @@ export class InteractionManager {
         if (!op) continue;
         const objFloor = op.y >= 3.2 ? 1 : 0;
         if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 3.2) continue;
+        if (_isBlockedByWall(pp.x, pp.z, op.x, op.z, activeFloor)) continue;
         const limit = (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS) + 0.8;
         const d = Math.hypot(pp.x - op.x, pp.z - op.z);
         if (d < limit && d < bestDist) {

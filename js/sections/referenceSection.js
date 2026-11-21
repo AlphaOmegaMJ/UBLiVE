@@ -128,6 +128,14 @@ export function buildReferenceSection(scene, parent) {
     type: 'section',
     id: 'section_reference',
     label: 'Law Library, General References & Undergraduate Theses',
+    bounds: {
+      minX: 1.40,
+      maxX: 13.40,
+      minZ: 7.50,
+      maxZ: 16.50,
+      minY: -0.5,
+      maxY: 3.2,
+    },
   };
 
   // Procedural Slotted Angle-Iron Steel Post Texture (matching real punched grey steel uprights in Law Library, General References & Theses!)

@@ -760,14 +760,15 @@ export function buildOutdoorStudyArea(scene, parent) {
   }
 
   // ── 10. Framed Bulletin Notice Showcase on Library Right Side Wall ────────
-  // Replicates the notice board seen on the left wall in photo media_1789713983772.jpg
+  // Exterior South wall (sw_h_gf) occupies Z = 4.75..5.15, so outer stucco face is Z = 4.75
+  const EXT_WALL_FACE_Z = WALL_Z - 0.40; // 4.75m
   const bFrame = BABYLON.MeshBuilder.CreateBox('study_wall_board_frame', {
     width: 1.65,
     height: 1.25,
     depth: 0.06,
   }, scene);
   bFrame.parent = root;
-  bFrame.position = new BABYLON.Vector3(X_START + 2.40, 1.75, WALL_Z - 0.03);
+  bFrame.position = new BABYLON.Vector3(X_START + 2.40, 1.75, EXT_WALL_FACE_Z - 0.03);
   bFrame.material = steelMat;
 
   const bBoard = BABYLON.MeshBuilder.CreatePlane('study_wall_board_plane', {
@@ -775,7 +776,7 @@ export function buildOutdoorStudyArea(scene, parent) {
     height: 1.15,
   }, scene);
   bBoard.parent = root;
-  bBoard.position = new BABYLON.Vector3(X_START + 2.40, 1.75, WALL_Z - 0.065);
+  bBoard.position = new BABYLON.Vector3(X_START + 2.40, 1.75, EXT_WALL_FACE_Z - 0.065);
 
   const bTex = new BABYLON.DynamicTexture('study_board_dt', { width: 512, height: 380 }, scene, true);
   const bCtx = bTex.getContext();
@@ -833,7 +834,7 @@ export function buildOutdoorStudyArea(scene, parent) {
     depth: 0.05,
   }, scene);
   seatBeam.parent = root;
-  seatBeam.position = new BABYLON.Vector3(X_START + 6.2, 0.36, WALL_Z - 0.26);
+  seatBeam.position = new BABYLON.Vector3(X_START + 6.2, 0.36, EXT_WALL_FACE_Z - 0.26);
   seatBeam.material = chairSteelMat;
 
   for (let sc = 0; sc < 6; sc++) {
@@ -844,7 +845,7 @@ export function buildOutdoorStudyArea(scene, parent) {
       depth: 0.42,
     }, scene);
     seat.parent = root;
-    seat.position = new BABYLON.Vector3(scx, 0.45, WALL_Z - 0.26);
+    seat.position = new BABYLON.Vector3(scx, 0.45, EXT_WALL_FACE_Z - 0.26);
     seat.material = chairMat;
     seat.checkCollisions = true;
 
@@ -854,7 +855,7 @@ export function buildOutdoorStudyArea(scene, parent) {
       depth: 0.04,
     }, scene);
     sBack.parent = root;
-    sBack.position = new BABYLON.Vector3(scx, 0.65, WALL_Z - 0.07);
+    sBack.position = new BABYLON.Vector3(scx, 0.65, EXT_WALL_FACE_Z - 0.07);
     sBack.rotation.x = -0.12;
     sBack.material = chairMat;
   }
@@ -873,6 +874,14 @@ export function buildOutdoorStudyArea(scene, parent) {
     type: 'section',
     id: 'outdoor_study_area',
     label: 'Outdoor Study Commons',
+    bounds: {
+      minX: X_START,
+      maxX: X_END,
+      minZ: FRONT_Z,
+      maxZ: EXT_WALL_FACE_Z + 0.05,
+      minY: -0.5,
+      maxY: 3.2,
+    },
   };
 
   console.log('[OutdoorStudyArea] Built authentic Outdoor LRC Study Commons along library RIGHT SIDE WALL.');

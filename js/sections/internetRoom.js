@@ -14,7 +14,19 @@ export function buildInternetRoom(scene, parent) {
   trigger.position        = new BABYLON.Vector3(cx, 1.25, cz);
   trigger.isVisible       = false;
   trigger.checkCollisions = false;
-  trigger.metadata        = { type: 'section', id: 'internet_room', label: 'Internet Room' };
+  trigger.metadata        = {
+    type: 'section',
+    id: 'internet_room',
+    label: 'Internet Room',
+    bounds: {
+      minX: -11.20,
+      maxX: 0.45,
+      minZ: 5.20,
+      maxZ: 10.60,
+      minY: -0.5,
+      maxY: 3.2,
+    },
+  };
 
   return trigger;
 }

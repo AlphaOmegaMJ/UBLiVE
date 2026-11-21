@@ -257,7 +257,6 @@ export function initCyberCafeSection(scene, groundFloor) {
       type: 'opac_kiosk',
       name: 'E-Library Workstation',
       prompt: '[E] Search OPAC & Academic Databases',
-      position: trigger.getAbsolutePosition(),
     };
   };
 
