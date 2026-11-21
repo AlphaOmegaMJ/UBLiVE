@@ -14,7 +14,7 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.18';
+import { createScene }           from './scene.js?v=12.19';
 import { setupPlayerController } from './player/playerController.js?v=12.17';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
 import { InteractionManager }    from './interactionManager.js?v=12.18';
@@ -30,7 +30,7 @@ import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
 import { settingsManager }       from './systems/settingsManager.js?v=11.20';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
-import { OPACSystem }            from './systems/opacSystem.js?v=11.20';
+import { OPACSystem }            from './systems/opacSystem.js?v=12.19';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.08';
 import { ExhibitReader }         from './systems/exhibitReader.js?v=12.17';

@@ -292,11 +292,22 @@ export class OPACSystem {
     // Clear previous beacon
     this.clearBeacon();
 
-    const targetPos = new BABYLON.Vector3(
-      book.shelfPosition.x,
-      0.05,
-      book.shelfPosition.z
-    );
+    // Resolve the actual live 3D bookshelf trigger mesh matching book.shelfId so the
+    // glowing beacon ALWAYS lands inside the real walkable aisle in front of that shelf!
+    let resolvedX = book.shelfPosition?.x ?? 6.89;
+    let resolvedZ = book.shelfPosition?.z ?? 12.05;
+    if (this.scene?.meshes && book.shelfId) {
+      const liveTrigger = this.scene.meshes.find(
+        m => m.metadata?.type === 'bookshelf' && m.metadata?.shelfId === book.shelfId
+      );
+      const livePos = liveTrigger?.metadata?.position || liveTrigger?.getAbsolutePosition?.();
+      if (livePos && Number.isFinite(livePos.x) && Number.isFinite(livePos.z)) {
+        resolvedX = livePos.x;
+        resolvedZ = livePos.z;
+      }
+    }
+
+    const targetPos = new BABYLON.Vector3(resolvedX, 0.05, resolvedZ);
 
     // 1. Create 3D Holographic Waypoint Beacon in Babylon.js
     const beaconRoot = new BABYLON.TransformNode(`opacBeacon_${book.id}`, this.scene);

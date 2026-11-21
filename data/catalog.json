@@ -16,7 +16,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_4",
       "shelfLabel": "Shelf A-1 (Computer Science & Information)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 4.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 13.65
+      },
       "status": "Available",
       "pages": 348,
       "synopsis": "Comprehensive treatise on designing spatial web environments, browser WebXR device APIs, real-time Babylon.js rendering, and immersive gamification architectures for higher education."
@@ -34,7 +38,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_4",
       "shelfLabel": "Shelf A-1 (Computer Science & Information)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 4.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 13.65
+      },
       "status": "Available",
       "pages": 1152,
       "synopsis": "The definitive authoritative textbook on intelligent agents, state-space search, reinforcement learning, probabilistic reasoning, and modern neural network paradigms."
@@ -52,7 +60,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_4",
       "shelfLabel": "Shelf A-1 (Computer Science & Information)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 4.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 13.65
+      },
       "status": "Available",
       "pages": 1312,
       "synopsis": "In-depth rigor covering sorting, graph algorithms, dynamic programming, greedy methods, and computational complexity theory for computer science students."
@@ -70,7 +82,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_4",
       "shelfLabel": "Shelf A-1 (Computer Science & Information)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 4.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 13.65
+      },
       "status": "Available",
       "pages": 1280,
       "synopsis": "Clear conceptual foundations of relational schemas, SQL optimization, transaction concurrency control, and distributed NoSQL / Firebase cloud databases."
@@ -88,7 +104,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_4",
       "shelfLabel": "Shelf A-1 (Computer Science & Information)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 4.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 13.65
+      },
       "status": "Available",
       "pages": 284,
       "synopsis": "A practical reference on modern library information systems (ILS), OPAC architectures, hybrid collection curation, and patron-centric digital learning spaces."
@@ -106,7 +126,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_8",
       "shelfLabel": "Shelf A-2 (Philosophy, Ethics & Logic)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 8.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 12.05
+      },
       "status": "Available",
       "pages": 560,
       "synopsis": "Critical examination of algorithmic bias, intellectual property, surveillance privacy, artificial intelligence ethics, and software engineering professional codes."
@@ -124,7 +148,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_8",
       "shelfLabel": "Shelf A-2 (Philosophy, Ethics & Logic)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 8.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 12.05
+      },
       "status": "Available",
       "pages": 648,
       "synopsis": "Comprehensive guide to propositional deduction, categorical syllogisms, informal fallacies, and sound argumentative structures."
@@ -142,7 +170,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_12",
       "shelfLabel": "Shelf A-3 (Social Sciences, Education & Law)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 12.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 10.45
+      },
       "status": "Available",
       "pages": 912,
       "synopsis": "Authoritative commentary on Philippine constitutional law, the Bill of Rights, governmental separation of powers, and civic accountability."
@@ -160,7 +192,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_1_12",
       "shelfLabel": "Shelf A-3 (Social Sciences, Education & Law)",
-      "shelfPosition": { "x": 3.0, "y": 1.2, "z": 12.0 },
+      "shelfPosition": {
+        "x": 7.32,
+        "y": 1.1,
+        "z": 10.45
+      },
       "status": "Available",
       "pages": 480,
       "synopsis": "Evidence-based multimedia learning principles, cognitive load theory in 3D game spaces, and pedagogical design for virtual academic laboratories."
@@ -178,7 +214,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_2_4",
       "shelfLabel": "Shelf B-1 (Pure Sciences & Mathematics)",
-      "shelfPosition": { "x": 7.0, "y": 1.2, "z": 4.0 },
+      "shelfPosition": {
+        "x": 6.46,
+        "y": 1.1,
+        "z": 13.65
+      },
       "status": "Available",
       "pages": 1392,
       "synopsis": "Standard university text for differentiation, multi-variable integration, differential equations, and vectors with applied physics examples."
@@ -196,7 +236,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_2_4",
       "shelfLabel": "Shelf B-1 (Pure Sciences & Mathematics)",
-      "shelfPosition": { "x": 7.0, "y": 1.2, "z": 4.0 },
+      "shelfPosition": {
+        "x": 6.46,
+        "y": 1.1,
+        "z": 13.65
+      },
       "status": "Available",
       "pages": 1120,
       "synopsis": "Combinatorics, graph theory, boolean algebra, number theory, and mathematical proofs tailored for computational sciences."
@@ -214,7 +258,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_2_8",
       "shelfLabel": "Shelf B-2 (Engineering, Technology & Applied Sciences)",
-      "shelfPosition": { "x": 7.0, "y": 1.2, "z": 8.0 },
+      "shelfPosition": {
+        "x": 6.46,
+        "y": 1.1,
+        "z": 12.05
+      },
       "status": "Available",
       "pages": 992,
       "synopsis": "Agile methodologies, DevOps CI/CD pipelines, architectural modeling, automated verification, and quality assurance workflows."
@@ -232,7 +280,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_2_8",
       "shelfLabel": "Shelf B-2 (Engineering, Technology & Applied Sciences)",
-      "shelfPosition": { "x": 7.0, "y": 1.2, "z": 8.0 },
+      "shelfPosition": {
+        "x": 6.46,
+        "y": 1.1,
+        "z": 12.05
+      },
       "status": "Available",
       "pages": 1776,
       "synopsis": "Essential collegiate textbook for University of Batangas College of Nursing students focusing on interprofessional healthcare and clinical judgment."
@@ -250,7 +302,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_2_12",
       "shelfLabel": "Shelf B-3 (Literature, Arts & World Classics)",
-      "shelfPosition": { "x": 7.0, "y": 1.2, "z": 12.0 },
+      "shelfPosition": {
+        "x": 6.46,
+        "y": 1.1,
+        "z": 10.45
+      },
       "status": "Available",
       "pages": 448,
       "synopsis": "The seminal patriotic masterpiece that awakened Philippine national consciousness during the late Spanish colonial period."
@@ -268,7 +324,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_2_12",
       "shelfLabel": "Shelf B-3 (Literature, Arts & World Classics)",
-      "shelfPosition": { "x": 7.0, "y": 1.2, "z": 12.0 },
+      "shelfPosition": {
+        "x": 6.46,
+        "y": 1.1,
+        "z": 10.45
+      },
       "status": "Available",
       "pages": 260,
       "synopsis": "Classic Tagalog metrical romance allegorizing social injustice, love, and heroism in 12-syllable awit verse."
@@ -286,7 +346,11 @@
       "section": "General Circulation",
       "shelfId": "shelf_3_4",
       "shelfLabel": "Shelf C-1 (History, Geography & Asian Studies)",
-      "shelfPosition": { "x": 11.0, "y": 1.2, "z": 4.0 },
+      "shelfPosition": {
+        "x": 15.25,
+        "y": 1.1,
+        "z": 5.5
+      },
       "status": "Available",
       "pages": 732,
       "synopsis": "Nationalist historical narrative of the Philippine revolution, independence struggles, and contemporary sociopolitical developments."
@@ -304,7 +368,11 @@
       "section": "Filipiniana",
       "shelfId": "shelf_3_8",
       "shelfLabel": "Shelf C-2 (Filipiniana & Batangas Heritage)",
-      "shelfPosition": { "x": 11.0, "y": 1.2, "z": 8.0 },
+      "shelfPosition": {
+        "x": 15.25,
+        "y": 1.1,
+        "z": 8.2
+      },
       "status": "Library Use Only",
       "pages": 512,
       "synopsis": "Detailed chronological account of the province of Batangas: heroes Miguel Malvar and Apolinario Mabini, barako coffee culture, Taal lake geology, and folklore."
@@ -322,7 +390,11 @@
       "section": "Filipiniana",
       "shelfId": "shelf_3_8",
       "shelfLabel": "Shelf C-2 (Filipiniana & Batangas Heritage)",
-      "shelfPosition": { "x": 11.0, "y": 1.2, "z": 8.0 },
+      "shelfPosition": {
+        "x": 15.25,
+        "y": 1.1,
+        "z": 8.2
+      },
       "status": "Library Use Only",
       "pages": 380,
       "synopsis": "Anthology of Southern Tagalog poetry, kundiman lyric traditions, subli dance chants, and local Batangueño idioms."
@@ -340,7 +412,11 @@
       "section": "Thesis Archives",
       "shelfId": "shelf_3_12",
       "shelfLabel": "Shelf C-3 (University of Batangas Thesis Archives)",
-      "shelfPosition": { "x": 11.0, "y": 1.2, "z": 12.0 },
+      "shelfPosition": {
+        "x": 15.25,
+        "y": 1.1,
+        "z": 10.8
+      },
       "status": "Library Use Only",
       "pages": 242,
       "synopsis": "Undergraduate thesis examining the empirical effects of immersive 3D digital twins, WebXR controllers, spatial navigation, and gamified reward loops on academic library utilization."
@@ -358,7 +434,11 @@
       "section": "Thesis Archives",
       "shelfId": "shelf_3_12",
       "shelfLabel": "Shelf C-3 (University of Batangas Thesis Archives)",
-      "shelfPosition": { "x": 11.0, "y": 1.2, "z": 12.0 },
+      "shelfPosition": {
+        "x": 15.25,
+        "y": 1.1,
+        "z": 10.8
+      },
       "status": "Library Use Only",
       "pages": 198,
       "synopsis": "Architectural design and prototype testing of IoT-enabled UHF RFID readers, gate antennas, and automated inventory reconciliation for university libraries."

@@ -280,8 +280,8 @@ export function buildNorthEastRooms(scene, parent) {
   cBox('ew_crown_trim',    0.20, 0.07, sfLen + 0.04, X_NE_DIV, CH - 0.035, sfMidZ, woodDarkMat);
   cBox('ew_soffit_trim',   0.18, 0.04, sfLen + 0.02, X_NE_DIV, TRANS_H - 0.01, sfMidZ, woodMat);
 
-  // Two mahogany & clear glass storefront bays (Z = 15.64 -> 18.00)
-  const ewDoorS = 18.00;
+  // Two mahogany & clear glass storefront bays (Z = 15.64 -> 17.55), leaving a generous 1.30m open doorway (Z = 17.55 -> 18.85)
+  const ewDoorS = 17.55;
   const ewBays = [
     [sfStartZ, (sfStartZ + ewDoorS) / 2],
     [(sfStartZ + ewDoorS) / 2, ewDoorS],
@@ -333,6 +333,13 @@ export function buildNorthEastRooms(scene, parent) {
   const seBayW = seLen / 3;
   for (let b = 0; b < 3; b++) {
     const bx = seStartX + (b + 0.5) * seBayW;
+    if (b === 1) {
+      // Center bay (X = 14.92 -> 16.12, 1.21m wide): Open walkable archway straight into East Wing stacks (shelf_3_4/8/12)!
+      mkSX(`se_s_bay${b}_trail`, seBayW, 0.08,   FRAME_T, bx, DOOR_H, woodMat);
+      mkSX(`se_s_bay${b}_tglas`, seBayW, TRANS_H - DOOR_H, 0.02, bx, (DOOR_H + TRANS_H) / 2, glassMat, true);
+      mkSX(`se_s_post${b}`,      0.09,   TRANS_H, FRAME_T + 0.02, seStartX + b * seBayW, TRANS_H / 2, woodMat, true);
+      continue;
+    }
     mkSX(`se_s_bay${b}_kick`,  seBayW, KICK_H, FRAME_T, bx, KICK_H / 2, woodMat, true);
     mkSX(`se_s_bay${b}_base`,  seBayW, 0.10,   FRAME_T + 0.03, bx, 0.05, woodDarkMat);
     mkSX(`se_s_bay${b}_krail`, seBayW, 0.06,   FRAME_T + 0.03, bx, KICK_H, woodDarkMat);
@@ -342,10 +349,10 @@ export function buildNorthEastRooms(scene, parent) {
     mkSX(`se_s_post${b}`,      0.09,   TRANS_H, FRAME_T + 0.02, seStartX + b * seBayW, TRANS_H / 2, woodMat, true);
   }
 
-  // 7. Brightly Lit East Alcove Interior (X = 13.53 -> 17.33, Z = 15.46 -> 18.90)
+  // 7. Brightly Lit East Alcove Interior (X = 13.53 -> 17.33, Z = 15.46 -> 18.90 — keeping X = 14.2 -> 15.8 clear!)
   cBox('se_alcove_troffer', 1.30, 0.025, 0.36, 15.40, CH - 0.015, 17.20, lightMat);
-  cBox('se_alcove_cred',    2.40, 0.84, 0.44, 15.85, 0.42, 16.05, deskWoodMat, true);
-  cBox('se_alcove_desk',    1.30, 0.74, 0.65, 15.80, 0.37, 17.55, deskWoodMat, true);
-  cBox('se_alcove_chair',   0.46, 0.44, 0.44, 15.10, 0.22, 17.55, darkSeatMat, false);
-  cBox('se_alcove_chair_b', 0.06, 0.44, 0.42, 14.89, 0.64, 17.55, darkSeatMat, false);
+  cBox('se_alcove_cred',    0.96, 0.84, 0.42, 16.68, 0.42, 15.82, deskWoodMat, true);
+  cBox('se_alcove_desk',    1.04, 0.74, 0.62, 16.58, 0.37, 17.55, deskWoodMat, true);
+  cBox('se_alcove_chair',   0.46, 0.44, 0.44, 15.92, 0.22, 17.55, darkSeatMat, false);
+  cBox('se_alcove_chair_b', 0.06, 0.44, 0.42, 15.72, 0.64, 17.55, darkSeatMat, false);
 }

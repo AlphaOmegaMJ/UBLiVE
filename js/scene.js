@@ -14,11 +14,11 @@ import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=11.71';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=12.18';
 import { buildInternetHallway }            from './sections/internetHallway.js?v=11.78';
-import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=11.87';
+import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=12.19';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js?v=11.76';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=12.18';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=12.19';
 import { buildSecondFloor }              from './sections/secondFloor.js?v=12.15';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';

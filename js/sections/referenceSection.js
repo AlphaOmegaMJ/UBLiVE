@@ -103,16 +103,16 @@ export function buildReferenceSection(scene, parent) {
     c.rotation.y = rotY;
 
     const seatH = 0.44;
-    box(`${name}_seat`, 0.44, 0.035, 0.42, 0, seatH, 0, chairMat, true, c);
-    const back = box(`${name}_back`, 0.44, 0.42, 0.03, 0, seatH + 0.22, 0.19, chairMat, true, c);
+    box(`${name}_seat`, 0.44, 0.035, 0.42, 0, seatH, 0, chairMat, false, c);
+    const back = box(`${name}_back`, 0.44, 0.42, 0.03, 0, seatH + 0.22, 0.19, chairMat, false, c);
     back.rotation.x = -0.12;
     box(`${name}_slot`, 0.22, 0.08, 0.035, 0, seatH + 0.22, 0.19, blackMat, false, c);
 
     const lH = seatH - 0.02;
-    cyl(`${name}_l1`, 0.025, 0.02, lH, -0.18, lH / 2, -0.16, chairMat, true, c);
-    cyl(`${name}_l2`, 0.025, 0.02, lH,  0.18, lH / 2, -0.16, chairMat, true, c);
-    cyl(`${name}_l3`, 0.025, 0.02, lH, -0.18, lH / 2,  0.16, chairMat, true, c);
-    cyl(`${name}_l4`, 0.025, 0.02, lH,  0.18, lH / 2,  0.16, chairMat, true, c);
+    cyl(`${name}_l1`, 0.025, 0.02, lH, -0.18, lH / 2, -0.16, chairMat, false, c);
+    cyl(`${name}_l2`, 0.025, 0.02, lH,  0.18, lH / 2, -0.16, chairMat, false, c);
+    cyl(`${name}_l3`, 0.025, 0.02, lH, -0.18, lH / 2,  0.16, chairMat, false, c);
+    cyl(`${name}_l4`, 0.025, 0.02, lH,  0.18, lH / 2,  0.16, chairMat, false, c);
     return c;
   };
 
@@ -214,27 +214,27 @@ export function buildReferenceSection(scene, parent) {
     const totPartH = baseH + gFrameH; // 1.62 m
     const partD    = 0.09;
 
-    // 1. Left 2-Bay Windowed Mahogany Partition (X = 3.32 -> 5.22, Z = 15.65 — Center Foreground of media_1794980167392_435d35fe.png!)
-    const lpX1    = 3.32;
+    // 1. Left 2-Bay Windowed Mahogany Partition (X = 3.60 -> 5.22, Z = 15.65)
+    //    Leaves a generous 1.56m-wide open Law Library entrance at X = 2.04 -> 3.60!
+    const lpX1    = 3.60;
     const lpX2    = 5.22;
-    const lpW     = lpX2 - lpX1; // 1.90 m (2 equal bays of 0.95 m: Right Bay X = 3.32 -> 4.27, Left Bay X = 4.27 -> 5.22)
-    const lpMid   = (lpX1 + lpX2) / 2; // 4.27
-    const lBay1M  = (lpX1 + lpMid) / 2; // 3.795 (Right Bay — has LAW LIBRARY sign & EBSCO EBOOKS poster!)
-    const lBay2M  = (lpMid + lpX2) / 2; // 4.745 (Left Bay)
+    const lpW     = lpX2 - lpX1; // 1.62 m (2 equal bays of 0.81 m)
+    const lpMid   = (lpX1 + lpX2) / 2; // 4.41
+    const lBay1M  = (lpX1 + lpMid) / 2; // 4.005 (Right Bay — has LAW LIBRARY sign & EBSCO EBOOKS poster!)
+    const lBay2M  = (lpMid + lpX2) / 2; // 4.815 (Left Bay)
 
     box('law_part_l_base', lpW, baseH - 0.04, partD, lpMid, (baseH - 0.04) / 2 + 0.04, lawPartZ, woodMahogany, true, lawNode);
-    box('law_part_l_pan1', 0.80, 0.72, 0.02, lBay1M, baseH / 2 + 0.02, lawPartZ + partD / 2, woodDark, false, lawNode);
-    box('law_part_l_pan2', 0.80, 0.72, 0.02, lBay2M, baseH / 2 + 0.02, lawPartZ + partD / 2, woodDark, false, lawNode);
+    box('law_part_l_pan1', 0.68, 0.72, 0.02, lBay1M, baseH / 2 + 0.02, lawPartZ + partD / 2, woodDark, false, lawNode);
+    box('law_part_l_pan2', 0.68, 0.72, 0.02, lBay2M, baseH / 2 + 0.02, lawPartZ + partD / 2, woodDark, false, lawNode);
     box('law_part_l_sill', lpW + 0.04, 0.05, partD + 0.03, lpMid, baseH, lawPartZ, woodDark, false, lawNode);
     box('law_part_l_top',  lpW + 0.04, 0.06, partD + 0.03, lpMid, totPartH, lawPartZ, woodMahogany, false, lawNode);
     box('law_part_l_p1',   0.075, totPartH, partD + 0.02, lpX1 + 0.037, totPartH / 2, lawPartZ, woodMahogany, true, lawNode);
     box('law_part_l_p2',   0.075, totPartH, partD + 0.02, lpMid,        totPartH / 2, lawPartZ, woodMahogany, true, lawNode);
     box('law_part_l_p3',   0.075, totPartH, partD + 0.02, lpX2 - 0.037, totPartH / 2, lawPartZ, woodMahogany, true, lawNode);
-    box('law_part_l_gl1',  0.86, gFrameH - 0.06, 0.02, lBay1M, baseH + gFrameH / 2, lawPartZ, clearGlass, false, lawNode);
-    box('law_part_l_gl2',  0.86, gFrameH - 0.06, 0.02, lBay2M, baseH + gFrameH / 2, lawPartZ, clearGlass, false, lawNode);
+    box('law_part_l_gl1',  0.74, gFrameH - 0.06, 0.02, lBay1M, baseH + gFrameH / 2, lawPartZ, clearGlass, false, lawNode);
+    box('law_part_l_gl2',  0.74, gFrameH - 0.06, 0.02, lBay2M, baseH + gFrameH / 2, lawPartZ, clearGlass, false, lawNode);
 
     // Continuous Row of White SCRA Law Volumes with Black Top Spine Bands behind Left 2-Bay Partition (X = 3.75 -> 5.14, Z = 15.42)
-    // Clearly visible through both glass bays in media_1794980167392_435d35fe.png!
     box('law_scra_shelf', 1.44, 0.03, 0.26, 4.44, baseH - 0.03, lawPartZ - 0.22, woodMahogany, false, lawNode);
     const numScra = 24;
     const scraSpan = 1.38;
@@ -246,7 +246,7 @@ export function buildReferenceSection(scene, parent) {
       box(`law_scra_bd_${s}`, scraThick * 0.88, 0.024, 0.006, sx, baseH + sh - 0.04, lawPartZ - 0.118, blackMat, false, lawNode);
     }
 
-    // "LAW LIBRARY" Plaque & "EBSCO EBOOKS / SCAN ME" QR Poster on Right Bay of Left Partition (X = 3.32 -> 4.27)
+    // "LAW LIBRARY" Plaque & "EBSCO EBOOKS / SCAN ME" QR Poster on Right Bay of Left Partition
     const dtLawSign = new BABYLON.DynamicTexture('dt_rs_law_sign', { width: 512, height: 128 }, scene, false);
     const lsCtx = dtLawSign.getContext();
     lsCtx.fillStyle = '#f8fafc';
@@ -260,7 +260,7 @@ export function buildReferenceSection(scene, parent) {
     lsCtx.textBaseline = 'middle';
     lsCtx.fillText('LAW LIBRARY', 256, 68);
     dtLawSign.update();
-    plane('law_lib_sign_face', 0.34, 0.095, 3.92, baseH + 0.06, lawPartZ + 0.052, Math.PI, makeUnlitSignMat('law_sign', dtLawSign), lawNode);
+    plane('law_lib_sign_face', 0.34, 0.095, 4.10, baseH + 0.06, lawPartZ + 0.052, Math.PI, makeUnlitSignMat('law_sign', dtLawSign), lawNode);
 
     const dtEbsco = new BABYLON.DynamicTexture('dt_rs_ebsco', { width: 384, height: 512 }, scene, false);
     const ebCtx = dtEbsco.getContext();
@@ -291,7 +291,7 @@ export function buildReferenceSection(scene, parent) {
       ebCtx.fillRect(205, 255 + r * 22, 145, 8);
     }
     dtEbsco.update();
-    plane('law_ebsco_poster', 0.24, 0.34, 3.56, baseH + 0.32, lawPartZ + 0.052, Math.PI, makeUnlitSignMat('ebsco', dtEbsco), lawNode);
+    plane('law_ebsco_poster', 0.24, 0.34, 3.82, baseH + 0.32, lawPartZ + 0.052, Math.PI, makeUnlitSignMat('ebsco', dtEbsco), lawNode);
 
     // 1B. Large White Structural Column with Red Fire Extinguisher & "FIRE" Arrow Sign (X = 5.44, Z = 15.65 — Left Foreground of media_1794980167392_435d35fe.png!)
     const feColX = 5.44;
@@ -327,57 +327,57 @@ export function buildReferenceSection(scene, parent) {
     dtFireSign.update();
     plane('law_fe_arrow_sign', 0.09, 0.19, feColX - 0.02, 1.56, lawPartZ + feColW / 2 + 0.005, Math.PI, makeUnlitSignMat('fire_arrow', dtFireSign), lawNode);
 
-    // 2. Right 2-Bay Glass-Topped Mahogany Partition (X = 0.56 -> 2.56, Z = 15.65 — media_1794980146804_20eef396.png!)
-    //    Starts FLUSH against the East face of the Audio-Visual Room's white corner pilaster (X = 0.56)
-    //    and leaves the Open Law Library Entrance Aisle at X = 2.56 -> 3.32!
+    // 2. Right 2-Bay Glass-Topped Mahogany Partition (X = 0.56 -> 2.04, Z = 15.65)
+    //    Starts flush against Audio-Visual Room's corner pilaster (X = 0.56) and leaves
+    //    a wide 1.56m Open Law Library Entrance Aisle at X = 2.04 -> 3.60!
     const rpX1    = 0.56;
-    const rpX2    = 2.56;
-    const rpW     = rpX2 - rpX1; // 2.00 m (2 equal bays of 1.00 m: Right Bay X = 0.56 -> 1.56, Left Bay X = 1.56 -> 2.56)
-    const rpMid   = (rpX1 + rpX2) / 2; // 1.56
-    const bay1Mid = (rpX1 + rpMid) / 2; // 1.06 (Right Bay)
-    const bay2Mid = (rpMid + rpX2) / 2; // 2.06 (Left Bay)
+    const rpX2    = 2.04;
+    const rpW     = rpX2 - rpX1; // 1.48 m (2 equal bays of 0.74 m)
+    const rpMid   = (rpX1 + rpX2) / 2; // 1.30
+    const bay1Mid = (rpX1 + rpMid) / 2; // 0.93 (Right Bay)
+    const bay2Mid = (rpMid + rpX2) / 2; // 1.67 (Left Bay)
 
     box('law_part_r_base', rpW, baseH - 0.04, partD, rpMid, (baseH - 0.04) / 2 + 0.04, lawPartZ, woodMahogany, true, lawNode);
-    box('law_part_r_pan1', 0.84, 0.72, 0.02, bay2Mid, baseH / 2 + 0.02, lawPartZ + partD / 2, woodDark, false, lawNode);
-    box('law_part_r_pan2', 0.84, 0.72, 0.02, bay1Mid, baseH / 2 + 0.02, lawPartZ + partD / 2, woodDark, false, lawNode);
+    box('law_part_r_pan1', 0.60, 0.72, 0.02, bay2Mid, baseH / 2 + 0.02, lawPartZ + partD / 2, woodDark, false, lawNode);
+    box('law_part_r_pan2', 0.60, 0.72, 0.02, bay1Mid, baseH / 2 + 0.02, lawPartZ + partD / 2, woodDark, false, lawNode);
     box('law_part_r_sill', rpW + 0.04, 0.05, partD + 0.03, rpMid, baseH, lawPartZ, woodDark, false, lawNode);
     box('law_part_r_top',  rpW + 0.04, 0.06, partD + 0.03, rpMid, totPartH, lawPartZ, woodMahogany, false, lawNode);
     box('law_part_r_p1',   0.075, totPartH, partD + 0.02, rpX2 - 0.037, totPartH / 2, lawPartZ, woodMahogany, true, lawNode);
     box('law_part_r_p2',   0.075, totPartH, partD + 0.02, rpMid,        totPartH / 2, lawPartZ, woodMahogany, true, lawNode);
     box('law_part_r_p3',   0.075, totPartH, partD + 0.02, rpX1 + 0.037, totPartH / 2, lawPartZ, woodMahogany, true, lawNode);
-    box('law_part_r_gl1',  0.90, gFrameH - 0.06, 0.02, bay2Mid, baseH + gFrameH / 2, lawPartZ, clearGlass, false, lawNode);
-    box('law_part_r_gl2',  0.90, gFrameH - 0.06, 0.02, bay1Mid, baseH + gFrameH / 2, lawPartZ, clearGlass, false, lawNode);
+    box('law_part_r_gl1',  0.66, gFrameH - 0.06, 0.02, bay2Mid, baseH + gFrameH / 2, lawPartZ, clearGlass, false, lawNode);
+    box('law_part_r_gl2',  0.66, gFrameH - 0.06, 0.02, bay1Mid, baseH + gFrameH / 2, lawPartZ, clearGlass, false, lawNode);
 
-    // (a) Behind Right Glass Bay (X = 0.62 -> 1.50, Z = 15.41): Dense Row of White Vertical Archival Folders / Issues
-    box('law_wb_shelf', 0.92, 0.03, 0.30, bay1Mid, baseH - 0.04, lawPartZ - 0.24, woodMahogany, false, lawNode);
-    box('law_wb_cheek', 0.38, 0.28, 0.03, bay1Mid - 0.08, baseH + 0.14, lawPartZ - 0.42, woodMahogany, false, lawNode);
-    const numWb = 26;
-    const wbSpan = 0.86;
+    // (a) Behind Right Glass Bay (X = 0.62 -> 1.24, Z = 15.41): Dense Row of White Vertical Archival Folders
+    box('law_wb_shelf', 0.66, 0.03, 0.28, bay1Mid, baseH - 0.04, lawPartZ - 0.24, woodMahogany, false, lawNode);
+    box('law_wb_cheek', 0.34, 0.28, 0.03, bay1Mid - 0.06, baseH + 0.14, lawPartZ - 0.40, woodMahogany, false, lawNode);
+    const numWb = 18;
+    const wbSpan = 0.62;
     const wbThick = wbSpan / numWb;
     for (let b = 0; b < numWb; b++) {
       const bx = 0.63 + b * wbThick + wbThick / 2;
       const bh = 0.26 + (b % 3) * 0.008;
-      const isLeaning = (b >= 19);
+      const isLeaning = (b >= 13);
       const fld = box(`law_wb_${b}`, wbThick * 0.84, bh, 0.22, bx + (isLeaning ? 0.02 : 0), baseH + bh / 2 - 0.02, lawPartZ - 0.24, paperMat, false, lawNode);
       if (isLeaning) fld.rotation.z = 0.22;
     }
 
-    // (b) Behind Left Glass Bay (X = 2.08, Z = 14.88): Slanted-Top Wooden "SIGNATURE PLEASE" Logbook Lectern Desk
-    const pdX = 2.08;
-    const pdZ = 14.88;
-    box('law_podium_body', 0.46, 0.96, 0.88, pdX, 0.48, pdZ, woodMahogany, true, lawNode);
-    const pdTop = box('law_podium_top', 0.52, 0.035, 0.94, pdX, 0.98, pdZ, woodDark, false, lawNode);
+    // (b) Behind Left Glass Bay (X = 1.66, Z = 14.95): Slanted-Top Wooden Logbook Lectern Desk (clear of X=2.04..3.60 doorway!)
+    const pdX = 1.66;
+    const pdZ = 14.95;
+    box('law_podium_body', 0.42, 0.96, 0.78, pdX, 0.48, pdZ, woodMahogany, true, lawNode);
+    const pdTop = box('law_podium_top', 0.48, 0.035, 0.84, pdX, 0.98, pdZ, woodDark, false, lawNode);
     pdTop.rotation.z = -0.18;
-    const pdBook = box('law_podium_book', 0.28, 0.02, 0.40, pdX + 0.02, 1.01, pdZ - 0.14, paperMat, false, lawNode);
+    const pdBook = box('law_podium_book', 0.26, 0.02, 0.38, pdX + 0.02, 1.01, pdZ - 0.12, paperMat, false, lawNode);
     pdBook.rotation.z = -0.18;
-    const pdTent = box('law_podium_tent', 0.10, 0.11, 0.24, pdX - 0.04, 1.05, pdZ + 0.16, whitePlastic, false, lawNode);
+    const pdTent = box('law_podium_tent', 0.10, 0.11, 0.22, pdX - 0.04, 1.05, pdZ + 0.14, whitePlastic, false, lawNode);
     pdTent.rotation.z = -0.18;
-    createMonoblocChair('law_podium_chair', 1.82, 15.22, -0.4, lawNode);
+    createMonoblocChair('law_podium_chair', 1.24, 15.05, -0.4, lawNode);
 
-    // C. Three 6-Tier Punched Grey Slotted-Steel Law Book Stacks (X = 0.96, X = 1.84, X = 2.72, Z = 9.20 -> 14.35)
-    //    Matches Both media_1794980146804_20eef396.png AND the 3 slotted-steel stacks visible on the right of media_1794980167392_435d35fe.png!
-    const lStackZ0 = 9.20;
-    const lStackZ1 = 14.35;
+    // C. Two Spacious 6-Tier Punched Grey Slotted-Steel Law Book Stacks (X = 0.72 & X = 2.34, Z = 9.00 -> 13.85)
+    //    Leaves a 1.20m walkable aisle between stacks AND a 1.26m central corridor from the 1.56m front doorway!
+    const lStackZ0 = 9.00;
+    const lStackZ1 = 13.85;
     const lStackLen = lStackZ1 - lStackZ0;
     const lStackMidZ = (lStackZ0 + lStackZ1) / 2;
     const lStackH = 2.22;
@@ -387,7 +387,7 @@ export function buildReferenceSection(scene, parent) {
     const buildLawStack = (name, sx) => {
       const sNode = new BABYLON.TransformNode('rs_' + name, scene);
       sNode.parent = lawNode;
-      [lStackZ0, lStackZ0 + 1.72, lStackZ0 + 3.44, lStackZ1].forEach((zp, idx) => {
+      [lStackZ0, lStackZ0 + 1.62, lStackZ0 + 3.24, lStackZ1].forEach((zp, idx) => {
         box(`${name}_pw_${idx}`, 0.04, lStackH, 0.04, sx - lStackD / 2 + 0.02, lStackH / 2, zp, slottedPostMat, true, sNode);
         box(`${name}_pe_${idx}`, 0.04, lStackH, 0.04, sx + lStackD / 2 - 0.02, lStackH / 2, zp, slottedPostMat, true, sNode);
       });
@@ -408,28 +408,25 @@ export function buildReferenceSection(scene, parent) {
         }
       });
     };
-    buildLawStack('law_stack_door',  2.72);
-    buildLawStack('law_stack_inner', 1.84);
-    buildLawStack('law_stack_outer', 0.96);
+    buildLawStack('law_stack_inner', 2.34);
+    buildLawStack('law_stack_outer', 0.72);
 
-    // D. Dark-Brown Law Library Study Tables & Maroon Monobloc Chairs (X = 4.18, Z = 13.75 & 11.65)
-    //    Positioned directly behind the Left 2-Bay Partition (X = 3.32 -> 5.22) as seen in media_1794980167392_435d35fe.png!
-    const buildLawTable = (name, tx, tz) => {
-      const tW = 1.22;
-      const tD = 0.76;
+    // D. Dark-Brown Law Library Study Tables & Maroon Monobloc Chairs (clean 1.26m corridor West of tables!)
+    const buildLawTable = (name, tx, tz, tW = 1.06) => {
+      const tD = 0.74;
       const tH = 0.74;
       box(`${name}_top`, tW, 0.04, tD, tx, tH - 0.02, tz, woodLawTable, true, lawNode);
       box(`${name}_lw`,  0.04, tH - 0.04, tD - 0.04, tx - tW / 2 + 0.03, (tH - 0.04) / 2, tz, woodLawTable, true, lawNode);
       box(`${name}_le`,  0.04, tH - 0.04, tD - 0.04, tx + tW / 2 - 0.03, (tH - 0.04) / 2, tz, woodLawTable, true, lawNode);
       box(`${name}_mod`, tW - 0.08, 0.42, 0.03, tx, tH - 0.24, tz, woodLawTable, false, lawNode);
-      createMonoblocChair(`${name}_cn1`, tx - 0.30, tz + 0.44, 0, lawNode);
-      createMonoblocChair(`${name}_cn2`, tx + 0.30, tz + 0.44, 0, lawNode);
-      createMonoblocChair(`${name}_cs1`, tx - 0.30, tz - 0.44, Math.PI, lawNode);
-      createMonoblocChair(`${name}_cs2`, tx + 0.30, tz - 0.44, Math.PI, lawNode);
+      createMonoblocChair(`${name}_cn1`, tx - 0.26, tz + 0.42, 0, lawNode);
+      createMonoblocChair(`${name}_cn2`, tx + 0.26, tz + 0.42, 0, lawNode);
+      createMonoblocChair(`${name}_cs1`, tx - 0.26, tz - 0.42, Math.PI, lawNode);
+      createMonoblocChair(`${name}_cs2`, tx + 0.26, tz - 0.42, Math.PI, lawNode);
     };
-    buildLawTable('law_t_fg',   4.18, 13.75);
-    buildLawTable('law_t_mid',  4.18, 11.65);
-    buildLawTable('law_t_rear', 3.75, 8.65);
+    buildLawTable('law_t_fg',   4.36, 13.85, 1.06);
+    buildLawTable('law_t_mid',  4.18, 11.65, 1.02);
+    buildLawTable('law_t_rear', 3.85,  8.45, 1.06);
 
     // E. Interior White Structural Pillar (X = 4.98, Z = 11.45) & Brown Computer Monitor Carrel (X = 4.95, Z = 10.15)
     box('law_pillar_body',  0.38, CH, 0.38, 4.98, CH / 2, 11.45, whitePlaster, true, lawNode);
@@ -462,16 +459,16 @@ export function buildReferenceSection(scene, parent) {
   buildLawLibrarySection();
 
   // ════════════════════════════════════════════════════════════════════════════
-  // ZONE 2: GENERAL REFERENCES (Photo 3 — Middle Section, X = 5.35 -> 7.95)
+  // ZONE 2: GENERAL REFERENCES (Middle Section, X = 5.44 -> 8.30 — Wide 1.38m Central Aisle!)
   // ════════════════════════════════════════════════════════════════════════════
-  const aisleX      = 6.85;
-  const leftStackX  = 7.65; // Screen LEFT when looking South (Yaw 174°); outer left face at X = 7.94
-  const rightStackX = 6.05; // Screen RIGHT when looking South (Yaw 174°); outer right face at X = 5.76
+  const aisleX      = 6.89;
+  const leftStackX  = 7.82; // East stack (outer east face 8.06, inner west face 7.58)
+  const rightStackX = 5.96; // West stack (outer west face 5.72, inner east face 6.20 -> 1.38m clear aisle!)
   const shelfLen    = 4.80;
   const zStart      = 9.65;
   const zEnd        = 14.45;
   const shelfH      = 2.26;
-  const shelfD      = 0.58;
+  const shelfD      = 0.48;
   const numBays     = 3;
   const bayLen      = shelfLen / numBays;
   const shelfLevels = [0.16, 0.54, 0.92, 1.30, 1.68, 2.06];
@@ -738,10 +735,10 @@ export function buildReferenceSection(scene, parent) {
     const barNode = new BABYLON.TransformNode('aisle_barrier_node', scene);
     barNode.parent = root;
 
-    // A. Continuous Front Counter spanning across BOTH General Reference steel stacks (X = 5.66 -> 8.15, Z = 15.65)
-    // Leaves X = 8.15 -> 11.20 completely open for the Nursing/Study Table entrance (media_1794998085599_52a0412e.mp4 00:04-00:07)!
-    const rW = 2.49;
-    const rX = 5.66 + rW / 2; // 6.905
+    // A. Short Mahogany Front Endcap Counter ONLY in front of the West stack (X = 5.66 -> 6.26, Z = 15.65)
+    //    Leaves X = 6.26 -> 8.15 (1.89m wide!) 100% OPEN so visitors & OPAC searchers walk straight into General References!
+    const rW = 0.60;
+    const rX = 5.66 + rW / 2; // 5.96
     box('aisle_bar_r_body', rW, bH - 0.04, bD, rX, (bH - 0.04) / 2, 15.65, woodMahogany, true, barNode);
     box('aisle_bar_r_top',  rW + 0.03, 0.04, bD + 0.03, rX, bH - 0.02, 15.65, woodMahogany, true, barNode);
     box('aisle_bar_r_kick', rW, 0.08, bD - 0.04, rX, 0.04, 15.65, woodDark, false, barNode);
@@ -809,12 +806,12 @@ export function buildReferenceSection(scene, parent) {
   };
   buildRightLowBookcase();
 
-  // ─── Far End Aisle Study Table with Two Seated Students (Photo 3 Center Background) ─
+  // ─── Far End Aisle Study Table (Photo 3 Center Background — generous 1.00m+ clearance behind stacks) ─
   const buildAisleStudyTable = () => {
     const atX = aisleX;
-    const atZ = 8.40;
-    const atW = 1.45;
-    const atD = 0.80;
+    const atZ = 8.28;
+    const atW = 1.24;
+    const atD = 0.76;
     const atH = 0.74;
 
     const atNode = new BABYLON.TransformNode('aisle_study_table_node', scene);
@@ -844,17 +841,14 @@ export function buildReferenceSection(scene, parent) {
   // Directly on the South side of the Technical Room's glass storefront (X = 7.57 -> 13.53)!
   // ════════════════════════════════════════════════════════════════════════════
   const buildStudyAreaForeground = () => {
-    const tW = 1.68;
-    const tD = 0.84;
+    const tW = 1.64;
+    const tD = 0.78;
     const tH = 0.74;
 
-    // Oriented North-South (tNode.rotation.y = -Math.PI / 2) at X = 9.02, Z = 14.32,
-    // parallel to Table 2 (X = 8.42, Z = 11.75) and the Theses Counter (X = 11.25)!
-    // Student 1 sits on the North-West seat (X = 8.58, Z = 14.70) facing East (+X),
-    // and Student 2 sits on the South-West seat (X = 8.56, Z = 13.88) right beside the "OPEN SHELF SYSTEM" rack (X = 7.94)!
+    // Centered cleanly between General References East face (X = 8.06) and Theses Counter (X = 11.07) -> >=1.11m clear on BOTH sides!
     const tNode = new BABYLON.TransformNode('main_study_table_node', scene);
     tNode.parent = root;
-    tNode.position.set(9.02, 0, 14.32);
+    tNode.position.set(9.56, 0, 14.32);
     tNode.rotation.y = -Math.PI / 2;
 
     // Warm golden-brown wooden top + solid wooden end panels (North +Z & South -Z ends)
@@ -893,13 +887,13 @@ export function buildReferenceSection(scene, parent) {
   };
   buildStudyAreaForeground();
 
-  // ─── Second Wooden Study Table, Background Bookcase & "OBSERVE SILENCE" Pillar (Visible in Both Photo 3 & Photo 4!) ─
+  // ─── Second Wooden Study Table, Background Bookcase & "OBSERVE SILENCE" Pillar ─
   const buildSideStudyTableAndPillar = () => {
-    // Positioned at X = 8.42, Z = 11.75 right behind Student 2 and right beside the "OPEN SHELF SYSTEM" shelf (X = 7.94)!
-    const stX = 8.42;
-    const stZ = 11.75;
-    const stW = 0.86;
-    const stD = 1.72;
+    // Centered cleanly at X = 9.56 (X = 9.17..9.95), leaving 1.11m clear on BOTH sides (never touching gen_ref_left at X = 8.06!)
+    const stX = 9.56;
+    const stZ = 11.85;
+    const stW = 0.78;
+    const stD = 1.66;
     const stH = 0.74;
 
     const stNode = new BABYLON.TransformNode('side_study_table_node', scene);
@@ -938,9 +932,9 @@ export function buildReferenceSection(scene, parent) {
       }
     });
 
-    // White Structural Pillar with "OBSERVE SILENCE" (North face) & Blue "NOTICE" Sign (West face) at X = 9.48, Z = 11.20
-    const pilX = 9.48;
-    const pilZ = 11.20;
+    // White Structural Pillar with "OBSERVE SILENCE" (North face) & Blue "NOTICE" Sign (West face) tucked cleanly by rear counter (X = 10.60, Z = 10.75)
+    const pilX = 10.60;
+    const pilZ = 10.75;
     const pilW = 0.42;
     box('obs_pillar_body',  pilW, CH, pilW, pilX, CH / 2, pilZ, whitePlaster, true, stNode);
     box('obs_pillar_crown', pilW + 0.06, 0.10, pilW + 0.06, pilX, CH - 0.05, pilZ, woodTrim, false, stNode);
