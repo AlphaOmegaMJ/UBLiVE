@@ -550,9 +550,9 @@ export function buildReferenceSection(scene, parent) {
         });
 
         if (info) {
-          const trigX = isEastStack ? (shelfX - 0.45) : (shelfX + 0.45);
+          const trigX = isEastStack ? (shelfX - 0.24) : (shelfX + 0.24);
           const trigger = BABYLON.MeshBuilder.CreateBox(`trigger_${shelfId}`, {
-            width: 0.90, height: 2.20, depth: bayLen - 0.10
+            width: 0.55, height: 2.20, depth: bayLen - 0.10
           }, scene);
           trigger.parent = sRoot;
           trigger.position = new BABYLON.Vector3(trigX, 1.10, bzMid);
@@ -565,7 +565,9 @@ export function buildReferenceSection(scene, parent) {
             label: info.label,
             category: info.category,
             dewey: info.dewey,
-            position: new BABYLON.Vector3(trigX, 1.10, bzMid),
+            position: new BABYLON.Vector3(shelfX, 1.10, bzMid),
+            halfW: shelfD / 2,
+            halfD: (bayLen - 0.10) / 2,
           };
         }
       }

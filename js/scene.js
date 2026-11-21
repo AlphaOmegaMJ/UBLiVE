@@ -7,9 +7,9 @@ import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
 import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=12.09';
 import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=12.15';
 import { buildOutdoorArea }                from './layout/outdoor.js';
-import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js?v=12.18';
+import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js?v=12.23';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js';
-import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.22';
+import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.23';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=12.18';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=11.71';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=12.18';
@@ -18,8 +18,8 @@ import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js?v=11.76';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=12.19';
-import { buildSecondFloor }              from './sections/secondFloor.js?v=12.15';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=12.23';
+import { buildSecondFloor }              from './sections/secondFloor.js?v=12.23';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
 

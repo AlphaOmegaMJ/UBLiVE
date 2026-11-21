@@ -690,7 +690,9 @@ export function buildSecondFloor(scene, parent) {
       type: 'opac_kiosk',
       name: '2F OPAC Catalog Terminal',
       prompt: '[E] Search Library OPAC Catalog',
-      position: new BABYLON.Vector3(opMid, FLOOR_HEIGHT + 1.0, 24.65),
+      position: new BABYLON.Vector3(opMid, FLOOR_HEIGHT + 1.0, opDeskZ),
+      halfW: 0.46,
+      halfD: 0.28,
     };
     const opDesk = box('sf_opac_desk', 0.92, 0.75, 0.56, opMid, 0.375, opDeskZ, blueLamMat, true);
     opDesk.metadata = opacMeta;
@@ -867,7 +869,9 @@ export function buildSecondFloor(scene, parent) {
       type: 'circulation_desk',
       name: '2F Circulation Desk',
       prompt: '[E] Borrow / Return Book at 2F Circulation Desk',
-      position: new BABYLON.Vector3(circX, FLOOR_HEIGHT + 1.0, circZ - 0.55),
+      position: new BABYLON.Vector3(circX, FLOOR_HEIGHT + 1.0, circZ),
+      halfW: 1.53,
+      halfD: 0.36,
     };
     const circBase = box('sf_circ_base', 2.94, 0.54, 0.04, circX, 0.46, circZ - 0.24, laminateWht, true);
     circBase.metadata = circMeta2F;
@@ -1040,12 +1044,15 @@ export function buildSecondFloor(scene, parent) {
       }
     }
 
+    const isRotatedRack = Math.abs(Math.sin(rotY)) > 0.5;
     const shelfMeta = interactive ? {
       type: 'bookshelf',
       shelfId: (stackNum && stackNum % 2 === 0) ? 'shelf_2_8' : 'shelf_2_4',
       name: shelfLabel,
       prompt: `[E] Browse ${shelfLabel}`,
       position: new BABYLON.Vector3(sx, FLOOR_HEIGHT + 1.0, sz),
+      halfW: isRotatedRack ? stLen / 2 : stD / 2,
+      halfD: isRotatedRack ? stD / 2 : stLen / 2,
     } : null;
 
     [0.18, 0.58, 0.98, 1.38, 1.78, 2.14].forEach((sy, tIdx) => {

@@ -56,6 +56,8 @@ export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0
           category: info.category,
           dewey: info.dewey,
           position: new BABYLON.Vector3(x, y + 1.2, z),
+          halfW: 0.25,
+          halfD: 0.65,
         };
       }
     });
@@ -63,13 +65,12 @@ export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0
     // If shelfId provided, attach an invisible interaction hitbox between the pair
     if (info && !name.endsWith('_b')) {
       const trigger = BABYLON.MeshBuilder.CreateBox(`trigger_${shelfId}`, {
-        width: 3.2,
+        width: 1.4,
         height: 2.2,
-        depth: 2.4,
+        depth: 1.8,
       }, scene);
       trigger.parent = parent;
-      // Positioned in the aisle between the pair (offset +1m along X towards center)
-      trigger.position = new BABYLON.Vector3(x + 1.0, 1.1, z);
+      trigger.position = new BABYLON.Vector3(x + 0.55, 1.1, z);
       trigger.isVisible = false;
       trigger.isPickable = true;
       trigger.checkCollisions = false;
@@ -79,7 +80,9 @@ export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0
         label: info.label,
         category: info.category,
         dewey: info.dewey,
-        position: new BABYLON.Vector3(x + 1.0, 1.1, z),
+        position: new BABYLON.Vector3(x + 0.55, 1.1, z),
+        halfW: 0.20,
+        halfD: 0.65,
       };
     }
 

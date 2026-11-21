@@ -376,7 +376,9 @@ export function buildGlassPartition(scene, parent) {
     exhibitId: 'anniversary',
     name: 'UB 80th Founding Anniversary Exhibit',
     prompt: '[E] Read UB 80th Founding Anniversary Exhibit',
-    position: new BABYLON.Vector3(ymX + 0.54, 1.0, ymZ),
+    position: new BABYLON.Vector3(ymX, 1.0, ymZ),
+    halfW: ymW / 2,
+    halfD: ymL / 2,
   };
   const ymSkirtMesh = box('ym_table_skirt', ymW, ymH - 0.08, ymL, ymX, (ymH - 0.08) / 2, ymZ, maroonSkirt, true);
   ymSkirtMesh.metadata = annivMeta;
@@ -503,7 +505,9 @@ export function buildGlassPartition(scene, parent) {
     exhibitId: 'sdg',
     name: 'Sustainable Development Goals (17 SDGs)',
     prompt: '[E] Read Sustainable Development Goals (17 SDGs) Pop-Up',
-    position: new BABYLON.Vector3(-9.70, 1.0, 23.35),
+    position: new BABYLON.Vector3(-9.70, 1.0, 23.88),
+    halfW: 0.72,
+    halfD: dispD / 2,
   };
   const sdgNode = new BABYLON.TransformNode('lp_sdg_table_node', scene);
   sdgNode.parent = root;
@@ -558,7 +562,9 @@ export function buildGlassPartition(scene, parent) {
     exhibitId: 'asean',
     name: '36th LIS Month — ASEAN Link',
     prompt: '[E] Read ASEAN Link (36th LIS Month) Pop-Up',
-    position: new BABYLON.Vector3(t2X, 1.0, dispZ - 0.56),
+    position: new BABYLON.Vector3(t2X, 1.0, dispZ),
+    halfW: t2W / 2,
+    halfD: dispD / 2,
   };
   wrapPleatedSkirt('asean', t2X, dispZ, t2W, dispH - 0.06, dispD, pinkSkirt, pinkPleatMat, root, aseanMeta);
   const aseanTop = box('asean_table_top', t2W + 0.03, 0.07, dispD + 0.03, t2X, dispH - 0.03, dispZ, wallWhite, true);
@@ -603,7 +609,9 @@ export function buildGlassPartition(scene, parent) {
     exhibitId: 'gad',
     name: 'Gender and Development Corner',
     prompt: '[E] Read Gender and Development (GAD) Corner',
-    position: new BABYLON.Vector3(t3X, 1.0, dispZ - 0.56),
+    position: new BABYLON.Vector3(t3X, 1.0, dispZ),
+    halfW: t3W / 2,
+    halfD: dispD / 2,
   };
   wrapPleatedSkirt('gad', t3X, dispZ, t3W, dispH - 0.06, dispD, greenSkirt, greenPleatMat, root, gadMeta);
   const gadTop = box('gad_table_top', t3W + 0.03, 0.07, dispD + 0.03, t3X, dispH - 0.03, dispZ, wallWhite, true);
@@ -882,7 +890,9 @@ export function buildGlassPartition(scene, parent) {
     type: 'circulation_desk',
     name: 'Circulation & Periodicals Counter',
     prompt: '[E] Borrow Book / Consult Circulation Staff',
-    position: new BABYLON.Vector3(-3.35, 1.0, 26.60),
+    position: new BABYLON.Vector3(-3.35, 1.0, 27.15),
+    halfW: 0.66,
+    halfD: 0.34,
   };
   const nwPcDesk = box('nw_pc_desk_body', 1.32, 0.73, 0.68, -3.35, 0.365, 27.15, metalGrey, true);
   nwPcDesk.metadata = circMeta;
@@ -1594,7 +1604,9 @@ export function buildGlassPartition(scene, parent) {
     type: 'opac_kiosk',
     name: 'OPAC Catalog Terminal',
     prompt: '[E] Search UB Online Public Access Catalog (OPAC)',
-    position: new BABYLON.Vector3(ocX - 0.30, 1.0, ocMidZ),
+    position: new BABYLON.Vector3(ocX, 1.0, ocMidZ),
+    halfW: ocD / 2,
+    halfD: ocLen / 2,
   };
 
   // Counter top, bottom base shelf, keyboard shelf, and back panel
@@ -1652,7 +1664,9 @@ export function buildGlassPartition(scene, parent) {
   const buildOPACStation = (idx, bayZ, isScreenOn) => {
     const stationMeta = {
       ...opacMeta,
-      position: new BABYLON.Vector3(ocX - 0.30, 1.0, bayZ),
+      position: new BABYLON.Vector3(ocX, 1.0, bayZ),
+      halfW: ocD / 2,
+      halfD: 0.34,
     };
     // Monitor stand & bezel on countertop
     box(`opac_mon_base_${idx}`, 0.16, 0.015, 0.20, ocX + 0.04, ocH + 0.008, bayZ, blackMat, false);

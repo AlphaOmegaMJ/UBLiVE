@@ -365,6 +365,8 @@ export function buildOutdoorStudyArea(scene, parent) {
       name: 'Outdoor LRC Study Commons',
       prompt: '[E] Study at Outdoor LRC Commons',
       position: new BABYLON.Vector3(tx, tblH, tz),
+      halfW: tblW / 2,
+      halfD: tblL / 2,
     };
 
     // Steel Apron under top

@@ -7,10 +7,23 @@
 import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=11.49';
 import { MiniGame } from './miniGame.js?v=11.49';
 
-const SECTION_RADIUS = 2.4;
-const NPC_RADIUS     = 2.0;
-const OBJECT_RADIUS  = 1.65;
-const EXHIBIT_RADIUS = 1.95;
+const SECTION_RADIUS      = 2.4;
+const NPC_RADIUS          = 1.55;
+const OBJECT_RADIUS       = 1.15;
+const EXHIBIT_RADIUS      = 1.25;
+const OBJECT_EDGE_RADIUS  = 0.92;
+const EXHIBIT_EDGE_RADIUS = 1.00;
+
+function _distanceToObject(pp, op, obj) {
+  const hw = Number(obj?.halfW) || 0;
+  const hd = Number(obj?.halfD) || 0;
+  const hasFootprint = hw > 0 || hd > 0;
+  const cx = hasFootprint ? Math.max(op.x - hw, Math.min(op.x + hw, pp.x)) : op.x;
+  const cz = hasFootprint ? Math.max(op.z - hd, Math.min(op.z + hd, pp.z)) : op.z;
+  const dx = cx - pp.x;
+  const dz = cz - pp.z;
+  return { dx, dz, dist: Math.hypot(dx, dz), cx, cz, hasFootprint };
+}
 
 function _segmentsIntersect2D(ax, az, bx, bz, cx, cz, dx, dz) {
   const ccw = (p1x, p1z, p2x, p2z, p3x, p3z) =>
@@ -173,7 +186,7 @@ export class InteractionManager {
         const np = targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition();
         if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, this._getActiveFloor())) return;
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
-        if (dist > NPC_RADIUS + 0.2) {
+        if (dist > NPC_RADIUS + 0.10) {
           showFeedback('Step closer to talk to this librarian.', 'info', 1800);
           return;
         }
@@ -194,9 +207,15 @@ export class InteractionManager {
       if (meta) {
         const mp = meta.position || mesh.getAbsolutePosition();
         if (Math.abs(pp.y - mp.y) > 2.8) return;
-        if (_isBlockedByWall(pp.x, pp.z, mp.x, mp.z, this._getActiveFloor())) return;
-        const dist = Math.hypot(pp.x - mp.x, pp.z - mp.z);
-        const clickReach = meta.type === 'exhibit_popup' ? EXHIBIT_RADIUS + 0.2 : OBJECT_RADIUS + 0.2;
+        const { dist: edgeDist, cx, cz, hasFootprint } = _distanceToObject(pp, mp, meta);
+        const refPt = hit.pickedPoint || { x: cx, z: cz };
+        if (_isBlockedByWall(pp.x, pp.z, refPt.x, refPt.z, this._getActiveFloor())) return;
+        const pickDist = Math.hypot(pp.x - refPt.x, pp.z - refPt.z);
+        const dist = hasFootprint ? edgeDist : Math.min(edgeDist, pickDist);
+        const baseRadius = hasFootprint
+          ? (meta.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : OBJECT_EDGE_RADIUS)
+          : (meta.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS);
+        const clickReach = baseRadius + 0.08;
         if (dist > clickReach) {
           showFeedback('Step closer to interact with this station.', 'info', 1800);
           return;
@@ -210,7 +229,7 @@ export class InteractionManager {
         const hitPos = hit.pickedPoint || mesh.getAbsolutePosition();
         const np = this._nearNPC.collider ? this._nearNPC.collider.position : this._nearNPC.root.getAbsolutePosition();
         const playerToNpc = Math.hypot(pp.x - np.x, pp.z - np.z);
-        if (hitPos && playerToNpc <= NPC_RADIUS + 0.2 && Math.abs(pp.y - hitPos.y) <= 2.8 && Math.hypot(hitPos.x - np.x, hitPos.z - np.z) < 1.85) {
+        if (hitPos && playerToNpc <= NPC_RADIUS + 0.10 && Math.abs(pp.y - hitPos.y) <= 2.8 && Math.hypot(hitPos.x - np.x, hitPos.z - np.z) < 1.50) {
           this._onNPCInteract();
         }
       }
@@ -294,20 +313,24 @@ export class InteractionManager {
         const objFloor = op.y >= 3.2 ? 1 : 0;
         if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 2.8) continue;
         if (inSouthCorridor && (op.z >= 19.35 || op.x > -5.2)) continue;
-        if (_isBlockedByWall(pp.x, pp.z, op.x, op.z, activeFloor)) continue;
-        const maxRadius = obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS;
-        const dx = op.x - pp.x;
-        const dz = op.z - pp.z;
-        const dist = Math.hypot(dx, dz);
+        const { dx, dz, dist, cx, cz, hasFootprint } = _distanceToObject(pp, op, obj);
+        if (_isBlockedByWall(pp.x, pp.z, cx, cz, activeFloor)) continue;
+        const maxRadius = hasFootprint
+          ? (obj.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : OBJECT_EDGE_RADIUS)
+          : (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS);
         if (dist >= maxRadius) continue;
 
         let score = dist;
-        if (obj.type === 'exhibit_popup' && dist > 0.05 && (fwdX !== 0 || fwdZ !== 0)) {
+        if (dist > 0.05 && (fwdX !== 0 || fwdZ !== 0)) {
           const dot = (dx * fwdX + dz * fwdZ) / dist;
-          if (dot > 0.35) {
-            score -= dot * 0.85; // Strong preference for the booth the visitor is facing
-          } else if (dot < 0) {
-            score += Math.abs(dot) * 1.4; // Deprioritize booths behind the visitor's back
+          // Do not prompt for objects strictly behind the visitor's back
+          if (dot < -0.15) continue;
+          if (obj.type === 'exhibit_popup') {
+            if (dot > 0.35) {
+              score -= dot * 0.55; // Prefer the booth the visitor is facing
+            } else if (dot < 0) {
+              score += Math.abs(dot) * 1.1;
+            }
           }
         }
         if (score < nearestObjScore) {
@@ -418,7 +441,7 @@ export class InteractionManager {
     const activeFloor = this._getActiveFloor();
     if (pp && this.npcs?.length) {
       let bestNPC = null;
-      let bestDist = NPC_RADIUS + 0.15;
+      let bestDist = NPC_RADIUS + 0.05;
       const inSouthCorridor = pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
         if (!this._isNPCOnActiveFloor(npc)) continue;
@@ -442,6 +465,19 @@ export class InteractionManager {
     }
 
     if (pp && this.interactiveObjects?.length) {
+      let fwdX = 0;
+      let fwdZ = 0;
+      if (this.player?.getDirection && typeof BABYLON !== 'undefined' && BABYLON.Axis?.Z) {
+        try {
+          const dir = this.player.getDirection(BABYLON.Axis.Z);
+          const len = Math.hypot(dir.x, dir.z);
+          if (len > 0.001) { fwdX = dir.x / len; fwdZ = dir.z / len; }
+        } catch (_) {}
+      } else if (this.player?.rotation && typeof this.player.rotation.y === 'number') {
+        fwdX = Math.sin(this.player.rotation.y);
+        fwdZ = Math.cos(this.player.rotation.y);
+      }
+
       let bestObj = null;
       let bestDist = Infinity;
       for (const obj of this.interactiveObjects) {
@@ -450,10 +486,18 @@ export class InteractionManager {
         if (!op) continue;
         const objFloor = op.y >= 3.2 ? 1 : 0;
         if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 3.2) continue;
-        if (_isBlockedByWall(pp.x, pp.z, op.x, op.z, activeFloor)) continue;
-        const limit = (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS) + 0.15;
-        const d = Math.hypot(pp.x - op.x, pp.z - op.z);
-        if (d < limit && d < bestDist) {
+        const { dx, dz, dist: d, cx, cz, hasFootprint } = _distanceToObject(pp, op, obj);
+        if (_isBlockedByWall(pp.x, pp.z, cx, cz, activeFloor)) continue;
+        const baseRadius = hasFootprint
+          ? (obj.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : OBJECT_EDGE_RADIUS)
+          : (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS);
+        const limit = baseRadius + 0.04;
+        if (d >= limit) continue;
+        if (d > 0.05 && (fwdX !== 0 || fwdZ !== 0)) {
+          const dot = (dx * fwdX + dz * fwdZ) / d;
+          if (dot < -0.15) continue;
+        }
+        if (d < bestDist) {
           bestDist = d;
           bestObj = obj;
         }

@@ -169,9 +169,9 @@ export function buildReturnCart(scene, parent, position, rotationY = 0, name = '
   signMesh.material = signMat;
 
   // Interaction trigger box surrounding cart
-  const trigger = BABYLON.MeshBuilder.CreateBox(`${name}_trigger`, { width: 2.2, height: 2.2, depth: 2.0 }, scene);
+  const trigger = BABYLON.MeshBuilder.CreateBox(`${name}_trigger`, { width: 1.05, height: 1.45, depth: 0.75 }, scene);
   trigger.parent = root;
-  trigger.position.y = 1.0;
+  trigger.position.y = 0.75;
   trigger.isVisible = false;
   trigger.isPickable = true;
   trigger.checkCollisions = false;
@@ -181,6 +181,8 @@ export function buildReturnCart(scene, parent, position, rotationY = 0, name = '
     name: 'Book Return Cart',
     prompt: '[E] Sort Returned Books (Dewey Decimal Challenge)',
     position: position,
+    halfW: 0.48,
+    halfD: 0.30,
   };
   trigger.metadata = root.metadata;
   signMesh.metadata = root.metadata;
