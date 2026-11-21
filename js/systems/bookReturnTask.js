@@ -155,14 +155,16 @@ export class BookReturnTaskSystem {
       if (!raw) return this._fresh();
       const parsed = JSON.parse(raw) || {};
       const validIds = new Set(TABLE_BOOK_SPECS.map(b => b.id));
+      const carriedIds = Array.isArray(parsed.carriedIds)
+        ? parsed.carriedIds.filter(id => validIds.has(id)).slice(0, MAX_CARRY_BOOKS)
+        : [];
+      const returnedIds = Array.isArray(parsed.returnedIds)
+        ? [...new Set(parsed.returnedIds.filter(id => validIds.has(id)))]
+        : [];
       return {
-        accepted: Boolean(parsed.accepted),
-        carriedIds: Array.isArray(parsed.carriedIds)
-          ? parsed.carriedIds.filter(id => validIds.has(id)).slice(0, MAX_CARRY_BOOKS)
-          : [],
-        returnedIds: Array.isArray(parsed.returnedIds)
-          ? [...new Set(parsed.returnedIds.filter(id => validIds.has(id)))]
-          : [],
+        accepted: Boolean(parsed.accepted) && (carriedIds.length > 0 || returnedIds.length === 0),
+        carriedIds,
+        returnedIds,
         allClearBonusClaimed: Boolean(parsed.allClearBonusClaimed),
       };
     } catch (_) {
@@ -414,7 +416,7 @@ export class BookReturnTaskSystem {
       }
     }
     this._state.carriedIds = [];
-    this._state.accepted = true;
+    this._state.accepted = false;
 
     const baseXp = count * XP_PER_BOOK;
     const fullBonus = count >= MAX_CARRY_BOOKS ? FULL_LOAD_BONUS : 0;
@@ -471,7 +473,7 @@ export class BookReturnTaskSystem {
 
     const st = this.getStatus();
     const onSecondFloor = (this.scene?._onFloor ?? 0) === 1;
-    const shouldShow = (onSecondFloor && (st.accepted || st.carriedCount > 0)) || st.carriedCount > 0;
+    const shouldShow = st.carriedCount > 0 || (onSecondFloor && st.accepted && st.returnedCount === 0);
 
     if (!shouldShow || (st.allReturned && st.carriedCount === 0)) {
       this._hudEl.classList.add('hidden');

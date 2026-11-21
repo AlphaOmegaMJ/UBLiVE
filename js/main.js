@@ -17,7 +17,7 @@ import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v
 import { createScene }           from './scene.js?v=12.27';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.27';
-import { InteractionManager }    from './interactionManager.js?v=12.27';
+import { InteractionManager }    from './interactionManager.js?v=12.28';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
@@ -35,7 +35,7 @@ import { OPACSystem }            from './systems/opacSystem.js?v=12.19';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.27';
 import { ExhibitReader }         from './systems/exhibitReader.js?v=12.27';
-import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.27';
+import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.28';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
 
 
@@ -649,8 +649,8 @@ async function init() {
         manager.addNPCs(areaNpcs);
         const sfBookLib = areaNpcs.find(n => n.npcData?.taskType === 'book_return_2f');
         if (sfBookLib) {
-          sfBookLib.refreshMissionVisual?.(bookReturnTask.getStatus().allReturned);
-          bookReturnTask.setProgressListener(st => sfBookLib.refreshMissionVisual?.(st.allReturned));
+          sfBookLib.refreshMissionVisual?.(bookReturnTask.getStatus().returnedCount > 0);
+          bookReturnTask.setProgressListener(st => sfBookLib.refreshMissionVisual?.(st.returnedCount > 0));
         }
       }
     });

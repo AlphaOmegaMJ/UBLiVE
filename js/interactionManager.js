@@ -1053,7 +1053,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
           const clearNote = res.allClearBonus > 0 ? ' 🏆 Every Second Floor table is now spotless!' : '';
           retFbEl.innerHTML = `✅ <strong>Thank you!</strong> Returned ${res.count} book${res.count === 1 ? '' : 's'} to the 2F Circulation Desk.${clearNote} Your arms are clear for another trip!`;
         }
-        if (updated.allReturned) {
+        if (updated.returnedCount > 0) {
           activeNPC?.refreshMissionVisual?.(true);
         }
       });
