@@ -317,11 +317,20 @@ export function buildGlassPartition(scene, parent) {
   const ymW = 0.74;
   const ymL = 1.66;
   const ymH = 0.76;
-  box('ym_table_skirt', ymW, ymH - 0.08, ymL, ymX, (ymH - 0.08) / 2, ymZ, maroonSkirt, true);
+  const annivMeta = {
+    type: 'exhibit_popup',
+    exhibitId: 'anniversary',
+    name: 'UB 80th Founding Anniversary Exhibit',
+    prompt: '[E] Read UB 80th Founding Anniversary Exhibit',
+    position: new BABYLON.Vector3(ymX + 0.54, 1.0, ymZ),
+  };
+  const ymSkirtMesh = box('ym_table_skirt', ymW, ymH - 0.08, ymL, ymX, (ymH - 0.08) / 2, ymZ, maroonSkirt, true);
+  ymSkirtMesh.metadata = annivMeta;
   plane('ym_table_pleat_e', ymL, ymH - 0.08, ymX + ymW / 2 + 0.004, (ymH - 0.08) / 2, ymZ, -Math.PI / 2, maroonPleatMat);
   plane('ym_table_pleat_s', ymW, ymH - 0.08, ymX, (ymH - 0.08) / 2, ymZ - ymL / 2 - 0.004, 0, maroonPleatMat);
   plane('ym_table_pleat_n', ymW, ymH - 0.08, ymX, (ymH - 0.08) / 2, ymZ + ymL / 2 + 0.004, Math.PI, maroonPleatMat);
-  box('ym_table_top', ymW + 0.05, 0.09, ymL + 0.05, ymX, ymH - 0.04, ymZ, yellowCloth, true);
+  const ymTopMesh = box('ym_table_top', ymW + 0.05, 0.09, ymL + 0.05, ymX, ymH - 0.04, ymZ, yellowCloth, true);
+  ymTopMesh.metadata = annivMeta;
 
   const plq1 = box('ym_plaque_gold_bg', 0.03, 0.42, 0.30, ymX - 0.04, ymH + 0.21, ymZ - 0.46, woodDark, false);
   plq1.rotation.z = -0.22;
@@ -365,8 +374,10 @@ export function buildGlassPartition(scene, parent) {
   anCtx.font = 'italic 18px Georgia, serif';
   anCtx.fillText('Celebrating 80 Years of Academic Excellence', 256, 302);
   dtAnniv.update();
-  box('anniv_banner_back', 0.025, 0.94, 1.48, px + 0.14, 1.24, ymZ, woodDark, false);
-  plane('anniv_banner', 1.44, 0.90, px + 0.16, 1.24, ymZ, -Math.PI / 2, makeUnlitSignMat('anniv_sign', dtAnniv));
+  const annivBack = box('anniv_banner_back', 0.025, 0.94, 1.48, px + 0.14, 1.24, ymZ, woodDark, false);
+  annivBack.metadata = annivMeta;
+  const annivFace = plane('anniv_banner', 1.44, 0.90, px + 0.16, 1.24, ymZ, -Math.PI / 2, makeUnlitSignMat('anniv_sign', dtAnniv));
+  annivFace.metadata = annivMeta;
   plane('anniv_banner_lobby', 1.44, 0.90, px - 0.06, 1.42, 22.15, Math.PI / 2, makeUnlitSignMat('anniv_sign_lob', dtAnniv));
 
   // (a2) Tall Vertical "UB" Photo Collage Standee Board with Yellow Flowers & Green Leaf Garland (00:04–00:05, between Yellow/Maroon & Blue SDG tables!)
@@ -423,13 +434,22 @@ export function buildGlassPartition(scene, parent) {
 
   // Table 2 (Left, X = -9.70, Z = 23.88, slightly angled in corner — 00:05–00:06):
   // Bright Sky-Blue Pleated Skirt + White Top + "SUSTAINABLE DEVELOPMENT GOALS" (17 SDGs) Board
+  const sdgMeta = {
+    type: 'exhibit_popup',
+    exhibitId: 'sdg',
+    name: 'Sustainable Development Goals (17 SDGs)',
+    prompt: '[E] Read Sustainable Development Goals (17 SDGs) Pop-Up',
+    position: new BABYLON.Vector3(-9.70, 1.0, 23.35),
+  };
   const sdgNode = new BABYLON.TransformNode('lp_sdg_table_node', scene);
   sdgNode.parent = root;
   sdgNode.position = new BABYLON.Vector3(-9.70, 0, 23.88);
   sdgNode.rotation.y = 0.24;
+  sdgNode.metadata = sdgMeta;
   const t1W = 1.44;
   wrapPleatedSkirt('sdg', 0, 0, t1W, dispH - 0.06, dispD, cyanSkirt, cyanPleatMat, sdgNode);
-  box('sdg_table_top', t1W + 0.03, 0.07, dispD + 0.03, 0, dispH - 0.03, 0, wallWhite, true, sdgNode);
+  const sdgTop = box('sdg_table_top', t1W + 0.03, 0.07, dispD + 0.03, 0, dispH - 0.03, 0, wallWhite, true, sdgNode);
+  sdgTop.metadata = sdgMeta;
   box('sdg_riser', t1W - 0.24, 0.09, 0.19, 0, dispH + 0.045, 0.06, wallWhite, false, sdgNode);
   for (let b = 0; b < 5; b++) {
     const bx = -0.50 + b * 0.25;
@@ -458,18 +478,29 @@ export function buildGlassPartition(scene, parent) {
     }
   }
   dtSdg.update();
-  box('sdg_board_backing', 1.34, 0.80, 0.035, 0, dispH + 0.42, 0.22, wallWhite, false, sdgNode);
-  plane('sdg_board_face',  1.30, 0.76, 0, dispH + 0.42, 0.198, 0, makeUnlitSignMat('sdg_sign', dtSdg), sdgNode);
+  const sdgBack = box('sdg_board_backing', 1.34, 0.80, 0.035, 0, dispH + 0.42, 0.22, wallWhite, false, sdgNode);
+  sdgBack.metadata = sdgMeta;
+  const sdgFace = plane('sdg_board_face',  1.30, 0.76, 0, dispH + 0.42, 0.198, 0, makeUnlitSignMat('sdg_sign', dtSdg), sdgNode);
+  sdgFace.metadata = sdgMeta;
 
   // Table 3 (Center, X = -8.06, Z = 24.22 — 00:06–00:07):
   // Smooth Hot-Pink Pleated Skirt + White Top + "36th LIBRARY AND INFORMATION SERVICES MONTH — ASEAN LINK" Banner
   const t2X = -8.06;
   const t2W = 1.62;
+  const aseanMeta = {
+    type: 'exhibit_popup',
+    exhibitId: 'asean',
+    name: '36th LIS Month — ASEAN Link',
+    prompt: '[E] Read ASEAN Link (36th LIS Month) Pop-Up',
+    position: new BABYLON.Vector3(t2X, 1.0, dispZ - 0.56),
+  };
   wrapPleatedSkirt('asean', t2X, dispZ, t2W, dispH - 0.06, dispD, pinkSkirt, pinkPleatMat);
-  box('asean_table_top', t2W + 0.03, 0.07, dispD + 0.03, t2X, dispH - 0.03, dispZ, wallWhite, true);
+  const aseanTop = box('asean_table_top', t2W + 0.03, 0.07, dispD + 0.03, t2X, dispH - 0.03, dispZ, wallWhite, true);
+  aseanTop.metadata = aseanMeta;
   for (let b = 0; b < 6; b++) {
     const bx = t2X - 0.62 + b * 0.248;
-    placeDisplayBook(`asean_bk_${b}`, bx, dispH + 0.095, dispZ - 0.10, 0.19, b + 1, -0.18);
+    const bk = placeDisplayBook(`asean_bk_${b}`, bx, dispH + 0.095, dispZ - 0.10, 0.19, b + 1, -0.18);
+    if (bk) bk.metadata = aseanMeta;
   }
   const dtAsean = new BABYLON.DynamicTexture('dt_lp_asean_sign', { width: 512, height: 320 }, scene, false);
   const aCtx = dtAsean.getContext();
@@ -492,21 +523,34 @@ export function buildGlassPartition(scene, parent) {
   aCtx.fillText('for Culture, Learning & Collaboration', 256, 218);
   dtAsean.update();
   const aseanMat = makeUnlitSignMat('asean_sign', dtAsean);
-  box('asean_board_backing', 1.54, 0.84, 0.035, t2X, dispH + 0.44, dispZ + 0.22, wallWhite, false);
-  plane('asean_board_face',  1.50, 0.80, t2X, dispH + 0.44, dispZ + 0.198, 0, aseanMat);
+  const aseanBack = box('asean_board_backing', 1.54, 0.84, 0.035, t2X, dispH + 0.44, dispZ + 0.22, wallWhite, false);
+  aseanBack.metadata = aseanMeta;
+  const aseanFace = plane('asean_board_face',  1.50, 0.80, t2X, dispH + 0.44, dispZ + 0.198, 0, aseanMat);
+  aseanFace.metadata = aseanMeta;
 
   // Table 4 (Right, X = -6.54, Z = 24.22, Sized cleanly clear of the Potted Plant — 00:07–00:08):
   // Lime-Green Pleated Skirt + White Top + "Gender and Development Corner" Banner (zero text occlusion!)
   const t3X = -6.54;
   const t3W = 1.24;
+  const gadMeta = {
+    type: 'exhibit_popup',
+    exhibitId: 'gad',
+    name: 'Gender and Development Corner',
+    prompt: '[E] Read Gender and Development (GAD) Corner',
+    position: new BABYLON.Vector3(t3X, 1.0, dispZ - 0.56),
+  };
   wrapPleatedSkirt('gad', t3X, dispZ, t3W, dispH - 0.06, dispD, greenSkirt, greenPleatMat);
-  box('gad_table_top', t3W + 0.03, 0.07, dispD + 0.03, t3X, dispH - 0.03, dispZ, wallWhite, true);
-  box('gad_riser', t3W - 0.20, 0.08, 0.19, t3X, dispH + 0.04, dispZ + 0.06, wallWhite, false);
+  const gadTop = box('gad_table_top', t3W + 0.03, 0.07, dispD + 0.03, t3X, dispH - 0.03, dispZ, wallWhite, true);
+  gadTop.metadata = gadMeta;
+  const gadRiser = box('gad_riser', t3W - 0.20, 0.08, 0.19, t3X, dispH + 0.04, dispZ + 0.06, wallWhite, false);
+  gadRiser.metadata = gadMeta;
   for (let b = 0; b < 4; b++) {
     const bx = t3X - 0.40 + b * 0.265;
-    placeDisplayBook(`gad_book_f_${b}`, bx, dispH + 0.085, dispZ - 0.12, 0.17, b + 2, -0.16);
+    const bkF = placeDisplayBook(`gad_book_f_${b}`, bx, dispH + 0.085, dispZ - 0.12, 0.17, b + 2, -0.16);
+    if (bkF) bkF.metadata = gadMeta;
     if (b < 3) {
-      placeDisplayBook(`gad_book_b_${b}`, bx + 0.13, dispH + 0.155, dispZ + 0.06, 0.17, b + 4, -0.16);
+      const bkB = placeDisplayBook(`gad_book_b_${b}`, bx + 0.13, dispH + 0.155, dispZ + 0.06, 0.17, b + 4, -0.16);
+      if (bkB) bkB.metadata = gadMeta;
     }
   }
   const dtGad = new BABYLON.DynamicTexture('dt_lp_gad_sign', { width: 512, height: 280 }, scene, false);
@@ -538,8 +582,10 @@ export function buildGlassPartition(scene, parent) {
   gCtx.font = '14px Arial, sans-serif';
   gCtx.fillText('Equality • Inclusion • Empowerment', 256, 224);
   dtGad.update();
-  box('gad_board_backing', 1.20, 0.76, 0.035, t3X, dispH + 0.42, dispZ + 0.22, wallWhite, false);
-  plane('gad_header_sign', 1.16, 0.72, t3X, dispH + 0.42, dispZ + 0.198, 0, makeUnlitSignMat('gad_sign', dtGad));
+  const gadBack = box('gad_board_backing', 1.20, 0.76, 0.035, t3X, dispH + 0.42, dispZ + 0.22, wallWhite, false);
+  gadBack.metadata = gadMeta;
+  const gadSign = plane('gad_header_sign', 1.16, 0.72, t3X, dispH + 0.42, dispZ + 0.198, 0, makeUnlitSignMat('gad_sign', dtGad));
+  gadSign.metadata = gadMeta;
 
   // (c) North-Central White Structural Column (X = -5.33, Z = 24.60, aligned with Z = 24.65 Windowed Partition!)
   //     3D Red Fire Extinguisher with Pressure Gauge, Squeeze Valve, Inspection Label, Hose + "FIRE" Sign & Uncovered Potted Plant (00:08–00:09)

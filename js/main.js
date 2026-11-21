@@ -14,10 +14,10 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.15';
+import { createScene }           from './scene.js?v=12.16';
 import { setupPlayerController } from './player/playerController.js?v=11.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
-import { InteractionManager }    from './interactionManager.js?v=11.93';
+import { InteractionManager }    from './interactionManager.js?v=12.16';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
@@ -33,6 +33,7 @@ import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=11.20';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.08';
+import { ExhibitReader }         from './systems/exhibitReader.js?v=12.16';
 import { buildReturnCart }       from './furniture/returnCart.js?v=11.20';
 
 
@@ -620,14 +621,17 @@ async function init() {
     const opacSystem = new OPACSystem(scene, player, quest);
     const circulationSystem = new CirculationSystem(scene, player, quest);
     const shelfBrowser = new ShelfBrowser(scene, player, quest, circulationSystem);
+    const exhibitReader = new ExhibitReader(scene, player, quest);
     scene._opacSystem = opacSystem;
     scene._circulationSystem = circulationSystem;
     scene._shelfBrowser = shelfBrowser;
+    scene._exhibitReader = exhibitReader;
 
     const manager = new InteractionManager(scene, player, quest);
     manager.setOPACSystem(opacSystem);
     manager.setCirculationSystem(circulationSystem);
     manager.setShelfBrowser(shelfBrowser);
+    manager.setExhibitReader(exhibitReader);
     manager.registerSections(sections);
 
     // Load librarian NPCs (non-blocking; registers once ready)
@@ -654,8 +658,13 @@ async function init() {
     // Register all interactive props with the Interaction Manager once loaded
     setTimeout(() => {
       const interactiveObjs = [];
+      const seenExhibits = new Set();
       scene.meshes.forEach(m => {
-        if (m.metadata && ['opac_kiosk', 'bookshelf', 'return_cart', 'circulation_desk', 'outdoor_study_area'].includes(m.metadata.type)) {
+        if (m.metadata && ['opac_kiosk', 'bookshelf', 'return_cart', 'circulation_desk', 'outdoor_study_area', 'exhibit_popup'].includes(m.metadata.type)) {
+          if (m.metadata.type === 'exhibit_popup') {
+            if (seenExhibits.has(m.metadata.exhibitId)) return;
+            seenExhibits.add(m.metadata.exhibitId);
+          }
           interactiveObjs.push({
             type: m.metadata.type,
             mesh: m,
@@ -1008,6 +1017,13 @@ function setupPauseMenu() {
 
   window.addEventListener('keydown', event => {
     if (event.code !== 'Escape') return;
+
+    // 0. If native Exhibit Reader <dialog> is open (or just dismissed by this Escape press), let <dialog> handle it without opening Pause Menu
+    const exhibitDialog = document.getElementById('exhibit-dialog');
+    const exhibitReader = currentScene?._exhibitReader;
+    if (exhibitDialog?.open || (exhibitReader && performance.now() - exhibitReader.lastCloseTime < 250)) {
+      return;
+    }
 
     // 1. If Credits modal is open, close it first
     const creditsModal = document.getElementById('credits-modal');

@@ -31,6 +31,7 @@ export class InteractionManager {
     this.opacSystem = null;
     this.circulationSystem = null;
     this.shelfBrowser = null;
+    this.exhibitReader = null;
 
     this._setupClickPicking();
     this._setupProximityLoop();
@@ -44,6 +45,7 @@ export class InteractionManager {
   setOPACSystem(opac) { this.opacSystem = opac; }
   setCirculationSystem(circ) { this.circulationSystem = circ; }
   setShelfBrowser(shelf) { this.shelfBrowser = shelf; }
+  setExhibitReader(reader) { this.exhibitReader = reader; }
 
   _getActiveFloor() {
     if (this.scene && typeof this.scene._onFloor === 'number') {
@@ -188,7 +190,7 @@ export class InteractionManager {
       }
 
       // Update active targets and prompts
-      if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen) {
+      if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen) {
         hideInteractPrompt();
         return;
       }
@@ -255,6 +257,11 @@ export class InteractionManager {
 
     if (this.shelfBrowser?.isOpen) {
       this.shelfBrowser.close();
+      return;
+    }
+
+    if (this.exhibitReader?.isOpen) {
+      this.exhibitReader.close();
       return;
     }
 
@@ -345,6 +352,10 @@ export class InteractionManager {
         } else {
           showFeedback(`${meta.name || 'Circulation Counter'}: Pick up an available book from the stacks to borrow or return here.`, 'info', 3500);
         }
+      }
+    } else if (meta.type === 'exhibit_popup') {
+      if (this.exhibitReader && meta.exhibitId) {
+        this.exhibitReader.open(meta.exhibitId);
       }
     } else if (meta.type === 'outdoor_study_area') {
       showFeedback('📖 Outdoor LRC Study Commons: You sit down to review research materials in the fresh campus breeze.', 'info', 4000);
