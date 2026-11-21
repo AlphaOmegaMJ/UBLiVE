@@ -5145,6 +5145,11 @@ dialog.exhibit-dialog.brochure-dialog {
   color: var(--ink-dark);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   overflow: visible;
+  outline: none;
+}
+
+dialog.exhibit-dialog.brochure-dialog:focus {
+  outline: none;
 }
 
 dialog.exhibit-dialog.brochure-dialog[open] {
@@ -5284,6 +5289,8 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
 
 /* Two-Page Open Paper Spread */
 .brochure-spread {
+  --flip-progress: 0;
+  --flip-shadow: 0;
   position: relative;
   flex: 1 1 auto;
   min-height: min(540px, 64vh);
@@ -5298,31 +5305,180 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
     7px 0 0 -2px #d8c8aa,
     0 8px 22px rgba(20, 12, 6, 0.35);
   overflow: hidden;
+  perspective: 2200px;
   transform-origin: center center;
+  touch-action: pan-y;
 }
 
-@keyframes brochureTurnNext {
-  0%   { opacity: 0.72; transform: perspective(1400px) rotateY(-4deg) scale(0.992); }
-  100% { opacity: 1;    transform: perspective(1400px) rotateY(0deg) scale(1); }
+.brochure-spread.is-dragging,
+.brochure-spread.is-auto-flipping {
+  overflow: visible;
 }
 
-@keyframes brochureTurnPrev {
-  0%   { opacity: 0.72; transform: perspective(1400px) rotateY(4deg) scale(0.992); }
-  100% { opacity: 1;    transform: perspective(1400px) rotateY(0deg) scale(1); }
+.brochure-spread.is-dragging {
+  cursor: grabbing;
+  user-select: none;
 }
 
-.brochure-spread.turn-next {
-  animation: brochureTurnNext 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+/* Dynamic Shadow Cast Underneath the Turning Paper Sheet */
+.brochure-flip-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: calc(var(--flip-shadow, 0) * 0.55);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(28, 16, 6, 0.52) 0%,
+    rgba(28, 16, 6, 0.22) 38%,
+    transparent 74%
+  );
+  transition: opacity 0.12s ease;
 }
 
-.brochure-spread.turn-prev {
-  animation: brochureTurnPrev 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+/* Real-Time 3D Two-Sided Folding Paper Leaf */
+.brochure-flip-leaf {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% - 7px);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 7;
+  will-change: transform;
+}
+
+.brochure-flip-leaf.is-active {
+  display: block;
+}
+
+.brochure-flip-leaf.is-next {
+  left: calc(50% + 7px);
+  transform-origin: -7px center;
+}
+
+.brochure-flip-leaf.is-prev {
+  left: 0;
+  transform-origin: calc(100% + 7px) center;
+}
+
+.brochure-flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 22px 12px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 0 7px 7px 0;
+  box-shadow: 0 14px 34px rgba(24, 14, 6, 0.34);
+}
+
+.brochure-flip-leaf.is-next .brochure-flip-front {
+  background: linear-gradient(90deg, #e7d9bf 0%, var(--paper-light) 12%, var(--paper-light) 88%, var(--paper-mid) 100%);
+  border-left: 1px solid rgba(90, 66, 40, 0.18);
+}
+
+.brochure-flip-leaf.is-next .brochure-flip-back {
+  transform: rotateY(180deg);
+  border-radius: 7px 0 0 7px;
+  background: linear-gradient(90deg, var(--paper-mid) 0%, var(--paper-light) 14%, var(--paper-light) 88%, #e7d9bf 100%);
+  border-right: 1px solid rgba(90, 66, 40, 0.18);
+}
+
+.brochure-flip-leaf.is-prev .brochure-flip-front {
+  border-radius: 7px 0 0 7px;
+  background: linear-gradient(90deg, var(--paper-mid) 0%, var(--paper-light) 14%, var(--paper-light) 88%, #e7d9bf 100%);
+  border-right: 1px solid rgba(90, 66, 40, 0.18);
+}
+
+.brochure-flip-leaf.is-prev .brochure-flip-back {
+  transform: rotateY(180deg);
+  border-radius: 0 7px 7px 0;
+  background: linear-gradient(90deg, #e7d9bf 0%, var(--paper-light) 12%, var(--paper-light) 88%, var(--paper-mid) 100%);
+  border-left: 1px solid rgba(90, 66, 40, 0.18);
+}
+
+@keyframes brochureAutoLeafNext {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(-180deg); }
+}
+
+@keyframes brochureAutoLeafPrev {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
+}
+
+.brochure-flip-leaf.auto-flip-next {
+  animation: brochureAutoLeafNext 0.34s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+
+.brochure-flip-leaf.auto-flip-prev {
+  animation: brochureAutoLeafPrev 0.34s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+
+/* Tactile Dog-Ear Page Corners (Left-Click Drag or Click to Flip!) */
+.brochure-corner {
+  position: absolute;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: grab;
+  z-index: 6;
+  transition: width 0.16s ease, height 0.16s ease, filter 0.16s ease;
+}
+
+.brochure-corner:active {
+  cursor: grabbing;
+}
+
+.brochure-corner[hidden] {
+  display: none;
+}
+
+.brochure-corner-next {
+  right: 0;
+  border-radius: 0 0 7px 0;
+  background: linear-gradient(315deg, rgba(165, 138, 102, 0.48) 0%, #eadcc3 42%, #fffcf4 50%, transparent 51%);
+  box-shadow: -3px -3px 8px rgba(45, 28, 12, 0.14);
+}
+
+.brochure-corner-next:hover {
+  width: 58px;
+  height: 58px;
+  filter: drop-shadow(-4px -4px 8px rgba(35, 20, 8, 0.25));
+}
+
+.brochure-corner-prev {
+  left: 0;
+  border-radius: 0 0 0 7px;
+  background: linear-gradient(45deg, rgba(165, 138, 102, 0.48) 0%, #eadcc3 42%, #fffcf4 50%, transparent 51%);
+  box-shadow: 3px -3px 8px rgba(45, 28, 12, 0.14);
+}
+
+.brochure-corner-prev:hover {
+  width: 58px;
+  height: 58px;
+  filter: drop-shadow(4px -4px 8px rgba(35, 20, 8, 0.25));
+}
+
+.brochure-spread.is-dragging .brochure-corner,
+.brochure-spread.is-auto-flipping .brochure-corner {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brochure-spread.turn-next,
-  .brochure-spread.turn-prev {
+  .brochure-flip-leaf.auto-flip-next,
+  .brochure-flip-leaf.auto-flip-prev {
     animation: none;
+    display: none;
   }
 }
 
@@ -6115,6 +6271,16 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
   letter-spacing: 0.06em;
 }
 
+.brochure-gesture-tip {
+  font-size: 0.72rem;
+  color: #fde68a;
+  opacity: 0.92;
+}
+
+.brochure-gesture-tip strong {
+  color: #ffffff;
+}
+
 .brochure-nav-bar .exhibit-progress {
   font-size: 0.74rem;
   font-weight: 600;
@@ -6156,7 +6322,10 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
     overflow-y: auto;
   }
   .brochure-spine,
-  .brochure-ribbon {
+  .brochure-ribbon,
+  .brochure-corner,
+  .brochure-flip-leaf,
+  .brochure-flip-shadow {
     display: none;
   }
   .brochure-page {

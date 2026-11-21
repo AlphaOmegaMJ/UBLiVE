@@ -468,6 +468,8 @@ export class ExhibitReader {
 
     this._state = this._loadState();
     this._dialogEl = null;
+    this._drag = null;
+    this._flipTimer = null;
     this._onKeyDown = (e) => this._handleBrochureKey(e);
     this._initDialog();
   }
@@ -502,14 +504,279 @@ export class ExhibitReader {
     }
   }
 
+  _prefersReducedMotion() {
+    try {
+      return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  _stripIds(html) {
+    return String(html || '').replace(/\sid="[^"]*"/g, '');
+  }
+
+  _clearFlipLeaf() {
+    if (this._flipTimer) {
+      clearTimeout(this._flipTimer);
+      this._flipTimer = null;
+    }
+    const spreadEl = this._dialogEl?.querySelector('#brochure-spread');
+    const leafEl = this._dialogEl?.querySelector('#brochure-flip-leaf');
+    const frontEl = this._dialogEl?.querySelector('#brochure-flip-front');
+    const backEl = this._dialogEl?.querySelector('#brochure-flip-back');
+    if (spreadEl) {
+      spreadEl.classList.remove('is-dragging', 'is-auto-flipping');
+      spreadEl.style?.setProperty?.('--flip-progress', '0');
+      spreadEl.style?.setProperty?.('--flip-shadow', '0');
+    }
+    if (leafEl) {
+      leafEl.className = 'brochure-flip-leaf';
+      leafEl.style.transform = '';
+      leafEl.style.transition = '';
+    }
+    if (frontEl) frontEl.innerHTML = '';
+    if (backEl) backEl.innerHTML = '';
+  }
+
+  _playAutoFlipLeaf(dir, prevLeftHtml, prevRightHtml) {
+    if (this._prefersReducedMotion() || typeof requestAnimationFrame !== 'function') return;
+    const spreadEl = this._dialogEl?.querySelector('#brochure-spread');
+    const leafEl = this._dialogEl?.querySelector('#brochure-flip-leaf');
+    const frontEl = this._dialogEl?.querySelector('#brochure-flip-front');
+    const backEl = this._dialogEl?.querySelector('#brochure-flip-back');
+    const leftEl = this._dialogEl?.querySelector('#brochure-page-left');
+    const rightEl = this._dialogEl?.querySelector('#brochure-page-right');
+    if (!spreadEl || !leafEl || !frontEl || !backEl || !leftEl || !rightEl) return;
+
+    this._clearFlipLeaf();
+    if (dir === 'next') {
+      frontEl.innerHTML = this._stripIds(prevRightHtml);
+      backEl.innerHTML = this._stripIds(leftEl.innerHTML);
+      leafEl.className = 'brochure-flip-leaf is-active is-next auto-flip-next';
+    } else {
+      frontEl.innerHTML = this._stripIds(prevLeftHtml);
+      backEl.innerHTML = this._stripIds(rightEl.innerHTML);
+      leafEl.className = 'brochure-flip-leaf is-active is-prev auto-flip-prev';
+    }
+    spreadEl.classList.add('is-auto-flipping');
+    this._flipTimer = setTimeout(() => this._clearFlipLeaf(), 360);
+  }
+
   _stepSpread(delta) {
     const idx = SPREAD_TABS.indexOf(this._activeTab);
     const nextIdx = idx + delta;
     if (nextIdx < 0 || nextIdx >= SPREAD_TABS.length) return;
-    this._turnDirection = delta > 0 ? 'next' : 'prev';
+    const dir = delta > 0 ? 'next' : 'prev';
+    const prevLeftHtml = this._dialogEl?.querySelector('#brochure-page-left')?.innerHTML || '';
+    const prevRightHtml = this._dialogEl?.querySelector('#brochure-page-right')?.innerHTML || '';
+    this._clearFlipLeaf();
+    this._turnDirection = dir;
     this._activeTab = SPREAD_TABS[nextIdx];
     try { playPageTurn(); } catch (_) {}
     this._render();
+    this._playAutoFlipLeaf(dir, prevLeftHtml, prevRightHtml);
+  }
+
+  _setupPageDragGestures(spreadEl) {
+    if (!spreadEl) return;
+
+    // Suppress native browser right-click context menu over the open book so holding right-click & dragging feels seamless
+    spreadEl.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    });
+
+    const prepareDragFlip = (drag, dir) => {
+      const exhibit = EXHIBITS[this._currentId];
+      const leftEl = this._dialogEl?.querySelector('#brochure-page-left');
+      const rightEl = this._dialogEl?.querySelector('#brochure-page-right');
+      const leafEl = this._dialogEl?.querySelector('#brochure-flip-leaf');
+      const frontEl = this._dialogEl?.querySelector('#brochure-flip-front');
+      const backEl = this._dialogEl?.querySelector('#brochure-flip-back');
+      if (!exhibit || !leftEl || !rightEl || !leafEl || !frontEl || !backEl) return;
+
+      const curIdx = SPREAD_TABS.indexOf(this._activeTab);
+      const targetIdx = curIdx + (dir === 'next' ? 1 : -1);
+      drag.dir = dir;
+      drag.targetIdx = targetIdx;
+      drag.canFlip = targetIdx >= 0 && targetIdx < SPREAD_TABS.length;
+      drag.prepared = true;
+
+      if (!drag.canFlip) {
+        // Gentle cover-edge resistance curl when already on first/last spread
+        frontEl.innerHTML = this._stripIds(dir === 'next' ? rightEl.innerHTML : leftEl.innerHTML);
+        backEl.innerHTML = '';
+        leafEl.className = `brochure-flip-leaf is-active ${dir === 'next' ? 'is-next' : 'is-prev'}`;
+        spreadEl.classList.add('is-dragging');
+        return;
+      }
+
+      const targetTab = SPREAD_TABS[targetIdx];
+      const tmpLeft = document.createElement('div');
+      const tmpRight = document.createElement('div');
+      this._renderSpreadContent(targetTab, exhibit, tmpLeft, tmpRight, false);
+
+      drag.origLeftHtml = leftEl.innerHTML;
+      drag.origRightHtml = rightEl.innerHTML;
+
+      if (dir === 'next') {
+        frontEl.innerHTML = this._stripIds(drag.origRightHtml);
+        backEl.innerHTML = this._stripIds(tmpLeft.innerHTML);
+        rightEl.innerHTML = this._stripIds(tmpRight.innerHTML);
+        leafEl.className = 'brochure-flip-leaf is-active is-next';
+      } else {
+        frontEl.innerHTML = this._stripIds(drag.origLeftHtml);
+        backEl.innerHTML = this._stripIds(tmpRight.innerHTML);
+        leftEl.innerHTML = this._stripIds(tmpLeft.innerHTML);
+        leafEl.className = 'brochure-flip-leaf is-active is-prev';
+      }
+      spreadEl.classList.add('is-dragging');
+    };
+
+    const applyDragProgress = (drag, progress) => {
+      const leafEl = this._dialogEl?.querySelector('#brochure-flip-leaf');
+      if (!leafEl) return;
+      const clamped = Math.max(0, Math.min(1, progress));
+      drag.progress = clamped;
+      const effective = drag.canFlip ? clamped : clamped * 0.08;
+      const deg = drag.dir === 'next' ? (-effective * 180) : (effective * 180);
+      const shadow = Math.sin(effective * Math.PI);
+      leafEl.style.transition = 'none';
+      leafEl.style.transform = `rotateY(${deg.toFixed(2)}deg)`;
+      spreadEl.style?.setProperty?.('--flip-progress', effective.toFixed(3));
+      spreadEl.style?.setProperty?.('--flip-shadow', shadow.toFixed(3));
+    };
+
+    spreadEl.addEventListener('pointerdown', (e) => {
+      if (!this.isOpen) return;
+      const cornerNext = e.target?.id === 'brochure-corner-next' || e.target?.closest?.('#brochure-corner-next');
+      const cornerPrev = e.target?.id === 'brochure-corner-prev' || e.target?.closest?.('#brochure-corner-prev');
+      const isRightClick = e.button === 2;
+      const isCornerDrag = e.button === 0 && (cornerNext || cornerPrev);
+      const isTouch = e.pointerType === 'touch';
+
+      if (!isRightClick && !isCornerDrag && !isTouch) return;
+      if (isRightClick || isCornerDrag) e.preventDefault?.();
+
+      this._clearFlipLeaf();
+      this._drag = {
+        pointerId: e.pointerId,
+        startX: e.clientX ?? 0,
+        startY: e.clientY ?? 0,
+        lastX: e.clientX ?? 0,
+        lastTime: performance.now(),
+        vx: 0,
+        isRightClick,
+        isCornerDrag,
+        forcedDir: cornerNext ? 'next' : (cornerPrev ? 'prev' : null),
+        dir: null,
+        targetIdx: -1,
+        canFlip: false,
+        prepared: false,
+        progress: 0,
+        moved: false,
+      };
+      try { spreadEl.setPointerCapture?.(e.pointerId); } catch (_) {}
+    });
+
+    spreadEl.addEventListener('pointermove', (e) => {
+      const drag = this._drag;
+      if (!drag || (drag.pointerId !== undefined && e.pointerId !== undefined && drag.pointerId !== e.pointerId)) return;
+
+      const x = e.clientX ?? 0;
+      const y = e.clientY ?? 0;
+      const dx = x - drag.startX;
+      const dy = y - drag.startY;
+      const now = performance.now();
+      const dt = Math.max(8, now - drag.lastTime);
+      drag.vx = (x - drag.lastX) / dt;
+      drag.lastX = x;
+      drag.lastTime = now;
+
+      // On touch screens, let vertical scrolls win if user is scrolling up/down
+      if (!drag.prepared && !drag.isRightClick && !drag.isCornerDrag) {
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) {
+          this._drag = null;
+          return;
+        }
+      }
+
+      if (Math.abs(dx) < 8 && !drag.prepared) return;
+      drag.moved = true;
+
+      const wantedDir = drag.forcedDir || (dx < 0 ? 'next' : 'prev');
+      if (!drag.prepared) {
+        prepareDragFlip(drag, wantedDir);
+      } else if (!drag.forcedDir && ((drag.dir === 'next' && dx > 12) || (drag.dir === 'prev' && dx < -12))) {
+        // User reversed drag direction past origin -> cleanly reset and flip the other way
+        this._clearFlipLeaf();
+        this._render();
+        drag.prepared = false;
+        prepareDragFlip(drag, dx < 0 ? 'next' : 'prev');
+      }
+
+      const rectW = spreadEl.getBoundingClientRect?.().width || 860;
+      const flipSpan = Math.max(220, rectW * 0.46);
+      const directedDx = drag.dir === 'next' ? Math.max(0, -dx) : Math.max(0, dx);
+      applyDragProgress(drag, directedDx / flipSpan);
+    });
+
+    const finishDrag = (e, cancelled = false) => {
+      const drag = this._drag;
+      if (!drag) return;
+      if (e && drag.pointerId !== undefined && e.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
+      this._drag = null;
+      try { spreadEl.releasePointerCapture?.(drag.pointerId); } catch (_) {}
+
+      // Simple click on corner dog-ear -> flip directly!
+      if (!cancelled && drag.isCornerDrag && !drag.moved && drag.forcedDir) {
+        this._stepSpread(drag.forcedDir === 'next' ? 1 : -1);
+        return;
+      }
+
+      if (!drag.prepared) return;
+
+      const fastFlick = drag.progress >= 0.14 && (drag.dir === 'next' ? (drag.vx < -0.55) : (drag.vx > 0.55));
+      const shouldCommit = !cancelled && drag.canFlip && (drag.progress >= 0.28 || fastFlick);
+      const leafEl = this._dialogEl?.querySelector('#brochure-flip-leaf');
+      const instant = this._prefersReducedMotion() || typeof requestAnimationFrame !== 'function' || !leafEl;
+
+      if (shouldCommit) {
+        try { playPageTurn(); } catch (_) {}
+        if (instant) {
+          this._activeTab = SPREAD_TABS[drag.targetIdx];
+          this._clearFlipLeaf();
+          this._render();
+        } else {
+          const targetDeg = drag.dir === 'next' ? -180 : 180;
+          leafEl.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+          leafEl.style.transform = `rotateY(${targetDeg}deg)`;
+          spreadEl.style?.setProperty?.('--flip-shadow', '0');
+          this._flipTimer = setTimeout(() => {
+            this._activeTab = SPREAD_TABS[drag.targetIdx];
+            this._clearFlipLeaf();
+            this._render();
+          }, 225);
+        }
+      } else {
+        // Spring gently back down onto the current spread
+        if (instant) {
+          this._clearFlipLeaf();
+          this._render();
+        } else {
+          leafEl.style.transition = 'transform 190ms cubic-bezier(0.22, 1, 0.36, 1)';
+          leafEl.style.transform = 'rotateY(0deg)';
+          spreadEl.style?.setProperty?.('--flip-shadow', '0');
+          this._flipTimer = setTimeout(() => {
+            this._clearFlipLeaf();
+            this._render();
+          }, 195);
+        }
+      }
+    };
+
+    spreadEl.addEventListener('pointerup', (e) => finishDrag(e, false));
+    spreadEl.addEventListener('pointercancel', (e) => finishDrag(e, true));
   }
 
   _initDialog() {
@@ -536,6 +803,15 @@ export class ExhibitReader {
               <section class="brochure-page brochure-page-left" id="brochure-page-left" aria-label="Left brochure page"></section>
               <div class="brochure-spine" aria-hidden="true"></div>
               <section class="brochure-page brochure-page-right" id="brochure-page-right" aria-label="Right brochure page"></section>
+
+              <div class="brochure-flip-shadow" id="brochure-flip-shadow" aria-hidden="true"></div>
+              <div class="brochure-flip-leaf" id="brochure-flip-leaf" aria-hidden="true">
+                <div class="brochure-flip-face brochure-flip-front" id="brochure-flip-front"></div>
+                <div class="brochure-flip-face brochure-flip-back" id="brochure-flip-back"></div>
+              </div>
+
+              <button type="button" class="brochure-corner brochure-corner-prev" id="brochure-corner-prev" title="Hold Right-Click & drag right (or peel this corner) for previous pages" aria-label="Flip to previous pages"></button>
+              <button type="button" class="brochure-corner brochure-corner-next" id="brochure-corner-next" title="Hold Right-Click & drag left (or peel this corner) for next pages" aria-label="Flip to next pages"></button>
             </div>
           </div>
 
@@ -543,6 +819,7 @@ export class ExhibitReader {
             <button type="button" class="brochure-turn-btn" id="brochure-prev-btn">← Prev Pages</button>
             <div class="brochure-nav-center">
               <span class="brochure-page-indicator" id="brochure-page-indicator">Pages 1–2 of 6</span>
+              <span class="brochure-gesture-tip">Hold <strong>Right-Click + Drag</strong> (or peel corner) to flip pages</span>
               <span class="exhibit-progress" id="exhibit-progress"></span>
             </div>
             <button type="button" class="brochure-turn-btn brochure-turn-next" id="brochure-next-btn">Next Pages →</button>
@@ -552,6 +829,8 @@ export class ExhibitReader {
       document.body.appendChild(dialog);
     }
     this._dialogEl = dialog;
+
+    this._setupPageDragGestures(dialog.querySelector('#brochure-spread'));
 
     dialog.querySelector('#brochure-prev-btn')?.addEventListener('click', () => {
       this._stepSpread(-1);
@@ -569,6 +848,8 @@ export class ExhibitReader {
     dialog.addEventListener('close', () => {
       dialog.returnValue = '';
       this.isOpen = false;
+      this._drag = null;
+      this._clearFlipLeaf();
       this.lastCloseTime = performance.now();
       window.removeEventListener('keydown', this._onKeyDown);
       const canvas = document.getElementById('renderCanvas');
@@ -689,6 +970,8 @@ export class ExhibitReader {
     const pageIndEl = this._dialogEl.querySelector('#brochure-page-indicator');
     const prevBtn = this._dialogEl.querySelector('#brochure-prev-btn');
     const nextBtn = this._dialogEl.querySelector('#brochure-next-btn');
+    const cornerPrev = this._dialogEl.querySelector('#brochure-corner-prev');
+    const cornerNext = this._dialogEl.querySelector('#brochure-corner-next');
 
     const totalExhibits = Object.keys(EXHIBITS).length;
     const quizDone = this._state.quizzed.includes(exhibit.id);
@@ -707,6 +990,12 @@ export class ExhibitReader {
     }
     if (nextBtn) {
       nextBtn.textContent = spreadIdx >= SPREAD_TABS.length - 1 ? 'Done Reading ✓' : 'Next Pages →';
+    }
+    if (cornerPrev) {
+      cornerPrev.hidden = spreadIdx === 0;
+    }
+    if (cornerNext) {
+      cornerNext.hidden = spreadIdx >= SPREAD_TABS.length - 1;
     }
 
     // Trigger crisp paper page-turn animation on spread switch
@@ -744,22 +1033,30 @@ export class ExhibitReader {
           if (targetTab === this._activeTab) return;
           const prevIdx = SPREAD_TABS.indexOf(this._activeTab);
           const nextIdx = SPREAD_TABS.indexOf(targetTab);
-          this._turnDirection = nextIdx > prevIdx ? 'next' : 'prev';
+          const dir = nextIdx > prevIdx ? 'next' : 'prev';
+          const prevLeftHtml = leftEl?.innerHTML || '';
+          const prevRightHtml = rightEl?.innerHTML || '';
+          this._clearFlipLeaf();
+          this._turnDirection = dir;
           this._activeTab = targetTab;
           try { playPageTurn(); } catch (_) {}
           this._render();
+          this._playAutoFlipLeaf(dir, prevLeftHtml, prevRightHtml);
         });
       });
     }
 
     if (!leftEl || !rightEl) return;
+    this._renderSpreadContent(this._activeTab, exhibit, leftEl, rightEl, true);
+  }
 
-    if (this._activeTab === 'explore') {
-      this._renderGuideSpread(exhibit, leftEl, rightEl);
-    } else if (this._activeTab === 'books') {
-      this._renderBooksSpread(exhibit, leftEl, rightEl);
+  _renderSpreadContent(tabId, exhibit, leftEl, rightEl, wireEvents = true) {
+    if (tabId === 'explore') {
+      this._renderGuideSpread(exhibit, leftEl, rightEl, wireEvents);
+    } else if (tabId === 'books') {
+      this._renderBooksSpread(exhibit, leftEl, rightEl, wireEvents);
     } else {
-      this._renderQuizPassportSpread(exhibit, leftEl, rightEl);
+      this._renderQuizPassportSpread(exhibit, leftEl, rightEl, wireEvents);
     }
   }
 
@@ -781,7 +1078,7 @@ export class ExhibitReader {
     `;
   }
 
-  _renderGuideSpread(exhibit, leftEl, rightEl) {
+  _renderGuideSpread(exhibit, leftEl, rightEl, wireEvents = true) {
     // ── LEFT PAGE (Page 1): Official Brochure Front Cover + Interactive Index ──
     let selectorHtml = '';
     if (exhibit.id === 'sdg') {
@@ -877,11 +1174,12 @@ export class ExhibitReader {
           ${selectorHtml}
         </div>
       </div>
-      ${this._pageFooterHtml(1, 'Use ← / → arrows or click page corners to flip')}
+      ${this._pageFooterHtml(1, 'Hold Right-Click & drag (or ← / → keys) to flip pages')}
     `;
 
     // ── RIGHT PAGE (Page 2): Editorial Feature Article for Selected Topic ──
     this._renderGuideRightPage(exhibit, rightEl);
+    if (!wireEvents) return;
 
     // Wire interactive selectors on Page 1 -> live update Page 2 with page rustle
     leftEl.querySelectorAll('[data-sdg]').forEach(btn => {
@@ -999,7 +1297,7 @@ export class ExhibitReader {
     `;
   }
 
-  _renderBooksSpread(exhibit, leftEl, rightEl) {
+  _renderBooksSpread(exhibit, leftEl, rightEl, wireEvents = true) {
     const books = exhibit.books || [];
     const activeIdx = Math.min(this._selectedBookIdx, Math.max(0, books.length - 1));
     const activeBook = books[activeIdx];
@@ -1055,8 +1353,9 @@ export class ExhibitReader {
           </article>
         ` : ''}
       </div>
-      ${this._pageFooterHtml(4, 'Turn to pp. 5–6 for Quick Check & Passport Stamp →')}
+      ${this._pageFooterHtml(4, 'Right-Click + Drag left for Quick Check & Passport →')}
     `;
+    if (!wireEvents) return;
 
     leftEl.querySelectorAll('[data-book]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1067,7 +1366,7 @@ export class ExhibitReader {
     });
   }
 
-  _renderQuizPassportSpread(exhibit, leftEl, rightEl) {
+  _renderQuizPassportSpread(exhibit, leftEl, rightEl, wireEvents = true) {
     const q = exhibit.quiz;
     const alreadyDone = this._state.quizzed.includes(exhibit.id);
 
@@ -1099,6 +1398,7 @@ export class ExhibitReader {
     `;
 
     this._renderPassportBackCover(exhibit, rightEl);
+    if (!wireEvents) return;
 
     if (q) {
       const fb = leftEl.querySelector('#exhibit-quiz-feedback');

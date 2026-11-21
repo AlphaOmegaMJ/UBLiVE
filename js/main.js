@@ -33,7 +33,7 @@ import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=12.19';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.08';
-import { ExhibitReader }         from './systems/exhibitReader.js?v=12.17';
+import { ExhibitReader }         from './systems/exhibitReader.js?v=12.21';
 import { buildReturnCart }       from './furniture/returnCart.js?v=11.20';
 
 
