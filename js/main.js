@@ -17,11 +17,12 @@ import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v
 import { createScene }           from './scene.js?v=12.23';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
-import { InteractionManager }    from './interactionManager.js?v=12.23';
+import { InteractionManager }    from './interactionManager.js?v=12.24';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=12.22';
+import { initLibrarian }         from './npc/librarian.js?v=12.24';
+import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.24';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=12.23';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
@@ -635,9 +636,12 @@ async function init() {
     manager.registerSections(sections);
     scene._interactionManager = manager;
 
-    // Load librarian NPCs (non-blocking; registers once ready)
+    // Load librarian NPCs & area population (interactive area NPCs + seated readers)
     initLibrarian(scene, scene._groundFloor).then(npcs => {
-      if (npcs.length) manager.registerNPCs(npcs);
+      if (npcs.length) manager.addNPCs(npcs);
+    });
+    initLibraryPopulation(scene, scene._groundFloor, scene._secondFloorInterior).then(areaNpcs => {
+      if (areaNpcs.length) manager.addNPCs(areaNpcs);
     });
 
     // (Authentic Video 2 Green-Glass Scanner Desk & Blue-Edged PC Desk at X = -4.42..-3.35, Z = 27.15 in partitions.js carry the circulation_desk interactive trigger cleanly without overlapping!)

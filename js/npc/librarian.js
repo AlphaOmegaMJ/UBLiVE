@@ -60,6 +60,11 @@ export class NPCController {
     this.waypoints = cfg.waypoints || [];
     this.currentWaypointIndex = 1;
     this.speed = cfg.speed || 1.15;
+    this.isSeated = Boolean(cfg.isSeated);
+    this.homeYaw = typeof cfg.homeYaw === 'number' ? cfg.homeYaw : (collider?.rotation?.y ?? 0);
+    this.npcData = cfg.npcData || null;
+    this._onAttentionPose = typeof cfg.onAttentionPose === 'function' ? cfg.onAttentionPose : null;
+    this._onMissionCompleteVisual = typeof cfg.onMissionCompleteVisual === 'function' ? cfg.onMissionCompleteVisual : null;
     this.isInteracting = false;
     this._interactingTarget = null;
     this._attendingPlayer = null;
@@ -67,21 +72,38 @@ export class NPCController {
     this.pauseTimer = 0;
     this._stuckTimer = 0;
     this.scene = scene;
-    this.targetRotationY = 0;
+    this.targetRotationY = this.homeYaw;
 
     // Displacement vector for physics collision movement
     this._moveVec = new BABYLON.Vector3(0, 0, 0);
 
-    // Animation state machine
+    // Animation state machine (seated NPCs keep custom skeletal reading pose)
     this._animState = null;
-    this.playAnimation('idle');
+    if (!this.isSeated) {
+      this.playAnimation('idle');
+    } else {
+      this._animState = 'seated';
+      for (const ag of this.animGroups) ag.stop();
+    }
 
-    if (this.waypoints.length > 1) {
-      this._startPatrolLoop();
+    this._startPatrolLoop();
+  }
+
+  getWorldPosition() {
+    if (this.collider?.getAbsolutePosition) {
+      return this.collider.getAbsolutePosition();
+    }
+    return this.collider?.position || this.root?.getAbsolutePosition?.() || null;
+  }
+
+  refreshMissionVisual(completed) {
+    if (this._onMissionCompleteVisual) {
+      this._onMissionCompleteVisual(Boolean(completed));
     }
   }
 
   playAnimation(state) {
+    if (this.isSeated) return;
     if (this._animState === state) return;
     this._animState = state;
 
@@ -108,7 +130,13 @@ export class NPCController {
     const dz = targetPos.z - pos.z;
     if (Math.hypot(dx, dz) < 0.01) return;
     // Heading pointing directly towards the player (+ Math.PI aligns Babylon left-handed coordinates)
-    this.targetRotationY = Math.atan2(dx, dz) + Math.PI;
+    const desired = Math.atan2(dx, dz) + Math.PI;
+    if (this.isSeated) {
+      // Seated NPCs stay planted on their chair and gently turn upper gaze toward the visitor
+      if (this._onAttentionPose) this._onAttentionPose(desired, this.homeYaw, dt);
+      return;
+    }
+    this.targetRotationY = desired;
     if (dt === null) {
       this.collider.rotation.y = this.targetRotationY;
     } else if (typeof BABYLON.Scalar?.LerpAngle === 'function') {
@@ -135,7 +163,7 @@ export class NPCController {
     this._interactingTarget = playerOrPos || this._attendingPlayer || null;
     this._postInteractTarget = this._interactingTarget;
 
-    // Immediately stop walking, stand completely still, and face the player
+    // Immediately stop walking, stand completely still (or look up if seated), and face the player
     this.playAnimation('idle');
     this._faceTargetPos(this._resolveTargetPos(this._interactingTarget), null);
   }
@@ -150,6 +178,7 @@ export class NPCController {
 
   _startPatrolLoop() {
     this.scene.onBeforeRenderObservable.add(() => {
+      if (this.collider?.isEnabled && !this.collider.isEnabled(true)) return;
       const engine = this.scene.getEngine();
       const rawDt = engine ? engine.getDeltaTime() / 1000 : 0.016;
       const dt = Math.min(rawDt > 0 ? rawDt : 0.016, 0.05);
@@ -168,6 +197,23 @@ export class NPCController {
       if (this.isInteracting || focusTarget) {
         this.playAnimation('idle');
         this._faceTargetPos(this._resolveTargetPos(focusTarget), dt);
+        return;
+      }
+
+      // Stationary standing or seated NPCs gently return to their natural home orientation
+      if (this.isSeated || this.waypoints.length <= 1) {
+        if (this.isSeated) {
+          if (this._onAttentionPose) this._onAttentionPose(null, this.homeYaw, dt);
+        } else {
+          this.playAnimation('idle');
+          if (typeof BABYLON.Scalar?.LerpAngle === 'function') {
+            this.collider.rotation.y = BABYLON.Scalar.LerpAngle(
+              this.collider.rotation.y,
+              this.homeYaw,
+              Math.min(1, dt * 4.0)
+            );
+          }
+        }
         return;
       }
 

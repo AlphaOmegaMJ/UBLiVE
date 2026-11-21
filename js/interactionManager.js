@@ -6,6 +6,12 @@
 
 import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=11.49';
 import { MiniGame } from './miniGame.js?v=11.49';
+import {
+  isNpcMissionCompleted,
+  markNpcMissionCompleted,
+  getCompletedNpcMissionCount,
+  getTotalNpcMissionCount,
+} from './npc/libraryPopulation.js?v=12.24';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -126,7 +132,13 @@ export class InteractionManager {
   }
 
   registerSections(sections) { this.sections = sections; }
-  registerNPCs(npcs) { this.npcs = npcs; }
+  registerNPCs(npcs) { this.npcs = Array.isArray(npcs) ? [...npcs] : []; }
+  addNPCs(npcs) {
+    if (!Array.isArray(npcs)) return;
+    for (const n of npcs) {
+      if (n && !this.npcs.includes(n)) this.npcs.push(n);
+    }
+  }
   registerInteractiveObjects(objs) { this.interactiveObjects = objs; }
 
   setOPACSystem(opac) { this.opacSystem = opac; }
@@ -183,11 +195,11 @@ export class InteractionManager {
       );
 
       if (targetNPC) {
-        const np = targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition();
+        const np = targetNPC.getWorldPosition ? targetNPC.getWorldPosition() : (targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition());
         if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, this._getActiveFloor())) return;
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
         if (dist > NPC_RADIUS + 0.10) {
-          showFeedback('Step closer to talk to this librarian.', 'info', 1800);
+          showFeedback(`Step closer to talk to ${targetNPC.name}.`, 'info', 1800);
           return;
         }
         this._nearNPC = targetNPC;
@@ -267,8 +279,8 @@ export class InteractionManager {
       const inSouthCorridor = activeFloor === 0 && pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
         if (!this._isNPCOnActiveFloor(npc)) continue;
-        const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
-        const npAbsY = npc.root?.getAbsolutePosition?.().y ?? 0;
+        const np = npc.getWorldPosition ? npc.getWorldPosition() : (npc.collider ? npc.collider.position : npc.root.getAbsolutePosition());
+        const npAbsY = npc.getWorldPosition ? np.y : (npc.root?.getAbsolutePosition?.().y ?? 0);
         if (Math.abs(pp.y - npAbsY) > 2.8) continue;
         if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue; // Prevent prompts bleeding through corridor walls
         if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, activeFloor)) continue;
@@ -358,13 +370,17 @@ export class InteractionManager {
 
       const heldBook = this.circulationSystem?.getHeldBook?.();
 
-      // Always prioritize a same-floor Librarian NPC when in range
+      // Always prioritize a same-floor NPC when in range
       if (nearestNPC && (nearestNPCDist <= nearestObjDist || nearestObj?.type === 'circulation_desk')) {
         this._npcNear = true;
         this._nearNPC = nearestNPC;
         this._nearObject = null;
-        if (heldBook && (nearestNPC.name.includes('Ebreo') || nearestNPC.name.includes('Magpantay') || nearestNPC.name.includes('Javier'))) {
+        const isStaffBorrow = nearestNPC.name.includes('Ebreo') || nearestNPC.name.includes('Magpantay') || nearestNPC.name.includes('Javier') || nearestNPC.name.includes('Navarro');
+        const areaMission = nearestNPC.npcData?.mission || null;
+        if (heldBook && isStaffBorrow) {
           showInteractPrompt(`[E] Borrow "${heldBook.title}" with ${nearestNPC.name}`);
+        } else if (areaMission && !isNpcMissionCompleted(areaMission.id)) {
+          showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Mission (+${areaMission.xp} XP)`);
         } else {
           showInteractPrompt(`[E] Talk to ${nearestNPC.name}`);
         }
@@ -445,8 +461,8 @@ export class InteractionManager {
       const inSouthCorridor = pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
         if (!this._isNPCOnActiveFloor(npc)) continue;
-        const np = npc.collider ? npc.collider.position : npc.root.getAbsolutePosition();
-        const npAbsY = npc.root?.getAbsolutePosition?.().y ?? 0;
+        const np = npc.getWorldPosition ? npc.getWorldPosition() : (npc.collider ? npc.collider.position : npc.root.getAbsolutePosition());
+        const npAbsY = npc.getWorldPosition ? np.y : (npc.root?.getAbsolutePosition?.().y ?? 0);
         if (Math.abs(pp.y - npAbsY) > 3.2) continue;
         if (inSouthCorridor && (np.z >= 19.35 || np.x > -5.2)) continue;
         if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, activeFloor)) continue;
@@ -603,7 +619,7 @@ export class InteractionManager {
     }
 
     showLibrarianDialogue(
-      activeNPC?.name ?? 'Library Staff',
+      activeNPC,
       this.quest,
       this._miniGame,
       this.scene,
@@ -627,8 +643,12 @@ export class InteractionManager {
   }
 }
 
-// ─── Librarian Dialogue ───────────────────────────────────────────────────────
-async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circulationSystem, onReady, onClose) {
+// ─── Librarian & Area NPC Dialogue ────────────────────────────────────────────
+async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, circulationSystem, onReady, onClose) {
+  const activeNPC   = (activeNPCOrName && typeof activeNPCOrName === 'object') ? activeNPCOrName : null;
+  const speakerName = activeNPC?.name ?? (typeof activeNPCOrName === 'string' ? activeNPCOrName : 'Library Staff');
+  const npcData     = activeNPC?.npcData || null;
+
   let progress = { visited: 0, totalSections: 20, completedQuestCount: 0, totalQuestCount: 10, completed: false };
   try {
     if (quest?.getProgress) progress = quest.getProgress();
@@ -641,23 +661,59 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
 
   let linkedGame = null;
   try {
-    if (activeQuest && !activeQuest.completed && miniGame?.getGameForQuest) {
+    if (!npcData && activeQuest && !activeQuest.completed && miniGame?.getGameForQuest) {
       linkedGame = await miniGame.getGameForQuest(activeQuest.id);
     }
   } catch (e) {
     console.warn('[InteractionManager] miniGame.getGameForQuest fallback:', e);
   }
 
-  const isIntroQuest = activeQuest?.type === 'main_quest_intro';
-  const showGameBtn  = Boolean(linkedGame) && !isIntroQuest;
+  const isIntroQuest = !npcData && activeQuest?.type === 'main_quest_intro';
+  const showGameBtn  = !npcData && Boolean(linkedGame) && !isIntroQuest;
+  const canBorrowHere = Boolean(heldBook) && (!npcData || speakerName.includes('Navarro'));
 
   let dialogue = '';
+  let missionBlockHtml = '';
+  const areaMission = npcData?.mission || null;
+  const missionDone = areaMission ? isNpcMissionCompleted(areaMission.id) : false;
 
-  if (heldBook) {
+  if (canBorrowHere) {
     dialogue = `
       <p>I see you have <strong>"${heldBook.title}"</strong> (${heldBook.callNumber}) ready to borrow!</p>
       <p>As a reminder: General circulation items can be borrowed for <strong>overnight / 7-day academic reading</strong>. Please present your student credentials to approve the circulation slip.</p>
     `;
+  } else if (npcData) {
+    const lines = Array.isArray(npcData.greeting) ? npcData.greeting : [String(npcData.greeting || '')];
+    dialogue = lines.map(line => `<p>${line}</p>`).join('');
+    if (areaMission) {
+      if (missionDone) {
+        missionBlockHtml = `
+          <div class="dialogue-mission-done">
+            <div class="dialogue-mission-badge">✅ Mission Completed • +${areaMission.xp} XP Earned</div>
+            <p class="dialogue-mission-after">${npcData.afterMission || areaMission.successReply}</p>
+          </div>
+        `;
+      } else {
+        const choiceButtons = areaMission.choices.map((label, idx) => `
+          <button type="button" class="dialogue-choice-btn" data-choice-idx="${idx}">
+            <span class="dialogue-choice-letter">${String.fromCharCode(65 + idx)}</span>
+            <span>${label}</span>
+          </button>
+        `).join('');
+        missionBlockHtml = `
+          <div class="dialogue-mission-card" id="dialogue-mission-card">
+            <div class="dialogue-mission-head">
+              <span class="dialogue-mission-kicker">🎯 QUICK MISSION</span>
+              <span class="dialogue-mission-xp">+${areaMission.xp} XP</span>
+            </div>
+            <div class="dialogue-mission-title">${areaMission.title}</div>
+            <p class="dialogue-mission-prompt">${areaMission.prompt}</p>
+            <div class="dialogue-mission-choices" id="dialogue-mission-choices">${choiceButtons}</div>
+            <div class="dialogue-mission-feedback" id="dialogue-mission-feedback" role="status"></div>
+          </div>
+        `;
+      }
+    }
   } else if (speakerName === 'Ms. Honey Grace D. Magpantay') {
     dialogue = `
       <p>Hello! I'm <strong>Ms. Honey Grace D. Magpantay</strong>, Technical Services Librarian.</p>
@@ -721,18 +777,24 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
     }
   }
 
-  const speakerRole =
+  const speakerRole = npcData?.role || (
     speakerName === 'Mrs. Paulita A. Javier'        ? 'Chief Librarian' :
     speakerName === 'Ms. Honey Grace D. Magpantay'  ? 'Technical Services Librarian' :
-    'Library Assistant';
+    'Library Assistant'
+  );
+  const speakerIcon = npcData?.badgeIcon || '👓';
+  const areaPillHtml = npcData?.area ? `<span class="dialogue-area-pill">${npcData.area}</span>` : '';
 
   // ── WebXR In-VR Dialogue ──
   if (scene?._vrManager?.isInXR()) {
     onReady?.();
+    const vrText = areaMission && !missionDone
+      ? `${dialogue}<p><strong>🎯 ${areaMission.title} (+${areaMission.xp} XP):</strong> ${areaMission.prompt}</p>`
+      : dialogue;
     scene._vrManager.ui.showDialogue(
       speakerName,
       speakerRole,
-      dialogue,
+      vrText,
       progress,
       showGameBtn ? async () => {
         scene._vrManager.ui.hideDialogue();
@@ -758,18 +820,26 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
     return;
   }
 
+  const sideDone = getCompletedNpcMissionCount();
+  const sideTotal = getTotalNpcMissionCount();
+
   const overlay = document.createElement('div');
   overlay.id = 'dialogue-overlay';
   overlay.innerHTML = `
     <div class="dialogue-box">
-      <div class="dialogue-speaker">👓 ${speakerName} — ${speakerRole}</div>
+      <div class="dialogue-speaker">
+        <span>${speakerIcon} ${speakerName} — ${speakerRole}</span>
+        ${areaPillHtml}
+      </div>
       <div class="dialogue-text">${dialogue}</div>
-      <div class="dialogue-progress">
-        Quests: <strong>${progress.completedQuestCount} / ${progress.totalQuestCount}</strong> completed
-        &nbsp;|&nbsp; Sections: <strong>${progress.visited} / ${progress.totalSections}</strong> visited
+      ${missionBlockHtml}
+      <div class="dialogue-progress" id="dialogue-progress-bar">
+        Quests: <strong>${progress.completedQuestCount} / ${progress.totalQuestCount}</strong>
+        &nbsp;|&nbsp; Area Missions: <strong id="dialogue-side-count">${sideDone} / ${sideTotal}</strong>
+        &nbsp;|&nbsp; Sections: <strong>${progress.visited} / ${progress.totalSections}</strong>
       </div>
       <div class="dialogue-action-row" style="display: flex; gap: 10px; margin-top: 14px;">
-        ${heldBook ? `
+        ${canBorrowHere ? `
           <button class="dialogue-close" id="dialogue-borrow-btn" style="flex: 1.5; background: linear-gradient(135deg, #ffd700, #c49a18); color: #140407; font-weight: 800; border: none;">
             📖 Borrow "${heldBook.title}" (Present ID)
           </button>
@@ -783,6 +853,45 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
   `;
   document.body.appendChild(overlay);
   onReady?.();
+
+  // Wire clickable Slight Mission choices right inside the dialogue box!
+  if (areaMission && !missionDone && !canBorrowHere) {
+    const choicesWrap = overlay.querySelector?.('#dialogue-mission-choices') || document.getElementById('dialogue-mission-choices');
+    const feedbackEl  = overlay.querySelector?.('#dialogue-mission-feedback') || document.getElementById('dialogue-mission-feedback');
+    const sideCountEl = overlay.querySelector?.('#dialogue-side-count') || document.getElementById('dialogue-side-count');
+    let solvedNow = false;
+
+    const buttons = choicesWrap?.querySelectorAll ? [...choicesWrap.querySelectorAll('.dialogue-choice-btn')] : [];
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (solvedNow) return;
+        const chosenIdx = Number(btn.getAttribute('data-choice-idx'));
+        if (chosenIdx === areaMission.answerIndex) {
+          solvedNow = true;
+          btn.classList.add('is-correct');
+          buttons.forEach(b => { b.disabled = true; });
+          const newlyAwarded = markNpcMissionCompleted(areaMission.id);
+          if (newlyAwarded) {
+            quest?.awardXP?.(areaMission.xp, `${areaMission.title} (${speakerName})`);
+          }
+          activeNPC?.refreshMissionVisual?.(true);
+          if (feedbackEl) {
+            feedbackEl.className = 'dialogue-mission-feedback is-success';
+            feedbackEl.innerHTML = `✅ <strong>+${areaMission.xp} XP!</strong> ${areaMission.successReply}`;
+          }
+          if (sideCountEl) {
+            sideCountEl.textContent = `${getCompletedNpcMissionCount()} / ${sideTotal}`;
+          }
+        } else {
+          btn.classList.add('is-wrong');
+          if (feedbackEl) {
+            feedbackEl.className = 'dialogue-mission-feedback is-hint';
+            feedbackEl.innerHTML = `💡 <strong>Not quite — try again!</strong> ${areaMission.hint}`;
+          }
+        }
+      });
+    });
+  }
 
   let isClosed = false;
   const openedAt = performance.now();
@@ -825,7 +934,7 @@ async function showLibrarianDialogue(speakerName, quest, miniGame, scene, circul
 
   document.getElementById('dialogue-close-btn')?.addEventListener('click', () => cleanupAndClose());
 
-  if (heldBook) {
+  if (canBorrowHere) {
     document.getElementById('dialogue-borrow-btn')?.addEventListener('click', () => {
       cleanupAndClose(() => {
         circulationSystem?.startBorrowWorkflow(speakerName);
