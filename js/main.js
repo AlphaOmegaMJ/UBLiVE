@@ -14,10 +14,10 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.16';
-import { setupPlayerController } from './player/playerController.js?v=11.20';
+import { createScene }           from './scene.js?v=12.17';
+import { setupPlayerController } from './player/playerController.js?v=12.17';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
-import { InteractionManager }    from './interactionManager.js?v=12.16';
+import { InteractionManager }    from './interactionManager.js?v=12.17';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
@@ -33,7 +33,7 @@ import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=11.20';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.08';
-import { ExhibitReader }         from './systems/exhibitReader.js?v=12.16';
+import { ExhibitReader }         from './systems/exhibitReader.js?v=12.17';
 import { buildReturnCart }       from './furniture/returnCart.js?v=11.20';
 
 
@@ -633,6 +633,7 @@ async function init() {
     manager.setShelfBrowser(shelfBrowser);
     manager.setExhibitReader(exhibitReader);
     manager.registerSections(sections);
+    scene._interactionManager = manager;
 
     // Load librarian NPCs (non-blocking; registers once ready)
     initLibrarian(scene, scene._groundFloor).then(npcs => {
@@ -655,8 +656,8 @@ async function init() {
     // (General References stacks with shelf_1_* and shelf_2_* are authentically constructed
     // in referenceSection.js matching Photo 2, leaving the North promenade clear)
 
-    // Register all interactive props with the Interaction Manager once loaded
-    setTimeout(() => {
+    // Register all interactive props immediately (plus re-scan after 600ms for async GLB props)
+    const syncInteractiveObjects = () => {
       const interactiveObjs = [];
       const seenExhibits = new Set();
       scene.meshes.forEach(m => {
@@ -674,7 +675,9 @@ async function init() {
         }
       });
       manager.registerInteractiveObjects(interactiveObjs);
-    }, 600);
+    };
+    syncInteractiveObjects();
+    setTimeout(syncInteractiveObjects, 600);
 
 
     // Rectangular wooden study tables (1.42m x 2.56m) with 6 rounded black padded chairs (central reading bay ONLY — keeping South/East promenade & Technical Room doorway wide open!)

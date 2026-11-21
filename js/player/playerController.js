@@ -34,7 +34,18 @@ export function setupPlayerController(scene, canvas) {
   camera.attachControl(canvas, true);
   scene.activeCamera = camera;
 
-  canvas.addEventListener('click', () => canvas.requestPointerLock?.());
+  canvas.addEventListener('click', () => {
+    if (
+      scene._exhibitReader?.isOpen ||
+      scene._opacSystem?.isOpen ||
+      scene._shelfBrowser?.isOpen ||
+      document.getElementById('dialogue-overlay') ||
+      document.querySelector('dialog[open]')
+    ) {
+      return;
+    }
+    canvas.requestPointerLock?.();
+  });
 
   let lastX = 0, lastY = 0, touching = false;
   canvas.addEventListener('touchstart', e => {

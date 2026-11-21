@@ -260,12 +260,62 @@ export function buildGlassPartition(scene, parent) {
   const pinkPleatMat   = makePleatedClothMat('pink',   0.90, 0.22, 0.54, 18, false);
   const greenPleatMat  = makePleatedClothMat('green',  0.48, 0.76, 0.16, 14, false);
 
-  const wrapPleatedSkirt = (pfx, cx, cz, w, h, d, baseMat, pleatMat, par = root) => {
-    box(`${pfx}_skirt`, w, h, d, cx, h / 2, cz, baseMat, true, par);
+  const wrapPleatedSkirt = (pfx, cx, cz, w, h, d, baseMat, pleatMat, par = root, meta = null) => {
+    const sk = box(`${pfx}_skirt`, w, h, d, cx, h / 2, cz, baseMat, true, par);
     // Smooth draped cloth panels slightly proud of South (-Z), West (-X) & East (+X) skirt faces
-    plane(`${pfx}_pl_f`, w, h, cx, h / 2, cz - d / 2 - 0.004, 0, pleatMat, par);
-    plane(`${pfx}_pl_l`, d, h, cx - w / 2 - 0.004, h / 2, cz, Math.PI / 2, pleatMat, par);
-    plane(`${pfx}_pl_r`, d, h, cx + w / 2 + 0.004, h / 2, cz, -Math.PI / 2, pleatMat, par);
+    const pf = plane(`${pfx}_pl_f`, w, h, cx, h / 2, cz - d / 2 - 0.004, 0, pleatMat, par);
+    const pl = plane(`${pfx}_pl_l`, d, h, cx - w / 2 - 0.004, h / 2, cz, Math.PI / 2, pleatMat, par);
+    const pr = plane(`${pfx}_pl_r`, d, h, cx + w / 2 + 0.004, h / 2, cz, -Math.PI / 2, pleatMat, par);
+    if (meta) {
+      sk.metadata = meta;
+      pf.metadata = meta;
+      pl.metadata = meta;
+      pr.metadata = meta;
+    }
+  };
+
+  // Crisp angled tabletop acrylic placard on each interactive pop-up booth ("PRESS [E] OR CLICK TO READ")
+  const placeExhibitCuePlaque = (pfx, cx, cy, cz, rotY, accentHex, par, meta) => {
+    const holder = new BABYLON.TransformNode(`lp_${pfx}_cue_node`, scene);
+    holder.parent = par;
+    holder.position = new BABYLON.Vector3(cx, cy, cz);
+    holder.rotation.y = rotY;
+    if (meta) holder.metadata = meta;
+
+    const dt = new BABYLON.DynamicTexture(`dt_lp_${pfx}_cue`, { width: 512, height: 112 }, scene, false);
+    const c = dt.getContext();
+    c.fillStyle = '#140c14';
+    c.fillRect(0, 0, 512, 112);
+    c.strokeStyle = accentHex;
+    c.lineWidth = 7;
+    c.strokeRect(5, 5, 502, 102);
+    c.fillStyle = accentHex;
+    c.fillRect(14, 24, 62, 64);
+    c.fillStyle = '#ffffff';
+    c.font = '900 40px Arial, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('E', 45, 57);
+    c.fillStyle = '#fde68a';
+    c.font = '900 26px Arial, sans-serif';
+    c.textAlign = 'left';
+    c.fillText('PRESS [E] OR CLICK', 94, 42);
+    c.fillStyle = '#f8fafc';
+    c.font = 'bold 21px Arial, sans-serif';
+    c.fillText('TO READ THIS EXHIBIT', 94, 76);
+    dt.update();
+
+    const base = box(`${pfx}_cue_base`, 0.44, 0.016, 0.06, 0, 0.008, 0, woodDark, false, holder);
+    const back = box(`${pfx}_cue_back`, 0.44, 0.095, 0.014, 0, 0.052, 0.006, woodDark, false, holder);
+    back.rotation.x = -0.34;
+    const face = plane(`${pfx}_cue_face`, 0.42, 0.088, 0, 0.052, -0.003, 0, makeUnlitSignMat(`${pfx}_cue`, dt), holder);
+    face.rotation.x = -0.34;
+    if (meta) {
+      base.metadata = meta;
+      back.metadata = meta;
+      face.metadata = meta;
+    }
+    return holder;
   };
 
   // Helper: 6 distinct printed book/journal cover textures for authentic display table publications
@@ -303,10 +353,14 @@ export function buildGlassPartition(scene, parent) {
     makeDisplayBookMat('policy','#0f766e', '#14b8a6', 'POLICY BRIEF', 'MONOGRAPH'),
     makeDisplayBookMat('digest','#1e293b', '#38bdf8', 'RESEARCH',   'ANNALS'),
   ];
-  const placeDisplayBook = (name, bx, by, bz, bh, matIdx, tilt = -0.18, par = root) => {
+  const placeDisplayBook = (name, bx, by, bz, bh, matIdx, tilt = -0.18, par = root, meta = null) => {
     const bk = box(name, 0.145, bh, 0.026, bx, by, bz, wallWhite, false, par);
     bk.rotation.x = tilt;
-    plane(`${name}_cvr`, 0.145, bh, 0, 0, -0.014, 0, dispBookMats[matIdx % dispBookMats.length], bk);
+    const cvr = plane(`${name}_cvr`, 0.145, bh, 0, 0, -0.014, 0, dispBookMats[matIdx % dispBookMats.length], bk);
+    if (meta) {
+      bk.metadata = meta;
+      cvr.metadata = meta;
+    }
     return bk;
   };
 
@@ -326,25 +380,35 @@ export function buildGlassPartition(scene, parent) {
   };
   const ymSkirtMesh = box('ym_table_skirt', ymW, ymH - 0.08, ymL, ymX, (ymH - 0.08) / 2, ymZ, maroonSkirt, true);
   ymSkirtMesh.metadata = annivMeta;
-  plane('ym_table_pleat_e', ymL, ymH - 0.08, ymX + ymW / 2 + 0.004, (ymH - 0.08) / 2, ymZ, -Math.PI / 2, maroonPleatMat);
-  plane('ym_table_pleat_s', ymW, ymH - 0.08, ymX, (ymH - 0.08) / 2, ymZ - ymL / 2 - 0.004, 0, maroonPleatMat);
-  plane('ym_table_pleat_n', ymW, ymH - 0.08, ymX, (ymH - 0.08) / 2, ymZ + ymL / 2 + 0.004, Math.PI, maroonPleatMat);
+  const ymPlE = plane('ym_table_pleat_e', ymL, ymH - 0.08, ymX + ymW / 2 + 0.004, (ymH - 0.08) / 2, ymZ, -Math.PI / 2, maroonPleatMat);
+  const ymPlS = plane('ym_table_pleat_s', ymW, ymH - 0.08, ymX, (ymH - 0.08) / 2, ymZ - ymL / 2 - 0.004, 0, maroonPleatMat);
+  const ymPlN = plane('ym_table_pleat_n', ymW, ymH - 0.08, ymX, (ymH - 0.08) / 2, ymZ + ymL / 2 + 0.004, Math.PI, maroonPleatMat);
+  ymPlE.metadata = annivMeta;
+  ymPlS.metadata = annivMeta;
+  ymPlN.metadata = annivMeta;
   const ymTopMesh = box('ym_table_top', ymW + 0.05, 0.09, ymL + 0.05, ymX, ymH - 0.04, ymZ, yellowCloth, true);
   ymTopMesh.metadata = annivMeta;
+  placeExhibitCuePlaque('anniv', ymX + 0.31, ymH + 0.005, ymZ, -Math.PI / 2, '#d97706', root, annivMeta);
 
   const plq1 = box('ym_plaque_gold_bg', 0.03, 0.42, 0.30, ymX - 0.04, ymH + 0.21, ymZ - 0.46, woodDark, false);
   plq1.rotation.z = -0.22;
+  plq1.metadata = annivMeta;
   const plq1Face = box('ym_plaque_gold_fg', 0.01, 0.36, 0.24, ymX - 0.02, ymH + 0.21, ymZ - 0.46, goldFoil, false);
   plq1Face.rotation.z = -0.22;
+  plq1Face.metadata = annivMeta;
   const plq2 = box('ym_plaque_mid_bg', 0.03, 0.32, 0.28, ymX - 0.04, ymH + 0.16, ymZ - 0.06, woodDark, false);
   plq2.rotation.z = -0.24;
+  plq2.metadata = annivMeta;
   const plq2Face = box('ym_plaque_mid_fg', 0.01, 0.24, 0.20, ymX - 0.02, ymH + 0.16, ymZ - 0.06, wallWhite, false);
   plq2Face.rotation.z = -0.24;
+  plq2Face.metadata = annivMeta;
   const plq3 = box('ym_plaque_rt_bg', 0.025, 0.28, 0.24, ymX - 0.02, ymH + 0.14, ymZ + 0.34, woodMed, false);
   plq3.rotation.z = -0.24;
+  plq3.metadata = annivMeta;
   for (let b = 0; b < 4; b++) {
-    const fb = box(`ym_flat_bk_${b}`, 0.18, 0.022, 0.24, ymX + 0.16, ymH + 0.015, ymZ - 0.48 + b * 0.32, dispBookMats[(b + 3) % dispBookMats.length], false);
+    const fb = box(`ym_flat_bk_${b}`, 0.18, 0.022, 0.24, ymX + 0.14, ymH + 0.015, ymZ - 0.48 + b * 0.32, dispBookMats[(b + 3) % dispBookMats.length], false);
     fb.rotation.y = (b % 2 === 0 ? 0.06 : -0.05);
+    fb.metadata = { ...annivMeta, initialTab: 'books', initialBookIdx: b % 2 };
   }
 
   // "80th FOUNDING ANNIVERSARY — UNIVERSITY OF BATANGAS" Purple-Maroon & Gold Tarpaulin Banner directly behind the Yellow/Maroon table (00:04-00:05!)
@@ -447,15 +511,17 @@ export function buildGlassPartition(scene, parent) {
   sdgNode.rotation.y = 0.24;
   sdgNode.metadata = sdgMeta;
   const t1W = 1.44;
-  wrapPleatedSkirt('sdg', 0, 0, t1W, dispH - 0.06, dispD, cyanSkirt, cyanPleatMat, sdgNode);
+  wrapPleatedSkirt('sdg', 0, 0, t1W, dispH - 0.06, dispD, cyanSkirt, cyanPleatMat, sdgNode, sdgMeta);
   const sdgTop = box('sdg_table_top', t1W + 0.03, 0.07, dispD + 0.03, 0, dispH - 0.03, 0, wallWhite, true, sdgNode);
   sdgTop.metadata = sdgMeta;
-  box('sdg_riser', t1W - 0.24, 0.09, 0.19, 0, dispH + 0.045, 0.06, wallWhite, false, sdgNode);
+  const sdgRiser = box('sdg_riser', t1W - 0.24, 0.09, 0.19, 0, dispH + 0.045, 0.06, wallWhite, false, sdgNode);
+  sdgRiser.metadata = sdgMeta;
+  placeExhibitCuePlaque('sdg', 0, dispH + 0.005, -0.31, 0, '#0284c7', sdgNode, sdgMeta);
   for (let b = 0; b < 5; b++) {
     const bx = -0.50 + b * 0.25;
-    placeDisplayBook(`sdg_bk_f_${b}`, bx, dispH + 0.09, -0.14, 0.18, b, -0.16, sdgNode);
+    placeDisplayBook(`sdg_bk_f_${b}`, bx, dispH + 0.09, -0.14, 0.18, b, -0.16, sdgNode, { ...sdgMeta, initialTab: 'books', initialBookIdx: b % 3 });
     if (b < 4) {
-      placeDisplayBook(`sdg_bk_b_${b}`, bx + 0.125, dispH + 0.17, 0.06, 0.18, b + 2, -0.16, sdgNode);
+      placeDisplayBook(`sdg_bk_b_${b}`, bx + 0.125, dispH + 0.17, 0.06, 0.18, b + 2, -0.16, sdgNode, { ...sdgMeta, initialTab: 'books', initialBookIdx: (b + 1) % 3 });
     }
   }
   const dtSdg = new BABYLON.DynamicTexture('dt_lp_sdg_board', { width: 512, height: 320 }, scene, false);
@@ -494,13 +560,13 @@ export function buildGlassPartition(scene, parent) {
     prompt: '[E] Read ASEAN Link (36th LIS Month) Pop-Up',
     position: new BABYLON.Vector3(t2X, 1.0, dispZ - 0.56),
   };
-  wrapPleatedSkirt('asean', t2X, dispZ, t2W, dispH - 0.06, dispD, pinkSkirt, pinkPleatMat);
+  wrapPleatedSkirt('asean', t2X, dispZ, t2W, dispH - 0.06, dispD, pinkSkirt, pinkPleatMat, root, aseanMeta);
   const aseanTop = box('asean_table_top', t2W + 0.03, 0.07, dispD + 0.03, t2X, dispH - 0.03, dispZ, wallWhite, true);
   aseanTop.metadata = aseanMeta;
+  placeExhibitCuePlaque('asean', t2X, dispH + 0.005, dispZ - 0.31, 0, '#db2777', root, aseanMeta);
   for (let b = 0; b < 6; b++) {
     const bx = t2X - 0.62 + b * 0.248;
-    const bk = placeDisplayBook(`asean_bk_${b}`, bx, dispH + 0.095, dispZ - 0.10, 0.19, b + 1, -0.18);
-    if (bk) bk.metadata = aseanMeta;
+    placeDisplayBook(`asean_bk_${b}`, bx, dispH + 0.095, dispZ - 0.10, 0.19, b + 1, -0.18, root, { ...aseanMeta, initialTab: 'books', initialBookIdx: b % 3 });
   }
   const dtAsean = new BABYLON.DynamicTexture('dt_lp_asean_sign', { width: 512, height: 320 }, scene, false);
   const aCtx = dtAsean.getContext();
@@ -539,18 +605,17 @@ export function buildGlassPartition(scene, parent) {
     prompt: '[E] Read Gender and Development (GAD) Corner',
     position: new BABYLON.Vector3(t3X, 1.0, dispZ - 0.56),
   };
-  wrapPleatedSkirt('gad', t3X, dispZ, t3W, dispH - 0.06, dispD, greenSkirt, greenPleatMat);
+  wrapPleatedSkirt('gad', t3X, dispZ, t3W, dispH - 0.06, dispD, greenSkirt, greenPleatMat, root, gadMeta);
   const gadTop = box('gad_table_top', t3W + 0.03, 0.07, dispD + 0.03, t3X, dispH - 0.03, dispZ, wallWhite, true);
   gadTop.metadata = gadMeta;
   const gadRiser = box('gad_riser', t3W - 0.20, 0.08, 0.19, t3X, dispH + 0.04, dispZ + 0.06, wallWhite, false);
   gadRiser.metadata = gadMeta;
+  placeExhibitCuePlaque('gad', t3X, dispH + 0.005, dispZ - 0.31, 0, '#16a34a', root, gadMeta);
   for (let b = 0; b < 4; b++) {
     const bx = t3X - 0.40 + b * 0.265;
-    const bkF = placeDisplayBook(`gad_book_f_${b}`, bx, dispH + 0.085, dispZ - 0.12, 0.17, b + 2, -0.16);
-    if (bkF) bkF.metadata = gadMeta;
+    placeDisplayBook(`gad_book_f_${b}`, bx, dispH + 0.085, dispZ - 0.12, 0.17, b + 2, -0.16, root, { ...gadMeta, initialTab: 'books', initialBookIdx: b % 3 });
     if (b < 3) {
-      const bkB = placeDisplayBook(`gad_book_b_${b}`, bx + 0.13, dispH + 0.155, dispZ + 0.06, 0.17, b + 4, -0.16);
-      if (bkB) bkB.metadata = gadMeta;
+      placeDisplayBook(`gad_book_b_${b}`, bx + 0.13, dispH + 0.155, dispZ + 0.06, 0.17, b + 4, -0.16, root, { ...gadMeta, initialTab: 'books', initialBookIdx: (b + 1) % 3 });
     }
   }
   const dtGad = new BABYLON.DynamicTexture('dt_lp_gad_sign', { width: 512, height: 280 }, scene, false);

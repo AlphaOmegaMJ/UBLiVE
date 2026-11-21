@@ -10,6 +10,7 @@ import { MiniGame } from './miniGame.js?v=11.49';
 const SECTION_RADIUS = 5.0;
 const NPC_RADIUS     = 3.6;
 const OBJECT_RADIUS  = 2.4;
+const EXHIBIT_RADIUS = 3.2;
 
 export class InteractionManager {
   constructor(scene, player, quest) {
@@ -25,7 +26,7 @@ export class InteractionManager {
     this._nearObject = null;
     this._dialogueOpen = false;
     this._dialogueOpening = false;
-    this._lastCloseTime = 0;
+    this._lastCloseTime = -1000;
     this._miniGame = new MiniGame(quest, null);
 
     this.opacSystem = null;
@@ -68,7 +69,19 @@ export class InteractionManager {
   _setupClickPicking() {
     this.scene.onPointerObservable.add(info => {
       if (info.type !== BABYLON.PointerEventTypes.POINTERPICK) return;
-      const hit = info.pickInfo;
+      if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen) {
+        return;
+      }
+
+      // Under Pointer Lock, info.pickInfo uses the frozen pre-lock mouse coords — raycast from viewport center instead!
+      let hit = info.pickInfo;
+      if (typeof document !== 'undefined' && document.pointerLockElement) {
+        const engine = this.scene.getEngine?.();
+        if (engine) {
+          const centerPick = this.scene.pick(engine.getRenderWidth() / 2, engine.getRenderHeight() / 2);
+          if (centerPick?.hit) hit = centerPick;
+        }
+      }
       if (!hit?.hit || !hit.pickedMesh) return;
 
       const mesh = hit.pickedMesh;
@@ -108,7 +121,8 @@ export class InteractionManager {
         const mp = meta.position || mesh.getAbsolutePosition();
         if (Math.abs(pp.y - mp.y) > 2.8) return;
         const dist = Math.hypot(pp.x - mp.x, pp.z - mp.z);
-        if (dist > OBJECT_RADIUS + 1.5) {
+        const clickReach = meta.type === 'exhibit_popup' ? EXHIBIT_RADIUS + 1.5 : OBJECT_RADIUS + 1.5;
+        if (dist > clickReach) {
           showFeedback('Step closer to interact with this station.', 'info', 2000);
           return;
         }
@@ -162,8 +176,24 @@ export class InteractionManager {
       }
 
       // Find nearest interactive object (active floor only)
+      // Uses a gentle camera-gaze preference for adjacent pop-up exhibit booths so the booth
+      // the visitor is actually facing wins over a neighboring table to their side.
       let nearestObj = null;
-      let nearestObjDist = OBJECT_RADIUS;
+      let nearestObjDist = Infinity;
+      let nearestObjScore = Infinity;
+      let fwdX = 0;
+      let fwdZ = 0;
+      if (this.player?.getDirection && typeof BABYLON !== 'undefined' && BABYLON.Axis?.Z) {
+        try {
+          const dir = this.player.getDirection(BABYLON.Axis.Z);
+          const len = Math.hypot(dir.x, dir.z);
+          if (len > 0.001) { fwdX = dir.x / len; fwdZ = dir.z / len; }
+        } catch (_) {}
+      } else if (this.player?.rotation && typeof this.player.rotation.y === 'number') {
+        fwdX = Math.sin(this.player.rotation.y);
+        fwdZ = Math.cos(this.player.rotation.y);
+      }
+
       for (const obj of this.interactiveObjects) {
         if (obj.mesh?.isEnabled && !obj.mesh.isEnabled(true)) continue;
         if (inSouthCorridor && obj.type === 'circulation_desk') continue; // Never show circulation desk in south corridor
@@ -172,8 +202,23 @@ export class InteractionManager {
         const objFloor = op.y >= 3.2 ? 1 : 0;
         if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 2.8) continue;
         if (inSouthCorridor && (op.z >= 19.35 || op.x > -5.2)) continue;
-        const dist = Math.hypot(pp.x - op.x, pp.z - op.z);
-        if (dist < nearestObjDist) {
+        const maxRadius = obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS;
+        const dx = op.x - pp.x;
+        const dz = op.z - pp.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist >= maxRadius) continue;
+
+        let score = dist;
+        if (obj.type === 'exhibit_popup' && dist > 0.05 && (fwdX !== 0 || fwdZ !== 0)) {
+          const dot = (dx * fwdX + dz * fwdZ) / dist;
+          if (dot > 0.35) {
+            score -= dot * 0.85; // Strong preference for the booth the visitor is facing
+          } else if (dot < 0) {
+            score += Math.abs(dot) * 1.4; // Deprioritize booths behind the visitor's back
+          }
+        }
+        if (score < nearestObjScore) {
+          nearestObjScore = score;
           nearestObjDist = dist;
           nearestObj = obj;
         }
@@ -297,6 +342,29 @@ export class InteractionManager {
         this._nearNPC = bestNPC;
         this._npcNear = true;
         this._onNPCInteract();
+        return;
+      }
+    }
+
+    if (pp && this.interactiveObjects?.length) {
+      const activeFloor = this._getActiveFloor();
+      let bestObj = null;
+      let bestDist = Infinity;
+      for (const obj of this.interactiveObjects) {
+        if (obj.mesh?.isEnabled && !obj.mesh.isEnabled(true)) continue;
+        const op = obj.position || (obj.mesh ? obj.mesh.getAbsolutePosition() : null);
+        if (!op) continue;
+        const objFloor = op.y >= 3.2 ? 1 : 0;
+        if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 3.2) continue;
+        const limit = (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS) + 0.8;
+        const d = Math.hypot(pp.x - op.x, pp.z - op.z);
+        if (d < limit && d < bestDist) {
+          bestDist = d;
+          bestObj = obj;
+        }
+      }
+      if (bestObj) {
+        this._handleObjectInteraction(bestObj);
       }
     }
   }
@@ -355,7 +423,10 @@ export class InteractionManager {
       }
     } else if (meta.type === 'exhibit_popup') {
       if (this.exhibitReader && meta.exhibitId) {
-        this.exhibitReader.open(meta.exhibitId);
+        this.exhibitReader.open(meta.exhibitId, {
+          tab: meta.initialTab,
+          bookIdx: meta.initialBookIdx,
+        });
       }
     } else if (meta.type === 'outdoor_study_area') {
       showFeedback('📖 Outdoor LRC Study Commons: You sit down to review research materials in the fresh campus breeze.', 'info', 4000);

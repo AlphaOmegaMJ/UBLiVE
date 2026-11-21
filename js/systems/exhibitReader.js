@@ -440,6 +440,15 @@ const EXHIBITS = {
   },
 };
 
+const SPREAD_TABS = ['explore', 'books', 'quiz'];
+
+const EXHIBIT_ORDER = [
+  { id: 'sdg', shortTitle: '17 SDGs', booth: 'Blue Booth', stamp: 'SDG 2030' },
+  { id: 'asean', shortTitle: 'ASEAN Link', booth: 'Magenta Booth', stamp: '36th LIS' },
+  { id: 'gad', shortTitle: 'GAD Corner', booth: 'Green Booth', stamp: 'GAD UB' },
+  { id: 'anniversary', shortTitle: '80th Year', booth: 'Maroon & Gold', stamp: '1946–2026' },
+];
+
 export class ExhibitReader {
   constructor(scene, player, questSystem) {
     this.scene = scene;
@@ -449,15 +458,17 @@ export class ExhibitReader {
     this.lastCloseTime = 0;
 
     this._currentId = null;
-    this._activeTab = 'explore';
-    this._selectedSdg = 4;        // Default highlight: SDG 4 Quality Education
-    this._selectedAsean = 'PH';   // Default highlight: Philippines
+    this._activeTab = 'explore'; // 'explore' (pp. 1-2) | 'books' (pp. 3-4) | 'quiz' (pp. 5-6)
+    this._turnDirection = '';    // 'next' | 'prev' | ''
+    this._selectedSdg = 4;       // Default highlight: SDG 4 Quality Education
+    this._selectedAsean = 'PH';  // Default highlight: Philippines
     this._selectedGad = 'equality';
     this._selectedMilestone = 0;
     this._selectedBookIdx = 0;
 
     this._state = this._loadState();
     this._dialogEl = null;
+    this._onKeyDown = (e) => this._handleBrochureKey(e);
     this._initDialog();
   }
 
@@ -480,37 +491,61 @@ export class ExhibitReader {
     } catch (_) {}
   }
 
+  _handleBrochureKey(e) {
+    if (!this.isOpen || !this._dialogEl?.open) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      this._stepSpread(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      this._stepSpread(-1);
+    }
+  }
+
+  _stepSpread(delta) {
+    const idx = SPREAD_TABS.indexOf(this._activeTab);
+    const nextIdx = idx + delta;
+    if (nextIdx < 0 || nextIdx >= SPREAD_TABS.length) return;
+    this._turnDirection = delta > 0 ? 'next' : 'prev';
+    this._activeTab = SPREAD_TABS[nextIdx];
+    try { playPageTurn(); } catch (_) {}
+    this._render();
+  }
+
   _initDialog() {
     let dialog = document.getElementById('exhibit-dialog');
     if (!dialog) {
       dialog = document.createElement('dialog');
       dialog.id = 'exhibit-dialog';
-      dialog.className = 'exhibit-dialog';
+      dialog.className = 'exhibit-dialog brochure-dialog';
       // Native light-dismiss (backdrop click + Esc + mobile back gesture) per modern-web-guidance
       dialog.setAttribute('closedby', 'any');
       dialog.setAttribute('aria-labelledby', 'exhibit-dialog-title');
       dialog.innerHTML = `
-        <div class="exhibit-shell">
-          <header class="exhibit-header">
-            <div class="exhibit-header-copy">
-              <p class="exhibit-kicker" id="exhibit-dialog-kicker"></p>
-              <h2 class="exhibit-title" id="exhibit-dialog-title"></h2>
-              <p class="exhibit-subtitle" id="exhibit-dialog-subtitle"></p>
-            </div>
+        <div class="brochure-wrapper">
+          <div class="brochure-top-bar">
+            <div class="brochure-bookmarks" role="tablist" aria-label="Brochure pages" id="exhibit-tabs"></div>
             <form method="dialog" class="exhibit-close-form">
-              <button type="submit" value="close" class="exhibit-close-btn" id="exhibit-close-btn" aria-label="Close exhibit reader" autofocus>✕</button>
+              <button type="submit" value="close" class="brochure-close-btn" id="exhibit-close-btn" aria-label="Close brochure" autofocus>✕ Close Brochure</button>
             </form>
-          </header>
+          </div>
 
-          <div class="exhibit-tabs" role="tablist" aria-label="Exhibit reading sections" id="exhibit-tabs"></div>
+          <div class="brochure-book-cover">
+            <div class="brochure-ribbon" aria-hidden="true"></div>
+            <div class="brochure-spread" id="brochure-spread">
+              <section class="brochure-page brochure-page-left" id="brochure-page-left" aria-label="Left brochure page"></section>
+              <div class="brochure-spine" aria-hidden="true"></div>
+              <section class="brochure-page brochure-page-right" id="brochure-page-right" aria-label="Right brochure page"></section>
+            </div>
+          </div>
 
-          <div class="exhibit-body" id="exhibit-body" tabindex="0"></div>
-
-          <footer class="exhibit-footer">
-            <span class="exhibit-progress" id="exhibit-progress"></span>
-            <form method="dialog">
-              <button type="submit" value="done" class="exhibit-done-btn">Done Reading</button>
-            </form>
+          <footer class="brochure-nav-bar">
+            <button type="button" class="brochure-turn-btn" id="brochure-prev-btn">← Prev Pages</button>
+            <div class="brochure-nav-center">
+              <span class="brochure-page-indicator" id="brochure-page-indicator">Pages 1–2 of 6</span>
+              <span class="exhibit-progress" id="exhibit-progress"></span>
+            </div>
+            <button type="button" class="brochure-turn-btn brochure-turn-next" id="brochure-next-btn">Next Pages →</button>
           </footer>
         </div>
       `;
@@ -518,11 +553,24 @@ export class ExhibitReader {
     }
     this._dialogEl = dialog;
 
+    dialog.querySelector('#brochure-prev-btn')?.addEventListener('click', () => {
+      this._stepSpread(-1);
+    });
+    dialog.querySelector('#brochure-next-btn')?.addEventListener('click', () => {
+      const idx = SPREAD_TABS.indexOf(this._activeTab);
+      if (idx >= SPREAD_TABS.length - 1) {
+        this.close();
+      } else {
+        this._stepSpread(1);
+      }
+    });
+
     // Native close event handles Esc, light-dismiss, close button, and dialog.close() uniformly
     dialog.addEventListener('close', () => {
       dialog.returnValue = '';
       this.isOpen = false;
       this.lastCloseTime = performance.now();
+      window.removeEventListener('keydown', this._onKeyDown);
       const canvas = document.getElementById('renderCanvas');
       if (this.player && canvas) {
         try { this.player.attachControl(canvas, true); } catch (_) {}
@@ -549,14 +597,15 @@ export class ExhibitReader {
     }
   }
 
-  open(exhibitId) {
+  open(exhibitId, opts = {}) {
     const exhibit = EXHIBITS[exhibitId];
     if (!exhibit || !this._dialogEl) return;
     if (this._dialogEl.open) return;
 
     this._currentId = exhibitId;
-    this._activeTab = 'explore';
-    this._selectedBookIdx = 0;
+    this._activeTab = (opts && SPREAD_TABS.includes(opts.tab)) ? opts.tab : 'explore';
+    this._selectedBookIdx = Number.isInteger(opts?.bookIdx) ? Math.max(0, opts.bookIdx) : 0;
+    this._turnDirection = '';
     this.isOpen = true;
 
     // Release pointer lock & pause 3D camera controls while reading
@@ -568,7 +617,7 @@ export class ExhibitReader {
       try { this.player.detachControl(canvas); } catch (_) {}
     }
 
-    try { playScannerBeep(); } catch (_) {}
+    try { playPageTurn(); } catch (_) {}
 
     // Track first-time discovery of each lobby exhibit (+10 XP discovery bonus!)
     if (!this._state.visited.includes(exhibitId)) {
@@ -577,6 +626,7 @@ export class ExhibitReader {
       this.questSystem?.awardXP?.(10, `Explored ${exhibit.title}`);
     }
 
+    window.addEventListener('keydown', this._onKeyDown);
     this._render();
     this._dialogEl.showModal();
   }
@@ -587,6 +637,42 @@ export class ExhibitReader {
     }
   }
 
+  _renderCoverEmblem(exhibit) {
+    if (exhibit.id === 'sdg') {
+      return `
+        <div class="brochure-emblem-strip sdg-mosaic" aria-hidden="true">
+          ${SDG_GOALS.map(g => `<span style="background:${g.color};" title="${escapeHtml(g.title)}">${g.num}</span>`).join('')}
+        </div>
+      `;
+    }
+    if (exhibit.id === 'asean') {
+      return `
+        <div class="brochure-emblem-banner asean-banner" aria-hidden="true">
+          <div class="brochure-emblem-tag">36th LIS MONTH • PROCLAMATION NO. 837</div>
+          <div class="brochure-emblem-motto">“One Vision, One Identity, One Community”</div>
+          <div class="brochure-emblem-flags">${ASEAN_NATIONS.map(n => `<span>${n.flag}</span>`).join('')}</div>
+        </div>
+      `;
+    }
+    if (exhibit.id === 'gad') {
+      return `
+        <div class="brochure-emblem-banner gad-banner" aria-hidden="true">
+          <div class="gad-rings">
+            <span class="gad-ring gad-ring-pink"></span>
+            <span class="gad-ring gad-ring-blue"></span>
+          </div>
+          <div class="brochure-emblem-motto">Equality • Inclusion • Empowerment</div>
+        </div>
+      `;
+    }
+    return `
+      <div class="brochure-emblem-banner anniv-banner" aria-hidden="true">
+        <div class="brochure-emblem-year">80th</div>
+        <div class="brochure-emblem-motto">1946 – 2026 • Deus et Patria • Semper Ad Altiora</div>
+      </div>
+    `;
+  }
+
   _render() {
     const exhibit = EXHIBITS[this._currentId];
     if (!exhibit || !this._dialogEl) return;
@@ -595,70 +681,118 @@ export class ExhibitReader {
     this._dialogEl.style.setProperty('--exhibit-accent-soft', exhibit.accentSoft);
     this._dialogEl.style.setProperty('--exhibit-accent-border', exhibit.accentBorder);
 
-    const kickerEl = this._dialogEl.querySelector('#exhibit-dialog-kicker');
-    const titleEl = this._dialogEl.querySelector('#exhibit-dialog-title');
-    const subEl = this._dialogEl.querySelector('#exhibit-dialog-subtitle');
     const tabsEl = this._dialogEl.querySelector('#exhibit-tabs');
-    const bodyEl = this._dialogEl.querySelector('#exhibit-body');
+    const leftEl = this._dialogEl.querySelector('#brochure-page-left');
+    const rightEl = this._dialogEl.querySelector('#brochure-page-right');
+    const spreadEl = this._dialogEl.querySelector('#brochure-spread');
     const progEl = this._dialogEl.querySelector('#exhibit-progress');
-
-    if (kickerEl) kickerEl.textContent = exhibit.kicker;
-    if (titleEl) titleEl.textContent = exhibit.title;
-    if (subEl) subEl.textContent = exhibit.subtitle;
+    const pageIndEl = this._dialogEl.querySelector('#brochure-page-indicator');
+    const prevBtn = this._dialogEl.querySelector('#brochure-prev-btn');
+    const nextBtn = this._dialogEl.querySelector('#brochure-next-btn');
 
     const totalExhibits = Object.keys(EXHIBITS).length;
     const quizDone = this._state.quizzed.includes(exhibit.id);
+    const spreadIdx = Math.max(0, SPREAD_TABS.indexOf(this._activeTab));
+    const leftPageNum = spreadIdx * 2 + 1;
+    const rightPageNum = leftPageNum + 1;
+
+    if (pageIndEl) {
+      pageIndEl.textContent = `Pages ${leftPageNum}–${rightPageNum} of 6`;
+    }
     if (progEl) {
-      progEl.textContent = `📚 Lobby Exhibits Explored: ${this._state.visited.length} / ${totalExhibits}${quizDone ? ' • ✓ Quick Check Completed' : ''}`;
+      progEl.textContent = `Passport: ${this._state.visited.length}/${totalExhibits} Booths${quizDone ? ' • ✓ Stamped' : ''}`;
+    }
+    if (prevBtn) {
+      prevBtn.disabled = spreadIdx === 0;
+    }
+    if (nextBtn) {
+      nextBtn.textContent = spreadIdx >= SPREAD_TABS.length - 1 ? 'Done Reading ✓' : 'Next Pages →';
+    }
+
+    // Trigger crisp paper page-turn animation on spread switch
+    if (spreadEl && this._turnDirection) {
+      spreadEl.classList.remove('turn-next', 'turn-prev');
+      void spreadEl.offsetWidth;
+      spreadEl.classList.add(this._turnDirection === 'next' ? 'turn-next' : 'turn-prev');
+      this._turnDirection = '';
     }
 
     const tabDefs = [
-      { id: 'explore', label: `🧭 ${exhibit.exploreLabel}` },
-      { id: 'books', label: `📖 Books on Display (${exhibit.books.length})` },
-      { id: 'quiz', label: quizDone ? '✅ Quick Check (+20 XP)' : '✨ Quick Check (+20 XP)' },
+      { id: 'explore', pages: 'pp. 1–2', label: exhibit.exploreLabel },
+      { id: 'books', pages: 'pp. 3–4', label: `Books (${exhibit.books.length})` },
+      { id: 'quiz', pages: 'pp. 5–6', label: quizDone ? '✓ Reading Check' : 'Reading Check (+20 XP)' },
     ];
 
     if (tabsEl) {
-      tabsEl.innerHTML = tabDefs.map(t => `
+      tabsEl.innerHTML = tabDefs.map((t, idx) => `
         <button
           type="button"
           role="tab"
-          class="exhibit-tab-btn ${this._activeTab === t.id ? 'active' : ''}"
+          class="exhibit-tab-btn brochure-bookmark ${this._activeTab === t.id ? 'active' : ''}"
           aria-selected="${this._activeTab === t.id ? 'true' : 'false'}"
           data-tab="${t.id}"
-        >${escapeHtml(t.label)}</button>
+          data-spread="${idx}"
+        >
+          <span class="bookmark-pp">${t.pages}</span>
+          <span class="bookmark-lbl">${escapeHtml(t.label)}</span>
+        </button>
       `).join('');
 
       tabsEl.querySelectorAll('.exhibit-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          this._activeTab = btn.getAttribute('data-tab') || 'explore';
+          const targetTab = btn.getAttribute('data-tab') || 'explore';
+          if (targetTab === this._activeTab) return;
+          const prevIdx = SPREAD_TABS.indexOf(this._activeTab);
+          const nextIdx = SPREAD_TABS.indexOf(targetTab);
+          this._turnDirection = nextIdx > prevIdx ? 'next' : 'prev';
+          this._activeTab = targetTab;
           try { playPageTurn(); } catch (_) {}
           this._render();
         });
       });
     }
 
-    if (!bodyEl) return;
+    if (!leftEl || !rightEl) return;
 
     if (this._activeTab === 'explore') {
-      this._renderExploreTab(exhibit, bodyEl);
+      this._renderGuideSpread(exhibit, leftEl, rightEl);
     } else if (this._activeTab === 'books') {
-      this._renderBooksTab(exhibit, bodyEl);
+      this._renderBooksSpread(exhibit, leftEl, rightEl);
     } else {
-      this._renderQuizTab(exhibit, bodyEl);
+      this._renderQuizPassportSpread(exhibit, leftEl, rightEl);
     }
   }
 
-  _renderExploreTab(exhibit, container) {
+  _pageHeaderHtml(exhibit, pageNum, runningLabel) {
+    return `
+      <div class="brochure-running-head">
+        <span class="brochure-running-brand">UB LEARNING RESOURCE CENTER</span>
+        <span class="brochure-running-section">${escapeHtml(runningLabel)}</span>
+      </div>
+    `;
+  }
+
+  _pageFooterHtml(pageNum, hintText) {
+    return `
+      <div class="brochure-folio">
+        <span class="brochure-folio-hint">${escapeHtml(hintText)}</span>
+        <span class="brochure-folio-num">${pageNum}</span>
+      </div>
+    `;
+  }
+
+  _renderGuideSpread(exhibit, leftEl, rightEl) {
+    // ── LEFT PAGE (Page 1): Official Brochure Front Cover + Interactive Index ──
+    let selectorHtml = '';
     if (exhibit.id === 'sdg') {
       const active = SDG_GOALS.find(g => g.num === this._selectedSdg) || SDG_GOALS[3];
-      container.innerHTML = `
-        <p class="exhibit-helper-note">Click any of the 17 United Nations Sustainable Development Goals to read how it connects to UB and the Learning Resource Center:</p>
-        <div class="sdg-tile-grid" role="group" aria-label="17 Sustainable Development Goals">
+      selectorHtml = `
+        <p class="brochure-index-caption">Select any of the 17 UN Goals to read across on Page 2:</p>
+        <div class="brochure-sdg-grid" role="group" aria-label="17 Sustainable Development Goals">
           ${SDG_GOALS.map(g => `
             <button
               type="button"
-              class="sdg-tile ${g.num === active.num ? 'active' : ''}"
+              class="sdg-tile brochure-sdg-swatch ${g.num === active.num ? 'active' : ''}"
               style="--sdg-color: ${g.color};"
               aria-pressed="${g.num === active.num ? 'true' : 'false'}"
               data-sdg="${g.num}"
@@ -668,85 +802,34 @@ export class ExhibitReader {
             </button>
           `).join('')}
         </div>
-
-        <article class="exhibit-detail-card" style="--detail-color: ${active.color};">
-          <div class="exhibit-detail-badge" style="background: ${active.color};">GOAL ${active.num}</div>
-          <h3 class="exhibit-detail-heading">${escapeHtml(active.title)}</h3>
-          <p class="exhibit-detail-lead">${escapeHtml(active.summary)}</p>
-          <div class="exhibit-detail-columns">
-            <div class="exhibit-info-box">
-              <h4>🏛️ How UB &amp; LRC Support This Goal</h4>
-              <p>${escapeHtml(active.ubRole)}</p>
-            </div>
-            <div class="exhibit-info-box">
-              <h4>🌱 Student Action</h4>
-              <p>${escapeHtml(active.action)}</p>
-            </div>
-          </div>
-        </article>
       `;
-
-      container.querySelectorAll('.sdg-tile').forEach(btn => {
-        btn.addEventListener('click', () => {
-          this._selectedSdg = Number(btn.getAttribute('data-sdg')) || 4;
-          try { playPageTurn(); } catch (_) {}
-          this._renderExploreTab(exhibit, container);
-        });
-      });
-      return;
-    }
-
-    if (exhibit.id === 'asean') {
+    } else if (exhibit.id === 'asean') {
       const nation = ASEAN_NATIONS.find(n => n.code === this._selectedAsean) || ASEAN_NATIONS[0];
-      container.innerHTML = `
-        <div class="exhibit-intro-banner">
-          <strong>36th Library and Information Services (LIS) Month</strong> — Celebrated every November under <em>Proclamation No. 837</em>. Under the ASEAN motto <em>“One Vision, One Identity, One Community,”</em> libraries connect learners across Southeast Asia through culture, open scholarship, and collaboration.
-        </div>
-        <p class="exhibit-helper-note">Select an ASEAN Member State to explore its heritage and library spotlight:</p>
-        <div class="asean-chip-grid" role="group" aria-label="ASEAN Member States">
+      selectorHtml = `
+        <p class="brochure-index-caption">Tap any ASEAN Member State stamp to read its spotlight on Page 2:</p>
+        <div class="brochure-stamp-grid" role="group" aria-label="ASEAN Member States">
           ${ASEAN_NATIONS.map(n => `
             <button
               type="button"
-              class="exhibit-pill-btn ${n.code === nation.code ? 'active' : ''}"
+              class="exhibit-pill-btn brochure-topic-btn ${n.code === nation.code ? 'active' : ''}"
               aria-pressed="${n.code === nation.code ? 'true' : 'false'}"
               data-code="${n.code}"
             >
-              <span>${n.flag}</span>
+              <span class="topic-flag">${n.flag}</span>
               <span>${escapeHtml(n.name)}</span>
             </button>
           `).join('')}
         </div>
-
-        <article class="exhibit-detail-card">
-          <div class="exhibit-detail-badge">${nation.flag} JOINED ASEAN ${nation.joined}</div>
-          <h3 class="exhibit-detail-heading">${escapeHtml(nation.name)} <span class="exhibit-detail-meta">• Capital: ${escapeHtml(nation.capital)}</span></h3>
-          <p class="exhibit-detail-lead">${escapeHtml(nation.spotlight)}</p>
-          <div class="exhibit-info-box">
-            <h4>📚 Library &amp; Learning Link</h4>
-            <p>${escapeHtml(nation.libraryHighlight)}</p>
-          </div>
-        </article>
       `;
-
-      container.querySelectorAll('[data-code]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          this._selectedAsean = btn.getAttribute('data-code') || 'PH';
-          try { playPageTurn(); } catch (_) {}
-          this._renderExploreTab(exhibit, container);
-        });
-      });
-      return;
-    }
-
-    if (exhibit.id === 'gad') {
+    } else if (exhibit.id === 'gad') {
       const pillar = GAD_PILLARS.find(p => p.id === this._selectedGad) || GAD_PILLARS[0];
-      container.innerHTML = `
-        <p class="exhibit-helper-note">Choose a pillar or Philippine GAD legal framework below to read key student rights and campus practices:</p>
-        <div class="gad-pill-grid" role="group" aria-label="Gender and Development topics">
+      selectorHtml = `
+        <p class="brochure-index-caption">Choose a GAD pillar or Philippine law to read across on Page 2:</p>
+        <div class="brochure-list-grid" role="group" aria-label="Gender and Development topics">
           ${GAD_PILLARS.map(p => `
             <button
               type="button"
-              class="exhibit-pill-btn ${p.id === pillar.id ? 'active' : ''}"
+              class="exhibit-pill-btn brochure-topic-btn ${p.id === pillar.id ? 'active' : ''}"
               aria-pressed="${p.id === pillar.id ? 'true' : 'false'}"
               data-gad="${p.id}"
             >
@@ -755,167 +838,344 @@ export class ExhibitReader {
             </button>
           `).join('')}
         </div>
+      `;
+    } else {
+      selectorHtml = `
+        <p class="brochure-index-caption">Select a milestone in UB’s 80-year chronicle to read on Page 2:</p>
+        <div class="brochure-list-grid" role="group" aria-label="UB 80th Anniversary milestones">
+          ${ANNIVERSARY_MILESTONES.map((m, idx) => `
+            <button
+              type="button"
+              class="exhibit-pill-btn brochure-topic-btn ${idx === this._selectedMilestone ? 'active' : ''}"
+              aria-pressed="${idx === this._selectedMilestone ? 'true' : 'false'}"
+              data-ms="${idx}"
+            >
+              <strong>${escapeHtml(m.year)}</strong>
+              <span>${escapeHtml(m.title)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
 
-        <article class="exhibit-detail-card">
-          <div class="exhibit-detail-badge">${pillar.icon} ${escapeHtml(pillar.badge)}</div>
-          <h3 class="exhibit-detail-heading">${escapeHtml(pillar.title)}</h3>
-          <p class="exhibit-detail-lead">${escapeHtml(pillar.summary)}</p>
-          <div class="exhibit-info-box">
+    leftEl.innerHTML = `
+      ${this._pageHeaderHtml(exhibit, 1, 'EXHIBIT BROCHURE')}
+      <div class="brochure-page-scroll">
+        <div class="brochure-cover-frame">
+          <div class="brochure-masthead">
+            <img src="assets/images/ub_seal.png" alt="University of Batangas Seal" class="brochure-seal" />
+            <div>
+              <div class="brochure-kicker">${escapeHtml(exhibit.kicker)}</div>
+              <h2 class="brochure-title" id="exhibit-dialog-title">${escapeHtml(exhibit.title)}</h2>
+            </div>
+          </div>
+          ${this._renderCoverEmblem(exhibit)}
+          <p class="brochure-subtitle">${escapeHtml(exhibit.subtitle)}</p>
+        </div>
+
+        <div class="brochure-selector-block">
+          ${selectorHtml}
+        </div>
+      </div>
+      ${this._pageFooterHtml(1, 'Use ← / → arrows or click page corners to flip')}
+    `;
+
+    // ── RIGHT PAGE (Page 2): Editorial Feature Article for Selected Topic ──
+    this._renderGuideRightPage(exhibit, rightEl);
+
+    // Wire interactive selectors on Page 1 -> live update Page 2 with page rustle
+    leftEl.querySelectorAll('[data-sdg]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this._selectedSdg = Number(btn.getAttribute('data-sdg')) || 4;
+        try { playPageTurn(); } catch (_) {}
+        this._renderGuideSpread(exhibit, leftEl, rightEl);
+      });
+    });
+    leftEl.querySelectorAll('[data-code]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this._selectedAsean = btn.getAttribute('data-code') || 'PH';
+        try { playPageTurn(); } catch (_) {}
+        this._renderGuideSpread(exhibit, leftEl, rightEl);
+      });
+    });
+    leftEl.querySelectorAll('[data-gad]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this._selectedGad = btn.getAttribute('data-gad') || 'equality';
+        try { playPageTurn(); } catch (_) {}
+        this._renderGuideSpread(exhibit, leftEl, rightEl);
+      });
+    });
+    leftEl.querySelectorAll('[data-ms]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this._selectedMilestone = Number(btn.getAttribute('data-ms')) || 0;
+        try { playPageTurn(); } catch (_) {}
+        this._renderGuideSpread(exhibit, leftEl, rightEl);
+      });
+    });
+  }
+
+  _renderGuideRightPage(exhibit, rightEl) {
+    let articleHtml = '';
+
+    if (exhibit.id === 'sdg') {
+      const active = SDG_GOALS.find(g => g.num === this._selectedSdg) || SDG_GOALS[3];
+      articleHtml = `
+        <article class="brochure-article" style="--article-accent: ${active.color};">
+          <div class="brochure-article-badge" style="background: ${active.color};">UNITED NATIONS • GOAL ${active.num} OF 17</div>
+          <h3 class="brochure-article-heading">${escapeHtml(active.title)}</h3>
+          <hr class="brochure-rule" />
+          <p class="brochure-dropcap">${escapeHtml(active.summary)}</p>
+
+          <div class="brochure-callout">
+            <h4>🏛️ How UB &amp; the LRC Support Goal ${active.num}</h4>
+            <p>${escapeHtml(active.ubRole)}</p>
+          </div>
+          <div class="brochure-callout brochure-callout-alt">
+            <h4>🌱 What You Can Do on Campus</h4>
+            <p>${escapeHtml(active.action)}</p>
+          </div>
+        </article>
+      `;
+    } else if (exhibit.id === 'asean') {
+      const nation = ASEAN_NATIONS.find(n => n.code === this._selectedAsean) || ASEAN_NATIONS[0];
+      articleHtml = `
+        <article class="brochure-article">
+          <div class="brochure-article-badge">${nation.flag} ASEAN MEMBER SINCE ${nation.joined}</div>
+          <h3 class="brochure-article-heading">${escapeHtml(nation.name)}</h3>
+          <p class="brochure-article-sub">Capital: <strong>${escapeHtml(nation.capital)}</strong> • Southeast Asian Library Partner</p>
+          <hr class="brochure-rule" />
+          <p class="brochure-dropcap">${escapeHtml(nation.spotlight)}</p>
+
+          <div class="brochure-callout">
+            <h4>📚 Library &amp; Learning Link</h4>
+            <p>${escapeHtml(nation.libraryHighlight)}</p>
+          </div>
+          <div class="brochure-callout brochure-callout-alt">
+            <h4>✨ Why LIS Month Matters</h4>
+            <p>Declared every November under Philippine Proclamation No. 837, Library and Information Services Month celebrates libraries as living bridges for ASEAN culture, scholarship, and collaboration.</p>
+          </div>
+        </article>
+      `;
+    } else if (exhibit.id === 'gad') {
+      const pillar = GAD_PILLARS.find(p => p.id === this._selectedGad) || GAD_PILLARS[0];
+      articleHtml = `
+        <article class="brochure-article">
+          <div class="brochure-article-badge">${pillar.icon} ${escapeHtml(pillar.badge)}</div>
+          <h3 class="brochure-article-heading">${escapeHtml(pillar.title)}</h3>
+          <hr class="brochure-rule" />
+          <p class="brochure-dropcap">${escapeHtml(pillar.summary)}</p>
+
+          <div class="brochure-callout">
             <h4>Key Takeaways for Every Ubian</h4>
-            <ul class="exhibit-bullet-list">
+            <ul class="brochure-bullet-list">
               ${pillar.highlights.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
             </ul>
           </div>
         </article>
       `;
+    } else {
+      const ms = ANNIVERSARY_MILESTONES[this._selectedMilestone] || ANNIVERSARY_MILESTONES[0];
+      articleHtml = `
+        <article class="brochure-article">
+          <div class="brochure-article-badge">🏛️ MILESTONE • ${escapeHtml(ms.year)}</div>
+          <h3 class="brochure-article-heading">${escapeHtml(ms.title)}</h3>
+          <hr class="brochure-rule" />
+          <p class="brochure-dropcap">${escapeHtml(ms.summary)}</p>
 
-      container.querySelectorAll('[data-gad]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          this._selectedGad = btn.getAttribute('data-gad') || 'equality';
-          try { playPageTurn(); } catch (_) {}
-          this._renderExploreTab(exhibit, container);
-        });
-      });
-      return;
+          <div class="brochure-callout">
+            <h4>📜 UB Heritage Note</h4>
+            <p>${escapeHtml(ms.detail)}</p>
+          </div>
+        </article>
+      `;
     }
 
-    // UB 80th Founding Anniversary Timeline
-    const ms = ANNIVERSARY_MILESTONES[this._selectedMilestone] || ANNIVERSARY_MILESTONES[0];
-    container.innerHTML = `
-      <p class="exhibit-helper-note">Select a milestone from the University of Batangas 80-year history:</p>
-      <div class="gad-pill-grid" role="group" aria-label="UB 80th Anniversary milestones">
-        ${ANNIVERSARY_MILESTONES.map((m, idx) => `
-          <button
-            type="button"
-            class="exhibit-pill-btn ${idx === this._selectedMilestone ? 'active' : ''}"
-            aria-pressed="${idx === this._selectedMilestone ? 'true' : 'false'}"
-            data-ms="${idx}"
-          >
-            <strong>${escapeHtml(m.year)}</strong>
-            <span>${escapeHtml(m.title)}</span>
-          </button>
-        `).join('')}
+    rightEl.innerHTML = `
+      ${this._pageHeaderHtml(exhibit, 2, 'FEATURED READING')}
+      <div class="brochure-page-scroll">
+        ${articleHtml}
       </div>
-
-      <article class="exhibit-detail-card">
-        <div class="exhibit-detail-badge">🏛️ ${escapeHtml(ms.year)}</div>
-        <h3 class="exhibit-detail-heading">${escapeHtml(ms.title)}</h3>
-        <p class="exhibit-detail-lead">${escapeHtml(ms.summary)}</p>
-        <div class="exhibit-info-box">
-          <h4>Heritage Note</h4>
-          <p>${escapeHtml(ms.detail)}</p>
-        </div>
-      </article>
+      ${this._pageFooterHtml(2, 'Turn to pp. 3–4 for Books on Display →')}
     `;
-
-    container.querySelectorAll('[data-ms]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        this._selectedMilestone = Number(btn.getAttribute('data-ms')) || 0;
-        try { playPageTurn(); } catch (_) {}
-        this._renderExploreTab(exhibit, container);
-      });
-    });
   }
 
-  _renderBooksTab(exhibit, container) {
+  _renderBooksSpread(exhibit, leftEl, rightEl) {
     const books = exhibit.books || [];
     const activeIdx = Math.min(this._selectedBookIdx, Math.max(0, books.length - 1));
     const activeBook = books[activeIdx];
 
-    container.innerHTML = `
-      <p class="exhibit-helper-note">Click any featured book displayed on this pop-up table to read its summary &amp; where to find it in UB-LRC:</p>
-      <div class="exhibit-books-layout">
-        <div class="exhibit-book-list" role="group" aria-label="Featured display books">
+    leftEl.innerHTML = `
+      ${this._pageHeaderHtml(exhibit, 3, 'BOOKS ON DISPLAY')}
+      <div class="brochure-page-scroll">
+        <div class="brochure-section-intro">
+          <div class="brochure-kicker">${escapeHtml(exhibit.kicker)}</div>
+          <h2 class="brochure-title" id="exhibit-dialog-title">Featured Table Collection</h2>
+          <p class="brochure-subtitle">Select any featured title displayed on this booth to read its synopsis and UB-LRC call number on Page 4.</p>
+        </div>
+
+        <div class="brochure-catalog-list" role="group" aria-label="Featured display books">
           ${books.map((b, idx) => `
             <button
               type="button"
-              class="exhibit-book-card ${idx === activeIdx ? 'active' : ''}"
+              class="exhibit-book-card brochure-catalog-item ${idx === activeIdx ? 'active' : ''}"
               aria-pressed="${idx === activeIdx ? 'true' : 'false'}"
               data-book="${idx}"
             >
-              <span class="exhibit-book-call">${escapeHtml(b.callNumber)}</span>
-              <strong class="exhibit-book-title">${escapeHtml(b.title)}</strong>
-              <span class="exhibit-book-author">${escapeHtml(b.author)}</span>
+              <span class="brochure-catalog-num">0${idx + 1}</span>
+              <span class="brochure-catalog-copy">
+                <span class="exhibit-book-call">${escapeHtml(b.callNumber)}</span>
+                <strong class="exhibit-book-title">${escapeHtml(b.title)}</strong>
+                <span class="exhibit-book-author">${escapeHtml(b.author)}</span>
+              </span>
             </button>
           `).join('')}
         </div>
+      </div>
+      ${this._pageFooterHtml(3, 'Curated Lobby Pop-Up Bibliography')}
+    `;
 
+    rightEl.innerHTML = `
+      ${this._pageHeaderHtml(exhibit, 4, 'BOOK EXCERPT & LOCATOR')}
+      <div class="brochure-page-scroll">
         ${activeBook ? `
-          <article class="exhibit-detail-card exhibit-book-reader">
-            <div class="exhibit-detail-badge">🔖 ${escapeHtml(activeBook.callNumber)}</div>
-            <h3 class="exhibit-detail-heading">${escapeHtml(activeBook.title)}</h3>
-            <p class="exhibit-book-byline">By ${escapeHtml(activeBook.author)}</p>
-            <div class="exhibit-info-box">
-              <h4>📖 Reading Summary &amp; Excerpt</h4>
+          <article class="brochure-article brochure-book-plate">
+            <div class="brochure-article-badge">🔖 CALL NO. ${escapeHtml(activeBook.callNumber)}</div>
+            <h3 class="brochure-article-heading">${escapeHtml(activeBook.title)}</h3>
+            <p class="brochure-article-sub">By <strong>${escapeHtml(activeBook.author)}</strong></p>
+            <hr class="brochure-rule" />
+            <blockquote class="brochure-excerpt-quote">
+              <div class="brochure-quote-label">📖 Reading Summary &amp; Excerpt</div>
               <p>${escapeHtml(activeBook.excerpt)}</p>
+            </blockquote>
+            <div class="brochure-shelf-stamp">
+              <div class="shelf-stamp-kicker">UB-LRC STACK LOCATOR</div>
+              <div class="shelf-stamp-val">📍 ${escapeHtml(activeBook.location)}</div>
             </div>
-            <div class="exhibit-location-pill">📍 Shelf Location: ${escapeHtml(activeBook.location)}</div>
+            <p class="brochure-shelf-tip">Tip: You can also search this call number at the Lobby OPAC terminals or ask Chief Librarian Mrs. Paulita A. Javier at the Circulation Desk.</p>
           </article>
         ` : ''}
       </div>
+      ${this._pageFooterHtml(4, 'Turn to pp. 5–6 for Quick Check & Passport Stamp →')}
     `;
 
-    container.querySelectorAll('[data-book]').forEach(btn => {
+    leftEl.querySelectorAll('[data-book]').forEach(btn => {
       btn.addEventListener('click', () => {
         this._selectedBookIdx = Number(btn.getAttribute('data-book')) || 0;
         try { playPageTurn(); } catch (_) {}
-        this._renderBooksTab(exhibit, container);
+        this._renderBooksSpread(exhibit, leftEl, rightEl);
       });
     });
   }
 
-  _renderQuizTab(exhibit, container) {
+  _renderQuizPassportSpread(exhibit, leftEl, rightEl) {
     const q = exhibit.quiz;
     const alreadyDone = this._state.quizzed.includes(exhibit.id);
-    if (!q) return;
 
-    container.innerHTML = `
-      <article class="exhibit-detail-card">
-        <div class="exhibit-detail-badge">${alreadyDone ? '✅ COMPLETED' : '✨ QUICK READING CHECK • +20 XP'}</div>
-        <h3 class="exhibit-detail-heading">${escapeHtml(q.question)}</h3>
-        <div class="exhibit-quiz-options">
-          ${q.options.map((opt, idx) => `
-            <button type="button" class="exhibit-quiz-opt" data-opt="${idx}">
-              <span class="exhibit-quiz-letter">${String.fromCharCode(65 + idx)}</span>
-              <span>${escapeHtml(opt)}</span>
-            </button>
-          `).join('')}
+    leftEl.innerHTML = `
+      ${this._pageHeaderHtml(exhibit, 5, 'READER CHECKPOINT')}
+      <div class="brochure-page-scroll">
+        <div class="brochure-section-intro">
+          <div class="brochure-kicker">${alreadyDone ? '✅ STAMP EARNED' : '✨ QUICK READING CHECK • +20 XP'}</div>
+          <h2 class="brochure-title" id="exhibit-dialog-title">Test Your Brochure Reading</h2>
         </div>
-        <div class="exhibit-quiz-feedback ${alreadyDone ? 'is-correct' : ''}" id="exhibit-quiz-feedback" role="status">
-          ${alreadyDone ? escapeHtml(q.explanation) : ''}
-        </div>
-      </article>
+        ${q ? `
+          <article class="brochure-article">
+            <p class="brochure-quiz-question">${escapeHtml(q.question)}</p>
+            <div class="exhibit-quiz-options">
+              ${q.options.map((opt, idx) => `
+                <button type="button" class="exhibit-quiz-opt brochure-quiz-opt" data-opt="${idx}">
+                  <span class="exhibit-quiz-letter">${String.fromCharCode(65 + idx)}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="exhibit-quiz-feedback ${alreadyDone ? 'is-correct' : ''}" id="exhibit-quiz-feedback" role="status">
+              ${alreadyDone ? escapeHtml(q.explanation) : 'Choose an answer above to earn your brochure stamp & +20 XP.'}
+            </div>
+          </article>
+        ` : ''}
+      </div>
+      ${this._pageFooterHtml(5, 'UBLiVE Gamified Library Orientation')}
     `;
 
-    const fb = container.querySelector('#exhibit-quiz-feedback');
-    container.querySelectorAll('.exhibit-quiz-opt').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const chosen = Number(btn.getAttribute('data-opt'));
-        container.querySelectorAll('.exhibit-quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
-        if (chosen === q.correctIndex) {
-          btn.classList.add('correct');
-          if (fb) {
-            fb.className = 'exhibit-quiz-feedback is-correct';
-            fb.textContent = q.explanation;
-          }
-          if (!this._state.quizzed.includes(exhibit.id)) {
-            this._state.quizzed.push(exhibit.id);
-            this._saveState();
-            this.questSystem?.awardXP?.(20, `${exhibit.title} Quick Check`);
-            showFeedback(`✨ +20 XP! Completed ${exhibit.title} reading check.`, 'success', 3500);
-            const progEl = this._dialogEl?.querySelector('#exhibit-progress');
-            if (progEl) {
-              progEl.textContent = `📚 Lobby Exhibits Explored: ${this._state.visited.length} / ${Object.keys(EXHIBITS).length} • ✓ Quick Check Completed`;
+    this._renderPassportBackCover(exhibit, rightEl);
+
+    if (q) {
+      const fb = leftEl.querySelector('#exhibit-quiz-feedback');
+      leftEl.querySelectorAll('.exhibit-quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = Number(btn.getAttribute('data-opt'));
+          leftEl.querySelectorAll('.exhibit-quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+          if (chosen === q.correctIndex) {
+            btn.classList.add('correct');
+            try { playScannerBeep(); } catch (_) {}
+            if (fb) {
+              fb.className = 'exhibit-quiz-feedback is-correct';
+              fb.textContent = q.explanation;
+            }
+            if (!this._state.quizzed.includes(exhibit.id)) {
+              this._state.quizzed.push(exhibit.id);
+              this._saveState();
+              this.questSystem?.awardXP?.(20, `${exhibit.title} Quick Check`);
+              showFeedback(`✨ +20 XP! Stamped your ${exhibit.title} brochure.`, 'success', 3500);
+              const progEl = this._dialogEl?.querySelector('#exhibit-progress');
+              if (progEl) {
+                progEl.textContent = `Passport: ${this._state.visited.length}/${Object.keys(EXHIBITS).length} Booths • ✓ Stamped`;
+              }
+              this._renderPassportBackCover(exhibit, rightEl);
+            }
+          } else {
+            btn.classList.add('wrong');
+            if (fb) {
+              fb.className = 'exhibit-quiz-feedback is-wrong';
+              fb.textContent = 'Not quite—flip back to Pages 1–2 for a quick clue and try again!';
             }
           }
-        } else {
-          btn.classList.add('wrong');
-          if (fb) {
-            fb.className = 'exhibit-quiz-feedback is-wrong';
-            fb.textContent = 'Not quite—check the Explore tab for a hint and try another choice!';
-          }
-        }
+        });
       });
-    });
+    }
+  }
+
+  _renderPassportBackCover(exhibit, rightEl) {
+    const visitedCount = this._state.visited.length;
+    const totalCount = EXHIBIT_ORDER.length;
+
+    rightEl.innerHTML = `
+      ${this._pageHeaderHtml(exhibit, 6, 'BACK COVER • VISITOR PASSPORT')}
+      <div class="brochure-page-scroll">
+        <div class="brochure-passport-box">
+          <div class="brochure-passport-head">
+            <img src="assets/images/ub_seal.png" alt="UB Seal" class="brochure-seal-sm" />
+            <div>
+              <h3 class="brochure-passport-title">Lobby Pop-Up Stamp Passport</h3>
+              <p class="brochure-passport-sub">Explored ${visitedCount} of ${totalCount} Ground Floor Lobby exhibits</p>
+            </div>
+          </div>
+
+          <div class="brochure-passport-grid">
+            ${EXHIBIT_ORDER.map(item => {
+              const visited = this._state.visited.includes(item.id);
+              const quizzed = this._state.quizzed.includes(item.id);
+              const isCurrent = item.id === exhibit.id;
+              return `
+                <div class="passport-stamp-card ${visited ? 'is-visited' : ''} ${quizzed ? 'is-quizzed' : ''} ${isCurrent ? 'is-current' : ''}">
+                  <div class="passport-ink-ring">${quizzed ? '★' : (visited ? '✓' : '○')}</div>
+                  <div class="passport-stamp-title">${escapeHtml(item.shortTitle)}</div>
+                  <div class="passport-stamp-booth">${escapeHtml(item.booth)}</div>
+                  <div class="passport-stamp-status">${quizzed ? 'QUIZ STAMPED' : (visited ? 'READ' : 'UNVISITED')}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="brochure-colophon">
+            <strong>University of Batangas — Learning Resource Center</strong><br />
+            Hilltop Campus, Kumintang Ibaba, Batangas City<br />
+            <em>UBLiVE Interactive Digital Twin Brochure Series</em>
+          </div>
+        </div>
+      </div>
+      ${this._pageFooterHtml(6, 'Press ESC or click outside to return to the lobby')}
+    `;
   }
 }
