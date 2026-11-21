@@ -34,18 +34,17 @@ export function setupPlayerController(scene, canvas) {
   camera.attachControl(canvas, true);
   scene.activeCamera = camera;
 
-  canvas.addEventListener('click', () => {
-    if (
-      scene._exhibitReader?.isOpen ||
-      scene._opacSystem?.isOpen ||
-      scene._shelfBrowser?.isOpen ||
-      document.getElementById('dialogue-overlay') ||
-      document.querySelector('dialog[open]')
-    ) {
-      return;
-    }
-    canvas.requestPointerLock?.();
+  // Keep the OS mouse cursor visible at all times (never hide/trap it with Pointer Lock).
+  // Visitors rotate the view naturally by clicking and dragging on the canvas, and can
+  // click booths, books, librarians, or HUD buttons directly at any time.
+  canvas.style.cursor = 'default';
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 0) canvas.style.cursor = 'grabbing';
   });
+  const resetCursor = () => { canvas.style.cursor = 'default'; };
+  window.addEventListener('pointerup', resetCursor);
+  window.addEventListener('pointercancel', resetCursor);
+  window.addEventListener('blur', resetCursor);
 
   let lastX = 0, lastY = 0, touching = false;
   canvas.addEventListener('touchstart', e => {

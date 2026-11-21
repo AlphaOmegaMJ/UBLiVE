@@ -15,7 +15,7 @@ import {
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
 import { createScene }           from './scene.js?v=12.19';
-import { setupPlayerController } from './player/playerController.js?v=12.17';
+import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
 import { InteractionManager }    from './interactionManager.js?v=12.18';
 import { Minimap }               from './minimap.js?v=11.85';

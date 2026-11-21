@@ -34,7 +34,7 @@ export function setupPlayerController(scene, canvas) {
   scene.activeCamera = camera;
 
   // Pointer lock
-  canvas.addEventListener('click', () => canvas.requestPointerLock?.());
+  canvas.style.cursor = 'default';
 
   // Touch look
   let lastX=0, lastY=0, touching=false;
