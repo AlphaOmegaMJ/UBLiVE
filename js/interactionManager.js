@@ -8,9 +8,9 @@ import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel,
 import { MiniGame } from './miniGame.js?v=11.49';
 
 const SECTION_RADIUS = 2.4;
-const NPC_RADIUS     = 3.6;
-const OBJECT_RADIUS  = 2.4;
-const EXHIBIT_RADIUS = 3.2;
+const NPC_RADIUS     = 2.0;
+const OBJECT_RADIUS  = 1.65;
+const EXHIBIT_RADIUS = 1.95;
 
 function _segmentsIntersect2D(ax, az, bx, bz, cx, cz, dx, dz) {
   const ccw = (p1x, p1z, p2x, p2z, p3x, p3z) =>
@@ -173,8 +173,8 @@ export class InteractionManager {
         const np = targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition();
         if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, this._getActiveFloor())) return;
         const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
-        if (dist > NPC_RADIUS + 1.2) {
-          showFeedback('Too far away — please step closer to talk.', 'info', 2000);
+        if (dist > NPC_RADIUS + 0.2) {
+          showFeedback('Step closer to talk to this librarian.', 'info', 1800);
           return;
         }
         this._nearNPC = targetNPC;
@@ -196,20 +196,21 @@ export class InteractionManager {
         if (Math.abs(pp.y - mp.y) > 2.8) return;
         if (_isBlockedByWall(pp.x, pp.z, mp.x, mp.z, this._getActiveFloor())) return;
         const dist = Math.hypot(pp.x - mp.x, pp.z - mp.z);
-        const clickReach = meta.type === 'exhibit_popup' ? EXHIBIT_RADIUS + 1.5 : OBJECT_RADIUS + 1.5;
+        const clickReach = meta.type === 'exhibit_popup' ? EXHIBIT_RADIUS + 0.2 : OBJECT_RADIUS + 0.2;
         if (dist > clickReach) {
-          showFeedback('Step closer to interact with this station.', 'info', 2000);
+          showFeedback('Step closer to interact with this station.', 'info', 1800);
           return;
         }
         this._handleObjectInteraction(meta);
         return;
       }
 
-      // 3. If standing in front of an NPC on the same floor and clicking the counter/monitor
+      // 3. If standing directly in front of an NPC on the same floor and clicking their counter/monitor
       if (this._nearNPC && this._isNPCOnActiveFloor(this._nearNPC) && !this._dialogueOpen) {
         const hitPos = hit.pickedPoint || mesh.getAbsolutePosition();
         const np = this._nearNPC.collider ? this._nearNPC.collider.position : this._nearNPC.root.getAbsolutePosition();
-        if (hitPos && Math.abs(pp.y - hitPos.y) <= 2.8 && Math.hypot(hitPos.x - np.x, hitPos.z - np.z) < 2.5) {
+        const playerToNpc = Math.hypot(pp.x - np.x, pp.z - np.z);
+        if (hitPos && playerToNpc <= NPC_RADIUS + 0.2 && Math.abs(pp.y - hitPos.y) <= 2.8 && Math.hypot(hitPos.x - np.x, hitPos.z - np.z) < 1.85) {
           this._onNPCInteract();
         }
       }
@@ -256,6 +257,13 @@ export class InteractionManager {
         if (dist < nearestNPCDist) {
           nearestNPCDist = dist;
           nearestNPC = npc;
+        }
+      }
+
+      // When a visitor approaches close enough to speak with an NPC, have that NPC pause & face them attentively
+      for (const npc of this.npcs) {
+        if (typeof npc.setPlayerAttention === 'function') {
+          npc.setPlayerAttention(npc === nearestNPC ? this.player : null);
         }
       }
 
@@ -410,7 +418,7 @@ export class InteractionManager {
     const activeFloor = this._getActiveFloor();
     if (pp && this.npcs?.length) {
       let bestNPC = null;
-      let bestDist = NPC_RADIUS + 0.8;
+      let bestDist = NPC_RADIUS + 0.15;
       const inSouthCorridor = pp.y < 3.2 && pp.x <= -5.2 && pp.x >= -12.0 && pp.z < 19.35;
       for (const npc of this.npcs) {
         if (!this._isNPCOnActiveFloor(npc)) continue;
@@ -443,7 +451,7 @@ export class InteractionManager {
         const objFloor = op.y >= 3.2 ? 1 : 0;
         if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 3.2) continue;
         if (_isBlockedByWall(pp.x, pp.z, op.x, op.z, activeFloor)) continue;
-        const limit = (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS) + 0.8;
+        const limit = (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS) + 0.15;
         const d = Math.hypot(pp.x - op.x, pp.z - op.z);
         if (d < limit && d < bestDist) {
           bestDist = d;
@@ -547,7 +555,7 @@ export class InteractionManager {
 
     const activeNPC = this._nearNPC;
     if (activeNPC && typeof activeNPC.startInteraction === 'function') {
-      activeNPC.startInteraction(this.player.position);
+      activeNPC.startInteraction(this.player);
     }
 
     showLibrarianDialogue(

@@ -14,14 +14,14 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.19';
+import { createScene }           from './scene.js?v=12.22';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
-import { InteractionManager }    from './interactionManager.js?v=12.18';
+import { InteractionManager }    from './interactionManager.js?v=12.22';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=11.93';
+import { initLibrarian }         from './npc/librarian.js?v=12.22';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=11.20';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';

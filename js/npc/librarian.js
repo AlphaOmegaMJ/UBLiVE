@@ -61,6 +61,9 @@ export class NPCController {
     this.currentWaypointIndex = 1;
     this.speed = cfg.speed || 1.15;
     this.isInteracting = false;
+    this._interactingTarget = null;
+    this._attendingPlayer = null;
+    this._postInteractTarget = null;
     this.pauseTimer = 0;
     this._stuckTimer = 0;
     this.scene = scene;
@@ -93,29 +96,56 @@ export class NPCController {
     }
   }
 
-  startInteraction(playerPos) {
-    this.isInteracting = true;
-    this._interactingPlayerPos = playerPos ? new BABYLON.Vector3(playerPos.x, playerPos.y, playerPos.z) : null;
+  _resolveTargetPos(target) {
+    if (!target) return null;
+    return target.position || target;
+  }
 
-    // Immediately switch to idle animation
-    this.playAnimation('idle');
-
-    if (playerPos) {
-      const pos = this.collider.position;
-      const dx = playerPos.x - pos.x;
-      const dz = playerPos.z - pos.z;
-      // Heading pointing directly towards the player (+ Math.PI aligns Babylon left-handed coordinates)
-      this.targetRotationY = Math.atan2(dx, dz) + Math.PI;
-      // Immediately face the player directly
+  _faceTargetPos(targetPos, dt = null) {
+    if (!targetPos) return;
+    const pos = this.collider.position;
+    const dx = targetPos.x - pos.x;
+    const dz = targetPos.z - pos.z;
+    if (Math.hypot(dx, dz) < 0.01) return;
+    // Heading pointing directly towards the player (+ Math.PI aligns Babylon left-handed coordinates)
+    this.targetRotationY = Math.atan2(dx, dz) + Math.PI;
+    if (dt === null) {
       this.collider.rotation.y = this.targetRotationY;
+    } else if (typeof BABYLON.Scalar?.LerpAngle === 'function') {
+      this.collider.rotation.y = BABYLON.Scalar.LerpAngle(
+        this.collider.rotation.y,
+        this.targetRotationY,
+        Math.min(1, dt * 14.0)
+      );
+    } else {
+      this.collider.rotation.y = BABYLON.Scalar.Lerp(
+        this.collider.rotation.y,
+        this.targetRotationY,
+        Math.min(1, dt * 14.0)
+      );
     }
+  }
+
+  setPlayerAttention(player) {
+    this._attendingPlayer = player || null;
+  }
+
+  startInteraction(playerOrPos) {
+    this.isInteracting = true;
+    this._interactingTarget = playerOrPos || this._attendingPlayer || null;
+    this._postInteractTarget = this._interactingTarget;
+
+    // Immediately stop walking, stand completely still, and face the player
+    this.playAnimation('idle');
+    this._faceTargetPos(this._resolveTargetPos(this._interactingTarget), null);
   }
 
   endInteraction() {
     this.isInteracting = false;
-    this._interactingPlayerPos = null;
-    this.pauseTimer = 0.6; // brief pause before resuming walking
+    this._interactingTarget = null;
+    this.pauseTimer = 0.8;
     this.playAnimation('idle');
+    // Keep facing the player via _postInteractTarget until they actually walk away
   }
 
   _startPatrolLoop() {
@@ -124,30 +154,20 @@ export class NPCController {
       const rawDt = engine ? engine.getDeltaTime() / 1000 : 0.016;
       const dt = Math.min(rawDt > 0 ? rawDt : 0.016, 0.05);
 
-      if (this.isInteracting) {
-        // Stop movement and firmly face the player while interacting
+      // Stand completely still & continuously look at the player during interaction,
+      // while the player is close enough to talk, or right after talking until they walk away.
+      let focusTarget = this.isInteracting ? this._interactingTarget : (this._attendingPlayer || this._postInteractTarget);
+      if (focusTarget && !this.isInteracting) {
+        const fp = this._resolveTargetPos(focusTarget);
+        if (!fp || Math.hypot(fp.x - this.collider.position.x, fp.z - this.collider.position.z) > 2.6) {
+          this._postInteractTarget = null;
+          focusTarget = this._attendingPlayer;
+        }
+      }
+
+      if (this.isInteracting || focusTarget) {
         this.playAnimation('idle');
-
-        if (this._interactingPlayerPos) {
-          const pos = this.collider.position;
-          const dx = this._interactingPlayerPos.x - pos.x;
-          const dz = this._interactingPlayerPos.z - pos.z;
-          this.targetRotationY = Math.atan2(dx, dz) + Math.PI;
-        }
-
-        if (typeof BABYLON.Scalar?.LerpAngle === 'function') {
-          this.collider.rotation.y = BABYLON.Scalar.LerpAngle(
-            this.collider.rotation.y,
-            this.targetRotationY,
-            dt * 15.0
-          );
-        } else {
-          this.collider.rotation.y = BABYLON.Scalar.Lerp(
-            this.collider.rotation.y,
-            this.targetRotationY,
-            dt * 15.0
-          );
-        }
+        this._faceTargetPos(this._resolveTargetPos(focusTarget), dt);
         return;
       }
 

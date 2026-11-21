@@ -1650,20 +1650,24 @@ export function buildGlassPartition(scene, parent) {
 
   // Helper to build an authentic OPAC Desktop PC Station (Monitor + Keyboard + Mouse + Lower ATX PC Tower)
   const buildOPACStation = (idx, bayZ, isScreenOn) => {
+    const stationMeta = {
+      ...opacMeta,
+      position: new BABYLON.Vector3(ocX - 0.30, 1.0, bayZ),
+    };
     // Monitor stand & bezel on countertop
     box(`opac_mon_base_${idx}`, 0.16, 0.015, 0.20, ocX + 0.04, ocH + 0.008, bayZ, blackMat, false);
     box(`opac_mon_neck_${idx}`, 0.03, 0.12, 0.05,  ocX + 0.06, ocH + 0.06,  bayZ, blackMat, false);
     const mon = box(`opac_mon_panel_${idx}`, 0.035, 0.30, 0.46, ocX + 0.02, ocH + 0.24, bayZ, blackMat, true);
-    mon.metadata = opacMeta;
+    mon.metadata = stationMeta;
     mon.isPickable = true;
 
     if (isScreenOn) {
       const scr = plane(`opac_mon_scr_${idx}`, 0.42, 0.26, ocX + 0.001, ocH + 0.24, bayZ, Math.PI / 2, opacScreen1Mat);
-      scr.metadata = opacMeta;
+      scr.metadata = stationMeta;
       scr.isPickable = true;
     } else {
       const scrOff = plane(`opac_mon_scr_${idx}`, 0.42, 0.26, ocX + 0.001, ocH + 0.24, bayZ, Math.PI / 2, darkGreyMat);
-      scrOff.metadata = opacMeta;
+      scrOff.metadata = stationMeta;
       scrOff.isPickable = true;
     }
 
