@@ -11,7 +11,7 @@ import {
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.24';
+} from './npc/libraryPopulation.js?v=12.25';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -125,6 +125,7 @@ export class InteractionManager {
     this.circulationSystem = null;
     this.shelfBrowser = null;
     this.exhibitReader = null;
+    this.bookReturnTask = null;
 
     this._setupClickPicking();
     this._setupProximityLoop();
@@ -145,6 +146,7 @@ export class InteractionManager {
   setCirculationSystem(circ) { this.circulationSystem = circ; }
   setShelfBrowser(shelf) { this.shelfBrowser = shelf; }
   setExhibitReader(reader) { this.exhibitReader = reader; }
+  setBookReturnTask(task) { this.bookReturnTask = task; }
 
   _getActiveFloor() {
     if (this.scene && typeof this.scene._onFloor === 'number') {
@@ -369,15 +371,26 @@ export class InteractionManager {
       }
 
       const heldBook = this.circulationSystem?.getHeldBook?.();
+      const returnStatus = this.bookReturnTask?.getStatus?.() || null;
 
       // Always prioritize a same-floor NPC when in range
       if (nearestNPC && (nearestNPCDist <= nearestObjDist || nearestObj?.type === 'circulation_desk')) {
         this._npcNear = true;
         this._nearNPC = nearestNPC;
         this._nearObject = null;
-        const isStaffBorrow = nearestNPC.name.includes('Ebreo') || nearestNPC.name.includes('Magpantay') || nearestNPC.name.includes('Javier') || nearestNPC.name.includes('Navarro');
+        const isStaffBorrow = nearestNPC.name.includes('Ebreo') || nearestNPC.name.includes('Magpantay') || nearestNPC.name.includes('Javier') || nearestNPC.name.includes('Navarro') || nearestNPC.name.includes('Villanueva');
         const areaMission = nearestNPC.npcData?.mission || null;
-        if (heldBook && isStaffBorrow) {
+        if (nearestNPC.npcData?.taskType === 'book_return_2f' && returnStatus) {
+          if (returnStatus.carriedCount > 0) {
+            showInteractPrompt(`[E] Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} to ${nearestNPC.name} (+${returnStatus.pendingXp} XP)`);
+          } else if (heldBook) {
+            showInteractPrompt(`[E] Borrow "${heldBook.title}" with ${nearestNPC.name}`);
+          } else if (!returnStatus.allReturned) {
+            showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Book Return Task (+15 XP/book)`);
+          } else {
+            showInteractPrompt(`[E] Talk to ${nearestNPC.name}`);
+          }
+        } else if (heldBook && isStaffBorrow) {
           showInteractPrompt(`[E] Borrow "${heldBook.title}" with ${nearestNPC.name}`);
         } else if (areaMission && !isNpcMissionCompleted(areaMission.id)) {
           showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Mission (+${areaMission.xp} XP)`);
@@ -393,15 +406,24 @@ export class InteractionManager {
           showInteractPrompt('[E] Search OPAC Catalog');
         } else if (nearestObj.type === 'bookshelf') {
           showInteractPrompt(`[E] Browse Bookshelf: ${nearestObj.label} (${nearestObj.category})`);
+        } else if (nearestObj.type === 'stray_book_2f') {
+          if (returnStatus && returnStatus.carriedCount >= returnStatus.maxCarry) {
+            showInteractPrompt(`[E] Hands Full (${returnStatus.carriedCount}/${returnStatus.maxCarry}) — Return Books to 2F Circulation Desk`);
+          } else {
+            const c = returnStatus ? `${returnStatus.carriedCount}/${returnStatus.maxCarry}` : '0/5';
+            showInteractPrompt(`[E] Pick Up "${nearestObj.title}" (${c} carried)`);
+          }
         } else if (nearestObj.type === 'return_cart') {
           showInteractPrompt('[E] Sort Returned Books (Dewey Decimal Challenge)');
         } else if (nearestObj.type === 'circulation_desk') {
-          if (heldBook) {
+          if (activeFloor === 1 && returnStatus && returnStatus.carriedCount > 0) {
+            showInteractPrompt(`[E] Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} at 2F Circulation Desk (+${returnStatus.pendingXp} XP)`);
+          } else if (heldBook) {
             showInteractPrompt(`[E] Borrow "${heldBook.title}" at ${nearestObj.name || 'Circulation Counter'}`);
           } else if (activeFloor === 0) {
             showInteractPrompt('[E] Talk to Mrs. Paulita A. Javier (Chief Librarian)');
           } else {
-            showInteractPrompt(nearestObj.prompt || '[E] Borrow / Return Book at 2F Circulation Desk');
+            showInteractPrompt('[E] Talk to Ms. Marisol D. Villanueva (2F Circulation Desk)');
           }
         } else {
           showInteractPrompt(nearestObj.prompt || '[E] Interact');
@@ -555,6 +577,10 @@ export class InteractionManager {
       if (this.shelfBrowser) {
         this.shelfBrowser.open(meta);
       }
+    } else if (meta.type === 'stray_book_2f') {
+      if (this.bookReturnTask) {
+        this.bookReturnTask.pickupBook(meta);
+      }
     } else if (meta.type === 'return_cart') {
       this._miniGame.start('dewey_sort_game', result => {
         if (result.passed) {
@@ -563,10 +589,22 @@ export class InteractionManager {
       });
     } else if (meta.type === 'circulation_desk') {
       const heldBook = this.circulationSystem?.getHeldBook?.();
+      const activeFloor = this._getActiveFloor();
+      const returnStatus = this.bookReturnTask?.getStatus?.();
+      if (activeFloor === 1 && returnStatus && returnStatus.carriedCount > 0) {
+        const sfLibrarian = this.npcs.find(n => this._isNPCOnActiveFloor(n) && n.npcData?.taskType === 'book_return_2f');
+        if (sfLibrarian) {
+          this._nearNPC = sfLibrarian;
+          this._npcNear = true;
+          this._onNPCInteract();
+          return;
+        }
+      }
       if (heldBook) {
         this.circulationSystem.startBorrowWorkflow(meta.name || 'Circulation Counter');
       } else {
-        const sameFloorChief = this.npcs.find(n => this._isNPCOnActiveFloor(n) && n.name.includes('Javier'))
+        const sameFloorChief = this.npcs.find(n => this._isNPCOnActiveFloor(n) && n.npcData?.taskType === 'book_return_2f')
+          || this.npcs.find(n => this._isNPCOnActiveFloor(n) && n.name.includes('Javier'))
           || this.npcs.find(n => this._isNPCOnActiveFloor(n));
         if (sameFloorChief) {
           this._nearNPC = sameFloorChief;
@@ -624,6 +662,7 @@ export class InteractionManager {
       this._miniGame,
       this.scene,
       this.circulationSystem,
+      this.bookReturnTask,
       () => {
         this._dialogueOpening = false;
       },
@@ -644,7 +683,7 @@ export class InteractionManager {
 }
 
 // ─── Librarian & Area NPC Dialogue ────────────────────────────────────────────
-async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, circulationSystem, onReady, onClose) {
+async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, circulationSystem, bookReturnTask, onReady, onClose) {
   const activeNPC   = (activeNPCOrName && typeof activeNPCOrName === 'object') ? activeNPCOrName : null;
   const speakerName = activeNPC?.name ?? (typeof activeNPCOrName === 'string' ? activeNPCOrName : 'Library Staff');
   const npcData     = activeNPC?.npcData || null;
@@ -668,20 +707,53 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     console.warn('[InteractionManager] miniGame.getGameForQuest fallback:', e);
   }
 
-  const isIntroQuest = !npcData && activeQuest?.type === 'main_quest_intro';
-  const showGameBtn  = !npcData && Boolean(linkedGame) && !isIntroQuest;
-  const canBorrowHere = Boolean(heldBook) && (!npcData || speakerName.includes('Navarro'));
+  const isBookReturnNPC = npcData?.taskType === 'book_return_2f' && Boolean(bookReturnTask);
+  const returnStatus    = isBookReturnNPC ? bookReturnTask.getStatus() : null;
+  const isIntroQuest    = !npcData && activeQuest?.type === 'main_quest_intro';
+  const showGameBtn     = !npcData && Boolean(linkedGame) && !isIntroQuest;
+  const canBorrowHere   = Boolean(heldBook) && (!npcData || speakerName.includes('Navarro') || isBookReturnNPC);
 
   let dialogue = '';
   let missionBlockHtml = '';
   const areaMission = npcData?.mission || null;
   const missionDone = areaMission ? isNpcMissionCompleted(areaMission.id) : false;
 
-  if (canBorrowHere) {
+  if (canBorrowHere && !(isBookReturnNPC && returnStatus?.carriedCount > 0)) {
     dialogue = `
       <p>I see you have <strong>"${heldBook.title}"</strong> (${heldBook.callNumber}) ready to borrow!</p>
       <p>As a reminder: General circulation items can be borrowed for <strong>overnight / 7-day academic reading</strong>. Please present your student credentials to approve the circulation slip.</p>
     `;
+  } else if (isBookReturnNPC && returnStatus) {
+    const lines = Array.isArray(npcData.greeting) ? npcData.greeting : [String(npcData.greeting || '')];
+    dialogue = lines.map(line => `<p>${line}</p>`).join('');
+    if (returnStatus.allReturned && returnStatus.carriedCount === 0) {
+      missionBlockHtml = `
+        <div class="dialogue-mission-done">
+          <div class="dialogue-mission-badge">🏆 All ${returnStatus.totalBooks} Reading Table Books Returned!</div>
+          <p class="dialogue-mission-after">Every single Second Floor study table is spotless thanks to you! You earned the Master Shelver bonus.</p>
+        </div>
+      `;
+    } else {
+      const carriedListHtml = returnStatus.carriedBooks.length
+        ? `<ul class="dialogue-book-list">${returnStatus.carriedBooks.map(b => `<li>📖 <strong>${b.title}</strong> <span>(${b.tableLabel})</span></li>`).join('')}</ul>`
+        : `<p class="dialogue-mission-prompt" style="margin-bottom:6px;">Walk up to any book left on the <strong>East/West Golden-Oak tables</strong> or <strong>White Faculty tables</strong> and press <strong>[E]</strong> or click to pick it up.</p>`;
+      missionBlockHtml = `
+        <div class="dialogue-mission-card" id="dialogue-book-return-card">
+          <div class="dialogue-mission-head">
+            <span class="dialogue-mission-kicker">📚 2F TABLE BOOK COLLECTION</span>
+            <span class="dialogue-mission-xp">+15 XP / BOOK</span>
+          </div>
+          <div class="dialogue-book-stats" id="dialogue-book-stats">
+            <span>Carrying: <strong>${returnStatus.carriedCount} / ${returnStatus.maxCarry}</strong></span>
+            <span>Returned: <strong>${returnStatus.returnedCount} / ${returnStatus.totalBooks}</strong></span>
+            <span>Left on Tables: <strong>${returnStatus.remainingOnTables}</strong></span>
+          </div>
+          ${carriedListHtml}
+          <p class="dialogue-book-rule">💡 Max <strong>${returnStatus.maxCarry} books</strong> per trip — you earn <strong>+15 XP per book</strong> even if you return just <strong>1 book</strong> (plus <strong>+25 XP</strong> bonus for returning 5 at once!).</p>
+          <div class="dialogue-mission-feedback" id="dialogue-return-feedback" role="status"></div>
+        </div>
+      `;
+    }
   } else if (npcData) {
     const lines = Array.isArray(npcData.greeting) ? npcData.greeting : [String(npcData.greeting || '')];
     dialogue = lines.map(line => `<p>${line}</p>`).join('');
@@ -838,7 +910,17 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
         &nbsp;|&nbsp; Area Missions: <strong id="dialogue-side-count">${sideDone} / ${sideTotal}</strong>
         &nbsp;|&nbsp; Sections: <strong>${progress.visited} / ${progress.totalSections}</strong>
       </div>
-      <div class="dialogue-action-row" style="display: flex; gap: 10px; margin-top: 14px;">
+      <div class="dialogue-action-row" style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
+        ${isBookReturnNPC && returnStatus && returnStatus.carriedCount > 0 ? `
+          <button class="dialogue-close" id="dialogue-return-books-btn" style="flex: 1.6; background: linear-gradient(135deg, #ffd700, #d97706); color: #140407; font-weight: 800; border: none;">
+            📚 Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} (+${returnStatus.pendingXp} XP)
+          </button>
+        ` : ''}
+        ${isBookReturnNPC && returnStatus && returnStatus.carriedCount === 0 && !returnStatus.accepted && !returnStatus.allReturned ? `
+          <button class="dialogue-close" id="dialogue-accept-return-btn" style="flex: 1.4; background: linear-gradient(135deg, #1a4329, #0d2616); border-color: #34d399;">
+            ✅ Accept Task &amp; Roam 2F Tables
+          </button>
+        ` : ''}
         ${canBorrowHere ? `
           <button class="dialogue-close" id="dialogue-borrow-btn" style="flex: 1.5; background: linear-gradient(135deg, #ffd700, #c49a18); color: #140407; font-weight: 800; border: none;">
             📖 Borrow "${heldBook.title}" (Present ID)
@@ -853,6 +935,47 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   `;
   document.body.appendChild(overlay);
   onReady?.();
+
+  // Wire 2F Table Book Collection Task buttons (Ms. Marisol D. Villanueva)
+  if (isBookReturnNPC && returnStatus) {
+    const returnBtn = overlay.querySelector?.('#dialogue-return-books-btn') || document.getElementById('dialogue-return-books-btn');
+    const acceptBtn = overlay.querySelector?.('#dialogue-accept-return-btn') || document.getElementById('dialogue-accept-return-btn');
+    const retFbEl   = overlay.querySelector?.('#dialogue-return-feedback') || document.getElementById('dialogue-return-feedback');
+    const statsEl   = overlay.querySelector?.('#dialogue-book-stats') || document.getElementById('dialogue-book-stats');
+
+    if (returnBtn) {
+      returnBtn.addEventListener('click', () => {
+        const res = bookReturnTask.turnInCarriedBooks();
+        if (!res.ok) return;
+        returnBtn.disabled = true;
+        returnBtn.textContent = `✅ Returned ${res.count} Book${res.count === 1 ? '' : 's'} (+${res.totalXp} XP)`;
+        const updated = bookReturnTask.getStatus();
+        if (statsEl) {
+          statsEl.innerHTML = `
+            <span>Carrying: <strong>${updated.carriedCount} / ${updated.maxCarry}</strong></span>
+            <span>Returned: <strong>${updated.returnedCount} / ${updated.totalBooks}</strong></span>
+            <span>Left on Tables: <strong>${updated.remainingOnTables}</strong></span>
+          `;
+        }
+        if (retFbEl) {
+          retFbEl.className = 'dialogue-mission-feedback is-success';
+          const bonusNote = res.fullBonus > 0 ? ` (includes +${res.fullBonus} XP full-load bonus!)` : '';
+          const clearNote = res.allClearBonus > 0 ? ` 🏆 +${res.allClearBonus} XP Master Shelver bonus!` : '';
+          retFbEl.innerHTML = `✅ <strong>+${res.totalXp} XP earned!</strong> Thank you for returning ${res.count} book${res.count === 1 ? '' : 's'}${bonusNote}${clearNote} Your arms are clear for another trip!`;
+        }
+        if (updated.allReturned) {
+          activeNPC?.refreshMissionVisual?.(true);
+        }
+      });
+    }
+
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', () => {
+        bookReturnTask.acceptTask();
+        cleanupAndClose();
+      });
+    }
+  }
 
   // Wire clickable Slight Mission choices right inside the dialogue box!
   if (areaMission && !missionDone && !canBorrowHere) {

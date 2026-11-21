@@ -17,12 +17,12 @@ import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v
 import { createScene }           from './scene.js?v=12.23';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.08';
-import { InteractionManager }    from './interactionManager.js?v=12.24';
+import { InteractionManager }    from './interactionManager.js?v=12.25';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=12.24';
-import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.24';
+import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.25';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=12.23';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
@@ -35,6 +35,7 @@ import { OPACSystem }            from './systems/opacSystem.js?v=12.19';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.08';
 import { ExhibitReader }         from './systems/exhibitReader.js?v=12.21';
+import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.25';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
 
 
@@ -623,16 +624,20 @@ async function init() {
     const circulationSystem = new CirculationSystem(scene, player, quest);
     const shelfBrowser = new ShelfBrowser(scene, player, quest, circulationSystem);
     const exhibitReader = new ExhibitReader(scene, player, quest);
+    const bookReturnTask = new BookReturnTaskSystem(scene, quest);
+    bookReturnTask.spawn2FTableBooks(scene._secondFloorInterior);
     scene._opacSystem = opacSystem;
     scene._circulationSystem = circulationSystem;
     scene._shelfBrowser = shelfBrowser;
     scene._exhibitReader = exhibitReader;
+    scene._bookReturnTask = bookReturnTask;
 
     const manager = new InteractionManager(scene, player, quest);
     manager.setOPACSystem(opacSystem);
     manager.setCirculationSystem(circulationSystem);
     manager.setShelfBrowser(shelfBrowser);
     manager.setExhibitReader(exhibitReader);
+    manager.setBookReturnTask(bookReturnTask);
     manager.registerSections(sections);
     scene._interactionManager = manager;
 
@@ -641,7 +646,14 @@ async function init() {
       if (npcs.length) manager.addNPCs(npcs);
     });
     initLibraryPopulation(scene, scene._groundFloor, scene._secondFloorInterior).then(areaNpcs => {
-      if (areaNpcs.length) manager.addNPCs(areaNpcs);
+      if (areaNpcs.length) {
+        manager.addNPCs(areaNpcs);
+        const sfBookLib = areaNpcs.find(n => n.npcData?.taskType === 'book_return_2f');
+        if (sfBookLib) {
+          sfBookLib.refreshMissionVisual?.(bookReturnTask.getStatus().allReturned);
+          bookReturnTask.setProgressListener(st => sfBookLib.refreshMissionVisual?.(st.allReturned));
+        }
+      }
     });
 
     // (Authentic Video 2 Green-Glass Scanner Desk & Blue-Edged PC Desk at X = -4.42..-3.35, Z = 27.15 in partitions.js carry the circulation_desk interactive trigger cleanly without overlapping!)
@@ -664,11 +676,15 @@ async function init() {
     const syncInteractiveObjects = () => {
       const interactiveObjs = [];
       const seenExhibits = new Set();
+      const seenStrayBooks = new Set();
       scene.meshes.forEach(m => {
-        if (m.metadata && ['opac_kiosk', 'bookshelf', 'return_cart', 'circulation_desk', 'outdoor_study_area', 'exhibit_popup'].includes(m.metadata.type)) {
+        if (m.metadata && ['opac_kiosk', 'bookshelf', 'return_cart', 'circulation_desk', 'outdoor_study_area', 'exhibit_popup', 'stray_book_2f'].includes(m.metadata.type)) {
           if (m.metadata.type === 'exhibit_popup') {
             if (seenExhibits.has(m.metadata.exhibitId)) return;
             seenExhibits.add(m.metadata.exhibitId);
+          } else if (m.metadata.type === 'stray_book_2f') {
+            if (seenStrayBooks.has(m.metadata.bookId)) return;
+            seenStrayBooks.add(m.metadata.bookId);
           }
           interactiveObjs.push({
             type: m.metadata.type,

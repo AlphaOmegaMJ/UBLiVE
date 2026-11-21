@@ -413,20 +413,20 @@ export const AREA_NPCS = [
   {
     id: 'area_2f_circulation',
     name: 'Ms. Camille Navarro',
-    role: '2F Circulation & Stacks Assistant',
-    area: '2F General Circulation & OPAC',
+    role: '2F Stacks & Catalog Assistant',
+    area: '2F General Circulation & New Acquisitions',
     badgeIcon: '📚',
     file: 'librarian_v2.glb',
     palette: 'ub_polo_maroon',
     floor: 1,
-    x: 6.25,
+    x: 3.80,
     z: 23.60,
-    lookAt: [3.00, 23.60],
+    lookAt: [1.50, 23.60],
     greeting: [
       'Welcome upstairs to the <strong>Second Floor Reading Hall &amp; General Circulation</strong>!',
       'Our numbered steel stacks (1–12) cover the full <strong>Dewey Decimal 000–999</strong> collection, alongside New Acquisitions, the Faculty Area, and Discussion Room 3.',
     ],
-    afterMission: 'Wonderful! You can use the blue 2F OPAC desk down the hall or browse any numbered stack up close.',
+    afterMission: 'Wonderful! You can use the blue 2F OPAC desk down the hall or visit Ms. Marisol at the Circulation Desk to help return table books for XP.',
     mission: {
       id: 'npc_mission_2f_dewey',
       title: '2F Dewey Navigator',
@@ -441,6 +441,24 @@ export const AREA_NPCS = [
       hint: 'Check the Dewey Decimal Classification chart posted near the 2F entrance — Computer Science starts at the very beginning!',
       successReply: 'Spot on! 000–099 is right on Stack 1 here on the Second Floor. Enjoy +40 XP!',
     },
+  },
+  {
+    id: 'area_2f_book_librarian',
+    name: 'Ms. Marisol D. Villanueva',
+    role: '2F Circulation Librarian',
+    area: '2F Circulation Desk',
+    badgeIcon: '📖',
+    file: 'librarian_v2.glb',
+    palette: 'varsity_maroon',
+    floor: 1,
+    x: 8.25,
+    z: 25.08,
+    lookAt: [8.25, 23.00],
+    taskType: 'book_return_2f',
+    greeting: [
+      'Good day! I am <strong>Ms. Marisol D. Villanueva</strong>, your <strong>2F Circulation Librarian</strong>.',
+      'Students left library books scattered across all our Second Floor reading tables! Could you help roam the tables and bring them back here to the <strong>2F Circulation Desk</strong>?',
+    ],
   },
   {
     id: 'area_2f_reading_wing',
@@ -556,7 +574,7 @@ export function getCompletedNpcMissionCount() {
 }
 
 export function getTotalNpcMissionCount() {
-  return AREA_NPCS.length;
+  return AREA_NPCS.filter(n => Boolean(n.mission)).length;
 }
 
 // ─── Geometry & Pose Helpers ──────────────────────────────────────────────────
