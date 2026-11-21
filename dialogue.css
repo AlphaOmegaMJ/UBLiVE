@@ -1,18 +1,19 @@
 /* ═══════════════════════════════════════════════
-   Dialogue overlay — Academic Library Consultation
+   Dialogue Overlay — Open Book Consultation Spread
    University of Batangas Learning Resource Center (LRC)
    ═══════════════════════════════════════════════ */
 
 #dialogue-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at center bottom, rgba(62, 6, 17, 0.55) 0%, rgba(6, 3, 5, 0.82) 100%);
+  background: radial-gradient(circle at center, rgba(36, 12, 18, 0.56) 0%, rgba(8, 4, 6, 0.80) 100%);
+  backdrop-filter: blur(6px);
   display: flex;
-  align-items: flex-end;
+  align-items: safe center;
   justify-content: center;
-  padding: 0 20px 48px;
+  padding: 20px;
   z-index: 500;
-  animation: overlay-in 0.25s ease;
+  animation: overlay-in 0.24s ease;
 }
 
 @keyframes overlay-in {
@@ -20,207 +21,318 @@
   to   { opacity: 1; }
 }
 
-.dialogue-box {
-  width: 100%;
-  max-width: 700px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(123, 17, 39, 0.45) 0%, transparent 70%),
-    radial-gradient(circle at 90% 90%, rgba(26, 67, 41, 0.20) 0%, transparent 40%), /* Banker's lamp emerald touch */
-    linear-gradient(180deg, rgba(28, 10, 16, 0.98) 0%, rgba(16, 6, 10, 0.99) 100%);
-  border: 1.5px solid rgba(230, 190, 88, 0.45);
-  outline: 1px solid rgba(230, 190, 88, 0.20);
-  outline-offset: -5px;
-  border-radius: 18px;
-  padding: 26px 32px 24px;
-  backdrop-filter: blur(22px);
-  animation: box-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.85),
-    0 0 30px rgba(123, 17, 39, 0.40),
-    inset 0 1px 0 rgba(255, 215, 0, 0.35);
-  position: relative;
+.dialogue-book-shell {
+  width: min(940px, 94dvw);
+  max-block-size: min(86dvh, 660px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: book-open-in 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.dialogue-box::before {
-  content: 'UB-LRC • CONSULTATION DESK';
-  position: absolute;
-  top: -13px;
-  right: 28px;
-  background-color: #5c0b1c;
-  background-image: url('assets/images/ub_seal.png');
-  background-repeat: no-repeat;
-  background-position: 10px center;
-  background-size: 16px 16px;
-  border: 1px solid #ffd700;
-  border-radius: 999px;
-  padding: 4px 16px 4px 34px;
-  font-family: 'Cinzel', serif;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #ffd700;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.7);
-}
-
-@keyframes box-in {
-  from { transform: translateY(24px) scale(0.98); opacity: 0; }
+@keyframes book-open-in {
+  from { transform: translateY(20px) scale(0.96); opacity: 0; }
   to   { transform: translateY(0) scale(1);       opacity: 1; }
 }
 
-.dialogue-speaker {
-  font-family: 'Cinzel', 'EB Garamond', serif;
-  font-size: 0.88rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #ffd700;
-  margin-bottom: 14px;
+/* Top Bookmark Bar (matches Open Book Brochure) */
+.dialogue-top-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid rgba(230, 190, 88, 0.22);
-  padding-bottom: 10px;
-}
-
-.dialogue-text {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.95rem;
-  line-height: 1.75;
-  color: #f6f4ee;
-  margin-bottom: 16px;
-}
-.dialogue-text strong {
-  color: #ffd700;
-  font-weight: 700;
-}
-.dialogue-text p {
-  margin-bottom: 8px;
-}
-.dialogue-text ul, .dialogue-text ol {
-  color: #e2ded5;
-}
-
-.dialogue-progress {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.74rem;
-  color: #c0b8b0;
-  margin-bottom: 18px;
-  background: rgba(14, 5, 8, 0.65);
-  padding: 7px 16px;
-  border-radius: 8px;
-  border: 1px dashed rgba(230, 190, 88, 0.35);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.dialogue-progress strong {
-  color: #ffd700;
-}
-
-.dialogue-close {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: linear-gradient(135deg, #7b1127 0%, #4a0714 100%);
-  border: 1.5px solid #ffd700;
-  border-radius: 8px;
-  color: #fff9e6;
-  font-family: 'Cinzel', serif;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 9px 24px;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(104, 13, 33, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: all 0.2s ease;
-  margin-right: 8px;
-}
-.dialogue-close:hover {
-  background: linear-gradient(135deg, #9e1935 0%, #680d21 100%);
-  border-color: #fff6c0;
-  color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(123, 17, 39, 0.7), 0 0 18px rgba(230, 190, 88, 0.4);
-}
-.dialogue-close:active {
-  transform: translateY(0);
-}
-
-#dialogue-minigame-btn {
-  background: linear-gradient(135deg, #1a4329 0%, #0d2616 100%);
-  border-color: #34d399;
-}
-#dialogue-minigame-btn:hover {
-  background: linear-gradient(135deg, #245c38 0%, #133821 100%);
-  border-color: #6ee7b7;
-  box-shadow: 0 8px 24px rgba(26, 67, 41, 0.7), 0 0 18px rgba(52, 211, 153, 0.4);
-}
-
-/* ── Area NPC Slight Mission Card ─────────────────────────────────────────── */
-.dialogue-speaker {
   justify-content: space-between;
-  flex-wrap: wrap;
+  gap: 12px;
+  padding-inline: 10px;
+}
+
+.dialogue-book-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #7b1127 0%, #560b1b 100%);
+  border: 1px solid rgba(255, 224, 145, 0.55);
+  border-bottom: none;
+  color: #fff6d6;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.dialogue-top-close {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(24, 10, 14, 0.88);
+  border: 1px solid rgba(255, 224, 145, 0.45);
+  color: #fff7e2;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.dialogue-top-close:hover {
+  background: #7b1127;
+  border-color: #ffd700;
+  transform: translateY(-1px);
+}
+
+/* Hardcover UB-Maroon Linen Outer Binding */
+.dialogue-book-cover {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  padding: 10px 13px 12px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #6b0f22 0%, #440815 55%, #2b050d 100%);
+  border: 1.5px solid rgba(255, 232, 175, 0.42);
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.75),
+    0 4px 0 rgba(16, 4, 8, 0.65),
+    inset 0 1px 0 rgba(255, 238, 196, 0.35);
+}
+
+/* Hanging Crimson Silk Ribbon Bookmark at Center Spine */
+.dialogue-ribbon {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 36px;
+  background: linear-gradient(180deg, #a61c34 0%, #7b1127 72%, #520919 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Two-Page Open Cream Parchment Spread with Stacked Paper Edges */
+.dialogue-box.dialogue-spread {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: min(440px, 60dvh);
+  max-block-size: min(74dvh, 575px);
+  display: grid;
+  grid-template-columns: 1fr 14px 1fr;
+  border-radius: 7px;
+  background: #fbf6e9;
+  box-shadow:
+    -4px 0 0 -1px #ebe1cd,
+    -7px 0 0 -2px #d8c8aa,
+    4px 0 0 -1px #ebe1cd,
+    7px 0 0 -2px #d8c8aa,
+    0 8px 22px rgba(20, 12, 6, 0.35);
+  overflow: clip;
+  color: #2c1810;
+}
+
+/* Center Shaded Spine Crease */
+.dialogue-spine {
+  background: linear-gradient(
+    90deg,
+    rgba(92, 58, 30, 0.16) 0%,
+    rgba(64, 38, 18, 0.34) 48%,
+    rgba(255, 252, 244, 0.55) 54%,
+    rgba(92, 58, 30, 0.18) 100%
+  );
+  border-inline: 1px solid rgba(110, 74, 42, 0.16);
+}
+
+/* Left & Right Parchment Pages */
+.dialogue-page {
+  --scrollbar-thumb: #8a2236;
+  --scrollbar-track: #efe5cf;
+  min-inline-size: 0;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 26px 16px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.dialogue-page-left {
+  background: linear-gradient(90deg, #faf4e6 0%, #fdfaf1 86%, #f0e5ce 100%);
+}
+
+.dialogue-page-right {
+  background: linear-gradient(90deg, #efe4cc 0%, #fdfaf1 14%, #faf4e6 100%);
+}
+
+/* Running Book Page Header */
+.dialogue-running-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(138, 95, 52, 0.28);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #7c5638;
+  text-transform: uppercase;
+}
+
+.dialogue-running-head span:last-child {
+  color: #7b1127;
+}
+
+/* Speaker Header on Left Page */
+.dialogue-speaker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px double rgba(123, 17, 39, 0.28);
+}
+
+.dialogue-speaker-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dialogue-speaker-icon {
+  flex: 0 0 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #7b1127, #4e0918);
+  border: 1.5px solid #c89a2c;
+  font-size: 1.15rem;
+  box-shadow: 0 3px 8px rgba(74, 14, 24, 0.24);
+}
+
+.dialogue-speaker-name {
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #5c0b1c;
+  line-height: 1.2;
+}
+
+.dialogue-speaker-role {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #6b4c35;
 }
 
 .dialogue-area-pill {
+  display: inline-flex;
+  align-items: center;
   font-family: 'Space Mono', monospace;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #fde68a;
-  background: rgba(123, 17, 39, 0.55);
-  border: 1px solid rgba(255, 215, 0, 0.45);
+  text-transform: uppercase;
+  color: #5c0b1c;
+  background: rgba(123, 17, 39, 0.09);
+  border: 1px solid rgba(123, 17, 39, 0.30);
   border-radius: 999px;
   padding: 3px 10px;
 }
 
+/* Parchment Dialogue Prose */
+.dialogue-text {
+  flex: 1 1 auto;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.68;
+  color: #2c1810;
+  margin-bottom: 12px;
+}
+
+.dialogue-text strong {
+  color: #6b0f22;
+  font-weight: 700;
+}
+
+.dialogue-text p {
+  margin: 0 0 9px;
+}
+
+.dialogue-text ul,
+.dialogue-text ol {
+  color: #3d2419;
+  margin: 4px 0 8px 18px;
+  padding: 0;
+}
+
+/* Right Page Content Wrapper */
+.dialogue-right-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Quick Mission & Book Return Ledger Card on Page 2 */
 .dialogue-mission-card {
-  background: linear-gradient(180deg, rgba(46, 14, 24, 0.85) 0%, rgba(22, 8, 13, 0.92) 100%);
-  border: 1px solid rgba(255, 215, 0, 0.42);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f5ebd4 100%);
+  border: 1.5px solid rgba(168, 122, 42, 0.45);
+  border-radius: 10px;
+  padding: 13px 15px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 10px rgba(72, 45, 18, 0.08);
 }
 
 .dialogue-mission-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 6px;
 }
 
 .dialogue-mission-kicker {
   font-family: 'Space Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #ffd700;
+  letter-spacing: 0.09em;
+  color: #7b1127;
 }
 
 .dialogue-mission-xp {
   font-family: 'Space Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: #140407;
-  background: linear-gradient(135deg, #ffd700, #f59e0b);
+  color: #fff9e6;
+  background: linear-gradient(135deg, #8a162d, #5c0b1c);
+  border: 1px solid #c89a2c;
   border-radius: 999px;
   padding: 2px 10px;
 }
 
 .dialogue-mission-title {
   font-family: 'Cinzel', serif;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #fff7d6;
-  margin-bottom: 4px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #3b190d;
+  margin-bottom: 5px;
 }
 
 .dialogue-mission-prompt {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.88rem;
-  color: #efe9de;
-  line-height: 1.5;
+  font-size: 0.85rem;
+  color: #3a2216;
+  line-height: 1.52;
   margin: 0 0 10px;
 }
 
@@ -236,22 +348,24 @@
   gap: 10px;
   width: 100%;
   text-align: left;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(230, 190, 88, 0.30);
-  border-radius: 9px;
-  color: #f6f4ee;
+  background: #fffdf8;
+  border: 1.5px solid rgba(140, 96, 48, 0.34);
+  border-radius: 8px;
+  color: #2c1810;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  padding: 9px 12px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  line-height: 1.38;
+  padding: 8px 11px;
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
 }
 
 .dialogue-choice-btn:hover:not(:disabled) {
-  background: rgba(255, 215, 0, 0.14);
-  border-color: #ffd700;
+  background: #fef5e0;
+  border-color: #7b1127;
   transform: translateX(3px);
+  box-shadow: 0 2px 8px rgba(123, 17, 39, 0.14);
 }
 
 .dialogue-choice-letter {
@@ -261,135 +375,257 @@
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  background: rgba(255, 215, 0, 0.18);
-  color: #ffd700;
+  background: #7b1127;
+  color: #fff5d6;
   font-family: 'Space Mono', monospace;
   font-size: 0.72rem;
   font-weight: 700;
 }
 
 .dialogue-choice-btn.is-correct {
-  background: rgba(16, 120, 74, 0.42);
-  border-color: #34d399;
-  color: #ecfdf5;
+  background: #e6f7ee;
+  border-color: #15803d;
+  color: #064e3b;
 }
 
 .dialogue-choice-btn.is-correct .dialogue-choice-letter {
-  background: #34d399;
-  color: #052e16;
+  background: #15803d;
+  color: #ffffff;
 }
 
 .dialogue-choice-btn.is-wrong {
-  background: rgba(153, 27, 27, 0.28);
-  border-color: rgba(248, 113, 113, 0.55);
-  color: #fecaca;
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #7f1d1d;
+}
+
+.dialogue-choice-btn.is-wrong .dialogue-choice-letter {
+  background: #b91c1c;
+  color: #ffffff;
 }
 
 .dialogue-mission-feedback {
   margin-top: 9px;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   line-height: 1.45;
 }
 
 .dialogue-mission-feedback.is-success {
-  color: #86efac;
+  color: #166534;
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  border-radius: 7px;
+  padding: 7px 10px;
 }
 
 .dialogue-mission-feedback.is-hint {
-  color: #fde68a;
+  color: #78350f;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 7px;
+  padding: 7px 10px;
 }
 
 .dialogue-mission-done {
-  background: rgba(16, 85, 52, 0.25);
-  border: 1px solid rgba(52, 211, 153, 0.45);
-  border-radius: 12px;
-  padding: 11px 14px;
-  margin-bottom: 14px;
+  background: linear-gradient(180deg, #effaf3 0%, #e1f4e8 100%);
+  border: 1.5px solid #2e8b57;
+  border-radius: 10px;
+  padding: 13px 15px;
 }
 
 .dialogue-mission-badge {
   font-family: 'Space Mono', monospace;
   font-size: 0.74rem;
   font-weight: 700;
-  color: #6ee7b7;
-  margin-bottom: 4px;
+  color: #14532d;
+  margin-bottom: 5px;
 }
 
 .dialogue-mission-after {
   margin: 0;
   font-size: 0.86rem;
-  color: #e6f4ec;
+  color: #1e4631;
   line-height: 1.5;
 }
 
-/* ── 2F Table Book Return Task Card & Live Carry HUD Pill ─────────────────── */
+/* Official Librarian Desk Quick Reference */
+.dialogue-desk-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(138, 95, 52, 0.35);
+  font-size: 0.8rem;
+  color: #4f3120;
+  line-height: 1.45;
+}
+
+/* 2F Book Return Ledger Stats & List */
 .dialogue-book-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  gap: 8px 14px;
   font-family: 'Space Mono', monospace;
-  font-size: 0.78rem;
-  color: #e8dfd2;
-  background: rgba(12, 4, 7, 0.60);
-  border: 1px dashed rgba(255, 215, 0, 0.32);
+  font-size: 0.75rem;
+  color: #4a2e1d;
+  background: #f5ebd6;
+  border: 1px dashed rgba(123, 17, 39, 0.35);
   border-radius: 8px;
-  padding: 7px 12px;
-  margin-bottom: 10px;
+  padding: 7px 10px;
+  margin-bottom: 9px;
 }
 
 .dialogue-book-stats strong {
-  color: #ffd700;
+  color: #7b1127;
 }
 
 .dialogue-book-list {
   list-style: none;
-  margin: 0 0 10px;
+  margin: 0 0 9px;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 5px;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.82rem;
-  color: #f6f4ee;
+  font-size: 0.8rem;
+  color: #2c1810;
 }
 
 .dialogue-book-list li {
-  background: rgba(255, 215, 0, 0.08);
-  border: 1px solid rgba(255, 215, 0, 0.22);
+  background: #fffdf8;
+  border: 1px solid rgba(168, 122, 42, 0.35);
   border-radius: 7px;
-  padding: 5px 10px;
+  padding: 5px 9px;
 }
 
 .dialogue-book-list li span {
-  color: #cbd5e1;
-  font-size: 0.76rem;
+  color: #78563a;
+  font-size: 0.74rem;
 }
 
 .dialogue-book-rule {
   margin: 0;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.82rem;
-  color: #fde68a;
+  font-size: 0.8rem;
+  color: #6b4118;
   line-height: 1.45;
 }
 
+/* Book Action Buttons */
+.dialogue-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dialogue-close {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border: 1.5px solid #c89a2c;
+  border-radius: 8px;
+  color: #fff9e6;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 9px 16px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(74, 14, 24, 0.28);
+  transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.dialogue-close:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(104, 13, 33, 0.38);
+}
+
+.dialogue-close:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.dialogue-btn-gold {
+  background: linear-gradient(135deg, #eab308 0%, #c48414 100%);
+  border-color: #7b1127;
+  color: #1f0a05;
+  font-weight: 800;
+}
+
+.dialogue-btn-emerald,
+#dialogue-minigame-btn {
+  background: linear-gradient(135deg, #166534 0%, #0f4725 100%);
+  border-color: #86efac;
+  color: #ecfdf5;
+}
+
+/* Folio Footer & Page Numbers */
+.dialogue-page-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(138, 95, 52, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dialogue-progress {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  color: #6b4c35;
+}
+
+.dialogue-progress strong {
+  color: #7b1127;
+}
+
+.dialogue-footer-note {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 0.82rem;
+  color: #7c5638;
+}
+
+.dialogue-folio-num {
+  flex: 0 0 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(123, 17, 39, 0.10);
+  border: 1px solid rgba(123, 17, 39, 0.26);
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #5c0b1c;
+}
+
+/* ── Live 2F Book Carry HUD Bookmark Pill (Warm Parchment & Maroon Binding) ── */
 #book-carry-hud {
   position: fixed;
   top: 76px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 260;
-  min-width: 260px;
-  max-width: 92vw;
-  background: linear-gradient(135deg, rgba(34, 8, 15, 0.92), rgba(18, 5, 9, 0.94));
-  border: 1.5px solid rgba(255, 215, 0, 0.55);
-  border-radius: 14px;
-  padding: 9px 15px 10px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(123, 17, 39, 0.35);
-  backdrop-filter: blur(12px);
+  min-width: 265px;
+  max-width: 92dvw;
+  background: linear-gradient(180deg, #fdf8ec 0%, #f3e8d0 100%);
+  border: 2px solid #7b1127;
+  border-left: 7px solid #7b1127;
+  border-radius: 10px;
+  padding: 9px 14px 10px;
+  box-shadow: 0 10px 26px rgba(24, 10, 6, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   pointer-events: none;
-  color: #f8f5ec;
+  color: #2c1810;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -398,8 +634,9 @@
 }
 
 #book-carry-hud.is-full {
-  border-color: #ffd700;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.62), 0 0 22px rgba(255, 215, 0, 0.45);
+  border-color: #b45309;
+  border-left-color: #b45309;
+  box-shadow: 0 10px 28px rgba(24, 10, 6, 0.48), 0 0 18px rgba(234, 179, 8, 0.42);
 }
 
 .carry-hud-top {
@@ -414,16 +651,16 @@
   font-family: 'Cinzel', serif;
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #ffd700;
+  letter-spacing: 0.07em;
+  color: #5c0b1c;
   text-transform: uppercase;
 }
 
 .carry-hud-count {
   font-family: 'Space Mono', monospace;
-  font-size: 0.80rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  color: #fff8db;
+  color: #7b1127;
 }
 
 .carry-hud-slots {
@@ -436,29 +673,61 @@
 .carry-slot {
   height: 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 215, 0, 0.26);
+  background: rgba(123, 17, 39, 0.14);
+  border: 1px solid rgba(123, 17, 39, 0.28);
   transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .carry-slot.filled {
-  background: linear-gradient(90deg, #fbbf24, #ffd700);
-  border-color: #fef08a;
-  box-shadow: 0 0 8px rgba(255, 215, 0, 0.65);
+  background: linear-gradient(90deg, #b45309, #eab308);
+  border-color: #92400e;
+  box-shadow: 0 0 6px rgba(217, 119, 6, 0.45);
 }
 
 .carry-hud-meta {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 0.74rem;
-  color: #e2d9c8;
+  color: #4a2e1d;
   line-height: 1.35;
 }
 
 .carry-hud-meta strong {
-  color: #ffd700;
+  color: #7b1127;
 }
 
-@media (max-width: 600px) {
-  .dialogue-box { padding: 18px 18px; }
-  .dialogue-text { font-size: 0.88rem; }
+/* Legacy WebKit scrollbar fallback gated per modern-web-guidance */
+@supports not (scrollbar-color: auto) {
+  .dialogue-page {
+    scrollbar-width: auto;
+  }
+  .dialogue-page::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .dialogue-page::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .dialogue-page::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+@media (max-width: 760px) {
+  .dialogue-box.dialogue-spread {
+    grid-template-columns: 1fr;
+    max-block-size: 80dvh;
+    overflow-y: auto;
+  }
+  .dialogue-spine,
+  .dialogue-ribbon {
+    display: none;
+  }
+  .dialogue-page {
+    overflow-y: visible;
+    padding: 16px 18px 14px;
+  }
+  .dialogue-page-right {
+    border-top: 2px dashed rgba(138, 95, 52, 0.35);
+  }
 }

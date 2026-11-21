@@ -894,42 +894,104 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
 
   const sideDone = getCompletedNpcMissionCount();
   const sideTotal = getTotalNpcMissionCount();
+  const rightPageFallback = !missionBlockHtml ? `
+    <div class="dialogue-mission-card dialogue-desk-card">
+      <div class="dialogue-mission-head">
+        <span class="dialogue-mission-kicker">📜 LIBRARY DESK LEDGER</span>
+        <span class="dialogue-mission-xp">UB-LRC</span>
+      </div>
+      <div class="dialogue-mission-title">${canBorrowHere ? 'Ready for Circulation Checkout' : (activeQuest?.title || 'Explorer Progress')}</div>
+      <p class="dialogue-mission-prompt">
+        ${canBorrowHere
+          ? `Present your UB student credentials to stamp the official circulation card for <strong>"${heldBook.title}"</strong>.`
+          : (activeQuest?.description || 'Explore each room across the Ground &amp; Second Floors, inspect lobby brochures, and speak with campus NPCs to earn Explorer XP.')}
+      </p>
+      <div class="dialogue-desk-tips">
+        <div><strong>🕐 Hours:</strong> Mon–Fri 7:00 AM–7:00 PM &bull; Sat–Sun 8:00 AM–5:00 PM</div>
+        <div><strong>📖 Borrowing:</strong> Max 2 books/day (return by 9:00 AM next school day)</div>
+      </div>
+    </div>
+  ` : '';
+  const rightHeading = isBookReturnNPC
+    ? 'BOOK COLLECTION LEDGER'
+    : (areaMission ? 'QUICK AREA MISSION' : 'DESK & QUEST ACTIONS');
 
   const overlay = document.createElement('div');
   overlay.id = 'dialogue-overlay';
   overlay.innerHTML = `
-    <div class="dialogue-box">
-      <div class="dialogue-speaker">
-        <span>${speakerIcon} ${speakerName} — ${speakerRole}</span>
-        ${areaPillHtml}
+    <div class="dialogue-book-shell">
+      <div class="dialogue-top-bar">
+        <div class="dialogue-book-tab">📖 UB-LRC &bull; CONSULTATION BOOK</div>
+        <button class="dialogue-top-close" id="dialogue-top-close-btn" type="button">✕ Close Book</button>
       </div>
-      <div class="dialogue-text">${dialogue}</div>
-      ${missionBlockHtml}
-      <div class="dialogue-progress" id="dialogue-progress-bar">
-        Quests: <strong>${progress.completedQuestCount} / ${progress.totalQuestCount}</strong>
-        &nbsp;|&nbsp; Area Missions: <strong id="dialogue-side-count">${sideDone} / ${sideTotal}</strong>
-        &nbsp;|&nbsp; Sections: <strong>${progress.visited} / ${progress.totalSections}</strong>
-      </div>
-      <div class="dialogue-action-row" style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
-        ${isBookReturnNPC && returnStatus && returnStatus.carriedCount > 0 ? `
-          <button class="dialogue-close" id="dialogue-return-books-btn" style="flex: 1.6; background: linear-gradient(135deg, #ffd700, #d97706); color: #140407; font-weight: 800; border: none;">
-            📚 Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} (+${returnStatus.pendingXp} XP)
-          </button>
-        ` : ''}
-        ${isBookReturnNPC && returnStatus && returnStatus.carriedCount === 0 && !returnStatus.accepted && !returnStatus.allReturned ? `
-          <button class="dialogue-close" id="dialogue-accept-return-btn" style="flex: 1.4; background: linear-gradient(135deg, #1a4329, #0d2616); border-color: #34d399;">
-            ✅ Accept Task &amp; Roam 2F Tables
-          </button>
-        ` : ''}
-        ${canBorrowHere ? `
-          <button class="dialogue-close" id="dialogue-borrow-btn" style="flex: 1.5; background: linear-gradient(135deg, #ffd700, #c49a18); color: #140407; font-weight: 800; border: none;">
-            📖 Borrow "${heldBook.title}" (Present ID)
-          </button>
-        ` : ''}
-        ${showGameBtn ? `
-          <button class="dialogue-close" id="dialogue-minigame-btn" style="flex: 1;">▶ Start Quest Challenge</button>
-        ` : ''}
-        <button class="dialogue-close" id="dialogue-close-btn" style="flex: 0.8;">Close &nbsp;[E]</button>
+      <div class="dialogue-book-cover">
+        <div class="dialogue-ribbon" aria-hidden="true"></div>
+        <div class="dialogue-box dialogue-spread">
+          <!-- Left Page: Conversation & Speaker -->
+          <section class="dialogue-page dialogue-page-left">
+            <div class="dialogue-running-head">
+              <span>UB LEARNING RESOURCE CENTER</span>
+              <span>CONSULTATION FOLIO</span>
+            </div>
+            <div class="dialogue-speaker">
+              <div class="dialogue-speaker-id">
+                <span class="dialogue-speaker-icon">${speakerIcon}</span>
+                <div>
+                  <div class="dialogue-speaker-name">${speakerName}</div>
+                  <div class="dialogue-speaker-role">${speakerRole}</div>
+                </div>
+              </div>
+              ${areaPillHtml}
+            </div>
+            <div class="dialogue-text">${dialogue}</div>
+            <div class="dialogue-page-footer">
+              <div class="dialogue-progress" id="dialogue-progress-bar">
+                Quests: <strong>${progress.completedQuestCount}/${progress.totalQuestCount}</strong>
+                &bull; Missions: <strong id="dialogue-side-count">${sideDone}/${sideTotal}</strong>
+                &bull; Rooms: <strong>${progress.visited}/${progress.totalSections}</strong>
+              </div>
+              <span class="dialogue-folio-num">1</span>
+            </div>
+          </section>
+
+          <div class="dialogue-spine" aria-hidden="true"></div>
+
+          <!-- Right Page: Mission / Task & Actions -->
+          <section class="dialogue-page dialogue-page-right">
+            <div class="dialogue-running-head">
+              <span>UB LEARNING RESOURCE CENTER</span>
+              <span>${rightHeading}</span>
+            </div>
+            <div class="dialogue-right-body">
+              ${missionBlockHtml || rightPageFallback}
+            </div>
+            <div class="dialogue-action-row">
+              ${isBookReturnNPC && returnStatus && returnStatus.carriedCount > 0 ? `
+                <button class="dialogue-close dialogue-btn-gold" id="dialogue-return-books-btn" type="button">
+                  📚 Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} (+${returnStatus.pendingXp} XP)
+                </button>
+              ` : ''}
+              ${isBookReturnNPC && returnStatus && returnStatus.carriedCount === 0 && !returnStatus.accepted && !returnStatus.allReturned ? `
+                <button class="dialogue-close dialogue-btn-emerald" id="dialogue-accept-return-btn" type="button">
+                  ✅ Accept Task &amp; Roam 2F Tables
+                </button>
+              ` : ''}
+              ${canBorrowHere ? `
+                <button class="dialogue-close dialogue-btn-gold" id="dialogue-borrow-btn" type="button">
+                  📖 Borrow "${heldBook.title}" (Present ID)
+                </button>
+              ` : ''}
+              ${showGameBtn ? `
+                <button class="dialogue-close" id="dialogue-minigame-btn" type="button">▶ Start Quest Challenge</button>
+              ` : ''}
+              <button class="dialogue-close" id="dialogue-close-btn" type="button">Close &nbsp;[E]</button>
+            </div>
+            <div class="dialogue-page-footer">
+              <span class="dialogue-footer-note">Press [E] or Esc to close book</span>
+              <span class="dialogue-folio-num">2</span>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   `;
@@ -1056,6 +1118,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   });
 
   document.getElementById('dialogue-close-btn')?.addEventListener('click', () => cleanupAndClose());
+  document.getElementById('dialogue-top-close-btn')?.addEventListener('click', () => cleanupAndClose());
 
   if (canBorrowHere) {
     document.getElementById('dialogue-borrow-btn')?.addEventListener('click', () => {

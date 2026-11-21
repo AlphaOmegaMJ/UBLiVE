@@ -1,0 +1,854 @@
+/* ═════════════════════════════════════════════════════════════════════════════
+   bookTheme.css — Unified UB-LRC Hardcover Open Book UI System
+   Brings the warm cream-parchment, maroon-linen binding, stacked paper edges,
+   silk bookmark ribbon, and classic serif typography of the Open Book Brochure
+   to EVERY modal, overlay, catalog, ledger, and HUD card across UBLiVE.
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --book-cover-top:     #6b0f22;
+  --book-cover-mid:     #4a0917;
+  --book-cover-deep:    #2b050d;
+  --book-gold:          #c89a2c;
+  --book-gold-bright:   #eab308;
+  --book-paper:         #fbf6e9;
+  --book-paper-warm:    #f4ead5;
+  --book-paper-card:    #fffdf7;
+  --book-paper-edge-1:  #ebe1cd;
+  --book-paper-edge-2:  #d8c8aa;
+  --book-ink:           #2c1810;
+  --book-ink-muted:     #6b4c35;
+  --book-maroon:        #7b1127;
+  --book-maroon-dark:   #520a18;
+  --book-border:        rgba(138, 95, 52, 0.30);
+  --book-scrollbar:     #8a2236;
+  --book-track:         #efe5cf;
+}
+
+/* ── Shared Hardcover Book Frame + Stacked Paper Edges + Crimson Ribbon ──── */
+.opac-shell,
+.shelf-shell,
+.modal-panel.quests-modal-panel,
+.modal-panel.settings-modal-panel,
+.modal-panel.auth-modal-panel,
+.pause-menu-panel,
+.credits-shell,
+.slip-card-shell {
+  position: relative !important;
+  background: linear-gradient(180deg, #fdf9ee 0%, #f5ecd7 100%) !important;
+  color: var(--book-ink) !important;
+  border: 9px solid #5c0b1c !important;
+  outline: 1.5px solid rgba(255, 224, 150, 0.55) !important;
+  outline-offset: -9px !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(168, 122, 42, 0.42),
+    -4px 0 0 -1px var(--book-paper-edge-1),
+    -7px 0 0 -2px var(--book-paper-edge-2),
+    4px 0 0 -1px var(--book-paper-edge-1),
+    7px 0 0 -2px var(--book-paper-edge-2),
+    0 26px 70px rgba(0, 0, 0, 0.72) !important;
+  max-block-size: min(88dvh, 780px) !important;
+}
+
+/* Hanging Crimson Silk Ribbon Bookmark at Top Center of Every Book Modal */
+.opac-shell::after,
+.shelf-shell::after,
+.modal-panel.quests-modal-panel::after,
+.modal-panel.settings-modal-panel::after,
+.modal-panel.auth-modal-panel::after,
+.pause-menu-panel::after,
+.credits-shell::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 30px;
+  background: linear-gradient(180deg, #a61c34 0%, #7b1127 72%, #520919 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* Standard Parchment Scrollbars + Modern Fallback per modern-web-guidance */
+.opac-results-container,
+.shelf-body,
+.quests-modal-content,
+.settings-modal-content,
+.about-scrollable-wrap,
+.quest-body {
+  --scrollbar-thumb: var(--book-scrollbar);
+  --scrollbar-track: var(--book-track);
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .opac-results-container,
+  .shelf-body,
+  .quests-modal-content,
+  .settings-modal-content,
+  .about-scrollable-wrap,
+  .quest-body {
+    scrollbar-width: auto;
+  }
+  .opac-results-container::-webkit-scrollbar,
+  .shelf-body::-webkit-scrollbar,
+  .quests-modal-content::-webkit-scrollbar,
+  .settings-modal-content::-webkit-scrollbar,
+  .about-scrollable-wrap::-webkit-scrollbar,
+  .quest-body::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .opac-results-container::-webkit-scrollbar-thumb,
+  .shelf-body::-webkit-scrollbar-thumb,
+  .quests-modal-content::-webkit-scrollbar-thumb,
+  .settings-modal-content::-webkit-scrollbar-thumb,
+  .about-scrollable-wrap::-webkit-scrollbar-thumb,
+  .quest-body::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .opac-results-container::-webkit-scrollbar-track,
+  .shelf-body::-webkit-scrollbar-track,
+  .quests-modal-content::-webkit-scrollbar-track,
+  .settings-modal-content::-webkit-scrollbar-track,
+  .about-scrollable-wrap::-webkit-scrollbar-track,
+  .quest-body::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* ── Shared Modal Headers & Close Buttons on Parchment ───────────────────── */
+.modal-panel .modal-header,
+.opac-header,
+.shelf-header,
+.credits-header {
+  background: linear-gradient(180deg, #f8f0dc 0%, #f1e4c8 100%) !important;
+  border-bottom: 1.5px solid rgba(123, 17, 39, 0.25) !important;
+  color: var(--book-ink) !important;
+}
+
+.modal-panel .pause-menu-kicker,
+.pause-menu-panel .pause-menu-kicker,
+.opac-system-kicker,
+.shelf-header-kicker {
+  color: var(--book-maroon) !important;
+  font-family: 'Space Mono', monospace !important;
+  font-weight: 700 !important;
+}
+
+.modal-panel h2,
+.pause-menu-panel h2,
+.opac-system-title,
+.shelf-header-title,
+.credits-title {
+  color: #4d0917 !important;
+  font-family: 'Cinzel', 'EB Garamond', serif !important;
+  text-shadow: none !important;
+}
+
+.modal-close-btn,
+.opac-close-btn,
+.shelf-close-btn,
+.credits-close-btn {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1.5px solid #c89a2c !important;
+  color: #fff8e0 !important;
+}
+
+.modal-close-btn:hover,
+.opac-close-btn:hover,
+.shelf-close-btn:hover,
+.credits-close-btn:hover {
+  filter: brightness(1.12);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   1. OPAC CATALOG LEDGER BOOK (#opac-modal)
+   ═════════════════════════════════════════════════════════════════════════════ */
+.opac-status-badge {
+  background: #e6f7ee !important;
+  color: #14532d !important;
+  border: 1px solid #86efac !important;
+}
+
+.opac-search-bar-wrap {
+  background: #f5ebd6 !important;
+  border-bottom: 1px solid rgba(138, 95, 52, 0.26) !important;
+}
+
+.opac-search-input-box {
+  background: #fffdf8 !important;
+  border: 1.5px solid rgba(123, 17, 39, 0.34) !important;
+}
+
+.opac-search-input {
+  color: var(--book-ink) !important;
+}
+
+.opac-search-input::placeholder {
+  color: #8a6c52 !important;
+}
+
+.opac-filter-chip {
+  background: #fffdf7 !important;
+  color: #4a2e1d !important;
+  border: 1px solid rgba(138, 95, 52, 0.36) !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}
+
+.opac-filter-chip:hover {
+  background: #fef3d6 !important;
+  border-color: var(--book-maroon) !important;
+  color: var(--book-maroon) !important;
+}
+
+.opac-filter-chip.active {
+  background: linear-gradient(135deg, #7b1127, #560b1b) !important;
+  border-color: #c89a2c !important;
+  color: #fff8e2 !important;
+}
+
+.opac-results-container {
+  background: linear-gradient(180deg, #fcf7ea 0%, #f6edd9 100%) !important;
+}
+
+.opac-results-meta,
+#opac-results-count,
+.opac-results-hint {
+  color: #5c3d26 !important;
+}
+
+.opac-results-hint strong {
+  color: var(--book-maroon) !important;
+}
+
+.opac-book-card {
+  background: #fffdf8 !important;
+  border: 1.5px solid rgba(148, 106, 56, 0.34) !important;
+  border-left: 5px solid #7b1127 !important;
+  box-shadow: 0 3px 10px rgba(72, 45, 18, 0.08) !important;
+  color: var(--book-ink) !important;
+  min-inline-size: 0;
+}
+
+.opac-book-card:hover {
+  border-color: #7b1127 !important;
+  box-shadow: 0 6px 18px rgba(104, 13, 33, 0.16) !important;
+}
+
+.opac-call-ribbon {
+  background: #f5ebd6 !important;
+  border: 1px solid rgba(123, 17, 39, 0.30) !important;
+}
+
+.call-ribbon-tag {
+  color: #7c5638 !important;
+}
+
+.call-ribbon-num {
+  color: #7b1127 !important;
+}
+
+.opac-status-pill.status-available {
+  background: #e6f7ee !important;
+  color: #14532d !important;
+  border-color: #86efac !important;
+}
+
+.opac-status-pill.status-ref {
+  background: #fef3c7 !important;
+  color: #78350f !important;
+  border-color: #fcd34d !important;
+}
+
+.opac-book-title {
+  color: #4d0917 !important;
+  font-family: 'Cinzel', 'EB Garamond', serif !important;
+}
+
+.opac-book-author,
+.opac-loc-section,
+.opac-book-synopsis {
+  color: #4a2e1d !important;
+}
+
+.opac-loc-badge {
+  background: rgba(123, 17, 39, 0.10) !important;
+  color: #6b0f22 !important;
+  border: 1px solid rgba(123, 17, 39, 0.25) !important;
+}
+
+.opac-btn-locate,
+.opac-btn-primary {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1.5px solid #c89a2c !important;
+  color: #fff9e6 !important;
+}
+
+.opac-btn-inspect {
+  background: #f5ebd6 !important;
+  border: 1.5px solid rgba(123, 17, 39, 0.35) !important;
+  color: #520a18 !important;
+}
+
+.opac-btn-inspect:hover {
+  background: #eedfb9 !important;
+}
+
+.opac-footer {
+  background: #f2e6cc !important;
+  border-top: 1.5px solid rgba(138, 95, 52, 0.28) !important;
+  color: #4a2e1d !important;
+}
+
+.opac-footer strong {
+  color: var(--book-maroon) !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   2. PHYSICAL STACKS SHELF BROWSER BOOK (#shelf-modal)
+   ═════════════════════════════════════════════════════════════════════════════ */
+.shelf-header-dewey {
+  color: #6b4c35 !important;
+}
+
+.shelf-body {
+  background: linear-gradient(180deg, #fcf7ea 0%, #f5ebd6 100%) !important;
+}
+
+.shelf-book-item {
+  background: #fffdf8 !important;
+  border: 1.5px solid rgba(148, 106, 56, 0.34) !important;
+  color: var(--book-ink) !important;
+  box-shadow: 0 3px 10px rgba(72, 45, 18, 0.08) !important;
+}
+
+.shelf-book-spine-accent {
+  background: linear-gradient(180deg, #8a162d, #520a18) !important;
+}
+
+.shelf-call-badge {
+  background: #f5ebd6 !important;
+  color: #7b1127 !important;
+  border: 1px solid rgba(123, 17, 39, 0.28) !important;
+}
+
+.shelf-status-pill.status-avail {
+  background: #e6f7ee !important;
+  color: #14532d !important;
+  border: 1px solid #86efac !important;
+}
+
+.shelf-status-pill.status-ref {
+  background: #fef3c7 !important;
+  color: #78350f !important;
+  border: 1px solid #fcd34d !important;
+}
+
+.shelf-book-name {
+  color: #4d0917 !important;
+  font-family: 'Cinzel', 'EB Garamond', serif !important;
+}
+
+.shelf-book-author,
+.shelf-book-summary,
+.shelf-empty {
+  color: #4a2e1d !important;
+}
+
+.shelf-act-btn.inspect {
+  background: #f5ebd6 !important;
+  border: 1.5px solid rgba(123, 17, 39, 0.35) !important;
+  color: #520a18 !important;
+}
+
+.shelf-act-btn.take-btn,
+.shelf-footer-btn {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1.5px solid #c89a2c !important;
+  color: #fff9e6 !important;
+}
+
+.shelf-act-btn.ref-btn {
+  background: #efe6d4 !important;
+  color: #78563a !important;
+  border: 1px solid rgba(138, 95, 52, 0.3) !important;
+}
+
+.shelf-footer {
+  background: #f2e6cc !important;
+  border-top: 1.5px solid rgba(138, 95, 52, 0.28) !important;
+  color: #4a2e1d !important;
+}
+
+/* ── Book Inspect Folio Sheet (#book-inspect-overlay / #shelf-inspect-overlay) ── */
+.inspect-parchment-sheet {
+  background: linear-gradient(180deg, #fdf9ee 0%, #f4ead3 100%) !important;
+  border: 9px solid #5c0b1c !important;
+  outline: 1.5px solid rgba(255, 224, 150, 0.5) !important;
+  outline-offset: -9px !important;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(168, 122, 42, 0.45),
+    -4px 0 0 -1px var(--book-paper-edge-1),
+    4px 0 0 -1px var(--book-paper-edge-1),
+    0 24px 64px rgba(0, 0, 0, 0.72) !important;
+  color: var(--book-ink) !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   3. QUEST JOURNAL BOOK (#quests-modal)
+   ═════════════════════════════════════════════════════════════════════════════ */
+.quests-tabs {
+  background: #f2e6cc !important;
+  border-bottom: 1.5px solid rgba(138, 95, 52, 0.28) !important;
+}
+
+.quest-tab {
+  background: #fffdf7 !important;
+  color: #5c3d26 !important;
+  border: 1.5px solid rgba(138, 95, 52, 0.32) !important;
+  font-family: 'Cinzel', serif !important;
+  font-weight: 700 !important;
+}
+
+.quest-tab.active {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border-color: #c89a2c !important;
+  color: #fff8e0 !important;
+}
+
+.quest-stats .stat-item {
+  background: #fffdf7 !important;
+  border: 1.5px solid rgba(168, 122, 42, 0.40) !important;
+}
+
+.quest-stats .stat-label {
+  color: #6b4c35 !important;
+}
+
+.quest-stats .stat-value {
+  color: #7b1127 !important;
+}
+
+.quests-list-title {
+  color: #5c0b1c !important;
+  font-family: 'Cinzel', serif !important;
+}
+
+.quest-item,
+.minigame-card {
+  background: #fffdf8 !important;
+  border: 1.5px solid rgba(148, 106, 56, 0.34) !important;
+  border-left: 5px solid #9a7438 !important;
+  color: var(--book-ink) !important;
+}
+
+.quest-item.active {
+  background: #fef8e6 !important;
+  border-color: #c89a2c !important;
+  border-left-color: #7b1127 !important;
+}
+
+.quest-item.completed {
+  background: #effaf3 !important;
+  border-color: #86efac !important;
+  border-left-color: #15803d !important;
+}
+
+.quest-item-number,
+.minigame-card-num {
+  color: #7b1127 !important;
+}
+
+.quest-item-title,
+.minigame-card-title {
+  color: #3b190d !important;
+  font-family: 'Cinzel', serif !important;
+}
+
+.minigame-card-desc {
+  color: #4a2e1d !important;
+}
+
+.quest-item-xp,
+.minigame-card-meta {
+  color: #8a5609 !important;
+  font-weight: 700 !important;
+}
+
+.minigame-card-btn {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1.5px solid #c89a2c !important;
+  color: #fff9e6 !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   4. SETTINGS HANDBOOK (#settings-modal)
+   ═════════════════════════════════════════════════════════════════════════════ */
+.settings-tabs {
+  background: #f2e6cc !important;
+  border-bottom: 1.5px solid rgba(138, 95, 52, 0.28) !important;
+}
+
+.settings-tab-btn {
+  background: #fffdf7 !important;
+  color: #5c3d26 !important;
+  border: 1.5px solid rgba(138, 95, 52, 0.32) !important;
+}
+
+.settings-tab-btn.active {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border-color: #c89a2c !important;
+  color: #fff8e0 !important;
+}
+
+.settings-modal-content {
+  background: linear-gradient(180deg, #fcf7ea 0%, #f5ebd6 100%) !important;
+}
+
+.setting-row {
+  background: #fffdf8 !important;
+  border: 1px solid rgba(148, 106, 56, 0.30) !important;
+}
+
+.setting-name {
+  color: #4d0917 !important;
+  font-weight: 700 !important;
+}
+
+.setting-desc,
+.controls-key-label {
+  color: #5c3d26 !important;
+}
+
+.setting-slider-val {
+  color: #7b1127 !important;
+  font-weight: 700 !important;
+}
+
+.setting-select,
+.settings-modal-panel select {
+  background: #fffdf8 !important;
+  color: var(--book-ink) !important;
+  border: 1.5px solid rgba(123, 17, 39, 0.35) !important;
+}
+
+.quality-pill,
+.settings-preset-btn {
+  background: #f5ebd6 !important;
+  color: #4a2e1d !important;
+  border: 1.5px solid rgba(138, 95, 52, 0.35) !important;
+}
+
+.quality-pill.active,
+.settings-preset-btn.active {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  color: #fff8e0 !important;
+  border-color: #c89a2c !important;
+}
+
+.settings-modal-footer {
+  background: #f2e6cc !important;
+  border-top: 1.5px solid rgba(138, 95, 52, 0.28) !important;
+}
+
+.settings-modal-footer button {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1.5px solid #c89a2c !important;
+  color: #fff8e0 !important;
+}
+
+.settings-modal-footer .settings-reset-btn,
+.settings-modal-footer .settings-secondary-btn {
+  background: #fffdf7 !important;
+  color: #520a18 !important;
+  border-color: rgba(123, 17, 39, 0.42) !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   5. PAUSE MENU & VISITOR GUESTBOOK CHECK-IN (#pause-menu & #auth-modal)
+   ═════════════════════════════════════════════════════════════════════════════ */
+.pause-menu-panel {
+  padding: 28px 30px 26px !important;
+}
+
+.pause-menu-actions button {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1.5px solid #c89a2c !important;
+  color: #fff8e0 !important;
+  font-family: 'Cinzel', serif !important;
+}
+
+.pause-menu-actions button:hover {
+  filter: brightness(1.12);
+}
+
+.pause-menu-actions .pause-secondary-btn {
+  background: #f5ebd6 !important;
+  color: #520a18 !important;
+  border-color: rgba(123, 17, 39, 0.42) !important;
+}
+
+.auth-form {
+  background: transparent !important;
+}
+
+.auth-field label {
+  color: #4d0917 !important;
+  font-family: 'Cinzel', serif !important;
+  font-weight: 700 !important;
+}
+
+.auth-hint {
+  color: #6b4c35 !important;
+}
+
+.auth-field input,
+.auth-field select {
+  background: #fffdf8 !important;
+  color: var(--book-ink) !important;
+  border: 1.5px solid rgba(123, 17, 39, 0.34) !important;
+}
+
+.auth-field input::placeholder {
+  color: #8a6c52 !important;
+}
+
+.auth-submit-btn {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1.5px solid #c89a2c !important;
+  color: #fff8e0 !important;
+  font-family: 'Cinzel', serif !important;
+}
+
+.auth-modal-message {
+  color: #5c0b1c !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   6. ABOUT & ARCHIVES VOLUME (#credits-modal)
+   ═════════════════════════════════════════════════════════════════════════════ */
+.credits-subtitle {
+  color: #6b4c35 !important;
+}
+
+.gt-badge {
+  background: #7b1127 !important;
+  color: #fff5d6 !important;
+  border: 1px solid #c89a2c !important;
+}
+
+.credits-tab-btn {
+  background: #fffdf7 !important;
+  color: #5c3d26 !important;
+  border: 1.5px solid rgba(138, 95, 52, 0.34) !important;
+}
+
+.credits-tab-btn.active {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  color: #fff8e0 !important;
+  border-color: #c89a2c !important;
+}
+
+.credits-about-pane {
+  background: linear-gradient(180deg, #fcf7ea 0%, #f4ead3 100%) !important;
+}
+
+.about-intro-badge {
+  background: #fffdf7 !important;
+  border: 1.5px solid rgba(168, 122, 42, 0.42) !important;
+  color: var(--book-ink) !important;
+}
+
+.about-intro-badge h3 {
+  color: #4d0917 !important;
+  font-family: 'Cinzel', serif !important;
+}
+
+.about-intro-badge p {
+  color: #5c3d26 !important;
+}
+
+.about-info-card {
+  background: #fffdf8 !important;
+  border: 1.5px solid rgba(148, 106, 56, 0.34) !important;
+  border-top: 4px solid #7b1127 !important;
+}
+
+.about-info-card h4 {
+  color: #5c0b1c !important;
+  font-family: 'Cinzel', serif !important;
+}
+
+.about-info-card p {
+  color: #3a2216 !important;
+}
+
+.about-info-card strong {
+  color: #7b1127 !important;
+}
+
+.about-cta-box {
+  background: #f5ebd6 !important;
+  border: 1.5px dashed rgba(123, 17, 39, 0.35) !important;
+  color: #4a2e1d !important;
+}
+
+.about-cta-btn {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1.5px solid #c89a2c !important;
+  color: #fff8e0 !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   7. IN-GAME HUD BOOKMARKS & PARCHMENT INDEX CARDS
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+/* Top-Left Quest Folio Card (#quest-panel) */
+#quest-panel {
+  background: linear-gradient(180deg, #fdf9ee 0%, #f3e7ce 100%) !important;
+  border: 1.5px solid rgba(123, 17, 39, 0.48) !important;
+  border-left: 6px solid #7b1127 !important;
+  box-shadow: 0 8px 22px rgba(24, 10, 6, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  color: var(--book-ink) !important;
+}
+
+#quest-panel .quest-title {
+  color: #5c0b1c !important;
+  font-family: 'Cinzel', serif !important;
+}
+
+#quest-panel .quest-desc,
+#quest-panel .quest-counter,
+#quest-panel .quest-area-item {
+  color: #4a2e1d !important;
+}
+
+#quest-panel .quest-area-item.visited {
+  color: #166534 !important;
+  font-weight: 700 !important;
+}
+
+#quest-panel .quest-floor-header {
+  color: #7b1127 !important;
+  border-bottom: 1px dashed rgba(123, 17, 39, 0.25) !important;
+}
+
+#quest-panel .quest-pct {
+  color: #7b1127 !important;
+  background: rgba(123, 17, 39, 0.10) !important;
+  border: 1px solid rgba(123, 17, 39, 0.25) !important;
+}
+
+#quest-panel .quest-chevron {
+  color: #7b1127 !important;
+}
+
+#quest-panel .quest-progress-track {
+  background: rgba(123, 17, 39, 0.14) !important;
+}
+
+#quest-panel .quest-progress-fill {
+  background: linear-gradient(90deg, #7b1127, #d97706) !important;
+}
+
+/* Bottom-Center [E] Interaction Bookmark Pill (#interact-prompt) */
+#interact-prompt {
+  background: linear-gradient(180deg, #fdf8ec 0%, #f2e5ca 100%) !important;
+  border: 2px solid #7b1127 !important;
+  box-shadow: 0 8px 24px rgba(24, 10, 6, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  color: #3b190d !important;
+  font-family: 'Cinzel', serif !important;
+  font-weight: 800 !important;
+}
+
+#interact-prompt kbd {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  border: 1px solid #c89a2c !important;
+  color: #fff8e0 !important;
+}
+
+/* Top-Right Bookmark Buttons & Section Banners */
+.hud-top-actions button {
+  background: linear-gradient(180deg, #fdf8ec 0%, #f2e5ca 100%) !important;
+  border: 1.5px solid #7b1127 !important;
+  border-bottom: 3px solid #7b1127 !important;
+  color: #4d0917 !important;
+  font-family: 'Cinzel', serif !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(24, 10, 6, 0.30) !important;
+}
+
+.hud-top-actions button:hover {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  color: #fff8e0 !important;
+  border-color: #c89a2c !important;
+}
+
+#section-label,
+#section-unlock-popup,
+#feedback-toast,
+#hud-held-book-bar,
+#hud-waypoint-chip {
+  background: linear-gradient(180deg, #fdf8ec 0%, #f2e5ca 100%) !important;
+  border: 1.5px solid #7b1127 !important;
+  border-left: 6px solid #7b1127 !important;
+  color: #2c1810 !important;
+  box-shadow: 0 8px 24px rgba(24, 10, 6, 0.38) !important;
+}
+
+#section-unlock-popup .unlock-tag,
+.held-book-label {
+  color: #7b1127 !important;
+}
+
+#section-unlock-popup .unlock-name,
+.held-book-title {
+  color: #3b190d !important;
+  font-family: 'Cinzel', serif !important;
+}
+
+.held-book-hint {
+  color: #5c3d26 !important;
+}
+
+.held-book-return-btn {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  color: #fff8e0 !important;
+  border: 1px solid #c89a2c !important;
+}
+
+/* Bottom-Left Control Key Hints (Mini Parchment Bookplates) */
+#controls-hint .key-hint {
+  background: rgba(253, 248, 236, 0.92) !important;
+  border: 1px solid rgba(123, 17, 39, 0.42) !important;
+  border-left: 4px solid #7b1127 !important;
+  color: #3b190d !important;
+  box-shadow: 0 3px 10px rgba(24, 10, 6, 0.25) !important;
+}
+
+#controls-hint .key-hint kbd {
+  background: #7b1127 !important;
+  color: #fff8e0 !important;
+  border-color: #c89a2c !important;
+}
+
+/* Mini-Game Open Book Alignment */
+.mg-overlay-css-book .mg-book {
+  background: linear-gradient(180deg, #fdf9ee 0%, #f4ead5 100%) !important;
+  border: 9px solid #5c0b1c !important;
+  outline: 1.5px solid rgba(255, 224, 150, 0.5) !important;
+  outline-offset: -9px !important;
+  box-shadow:
+    -4px 0 0 -1px var(--book-paper-edge-1),
+    4px 0 0 -1px var(--book-paper-edge-1),
+    0 24px 64px rgba(0, 0, 0, 0.72) !important;
+}
