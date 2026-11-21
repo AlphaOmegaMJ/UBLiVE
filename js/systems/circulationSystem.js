@@ -237,7 +237,7 @@ export class CirculationSystem {
       }
 
       showFeedback(
-        `🎉 Successfully borrowed "${book.title}"! Due Date: ${dueDateStr}. +100 XP!`,
+        `🎉 Successfully borrowed "${book.title}"! Due Date: ${dueDateStr}.`,
         'success',
         5500
       );

@@ -120,6 +120,37 @@ export async function createScene(engine, canvas) {
       visited: false,
     }));
 
+  // Register exact non-bleeding AABB section bounds for every remaining Ground & Second Floor zone
+  // so all 21 checklist locations unlock smoothly both on arrival AND when talking to area NPCs.
+  const existingIds = new Set(sections.map(s => s.id));
+  const extraSectionBounds = [
+    // Ground Floor (Y: -0.5..3.2)
+    { id: 'lobby',               label: 'Lobby / Circulation',     root: groundFloor, bounds: { minX: -11.30, maxX: -2.50, minZ: 19.40, maxZ: 28.95, minY: -0.5, maxY: 3.2 } },
+    { id: 'periodicals',         label: 'Periodicals',             root: groundFloor, bounds: { minX: -11.30, maxX: -5.38, minZ: 10.75, maxZ: 19.35, minY: -0.5, maxY: 3.2 } },
+    { id: 'reading_area',        label: 'Reading Area',            root: groundFloor, bounds: { minX:  -2.45, maxX:  7.45, minZ: 18.95, maxZ: 28.95, minY: -0.5, maxY: 3.2 } },
+    { id: 'study_area',          label: 'Study Area',              root: groundFloor, bounds: { minX:   8.15, maxX: 11.40, minZ:  9.00, maxZ: 15.40, minY: -0.5, maxY: 3.2 } },
+    { id: 'undergrad_theses',    label: 'Undergrad Theses',        root: groundFloor, bounds: { minX:  11.41, maxX: 13.50, minZ:  9.00, maxZ: 15.40, minY: -0.5, maxY: 3.2 } },
+    { id: 'graduate_collection', label: 'Graduate Collection',     root: groundFloor, bounds: { minX:  13.55, maxX: 17.25, minZ:  3.30, maxZ: 15.40, minY: -0.5, maxY: 3.2 } },
+    { id: 'technical_room',      label: 'Technical Room',          root: groundFloor, bounds: { minX:   7.62, maxX: 13.48, minZ: 18.96, maxZ: 28.95, minY: -0.5, maxY: 3.2 } },
+    { id: 'heritage_center',     label: 'Batangas Heritage Center',root: groundFloor, bounds: { minX:  13.58, maxX: 17.25, minZ: 18.96, maxZ: 28.95, minY: -0.5, maxY: 3.2 } },
+    { id: 'staff_office',        label: "Chief Librarian's Office",root: groundFloor, bounds: { minX:  -5.28, maxX: -2.48, minZ: 10.72, maxZ: 15.58, minY: -0.5, maxY: 3.2 } },
+    { id: 'audio_visual',        label: 'Audio Visual Room',       root: groundFloor, bounds: { minX:  -2.38, maxX:  0.42, minZ: 10.72, maxZ: 15.58, minY: -0.5, maxY: 3.2 } },
+    // Second Floor (Y: 3.2..7.8)
+    { id: 'gen_circulation',     label: '2F General Circulation',  root: secondFloorInterior, bounds: { minX:  -4.80, maxX:  5.50, minZ:  9.00, maxZ: 19.20, minY: 3.2, maxY: 7.8 } },
+    { id: 'new_acquisition',     label: 'New Acquisition',         root: secondFloorInterior, bounds: { minX:  -0.35, maxX:  4.80, minZ: 25.58, maxZ: 28.95, minY: 3.2, maxY: 7.8 } },
+    { id: 'faculty_reading',     label: 'Faculty Reading Area',    root: secondFloorInterior, bounds: { minX:  -4.20, maxX:  7.60, minZ: 19.25, maxZ: 24.40, minY: 3.2, maxY: 7.8 } },
+    { id: 'discussion_room',     label: '2F Discussion Room',      root: secondFloorInterior, bounds: { minX:  -7.60, maxX: -1.68, minZ: 25.58, maxZ: 28.95, minY: 3.2, maxY: 7.8 } },
+    { id: 'filipiniana',         label: '2F Filipiniana & Carrels',root: secondFloorInterior, bounds: { minX: -15.50, maxX: -5.15, minZ:  5.30, maxZ: 19.50, minY: 3.2, maxY: 7.8 } },
+    { id: 'museum',              label: '2F East Wing & Museum',   root: secondFloorInterior, bounds: { minX:  10.50, maxX: 17.20, minZ:  5.30, maxZ: 21.80, minY: 3.2, maxY: 7.8 } },
+    { id: 'storage',             label: '2F Circulation & Staff',  root: secondFloorInterior, bounds: { minX:   5.80, maxX: 13.50, minZ: 24.45, maxZ: 28.95, minY: 3.2, maxY: 7.8 } },
+  ];
+  for (const s of extraSectionBounds) {
+    if (!existingIds.has(s.id)) {
+      sections.push({ ...s, visited: false });
+      existingIds.add(s.id);
+    }
+  }
+
   return { scene, stairTriggerUp, stairTriggerDown, libStairs, floorMeshes, sections };
 }
 

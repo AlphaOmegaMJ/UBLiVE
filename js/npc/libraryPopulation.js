@@ -92,6 +92,7 @@ export const AREA_NPCS = [
     name: 'Trisha Mendoza',
     role: 'Student Library Ambassador',
     area: 'Lobby & Pop-Up Exhibits',
+    sectionIds: ['lobby', 'periodicals'],
     badgeIcon: '🏛️',
     file: 'librarian_female2_v2.glb',
     palette: 'ub_polo_maroon',
@@ -116,7 +117,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Take a peek at the colorful pleated tables right along the north and west lobby walls!',
-      successReply: 'Spot on! You already know your way around the Lobby exhibits. Here is your bonus XP!',
+      successReply: 'Spot on! You already know your way around the Lobby exhibits!',
     },
   },
   {
@@ -124,6 +125,7 @@ export const AREA_NPCS = [
     name: 'Carlo Villanueva',
     role: 'BSCS 3rd Year • Group Leader',
     area: 'Discussion Room 1',
+    sectionIds: ['discussion_room_1'],
     badgeIcon: '💬',
     file: 'librarian_male_v2.glb',
     palette: 'cs_navy',
@@ -151,7 +153,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Remember UB-LRC keeps all study rooms food-free and respectful for neighboring readers!',
-      successReply: 'Exactly right! Clean tables and considerate voices keep Discussion Room 1 great for everyone. +30 XP earned!',
+      successReply: 'Exactly right! Clean tables and considerate voices keep Discussion Room 1 great for everyone.',
     },
   },
   {
@@ -159,6 +161,7 @@ export const AREA_NPCS = [
     name: 'Marco Bautista',
     role: 'IT Student Assistant',
     area: 'Internet Room & E-Library',
+    sectionIds: ['internet_room'],
     badgeIcon: '💻',
     file: 'librarian_male_v2.glb',
     palette: 'arch_teal',
@@ -183,7 +186,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Think of the standard catalog metadata librarians index for every book and journal.',
-      successReply: 'Nailed it! Searching by subject or call number saves tons of research time. Enjoy your +35 XP!',
+      successReply: 'Nailed it! Searching by subject or call number saves tons of research time.',
     },
   },
   {
@@ -191,6 +194,7 @@ export const AREA_NPCS = [
     name: 'Alyssa De Guzman',
     role: 'BS Education • Honor Scholar',
     area: 'Main Reading Area',
+    sectionIds: ['reading_area'],
     badgeIcon: '📖',
     file: 'librarian_female2_v2.glb',
     palette: 'sage_cardigan',
@@ -215,7 +219,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Mr. Aguido B. Ebreo posts this rule on the Library Guidelines — it is a small, fair number per student.',
-      successReply: 'Correct! Maximum of 2 books per person per day, returned by 9:00 AM the next school day. +30 XP!',
+      successReply: 'Correct! Maximum of 2 books per person per day, returned by 9:00 AM the next school day.',
     },
   },
   {
@@ -223,6 +227,7 @@ export const AREA_NPCS = [
     name: 'Rafael Soriano',
     role: 'Juris Doctor Researcher',
     area: 'Law Library & Gen. References',
+    sectionIds: ['gen_references'],
     badgeIcon: '⚖️',
     file: 'librarian_male_v2.glb',
     palette: 'law_charcoal',
@@ -247,7 +252,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Because whole classes rely on reference sets daily, they must stay accessible inside the LRC.',
-      successReply: 'Exact! General References, Theses, and Dissertations are strictly for library use only. +35 XP awarded!',
+      successReply: 'Exact! General References, Theses, and Dissertations are strictly for library use only.',
     },
   },
   {
@@ -255,6 +260,7 @@ export const AREA_NPCS = [
     name: 'Bianca Ramos',
     role: 'BS Nursing 4th Year • Thesis Writer',
     area: 'Study Area & Undergrad Theses',
+    sectionIds: ['study_area', 'undergrad_theses'],
     badgeIcon: '🎓',
     file: 'librarian_female2_v2.glb',
     palette: 'nursing_white',
@@ -279,7 +285,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Academic integrity and caring for archival volumes go hand in hand!',
-      successReply: 'Thank you! Respecting bound archives and giving proper credit is what scholarly research is all about. +35 XP!',
+      successReply: 'Thank you! Respecting bound archives and giving proper credit is what scholarly research is all about.',
     },
   },
   {
@@ -287,6 +293,7 @@ export const AREA_NPCS = [
     name: 'Prof. Enrique Mercado',
     role: 'Graduate School Researcher',
     area: 'Graduate Collection & East Stacks',
+    sectionIds: ['graduate_collection'],
     badgeIcon: '📜',
     file: 'librarian_male_v2.glb',
     palette: 'faculty_slate',
@@ -311,7 +318,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Unlike General Circulation (₱5.00/day), specialized Law, Graduate, and Filipiniana items use an hourly rate.',
-      successReply: 'Impressive recall! ₱2.00 per hour keeps high-demand graduate materials circulating fairly. +40 XP earned!',
+      successReply: 'Impressive recall! ₱2.00 per hour keeps high-demand graduate materials circulating fairly.',
     },
   },
   {
@@ -319,6 +326,7 @@ export const AREA_NPCS = [
     name: 'Clara Magbanua',
     role: 'AV & Heritage Coordinator',
     area: 'Audio Visual & Heritage Wing',
+    sectionIds: ['audio_visual', 'heritage_center'],
     badgeIcon: '🎬',
     file: 'librarian_v2.glb',
     palette: 'heritage_brown',
@@ -343,7 +351,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Think of the purple-and-gold "80th Founding Anniversary" banner displayed in the Lobby!',
-      successReply: 'Bravo! Founded in 1946, UB carries 80 proud years of Batangueño scholarship. +35 XP awarded!',
+      successReply: 'Bravo! Founded in 1946, UB carries 80 proud years of Batangueño scholarship.',
     },
   },
   {
@@ -351,6 +359,7 @@ export const AREA_NPCS = [
     name: 'Engr. Mateo Salazar',
     role: 'Faculty Liaison',
     area: "Chief Librarian's Office",
+    sectionIds: ['staff_office'],
     badgeIcon: '📐',
     file: 'librarian_male_v2.glb',
     palette: 'ochre_sweater',
@@ -375,7 +384,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'It opens bright and early for 7 AM classes and stays open into the early evening!',
-      successReply: 'Right on time! Mon–Fri 7:00 AM to 7:00 PM (and Sat–Sun 8:00 AM to 5:00 PM). +30 XP for you!',
+      successReply: 'Right on time! Mon–Fri 7:00 AM to 7:00 PM (and Sat–Sun 8:00 AM to 5:00 PM).',
     },
   },
   {
@@ -383,6 +392,7 @@ export const AREA_NPCS = [
     name: 'Jessa Alvarez',
     role: 'BS Psychology • Outdoor Study Regular',
     area: 'Outdoor Study Commons',
+    sectionIds: ['outdoor_study_area'],
     badgeIcon: '🌳',
     file: 'librarian_female2_v2.glb',
     palette: 'varsity_maroon',
@@ -407,7 +417,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Walk through the main library doors and head down the corridor past the yellow lounge sofa!',
-      successReply: 'You know the layout like a pro! Head inside anytime for OPAC & e-resources. +30 XP awarded!',
+      successReply: 'You know the layout like a pro! Head inside anytime for OPAC & e-resources.',
     },
   },
   {
@@ -415,6 +425,7 @@ export const AREA_NPCS = [
     name: 'Ms. Camille Navarro',
     role: '2F Stacks & Catalog Assistant',
     area: '2F General Circulation & New Acquisitions',
+    sectionIds: ['gen_circulation', 'new_acquisition', 'filipiniana'],
     badgeIcon: '📚',
     file: 'librarian_v2.glb',
     palette: 'ub_polo_maroon',
@@ -426,7 +437,7 @@ export const AREA_NPCS = [
       'Welcome upstairs to the <strong>Second Floor Reading Hall &amp; General Circulation</strong>!',
       'Our numbered steel stacks (1–12) cover the full <strong>Dewey Decimal 000–999</strong> collection, alongside New Acquisitions, the Faculty Area, and Discussion Room 3.',
     ],
-    afterMission: 'Wonderful! You can use the blue 2F OPAC desk down the hall or visit Ms. Marisol at the Circulation Desk to help return table books for XP.',
+    afterMission: 'Wonderful! You can use the blue 2F OPAC desk down the hall or visit Ms. Marisol at the Circulation Desk to help return table books.',
     mission: {
       id: 'npc_mission_2f_dewey',
       title: '2F Dewey Navigator',
@@ -439,7 +450,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Check the Dewey Decimal Classification chart posted near the 2F entrance — Computer Science starts at the very beginning!',
-      successReply: 'Spot on! 000–099 is right on Stack 1 here on the Second Floor. Enjoy +40 XP!',
+      successReply: 'Spot on! 000–099 is right on Stack 1 here on the Second Floor.',
     },
   },
   {
@@ -447,6 +458,7 @@ export const AREA_NPCS = [
     name: 'Ms. Marisol D. Villanueva',
     role: '2F Circulation Librarian',
     area: '2F Circulation Desk',
+    sectionIds: ['gen_circulation', 'faculty_reading', 'museum'],
     badgeIcon: '📖',
     file: 'librarian_v2.glb',
     palette: 'varsity_maroon',
@@ -465,6 +477,7 @@ export const AREA_NPCS = [
     name: 'Gabriel Cruz',
     role: 'BS Accountancy • Board Reviewer',
     area: '2F West Reading Wing & Carrels',
+    sectionIds: ['discussion_room', 'storage', 'faculty_reading'],
     badgeIcon: '✏️',
     file: 'librarian_male_v2.glb',
     palette: 'varsity_maroon',
@@ -489,7 +502,7 @@ export const AREA_NPCS = [
       ],
       answerIndex: 0,
       hint: 'Every borrowed book is checked out cleanly at the Circulation Counter!',
-      successReply: 'Exactly right! Pick up the book, head to the Circulation Desk, and present your ID. +35 XP earned!',
+      successReply: 'Exactly right! Pick up the book, head to the Circulation Desk, and present your ID.',
     },
   },
 ];
@@ -498,10 +511,12 @@ export const AREA_NPCS = [
 export const AMBIENT_READERS = [
   // Ground Floor — Central Reading Hall Wooden Study Tables (3 tables: -1.20, 1.65, 4.50 at Z = 21.40)
   { id: 'r_hall_1', floor: 0, x: -2.05, z: 22.22, lookAt: [-1.20, 22.22], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'reading', bookColor: [0.55, 0.12, 0.16] },
+  { id: 'r_hall_6', floor: 0, x: -2.05, z: 21.40, lookAt: [-1.20, 21.40], file: 'librarian_male_v2.glb',    palette: 'varsity_maroon', pose: 'laptop' },
   { id: 'r_hall_2', floor: 0, x: -0.35, z: 20.58, lookAt: [-1.20, 20.58], file: 'librarian_male_v2.glb',    palette: 'cs_navy',        pose: 'reading', bookColor: [0.12, 0.28, 0.48] },
   { id: 'r_hall_3', floor: 0, x:  0.80, z: 21.40, lookAt: [ 1.65, 21.40], file: 'librarian_female2_v2.glb', palette: 'ochre_sweater',  pose: 'reading', bookColor: [0.18, 0.42, 0.26] },
   { id: 'r_hall_4', floor: 0, x:  2.50, z: 22.22, lookAt: [ 1.65, 22.22], file: 'librarian_male_v2.glb',    palette: 'arch_teal',      pose: 'reading', bookColor: [0.44, 0.24, 0.14] },
   { id: 'r_hall_5', floor: 0, x:  3.65, z: 20.58, lookAt: [ 4.50, 20.58], file: 'librarian_female2_v2.glb', palette: 'nursing_white',  pose: 'reading', bookColor: [0.22, 0.20, 0.44] },
+  { id: 'r_hall_7', floor: 0, x:  5.35, z: 21.40, lookAt: [ 4.50, 21.40], file: 'librarian_male_v2.glb',    palette: 'sage_cardigan',  pose: 'sleeping' },
 
   // Ground Floor — Internet Room PC Carrels (typing/studying at computers!)
   { id: 'r_inet_1', floor: 0, x: -9.12, z: 5.96,  lookAt: [-9.12, 5.42],  file: 'librarian_male_v2.glb',    palette: 'varsity_maroon', pose: 'computer' },
@@ -528,13 +543,39 @@ export const AMBIENT_READERS = [
   { id: 'r_out_2',  floor: 0, x: -14.15, z: 2.75, lookAt: [-13.33, 2.75], file: 'librarian_female2_v2.glb', palette: 'sage_cardigan',  pose: 'reading', bookColor: [0.58, 0.26, 0.14] },
   { id: 'r_out_3',  floor: 0, x: -10.31, z: 1.05, lookAt: [-11.13, 1.05], file: 'librarian_male_v2.glb',    palette: 'ochre_sweater',  pose: 'reading', bookColor: [0.16, 0.42, 0.34] },
 
-  // Second Floor — Study Carrels, West/East Golden-Oak Wings & Faculty Area
-  { id: 'r_2f_c2',  floor: 1, x: -5.98, z: 10.75, lookAt: [-5.15, 10.75], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'reading', bookColor: [0.52, 0.10, 0.15] },
-  { id: 'r_2f_c6',  floor: 1, x: -5.98, z: 14.35, lookAt: [-5.15, 14.35], file: 'librarian_male_v2.glb',    palette: 'cs_navy',        pose: 'reading', bookColor: [0.14, 0.28, 0.48] },
-  { id: 'r_2f_w1',  floor: 1, x: -8.78, z: 11.50, lookAt: [-9.60, 11.50], file: 'librarian_female2_v2.glb', palette: 'sage_cardigan',  pose: 'reading', bookColor: [0.22, 0.40, 0.28] },
-  { id: 'r_2f_w2',  floor: 1, x: -14.27, z: 14.58, lookAt: [-13.45, 14.58], file: 'librarian_male_v2.glb',  palette: 'ochre_sweater',  pose: 'reading', bookColor: [0.46, 0.20, 0.14] },
-  { id: 'r_2f_fac', floor: 1, x:  0.75, z: 20.23, lookAt: [ 0.75, 21.10], file: 'librarian_v2.glb',         palette: 'faculty_slate',  pose: 'reading', bookColor: [0.20, 0.24, 0.42] },
-  { id: 'r_2f_e1',  floor: 1, x: 12.60, z: 15.48, lookAt: [12.60, 14.70], file: 'librarian_female2_v2.glb', palette: 'arch_teal',      pose: 'reading', bookColor: [0.54, 0.14, 0.20] },
+  // Second Floor — Study Carrels, West Golden-Oak Wing & North Faculty Area
+  { id: 'r_2f_c2',    floor: 1, x: -5.98, z: 10.75, lookAt: [-5.15, 10.75], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'reading',  bookColor: [0.52, 0.10, 0.15] },
+  { id: 'r_2f_c6',    floor: 1, x: -5.98, z: 14.35, lookAt: [-5.15, 14.35], file: 'librarian_male_v2.glb',    palette: 'cs_navy',        pose: 'reading',  bookColor: [0.14, 0.28, 0.48] },
+  { id: 'r_2f_w1',    floor: 1, x: -8.78, z: 11.50, lookAt: [-9.60, 11.50], file: 'librarian_female2_v2.glb', palette: 'sage_cardigan',  pose: 'reading',  bookColor: [0.22, 0.40, 0.28] },
+  { id: 'r_2f_w2',    floor: 1, x: -14.27, z: 14.58, lookAt: [-13.45, 14.58], file: 'librarian_male_v2.glb',  palette: 'ochre_sweater',  pose: 'reading',  bookColor: [0.46, 0.20, 0.14] },
+  { id: 'r_2f_w3',    floor: 1, x: -8.78, z: 16.10, lookAt: [-9.60, 16.10], file: 'librarian_male_v2.glb',    palette: 'varsity_maroon', pose: 'sleeping' },
+  { id: 'r_2f_w4',    floor: 1, x: -14.27, z: 9.20, lookAt: [-13.45, 9.20], file: 'librarian_female2_v2.glb', palette: 'nursing_white',  pose: 'writing' },
+  { id: 'r_2f_fac',   floor: 1, x:  0.75, z: 20.23, lookAt: [ 0.75, 21.10], file: 'librarian_v2.glb',         palette: 'faculty_slate',  pose: 'reading',  bookColor: [0.20, 0.24, 0.42] },
+  { id: 'r_2f_facw',  floor: 1, x: -2.35, z: 20.23, lookAt: [-2.35, 21.10], file: 'librarian_male_v2.glb',    palette: 'arch_teal',      pose: 'laptop' },
+
+  // Second Floor — East White Faculty Column (right side of 2F East Wing!)
+  { id: 'r_2f_fw1',   floor: 1, x:  7.02, z: 17.50, lookAt: [ 6.20, 17.50], file: 'librarian_female2_v2.glb', palette: 'cs_navy',        pose: 'laptop' },
+  { id: 'r_2f_fw2',   floor: 1, x:  7.02, z: 14.88, lookAt: [ 6.20, 14.88], file: 'librarian_male_v2.glb',    palette: 'ochre_sweater',  pose: 'sleeping' },
+  { id: 'r_2f_fw3',   floor: 1, x:  5.38, z: 14.88, lookAt: [ 6.20, 14.88], file: 'librarian_female2_v2.glb', palette: 'heritage_brown', pose: 'writing' },
+  { id: 'r_2f_fw4',   floor: 1, x:  7.02, z: 12.26, lookAt: [ 6.20, 12.26], file: 'librarian_v2.glb',         palette: 'faculty_slate',  pose: 'reading',  bookColor: [0.16, 0.34, 0.46] },
+
+  // Second Floor — East Golden-Oak Reading Wing (12 lively tables: sleeping, laptops, writing, phone, reading!)
+  { id: 'r_2f_e_fg1', floor: 1, x: 12.60, z: 20.48, lookAt: [12.60, 19.70], file: 'librarian_male_v2.glb',    palette: 'cs_navy',        pose: 'sleeping' },
+  { id: 'r_2f_e_fg2', floor: 1, x: 12.60, z: 18.92, lookAt: [12.60, 19.70], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'laptop' },
+  { id: 'r_2f_e_fg3', floor: 1, x: 15.65, z: 18.92, lookAt: [15.65, 19.70], file: 'librarian_male_v2.glb',    palette: 'sage_cardigan',  pose: 'writing' },
+  { id: 'r_2f_e_r2a', floor: 1, x: 12.60, z: 16.42, lookAt: [12.60, 17.20], file: 'librarian_female2_v2.glb', palette: 'nursing_white',  pose: 'reading',  bookColor: [0.54, 0.14, 0.20] },
+  { id: 'r_2f_e_r2b', floor: 1, x: 13.38, z: 17.98, lookAt: [13.38, 17.20], file: 'librarian_male_v2.glb',    palette: 'varsity_maroon', pose: 'phone' },
+  { id: 'r_2f_e_r2c', floor: 1, x: 15.65, z: 17.98, lookAt: [15.65, 17.20], file: 'librarian_female2_v2.glb', palette: 'ochre_sweater',  pose: 'sleeping' },
+  { id: 'r_2f_e1',    floor: 1, x: 12.60, z: 15.48, lookAt: [12.60, 14.70], file: 'librarian_female2_v2.glb', palette: 'arch_teal',      pose: 'reading',  bookColor: [0.54, 0.14, 0.20] },
+  { id: 'r_2f_e_r3b', floor: 1, x: 15.65, z: 13.92, lookAt: [15.65, 14.70], file: 'librarian_male_v2.glb',    palette: 'law_charcoal',   pose: 'laptop' },
+  { id: 'r_2f_e_r4a', floor: 1, x: 12.60, z: 12.98, lookAt: [12.60, 12.20], file: 'librarian_female2_v2.glb', palette: 'heritage_brown', pose: 'writing' },
+  { id: 'r_2f_e_r4b', floor: 1, x: 15.65, z: 12.98, lookAt: [15.65, 12.20], file: 'librarian_male_v2.glb',    palette: 'ub_polo_maroon', pose: 'reading',  bookColor: [0.14, 0.30, 0.48] },
+  { id: 'r_2f_e_r5a', floor: 1, x: 12.60, z:  8.92, lookAt: [12.60,  9.70], file: 'librarian_female2_v2.glb', palette: 'sage_cardigan',  pose: 'sleeping' },
+  { id: 'r_2f_e_r6b', floor: 1, x: 15.65, z:  7.98, lookAt: [15.65,  7.20], file: 'librarian_male_v2.glb',    palette: 'arch_teal',      pose: 'laptop' },
+
+  // Second Floor — Standing Stack Browsers (quietly scanning books in the steel stacks!)
+  { id: 'r_2f_stk1',  floor: 1, x:  3.75, z: 15.80, lookAt: [ 4.55, 15.80], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'browsing_standing' },
+  { id: 'r_2f_stk2',  floor: 1, x: -1.22, z: 16.40, lookAt: [-2.05, 16.40], file: 'librarian_male_v2.glb',    palette: 'cs_navy',        pose: 'browsing_standing' },
 ];
 
 // ─── Persistent Side-Mission Tracking ─────────────────────────────────────────
@@ -637,30 +678,35 @@ function collectBoneNodes(rootNode, skeletons) {
 }
 
 /**
- * Applies a mathematically verified seated reading or computer-use skeletal pose
+ * Applies a mathematically verified library-life skeletal pose
+ * ('reading', 'computer', 'laptop', 'writing', 'phone', 'sleeping', or 'browsing_standing')
  * matching the exact glTF bone rest orientation of all 3 UB character rigs.
  */
 export function applySeatedPose(boneNodes, pose = 'reading') {
   if (!boneNodes) return;
 
-  if (boneNodes.Hips) {
-    boneNodes.Hips.position.set(0, 0.50, -0.05);
-    boneNodes.Hips.rotationQuaternion = new BABYLON.Quaternion(0, 0, 0, 1);
-  }
-  if (boneNodes.Spine) {
-    boneNodes.Spine.rotationQuaternion = quatX(0.08);
-  }
-  if (boneNodes.Chest) {
-    boneNodes.Chest.rotationQuaternion = quatX(0.05);
-  }
-  if (boneNodes.Neck) {
-    boneNodes.Neck.rotationQuaternion = quatX(pose === 'computer' ? 0.03 : 0.10);
-  }
-  if (boneNodes.Head) {
-    boneNodes.Head.rotationQuaternion = quatX(pose === 'computer' ? 0.06 : 0.24);
+  if (pose === 'browsing_standing') {
+    // Standing relaxed while scanning bookshelves
+    if (boneNodes.Hips) {
+      boneNodes.Hips.position.set(0, 0.98, 0);
+      boneNodes.Hips.rotationQuaternion = new BABYLON.Quaternion(0, 0, 0, 1);
+    }
+    if (boneNodes.Spine) boneNodes.Spine.rotationQuaternion = quatX(0.03);
+    if (boneNodes.Chest) boneNodes.Chest.rotationQuaternion = quatX(0.02);
+    if (boneNodes.Neck)  boneNodes.Neck.rotationQuaternion  = quatX(-0.04);
+    if (boneNodes.Head)  boneNodes.Head.rotationQuaternion  = quatX(-0.08);
+    if (boneNodes.UpperArm_L) boneNodes.UpperArm_L.rotationQuaternion = mulQ(quatX(2.85), quatZ(-0.08));
+    if (boneNodes.UpperArm_R) boneNodes.UpperArm_R.rotationQuaternion = mulQ(quatX(2.45), quatZ(0.14));
+    if (boneNodes.Forearm_L)  boneNodes.Forearm_L.rotationQuaternion  = quatX(-0.18);
+    if (boneNodes.Forearm_R)  boneNodes.Forearm_R.rotationQuaternion  = mulQ(quatX(-0.88), quatY(-0.22));
+    return;
   }
 
-  // Legs: Thighs horizontal forward (94° from +Y -> forward +Z), Shins bent +86° (straight down to floor)
+  // All seated poses share hips on chair cushion & legs bent cleanly to floor
+  if (boneNodes.Hips) {
+    boneNodes.Hips.position.set(0, 0.50, pose === 'sleeping' ? -0.02 : -0.05);
+    boneNodes.Hips.rotationQuaternion = new BABYLON.Quaternion(0, 0, 0, 1);
+  }
   const thighQ = quatX(1.64);
   const shinQ  = quatX(1.50);
   if (boneNodes.Thigh_L) boneNodes.Thigh_L.rotationQuaternion = thighQ.clone ? thighQ.clone() : thighQ;
@@ -668,9 +714,54 @@ export function applySeatedPose(boneNodes, pose = 'reading') {
   if (boneNodes.Shin_L)  boneNodes.Shin_L.rotationQuaternion  = shinQ.clone  ? shinQ.clone()  : shinQ;
   if (boneNodes.Shin_R)  boneNodes.Shin_R.rotationQuaternion  = shinQ.clone  ? shinQ.clone()  : shinQ;
 
-  // Arms: Upper arms forward toward desk/book; Forearms angled over open book or keyboard
-  const armX = pose === 'computer' ? 2.38 : 2.34;
-  const foreX = pose === 'computer' ? -0.82 : -1.02;
+  if (pose === 'sleeping') {
+    // Head-down nap resting on folded forearms on the tabletop!
+    if (boneNodes.Spine) boneNodes.Spine.rotationQuaternion = quatX(0.46);
+    if (boneNodes.Chest) boneNodes.Chest.rotationQuaternion = quatX(0.32);
+    if (boneNodes.Neck)  boneNodes.Neck.rotationQuaternion  = quatX(0.22);
+    if (boneNodes.Head)  boneNodes.Head.rotationQuaternion  = mulQ(quatY(0.48), mulQ(quatX(0.30), quatZ(0.26)));
+    if (boneNodes.UpperArm_L) boneNodes.UpperArm_L.rotationQuaternion = mulQ(quatX(2.12), quatZ(-0.28));
+    if (boneNodes.UpperArm_R) boneNodes.UpperArm_R.rotationQuaternion = mulQ(quatX(2.12), quatZ(0.28));
+    if (boneNodes.Forearm_L)  boneNodes.Forearm_L.rotationQuaternion  = mulQ(quatX(-1.24), quatY(0.76));
+    if (boneNodes.Forearm_R)  boneNodes.Forearm_R.rotationQuaternion  = mulQ(quatX(-1.24), quatY(-0.76));
+    return;
+  }
+
+  if (pose === 'phone') {
+    // Relaxed seated study break checking smartphone in hands
+    if (boneNodes.Spine) boneNodes.Spine.rotationQuaternion = quatX(0.03);
+    if (boneNodes.Chest) boneNodes.Chest.rotationQuaternion = quatX(0.02);
+    if (boneNodes.Neck)  boneNodes.Neck.rotationQuaternion  = quatX(0.14);
+    if (boneNodes.Head)  boneNodes.Head.rotationQuaternion  = quatX(0.30);
+    if (boneNodes.UpperArm_L) boneNodes.UpperArm_L.rotationQuaternion = mulQ(quatX(2.44), quatZ(-0.20));
+    if (boneNodes.UpperArm_R) boneNodes.UpperArm_R.rotationQuaternion = mulQ(quatX(2.44), quatZ(0.20));
+    if (boneNodes.Forearm_L)  boneNodes.Forearm_L.rotationQuaternion  = mulQ(quatX(-1.22), quatY(0.34));
+    if (boneNodes.Forearm_R)  boneNodes.Forearm_R.rotationQuaternion  = mulQ(quatX(-1.22), quatY(-0.34));
+    return;
+  }
+
+  if (pose === 'writing') {
+    // Left arm steadies open notebook; right hand writes notes with pen
+    if (boneNodes.Spine) boneNodes.Spine.rotationQuaternion = quatX(0.14);
+    if (boneNodes.Chest) boneNodes.Chest.rotationQuaternion = quatX(0.08);
+    if (boneNodes.Neck)  boneNodes.Neck.rotationQuaternion  = quatX(0.12);
+    if (boneNodes.Head)  boneNodes.Head.rotationQuaternion  = mulQ(quatY(-0.08), quatX(0.28));
+    if (boneNodes.UpperArm_L) boneNodes.UpperArm_L.rotationQuaternion = mulQ(quatX(2.34), quatZ(-0.16));
+    if (boneNodes.UpperArm_R) boneNodes.UpperArm_R.rotationQuaternion = mulQ(quatX(2.26), quatZ(0.18));
+    if (boneNodes.Forearm_L)  boneNodes.Forearm_L.rotationQuaternion  = mulQ(quatX(-0.96), quatY(0.24));
+    if (boneNodes.Forearm_R)  boneNodes.Forearm_R.rotationQuaternion  = mulQ(quatX(-1.08), quatY(-0.26));
+    return;
+  }
+
+  // 'reading', 'computer', or 'laptop'
+  const isScreen = pose === 'computer' || pose === 'laptop';
+  if (boneNodes.Spine) boneNodes.Spine.rotationQuaternion = quatX(isScreen ? 0.10 : 0.08);
+  if (boneNodes.Chest) boneNodes.Chest.rotationQuaternion = quatX(0.05);
+  if (boneNodes.Neck)  boneNodes.Neck.rotationQuaternion  = quatX(isScreen ? 0.04 : 0.10);
+  if (boneNodes.Head)  boneNodes.Head.rotationQuaternion  = quatX(pose === 'laptop' ? 0.14 : (pose === 'computer' ? 0.06 : 0.24));
+
+  const armX  = isScreen ? 2.38 : 2.34;
+  const foreX = isScreen ? -0.84 : -1.02;
   if (boneNodes.UpperArm_L) boneNodes.UpperArm_L.rotationQuaternion = mulQ(quatX(armX), quatZ(-0.14));
   if (boneNodes.UpperArm_R) boneNodes.UpperArm_R.rotationQuaternion = mulQ(quatX(armX), quatZ(0.14));
   if (boneNodes.Forearm_L)  boneNodes.Forearm_L.rotationQuaternion  = mulQ(quatX(foreX), quatY(0.18));
@@ -803,6 +894,157 @@ function createOpenReadingBook(scene, parentNode, id, x, z, lookAt, coverRGB = [
   rightPg.isPickable = false;
 
   return bookNode;
+}
+
+// ─── 3D Open Laptop Prop on Desk in Front of Laptop Students ─────────────────
+function createLaptopProp(scene, parentNode, id, x, z, lookAt) {
+  const dx = lookAt[0] - x;
+  const dz = lookAt[1] - z;
+  const len = Math.hypot(dx, dz) || 1;
+  const bx = x + (dx / len) * 0.45;
+  const bz = z + (dz / len) * 0.45;
+  const yaw = Math.atan2(dx, dz);
+
+  const lapNode = new BABYLON.TransformNode(`npc_laptop_${id}`, scene);
+  lapNode.parent = parentNode;
+  lapNode.position = new BABYLON.Vector3(bx, 0.755, bz);
+  lapNode.rotation.y = yaw;
+
+  let chassisMat = scene.getMaterialByName?.('npc_lap_chassis');
+  if (!chassisMat) {
+    chassisMat = new BABYLON.StandardMaterial('npc_lap_chassis', scene);
+    chassisMat.diffuseColor = new BABYLON.Color3(0.22, 0.24, 0.28);
+    chassisMat.specularColor = new BABYLON.Color3(0.35, 0.35, 0.38);
+  }
+  let screenMat = scene.getMaterialByName?.('npc_lap_screen');
+  if (!screenMat) {
+    screenMat = new BABYLON.StandardMaterial('npc_lap_screen', scene);
+    screenMat.diffuseColor = new BABYLON.Color3(0.76, 0.86, 0.96);
+    screenMat.emissiveColor = new BABYLON.Color3(0.28, 0.38, 0.52);
+  }
+
+  const base = BABYLON.MeshBuilder.CreateBox(`npc_lap_b_${id}`, { width: 0.32, height: 0.014, depth: 0.22 }, scene);
+  base.parent = lapNode;
+  base.material = chassisMat;
+  base.checkCollisions = false;
+  base.isPickable = false;
+
+  const lid = BABYLON.MeshBuilder.CreateBox(`npc_lap_l_${id}`, { width: 0.32, height: 0.21, depth: 0.012 }, scene);
+  lid.parent = lapNode;
+  lid.position = new BABYLON.Vector3(0, 0.105, 0.105);
+  lid.rotation.x = -0.22;
+  lid.material = chassisMat;
+  lid.checkCollisions = false;
+  lid.isPickable = false;
+
+  const scr = BABYLON.MeshBuilder.CreatePlane(`npc_lap_s_${id}`, { width: 0.29, height: 0.18 }, scene);
+  scr.parent = lid;
+  scr.position = new BABYLON.Vector3(0, 0, -0.008);
+  scr.rotation.y = Math.PI;
+  scr.material = screenMat;
+  scr.checkCollisions = false;
+  scr.isPickable = false;
+
+  return lapNode;
+}
+
+// ─── 3D Open Notebook + Pen Prop on Desk for Writing Students ────────────────
+function createNotebookProp(scene, parentNode, id, x, z, lookAt) {
+  const dx = lookAt[0] - x;
+  const dz = lookAt[1] - z;
+  const len = Math.hypot(dx, dz) || 1;
+  const bx = x + (dx / len) * 0.43;
+  const bz = z + (dz / len) * 0.43;
+  const yaw = Math.atan2(dx, dz);
+
+  const nbNode = new BABYLON.TransformNode(`npc_nb_${id}`, scene);
+  nbNode.parent = parentNode;
+  nbNode.position = new BABYLON.Vector3(bx, 0.755, bz);
+  nbNode.rotation.y = yaw + 0.12;
+
+  let pageMat = scene.getMaterialByName?.('npc_bk_pages_cream');
+  if (!pageMat) {
+    pageMat = new BABYLON.StandardMaterial('npc_bk_pages_cream', scene);
+    pageMat.diffuseColor = new BABYLON.Color3(0.96, 0.94, 0.87);
+  }
+  let penMat = scene.getMaterialByName?.('npc_pen_dark');
+  if (!penMat) {
+    penMat = new BABYLON.StandardMaterial('npc_pen_dark', scene);
+    penMat.diffuseColor = new BABYLON.Color3(0.10, 0.18, 0.38);
+  }
+
+  const pad = BABYLON.MeshBuilder.CreateBox(`npc_nb_pad_${id}`, { width: 0.28, height: 0.012, depth: 0.21 }, scene);
+  pad.parent = nbNode;
+  pad.material = pageMat;
+  pad.checkCollisions = false;
+  pad.isPickable = false;
+
+  const pen = BABYLON.MeshBuilder.CreateBox(`npc_nb_pen_${id}`, { width: 0.012, height: 0.012, depth: 0.14 }, scene);
+  pen.parent = nbNode;
+  pen.position = new BABYLON.Vector3(0.08, 0.014, -0.02);
+  pen.rotation.y = -0.45;
+  pen.material = penMat;
+  pen.checkCollisions = false;
+  pen.isPickable = false;
+
+  return nbNode;
+}
+
+// ─── 3D Smartphone Prop Held by Students Taking a Study Break ────────────────
+function createPhoneProp(scene, seatNode, id) {
+  let phMat = scene.getMaterialByName?.('npc_phone_body');
+  if (!phMat) {
+    phMat = new BABYLON.StandardMaterial('npc_phone_body', scene);
+    phMat.diffuseColor = new BABYLON.Color3(0.12, 0.14, 0.18);
+    phMat.emissiveColor = new BABYLON.Color3(0.12, 0.22, 0.34);
+  }
+  const phone = BABYLON.MeshBuilder.CreateBox(`npc_phone_${id}`, { width: 0.075, height: 0.135, depth: 0.012 }, scene);
+  phone.parent = seatNode;
+  // Local -Z is forward in seatNode space (matching character facing!)
+  phone.position = new BABYLON.Vector3(0, 0.84, -0.34);
+  phone.rotation.x = 0.55;
+  phone.material = phMat;
+  phone.checkCollisions = false;
+  phone.isPickable = false;
+  return phone;
+}
+
+// ─── Subtle Floating "z Z z" Bubble Above Sleeping Students ──────────────────
+function createSleepZzzBadge(scene, seatNode, id) {
+  const badge = BABYLON.MeshBuilder.CreatePlane(`npc_zzz_${id}`, { width: 0.24, height: 0.16 }, scene);
+  badge.parent = seatNode;
+  badge.position = new BABYLON.Vector3(0.06, 1.18, -0.22);
+  badge.billboardMode = BABYLON.Mesh?.BILLBOARDMODE_ALL ?? 7;
+  badge.isPickable = false;
+  badge.checkCollisions = false;
+
+  if (typeof BABYLON.DynamicTexture === 'function') {
+    const dt = new BABYLON.DynamicTexture(`dt_npc_zzz_${id}`, { width: 128, height: 96 }, scene, false);
+    const ctx = dt.getContext();
+    ctx.clearRect(0, 0, 128, 96);
+    ctx.font = 'italic bold 32px Georgia, serif';
+    ctx.fillStyle = 'rgba(255, 248, 224, 0.92)';
+    ctx.strokeStyle = 'rgba(72, 24, 34, 0.85)';
+    ctx.lineWidth = 5;
+    ctx.strokeText('z', 22, 74); ctx.fillText('z', 22, 74);
+    ctx.font = 'italic bold 40px Georgia, serif';
+    ctx.strokeText('Z', 50, 56); ctx.fillText('Z', 50, 56);
+    ctx.font = 'italic bold 28px Georgia, serif';
+    ctx.strokeText('z', 86, 36); ctx.fillText('z', 86, 36);
+    dt.hasAlpha = true;
+    dt.update();
+
+    const mat = new BABYLON.StandardMaterial(`mat_npc_zzz_${id}`, scene);
+    mat.diffuseTexture = dt;
+    mat.emissiveTexture = dt;
+    mat.useAlphaFromDiffuseTexture = true;
+    mat.emissiveColor = new BABYLON.Color3(1, 1, 1);
+    mat.disableLighting = true;
+    mat.backFaceCulling = false;
+    badge.material = mat;
+  }
+
+  return { mesh: badge, baseY: badge.position.y };
 }
 
 // ─── Classy Floating Gold Mission Indicator Above Interactive Area NPCs ───────
@@ -1013,21 +1255,32 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       });
 
       const boneNodes = collectBoneNodes(root, skeletons);
-      applySeatedPose(boneNodes, rCfg.pose || 'reading');
+      const pose = rCfg.pose || 'reading';
+      applySeatedPose(boneNodes, pose);
 
-      if (rCfg.pose === 'reading') {
+      let sleepBadge = null;
+      if (pose === 'reading') {
         createOpenReadingBook(scene, parentNode, rCfg.id, rCfg.x, rCfg.z, rCfg.lookAt, rCfg.bookColor);
+      } else if (pose === 'laptop') {
+        createLaptopProp(scene, parentNode, rCfg.id, rCfg.x, rCfg.z, rCfg.lookAt);
+      } else if (pose === 'writing') {
+        createNotebookProp(scene, parentNode, rCfg.id, rCfg.x, rCfg.z, rCfg.lookAt);
+      } else if (pose === 'phone') {
+        createPhoneProp(scene, seatNode, rCfg.id);
+      } else if (pose === 'sleeping') {
+        sleepBadge = createSleepZzzBadge(scene, seatNode, rCfg.id);
       }
 
       animatedReaders.push({
         seatNode,
         boneNodes,
-        pose: rCfg.pose || 'reading',
+        pose,
+        sleepBadge,
         phase: idx * 1.17,
       });
     }
 
-    // 3. Single shared lightweight animation observer for gentle reading/breathing motion & floating markers
+    // 3. Single shared lightweight animation observer for gentle library-life motion & floating markers
     let elapsed = 0;
     scene.onBeforeRenderObservable.add(() => {
       const engine = scene.getEngine();
@@ -1042,13 +1295,56 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       for (const rd of animatedReaders) {
         if (rd.seatNode.isEnabled && !rd.seatNode.isEnabled(true)) continue;
         const t = elapsed + rd.phase;
+
+        if (rd.pose === 'sleeping') {
+          if (rd.boneNodes.Chest) {
+            rd.boneNodes.Chest.rotationQuaternion = quatX(0.32 + Math.sin(t * 0.9) * 0.032);
+          }
+          if (rd.sleepBadge) {
+            rd.sleepBadge.mesh.position.y = rd.sleepBadge.baseY + Math.sin(t * 1.3) * 0.055;
+          }
+          continue;
+        }
+
+        if (rd.pose === 'browsing_standing') {
+          if (rd.boneNodes.Chest) {
+            rd.boneNodes.Chest.rotationQuaternion = quatX(0.02 + Math.sin(t * 1.4) * 0.015);
+          }
+          if (rd.boneNodes.Head) {
+            rd.boneNodes.Head.rotationQuaternion = mulQ(quatY(Math.sin(t * 0.65) * 0.24), quatX(-0.08 + Math.sin(t * 0.45) * 0.14));
+          }
+          continue;
+        }
+
         if (rd.boneNodes.Chest) {
           rd.boneNodes.Chest.rotationQuaternion = quatX(0.05 + Math.sin(t * 1.6) * 0.018);
         }
-        if (rd.boneNodes.Head) {
-          const basePitch = rd.pose === 'computer' ? 0.06 : 0.24;
-          const headYaw = Math.sin(t * 0.55) * (rd.pose === 'computer' ? 0.06 : 0.11);
-          const headPitch = basePitch + Math.sin(t * 0.9) * 0.03;
+
+        if (rd.pose === 'writing') {
+          if (rd.boneNodes.Forearm_R) {
+            rd.boneNodes.Forearm_R.rotationQuaternion = mulQ(quatX(-1.08 + Math.sin(t * 4.4) * 0.04), quatY(-0.26 + Math.cos(t * 3.1) * 0.05));
+          }
+          if (rd.boneNodes.Head) {
+            rd.boneNodes.Head.rotationQuaternion = mulQ(quatY(-0.08 + Math.sin(t * 0.8) * 0.06), quatX(0.28 + Math.sin(t * 1.1) * 0.025));
+          }
+        } else if (rd.pose === 'laptop' || rd.pose === 'computer') {
+          if (rd.boneNodes.Forearm_L) {
+            rd.boneNodes.Forearm_L.rotationQuaternion = mulQ(quatX(-0.84 + Math.sin(t * 5.2) * 0.025), quatY(0.18));
+          }
+          if (rd.boneNodes.Forearm_R) {
+            rd.boneNodes.Forearm_R.rotationQuaternion = mulQ(quatX(-0.84 + Math.cos(t * 5.6) * 0.025), quatY(-0.18));
+          }
+          if (rd.boneNodes.Head) {
+            const basePitch = rd.pose === 'laptop' ? 0.14 : 0.06;
+            rd.boneNodes.Head.rotationQuaternion = mulQ(quatY(Math.sin(t * 0.5) * 0.06), quatX(basePitch + Math.sin(t * 0.9) * 0.02));
+          }
+        } else if (rd.pose === 'phone') {
+          if (rd.boneNodes.Head) {
+            rd.boneNodes.Head.rotationQuaternion = mulQ(quatY(Math.sin(t * 0.45) * 0.05), quatX(0.30 + Math.sin(t * 0.8) * 0.02));
+          }
+        } else if (rd.boneNodes.Head) {
+          const headYaw = Math.sin(t * 0.55) * 0.11;
+          const headPitch = 0.24 + Math.sin(t * 0.9) * 0.03;
           rd.boneNodes.Head.rotationQuaternion = mulQ(quatY(headYaw), quatX(headPitch));
         }
       }

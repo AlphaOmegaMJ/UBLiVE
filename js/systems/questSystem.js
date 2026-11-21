@@ -5,15 +5,15 @@
  */
 
 import { getCurrentUser, loadQuestProgress, saveQuestProgress } from '../firebaseConfig.js?v=12.08';
-import { updateQuestUI, displayActiveQuest } from '../ui.js';
+import { updateQuestUI, displayActiveQuest } from '../ui.js?v=12.27';
 
 const ALL_SECTIONS = [
-  // Ground floor
+  // Ground floor (14)
   'lobby', 'gen_references', 'periodicals', 'reading_area',
   'internet_room', 'study_area', 'undergrad_theses', 'graduate_collection',
   'heritage_center', 'technical_room', 'audio_visual', 'staff_office',
-  'discussion_room_1',
-  // Second floor
+  'discussion_room_1', 'outdoor_study_area',
+  // Second floor (7)
   'gen_circulation', 'filipiniana', 'new_acquisition', 'museum',
   'faculty_reading', 'discussion_room', 'storage',
 ];
@@ -121,9 +121,9 @@ export class QuestSystem {
     if (nextQuest) {
       this._activeQuestId = nextQuest.id;
       displayActiveQuest(nextQuest);
-      this._showQuestNotification(`Quest Completed! Moving to: ${nextQuest.title}`, xp);
+      this._showQuestNotification(`Quest Completed! Moving to: ${nextQuest.title}`);
     } else {
-      this._showQuestNotification(`All Quests Complete! Total XP: ${this._state.totalXP}`, xp);
+      this._showQuestNotification('All Quests Complete! You are a certified UB Library Explorer!');
     }
 
     this._save();
@@ -145,6 +145,7 @@ export class QuestSystem {
   }
 
   markSectionVisited(id) {
+    if (!id || !ALL_SECTIONS.includes(id)) return false;
     if (!Array.isArray(this._state.visitedSections)) {
       this._state.visitedSections = [];
     }
@@ -155,23 +156,27 @@ export class QuestSystem {
       updateQuestUI(this._state);
       this._checkCompletion();
       this._syncToCloud();
+      return true;
     }
+    return false;
   }
 
   _checkCompletion() {
-    const visitedSections = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
+    const rawVisited = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
+    const visitedSections = [...new Set(rawVisited.filter(id => ALL_SECTIONS.includes(id)))];
     if (visitedSections.length >= ALL_SECTIONS.length && !this._state.completed) {
       this._state.completed = true;
       this._save();
       setTimeout(() => {
-        import('../ui.js').then(({ showFeedback }) =>
+        import('../ui.js?v=12.27').then(({ showFeedback }) =>
           showFeedback('🏆 Certified UBLiVE Library Explorer! All sections cataloged!', 'success', 6000));
       }, 1200);
     }
   }
 
   getProgress() {
-    const visitedArr   = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
+    const rawVisited   = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
+    const visitedArr   = rawVisited.filter(id => ALL_SECTIONS.includes(id));
     const completedArr = Array.isArray(this._state.completedQuests) ? this._state.completedQuests : [];
     const visitedCount = visitedArr.length;
     const allDone = this._allQuests.length > 0 && this._allQuests.every(q => q.completed);
@@ -200,8 +205,8 @@ export class QuestSystem {
     this._syncToCloud();
     updateQuestUI(this._state);
     if (reason) {
-      import('../ui.js').then(({ showFeedback }) =>
-        showFeedback(`⭐ +${amount} XP: ${reason}`, 'success', 3500));
+      import('../ui.js?v=12.27').then(({ showFeedback }) =>
+        showFeedback(`✅ ${reason}`, 'success', 3200));
     }
   }
 
@@ -236,10 +241,13 @@ export class QuestSystem {
       const raw = localStorage.getItem('ublive_quest');
       if (!raw) return this._fresh();
       const parsed = JSON.parse(raw) || {};
+      const cleanVisited = Array.isArray(parsed.visitedSections)
+        ? [...new Set(parsed.visitedSections.filter(id => ALL_SECTIONS.includes(id)))]
+        : [];
       return {
         ...this._fresh(),
         ...parsed,
-        visitedSections: Array.isArray(parsed.visitedSections) ? parsed.visitedSections : [],
+        visitedSections: cleanVisited,
         completedQuests: Array.isArray(parsed.completedQuests) ? parsed.completedQuests : [],
       };
     } catch (_) {
@@ -247,10 +255,9 @@ export class QuestSystem {
     }
   }
 
-  _showQuestNotification(message, xp = 0) {
-    import('../ui.js').then(({ showFeedback }) => {
-      const fullMsg = xp > 0 ? `${message} (+${xp} XP)` : message;
-      showFeedback(fullMsg, 'success', 4500);
+  _showQuestNotification(message) {
+    import('../ui.js?v=12.27').then(({ showFeedback }) => {
+      showFeedback(message, 'success', 4500);
     }).catch(() => {});
   }
 
@@ -261,13 +268,15 @@ export class QuestSystem {
       const remoteState = await loadQuestProgress(user.uid);
       if (!remoteState) return;
 
+      const rawRemote = Array.isArray(remoteState.visitedSections) ? remoteState.visitedSections : [];
+      const rawLocal  = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
+      const mergedVisited = [...new Set([...rawLocal, ...rawRemote].filter(id => ALL_SECTIONS.includes(id)))];
+
       this._state = {
         ...this._fresh(),
         ...this._state,
         ...remoteState,
-        visitedSections: Array.isArray(remoteState.visitedSections)
-          ? remoteState.visitedSections
-          : (Array.isArray(this._state.visitedSections) ? this._state.visitedSections : []),
+        visitedSections: mergedVisited,
         completedQuests: Array.isArray(remoteState.completedQuests)
           ? remoteState.completedQuests
           : (Array.isArray(this._state.completedQuests) ? this._state.completedQuests : []),

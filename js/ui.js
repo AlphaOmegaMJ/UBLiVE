@@ -123,7 +123,8 @@ export function showSectionInfo(label, desc, onClose) {
 
 export function updateQuestUI(questState) {
   if (!questAreas) return;
-  const visitedSections = Array.isArray(questState?.visitedSections) ? questState.visitedSections : [];
+  const rawVisited = Array.isArray(questState?.visitedSections) ? questState.visitedSections : [];
+  const visitedSections = [...new Set(rawVisited.filter(id => Object.prototype.hasOwnProperty.call(ALL_LABELS, id)))];
   const total   = Object.keys(ALL_LABELS).length;
   const visited = visitedSections.length;
   const pct     = total > 0 ? Math.round((visited / total) * 100) : 0;
@@ -150,7 +151,8 @@ export function updateQuestUI(questState) {
 }
 
 /**
- * Display active quest from the new quest system (DB2)
+ * Display active quest header from the quest system (DB2)
+ * without overwriting the 21-section exploration checklist in #quest-areas.
  * @param {Object} quest - Quest object from quests.json
  */
 export function displayActiveQuest(quest) {
@@ -158,71 +160,10 @@ export function displayActiveQuest(quest) {
 
   if (questTitle) questTitle.textContent = `🎯 ${quest.title}`;
   if (questDesc) questDesc.textContent = quest.description;
-
-  let contentHTML = `<div class="quest-content">`;
-
-  // Display quest details based on type
-  contentHTML += `<div class="quest-info">
-    <p class="quest-objective"><strong>Objective:</strong> ${quest.objective || ''}</p>`;
-
-  if (quest.type === 'quiz') {
-    contentHTML += `
-      <div class="quest-task">
-        <p><strong>Question:</strong> ${quest.question}</p>
-        <p style="color:#7eb8ff;font-size:0.85rem;margin-top:6px;">💡 Hint: Look for this in the library</p>
-      </div>`;
-  } else if (quest.type === 'true_false') {
-    contentHTML += `
-      <div class="quest-task">
-        <p><strong>Statement:</strong> ${quest.question}</p>
-        <p style="color:#7eb8ff;font-size:0.85rem;margin-top:6px;">Choose True or False</p>
-      </div>`;
-  } else if (quest.type === 'sequence_order') {
-    contentHTML += `
-      <div class="quest-task">
-        <p><strong>Steps to arrange:</strong></p>
-        <ul style="margin:8px 0;padding-left:20px;">
-          ${quest.correctSteps.map((step, i) => `<li>${step}</li>`).join('')}
-        </ul>
-        <p style="color:#ffd97d;font-size:0.85rem;margin-top:6px;">⚠️ Order matters!</p>
-      </div>`;
-  } else if (quest.type === 'multiple_select') {
-    contentHTML += `
-      <div class="quest-task">
-        <p><strong>Select ${quest.correctAnswers.length} correct options:</strong></p>
-        <ul style="margin:8px 0;padding-left:20px;">
-          ${quest.choices.map(choice => `<li>${choice}</li>`).join('')}
-        </ul>
-      </div>`;
-  } else if (quest.type === 'navigation') {
-    contentHTML += `
-      <div class="quest-task">
-        <p><strong>Navigate to:</strong> ${quest.correctArea}</p>
-        <p style="color:#7eb8ff;font-size:0.85rem;margin-top:6px;">📍 Follow the signs in the library</p>
-      </div>`;
-  } else if (quest.type === 'final_boss') {
-    contentHTML += `
-      <div class="quest-task">
-        <p><strong>Final Challenge:</strong> Answer ${quest.questionCount} random questions</p>
-        <p><strong>Passing Score:</strong> ${quest.passingScore}/${quest.questionCount}</p>
-        <p style="color:#ffd97d;font-size:0.85rem;margin-top:6px;">👑 Prove you're a Library Master!</p>
-      </div>`;
-  }
-
-  contentHTML += `
-    <div class="quest-reward">
-      <span>🏆 +${quest.xpReward} XP</span>
-      <span>🎖️ ${quest.badge || 'Badge'}</span>
-    </div>
-  </div>`;
-
-  if (questAreas) {
-    questAreas.innerHTML = contentHTML;
-  }
 }
 
 /**
- * Display mini-game challenge
+ * Display mini-game challenge header without showing XP spoilers
  * @param {Object} game - Mini-game object from minigames.json
  */
 export function displayMiniGameChallenge(game) {
@@ -230,46 +171,4 @@ export function displayMiniGameChallenge(game) {
 
   if (questTitle) questTitle.textContent = `🎮 ${game.title}`;
   if (questDesc) questDesc.textContent = game.description;
-
-  let contentHTML = `<div class="minigame-content">`;
-
-  if (game.type === 'speed_challenge') {
-    contentHTML += `
-      <div class="minigame-info">
-        <p><strong>Challenge:</strong> Find call numbers quickly!</p>
-        <p style="color:#7eb8ff;margin:8px 0;">Difficulty Levels: ${game.difficultyLevels.length}</p>
-        <p style="font-size:0.85rem;color:#ffd97d;">⏱️ Race against the clock!</p>
-      </div>`;
-  } else if (game.type === 'maze_challenge') {
-    contentHTML += `
-      <div class="minigame-info">
-        <p><strong>Challenge:</strong> Navigate the library maze</p>
-        <p style="color:#7eb8ff;margin:8px 0;">Time Limit: ${game.timeLimit}s</p>
-        <p style="font-size:0.85rem;color:#ffd97d;">🏃 Can you find the exit?</p>
-      </div>`;
-  } else if (game.type === 'timed_quiz') {
-    contentHTML += `
-      <div class="minigame-info">
-        <p><strong>Challenge:</strong> Quiz Rush!</p>
-        <p style="color:#7eb8ff;margin:8px 0;">${game.questionsPerRound} Questions in ${game.timeLimit}s</p>
-        <p style="font-size:0.85rem;color:#ffd97d;">⚡ Think fast!</p>
-      </div>`;
-  } else if (game.type === 'matching_game') {
-    contentHTML += `
-      <div class="minigame-info">
-        <p><strong>Challenge:</strong> Match services to descriptions</p>
-        <p style="color:#7eb8ff;margin:8px 0;">${game.pairs.length} Pairs to match</p>
-        <p style="font-size:0.85rem;color:#ffd97d;">🎯 Test your knowledge!</p>
-      </div>`;
-  }
-
-  contentHTML += `
-    <div class="quest-reward">
-      <span>🏆 +${game.baseXP} XP</span>
-    </div>
-  </div>`;
-
-  if (questAreas) {
-    questAreas.innerHTML = contentHTML;
-  }
 }

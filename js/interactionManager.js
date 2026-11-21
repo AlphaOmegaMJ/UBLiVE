@@ -4,14 +4,14 @@
  * across NPCs, OPAC terminals, Bookshelves, Return Carts, and Circulation Desks.
  */
 
-import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=11.49';
+import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.27';
 import { MiniGame } from './miniGame.js?v=11.49';
 import {
   isNpcMissionCompleted,
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.25';
+} from './npc/libraryPopulation.js?v=12.27';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -382,18 +382,18 @@ export class InteractionManager {
         const areaMission = nearestNPC.npcData?.mission || null;
         if (nearestNPC.npcData?.taskType === 'book_return_2f' && returnStatus) {
           if (returnStatus.carriedCount > 0) {
-            showInteractPrompt(`[E] Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} to ${nearestNPC.name} (+${returnStatus.pendingXp} XP)`);
+            showInteractPrompt(`[E] Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} to ${nearestNPC.name}`);
           } else if (heldBook) {
             showInteractPrompt(`[E] Borrow "${heldBook.title}" with ${nearestNPC.name}`);
           } else if (!returnStatus.allReturned) {
-            showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Book Return Task (+15 XP/book)`);
+            showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Book Return Task`);
           } else {
             showInteractPrompt(`[E] Talk to ${nearestNPC.name}`);
           }
         } else if (heldBook && isStaffBorrow) {
           showInteractPrompt(`[E] Borrow "${heldBook.title}" with ${nearestNPC.name}`);
         } else if (areaMission && !isNpcMissionCompleted(areaMission.id)) {
-          showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Mission (+${areaMission.xp} XP)`);
+          showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Mission`);
         } else {
           showInteractPrompt(`[E] Talk to ${nearestNPC.name}`);
         }
@@ -417,7 +417,7 @@ export class InteractionManager {
           showInteractPrompt('[E] Sort Returned Books (Dewey Decimal Challenge)');
         } else if (nearestObj.type === 'circulation_desk') {
           if (activeFloor === 1 && returnStatus && returnStatus.carriedCount > 0) {
-            showInteractPrompt(`[E] Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} at 2F Circulation Desk (+${returnStatus.pendingXp} XP)`);
+            showInteractPrompt(`[E] Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} at 2F Circulation Desk`);
           } else if (heldBook) {
             showInteractPrompt(`[E] Borrow "${heldBook.title}" at ${nearestObj.name || 'Circulation Counter'}`);
           } else if (activeFloor === 0) {
@@ -623,7 +623,7 @@ export class InteractionManager {
       }
     } else if (meta.type === 'outdoor_study_area') {
       showFeedback('📖 Outdoor LRC Study Commons: You sit down to review research materials in the fresh campus breeze.', 'info', 4000);
-      this.quest?.awardXP?.(25, 'Outdoor Study Session');
+      this.quest?.awardXP?.(25, '');
     }
   }
 
@@ -631,11 +631,38 @@ export class InteractionManager {
     section.visited = true;
     this.scene._currentSectionName = section.label;
     showSectionLabel(section.label);
-    showSectionUnlock(section.label);
-    this.quest.markSectionVisited(section.id);
+    const newlyVisited = this.quest.markSectionVisited(section.id);
+    if (newlyVisited !== false) {
+      showSectionUnlock(section.label);
+    }
     this._miniGame.notifySectionVisit(section.id);
     if (this.scene._vrManager) {
       this.scene._vrManager.pulseHaptics(0.3, 35);
+    }
+  }
+
+  _unlockSectionsForNPC(npc) {
+    if (!npc || !this.quest?.markSectionVisited) return;
+    let ids = Array.isArray(npc.npcData?.sectionIds) ? npc.npcData.sectionIds : null;
+    if (!ids) {
+      const nm = npc.name || '';
+      if (nm.includes('Javier')) ids = ['lobby', 'periodicals', 'staff_office'];
+      else if (nm.includes('Magpantay')) ids = ['technical_room'];
+      else if (nm.includes('Ebreo')) ids = ['gen_references'];
+      else ids = [];
+    }
+    let unlockedLabel = null;
+    for (const id of ids) {
+      const newlyVisited = this.quest.markSectionVisited(id);
+      const sec = this.sections.find(s => s.id === id);
+      if (sec) sec.visited = true;
+      if (newlyVisited !== false) {
+        this._miniGame?.notifySectionVisit?.(id);
+        if (!unlockedLabel) unlockedLabel = sec?.label || npc.npcData?.area || id;
+      }
+    }
+    if (unlockedLabel) {
+      showSectionUnlock(unlockedLabel);
     }
   }
 
@@ -655,6 +682,8 @@ export class InteractionManager {
     if (activeNPC && typeof activeNPC.startInteraction === 'function') {
       activeNPC.startInteraction(this.player);
     }
+    // Talking to any area NPC or librarian automatically unlocks their section in the Explorer checklist!
+    this._unlockSectionsForNPC(activeNPC);
 
     showLibrarianDialogue(
       activeNPC,
@@ -741,7 +770,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
         <div class="dialogue-mission-card" id="dialogue-book-return-card">
           <div class="dialogue-mission-head">
             <span class="dialogue-mission-kicker">📚 2F TABLE BOOK COLLECTION</span>
-            <span class="dialogue-mission-xp">+15 XP / BOOK</span>
+            <span class="dialogue-mission-xp">TASK</span>
           </div>
           <div class="dialogue-book-stats" id="dialogue-book-stats">
             <span>Carrying: <strong>${returnStatus.carriedCount} / ${returnStatus.maxCarry}</strong></span>
@@ -749,7 +778,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
             <span>Left on Tables: <strong>${returnStatus.remainingOnTables}</strong></span>
           </div>
           ${carriedListHtml}
-          <p class="dialogue-book-rule">💡 Max <strong>${returnStatus.maxCarry} books</strong> per trip — you earn <strong>+15 XP per book</strong> even if you return just <strong>1 book</strong> (plus <strong>+25 XP</strong> bonus for returning 5 at once!).</p>
+          <p class="dialogue-book-rule">💡 Max <strong>${returnStatus.maxCarry} books</strong> per roaming trip — you can return even just <strong>1 book</strong> anytime to help clear the tables!</p>
           <div class="dialogue-mission-feedback" id="dialogue-return-feedback" role="status"></div>
         </div>
       `;
@@ -761,7 +790,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       if (missionDone) {
         missionBlockHtml = `
           <div class="dialogue-mission-done">
-            <div class="dialogue-mission-badge">✅ Mission Completed • +${areaMission.xp} XP Earned</div>
+            <div class="dialogue-mission-badge">✅ Mission Completed</div>
             <p class="dialogue-mission-after">${npcData.afterMission || areaMission.successReply}</p>
           </div>
         `;
@@ -776,7 +805,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
           <div class="dialogue-mission-card" id="dialogue-mission-card">
             <div class="dialogue-mission-head">
               <span class="dialogue-mission-kicker">🎯 QUICK MISSION</span>
-              <span class="dialogue-mission-xp">+${areaMission.xp} XP</span>
+              <span class="dialogue-mission-xp">AREA TASK</span>
             </div>
             <div class="dialogue-mission-title">${areaMission.title}</div>
             <p class="dialogue-mission-prompt">${areaMission.prompt}</p>
@@ -861,7 +890,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   if (scene?._vrManager?.isInXR()) {
     onReady?.();
     const vrText = areaMission && !missionDone
-      ? `${dialogue}<p><strong>🎯 ${areaMission.title} (+${areaMission.xp} XP):</strong> ${areaMission.prompt}</p>`
+      ? `${dialogue}<p><strong>🎯 ${areaMission.title}:</strong> ${areaMission.prompt}</p>`
       : dialogue;
     scene._vrManager.ui.showDialogue(
       speakerName,
@@ -871,12 +900,12 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       showGameBtn ? async () => {
         scene._vrManager.ui.hideDialogue();
         await miniGame.start(linkedGame, result => {
-          import('./ui.js').then(({ showFeedback }) => {
+          import('./ui.js?v=12.27').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
               quest.completeCurrentQuest(xp);
-              showFeedback(`✅ Quest complete! +${xp} XP`, 'success', 4000);
+              showFeedback('✅ Quest complete!', 'success', 4000);
             } else {
               showFeedback(`❌ Score: ${result.score}/${result.total} — try again!`, 'error', 3800);
             }
@@ -904,7 +933,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       <p class="dialogue-mission-prompt">
         ${canBorrowHere
           ? `Present your UB student credentials to stamp the official circulation card for <strong>"${heldBook.title}"</strong>.`
-          : (activeQuest?.description || 'Explore each room across the Ground &amp; Second Floors, inspect lobby brochures, and speak with campus NPCs to earn Explorer XP.')}
+          : (activeQuest?.description || 'Explore each room across the Ground &amp; Second Floors, inspect lobby brochures, and speak with campus NPCs to discover every library section.')}
       </p>
       <div class="dialogue-desk-tips">
         <div><strong>🕐 Hours:</strong> Mon–Fri 7:00 AM–7:00 PM &bull; Sat–Sun 8:00 AM–5:00 PM</div>
@@ -968,7 +997,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
             <div class="dialogue-action-row">
               ${isBookReturnNPC && returnStatus && returnStatus.carriedCount > 0 ? `
                 <button class="dialogue-close dialogue-btn-gold" id="dialogue-return-books-btn" type="button">
-                  📚 Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} (+${returnStatus.pendingXp} XP)
+                  📚 Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'}
                 </button>
               ` : ''}
               ${isBookReturnNPC && returnStatus && returnStatus.carriedCount === 0 && !returnStatus.accepted && !returnStatus.allReturned ? `
@@ -1010,7 +1039,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
         const res = bookReturnTask.turnInCarriedBooks();
         if (!res.ok) return;
         returnBtn.disabled = true;
-        returnBtn.textContent = `✅ Returned ${res.count} Book${res.count === 1 ? '' : 's'} (+${res.totalXp} XP)`;
+        returnBtn.textContent = `✅ Returned ${res.count} Book${res.count === 1 ? '' : 's'}`;
         const updated = bookReturnTask.getStatus();
         if (statsEl) {
           statsEl.innerHTML = `
@@ -1021,9 +1050,8 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
         }
         if (retFbEl) {
           retFbEl.className = 'dialogue-mission-feedback is-success';
-          const bonusNote = res.fullBonus > 0 ? ` (includes +${res.fullBonus} XP full-load bonus!)` : '';
-          const clearNote = res.allClearBonus > 0 ? ` 🏆 +${res.allClearBonus} XP Master Shelver bonus!` : '';
-          retFbEl.innerHTML = `✅ <strong>+${res.totalXp} XP earned!</strong> Thank you for returning ${res.count} book${res.count === 1 ? '' : 's'}${bonusNote}${clearNote} Your arms are clear for another trip!`;
+          const clearNote = res.allClearBonus > 0 ? ' 🏆 Every Second Floor table is now spotless!' : '';
+          retFbEl.innerHTML = `✅ <strong>Thank you!</strong> Returned ${res.count} book${res.count === 1 ? '' : 's'} to the 2F Circulation Desk.${clearNote} Your arms are clear for another trip!`;
         }
         if (updated.allReturned) {
           activeNPC?.refreshMissionVisual?.(true);
@@ -1057,12 +1085,12 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
           buttons.forEach(b => { b.disabled = true; });
           const newlyAwarded = markNpcMissionCompleted(areaMission.id);
           if (newlyAwarded) {
-            quest?.awardXP?.(areaMission.xp, `${areaMission.title} (${speakerName})`);
+            quest?.awardXP?.(areaMission.xp, '');
           }
           activeNPC?.refreshMissionVisual?.(true);
           if (feedbackEl) {
             feedbackEl.className = 'dialogue-mission-feedback is-success';
-            feedbackEl.innerHTML = `✅ <strong>+${areaMission.xp} XP!</strong> ${areaMission.successReply}`;
+            feedbackEl.innerHTML = `✅ <strong>Mission Complete!</strong> ${areaMission.successReply}`;
           }
           if (sideCountEl) {
             sideCountEl.textContent = `${getCompletedNpcMissionCount()} / ${sideTotal}`;
@@ -1132,12 +1160,12 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     document.getElementById('dialogue-minigame-btn')?.addEventListener('click', async () => {
       cleanupAndClose(async () => {
         await miniGame.start(linkedGame, result => {
-          import('./ui.js').then(({ showFeedback }) => {
+          import('./ui.js?v=12.27').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
               quest.completeCurrentQuest(xp);
-              showFeedback(`✅ Quest complete! +${xp} XP`, 'success', 4000);
+              showFeedback('✅ Quest complete!', 'success', 4000);
             } else {
               showFeedback(`❌ Score: ${result.score}/${result.total} — try again!`, 'error', 3800);
             }

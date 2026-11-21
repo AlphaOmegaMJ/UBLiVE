@@ -8,7 +8,7 @@
  */
 
 import { FLOOR_HEIGHT } from '../layout/anchors.js';
-import { showFeedback } from '../ui.js?v=11.49';
+import { showFeedback } from '../ui.js?v=12.27';
 
 const STORAGE_KEY = 'ublive_2f_book_return_v1';
 
@@ -204,7 +204,7 @@ export class BookReturnTaskSystem {
     this._state.accepted = true;
     this._save();
     this.updateHUD();
-    showFeedback('📚 Task Active! Pick up stray books from 2F tables (max 5/trip) and return even 1 to earn +15 XP!', 'info', 4500);
+    showFeedback('📚 Task Active! Pick up stray books from 2F tables (max 5/trip) and return even 1 to Ms. Marisol at the 2F Circulation Desk.', 'info', 4500);
   }
 
   /**
@@ -383,7 +383,7 @@ export class BookReturnTaskSystem {
     const carried = this._state.carriedIds.length;
     if (carried >= MAX_CARRY_BOOKS) {
       showFeedback(
-        `🎒 Carrying ${carried}/${MAX_CARRY_BOOKS} books (max load)! Return to Ms. Marisol at the 2F Circulation Desk for +${carried * XP_PER_BOOK + FULL_LOAD_BONUS} XP!`,
+        `🎒 Carrying ${carried}/${MAX_CARRY_BOOKS} books (max load)! Return them to Ms. Marisol at the 2F Circulation Desk.`,
         'success',
         4200
       );
@@ -428,10 +428,9 @@ export class BookReturnTaskSystem {
     this._save();
     this.updateHUD();
 
-    const labelParts = [`Returned ${count} 2F Table Book${count === 1 ? '' : 's'}`];
-    if (fullBonus > 0) labelParts.push('Full Armful Bonus');
-    if (allClearBonus > 0) labelParts.push('All 2F Tables Cleared!');
-    this.quest?.awardXP?.(totalXp, labelParts.join(' + '));
+    this.quest?.awardXP?.(totalXp, '');
+    const clearSuffix = allClearBonus > 0 ? ' All 2F tables cleared!' : '';
+    showFeedback(`✅ Returned ${count} book${count === 1 ? '' : 's'} to Ms. Marisol at the 2F Circulation Desk!${clearSuffix}`, 'success', 3400);
 
     if (this._onProgressChange) {
       this._onProgressChange(this.getStatus());
@@ -487,10 +486,10 @@ export class BookReturnTaskSystem {
     ).join('');
 
     const hint = st.carriedCount >= st.maxCarry
-      ? `Arms full! Return to 2F Circulation Desk (+${st.pendingXp} XP)`
+      ? 'Arms full! Return to 2F Circulation Desk'
       : st.carriedCount > 0
-        ? `Return anytime to 2F Circulation Desk (+${st.pendingXp} XP ready)`
-        : `Roam 2F tables to collect up to ${st.maxCarry} books (+${XP_PER_BOOK} XP each)`;
+        ? 'Return anytime to 2F Circulation Desk'
+        : `Roam 2F tables to collect up to ${st.maxCarry} books per trip`;
 
     this._hudEl.innerHTML = `
       <div class="carry-hud-top">

@@ -14,15 +14,15 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.23';
+import { createScene }           from './scene.js?v=12.27';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
-import { QuestSystem }           from './systems/questSystem.js?v=12.08';
-import { InteractionManager }    from './interactionManager.js?v=12.26';
+import { QuestSystem }           from './systems/questSystem.js?v=12.27';
+import { InteractionManager }    from './interactionManager.js?v=12.27';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=12.24';
-import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.25';
+import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.27';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=12.23';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
@@ -33,9 +33,9 @@ import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=12.19';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
-import { CirculationSystem }     from './systems/circulationSystem.js?v=12.08';
-import { ExhibitReader }         from './systems/exhibitReader.js?v=12.21';
-import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.25';
+import { CirculationSystem }     from './systems/circulationSystem.js?v=12.27';
+import { ExhibitReader }         from './systems/exhibitReader.js?v=12.27';
+import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.27';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
 
 
@@ -447,7 +447,7 @@ async function populateMiniGamesList() {
       <div class="minigame-card-num">${labels[i] ?? `Mini-Game ${i + 1}`}</div>
       <div class="minigame-card-title">${g.title}</div>
       <div class="minigame-card-desc">${g.description}</div>
-      <div class="minigame-card-meta">+${g.baseXP} XP on pass</div>
+      <div class="minigame-card-meta">Interactive Library Challenge</div>
       <button class="minigame-card-btn" data-game-id="${g.id}" type="button">▶ Play</button>
     </div>
   `).join('');
@@ -468,10 +468,10 @@ async function populateMiniGamesList() {
 
       const mg = new MiniGame(currentPlayer?.questSystem ?? null, null);
       await mg.start(game, result => {
-        import('./ui.js').then(({ showFeedback }) => {
+        import('./ui.js?v=12.27').then(({ showFeedback }) => {
           if (result.forced) return;
           if (result.passed) {
-            showFeedback(`✅ ${game.title} — passed! +${game.baseXP} XP`, 'success', 4000);
+            showFeedback(`✅ ${game.title} — passed!`, 'success', 4000);
           } else {
             showFeedback(`❌ ${result.score}/${result.total} — try again!`, 'error', 3800);
           }
@@ -507,7 +507,6 @@ function populateQuestsList() {
           <div class="quest-item-content">
             <div class="quest-item-number">Quest ${quest.questNumber || 0}</div>
             <div class="quest-item-title">${quest.title}</div>
-            <div class="quest-item-xp">+${quest.xpReward || 0} XP</div>
           </div>
         </div>
       `;
@@ -519,7 +518,7 @@ function populateQuestsList() {
         const questId = item.getAttribute('data-quest-id');
         if (questSystem.setActiveQuest(questId)) {
           populateQuestsList(); // Refresh the list
-          import('./ui.js').then(({ displayActiveQuest }) => {
+          import('./ui.js?v=12.27').then(({ displayActiveQuest }) => {
             const quest = questSystem.getQuestById(questId);
             displayActiveQuest(quest);
           });

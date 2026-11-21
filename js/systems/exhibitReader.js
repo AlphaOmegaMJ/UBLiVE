@@ -6,7 +6,7 @@
  */
 
 import { playPageTurn, playScannerBeep } from './libraryAudio.js';
-import { showFeedback } from '../ui.js';
+import { showFeedback } from '../ui.js?v=12.27';
 
 const STORAGE_KEY = 'ublive_exhibits_v1';
 
@@ -900,11 +900,11 @@ export class ExhibitReader {
 
     try { playPageTurn(); } catch (_) {}
 
-    // Track first-time discovery of each lobby exhibit (+10 XP discovery bonus!)
+    // Track first-time discovery of each lobby exhibit (silently credit discovery XP)
     if (!this._state.visited.includes(exhibitId)) {
       this._state.visited.push(exhibitId);
       this._saveState();
-      this.questSystem?.awardXP?.(10, `Explored ${exhibit.title}`);
+      this.questSystem?.awardXP?.(10, '');
     }
 
     window.addEventListener('keydown', this._onKeyDown);
@@ -1009,7 +1009,7 @@ export class ExhibitReader {
     const tabDefs = [
       { id: 'explore', pages: 'pp. 1–2', label: exhibit.exploreLabel },
       { id: 'books', pages: 'pp. 3–4', label: `Books (${exhibit.books.length})` },
-      { id: 'quiz', pages: 'pp. 5–6', label: quizDone ? '✓ Reading Check' : 'Reading Check (+20 XP)' },
+      { id: 'quiz', pages: 'pp. 5–6', label: quizDone ? '✓ Reading Check' : 'Reading Check' },
     ];
 
     if (tabsEl) {
@@ -1374,7 +1374,7 @@ export class ExhibitReader {
       ${this._pageHeaderHtml(exhibit, 5, 'READER CHECKPOINT')}
       <div class="brochure-page-scroll">
         <div class="brochure-section-intro">
-          <div class="brochure-kicker">${alreadyDone ? '✅ STAMP EARNED' : '✨ QUICK READING CHECK • +20 XP'}</div>
+          <div class="brochure-kicker">${alreadyDone ? '✅ STAMP EARNED' : '✨ QUICK READING CHECK'}</div>
           <h2 class="brochure-title" id="exhibit-dialog-title">Test Your Brochure Reading</h2>
         </div>
         ${q ? `
@@ -1389,7 +1389,7 @@ export class ExhibitReader {
               `).join('')}
             </div>
             <div class="exhibit-quiz-feedback ${alreadyDone ? 'is-correct' : ''}" id="exhibit-quiz-feedback" role="status">
-              ${alreadyDone ? escapeHtml(q.explanation) : 'Choose an answer above to earn your brochure stamp & +20 XP.'}
+              ${alreadyDone ? escapeHtml(q.explanation) : 'Choose an answer above to earn your brochure stamp.'}
             </div>
           </article>
         ` : ''}
@@ -1416,8 +1416,8 @@ export class ExhibitReader {
             if (!this._state.quizzed.includes(exhibit.id)) {
               this._state.quizzed.push(exhibit.id);
               this._saveState();
-              this.questSystem?.awardXP?.(20, `${exhibit.title} Quick Check`);
-              showFeedback(`✨ +20 XP! Stamped your ${exhibit.title} brochure.`, 'success', 3500);
+              this.questSystem?.awardXP?.(20, '');
+              showFeedback(`✨ Stamped your ${exhibit.title} brochure!`, 'success', 3500);
               const progEl = this._dialogEl?.querySelector('#exhibit-progress');
               if (progEl) {
                 progEl.textContent = `Passport: ${this._state.visited.length}/${Object.keys(EXHIBITS).length} Booths • ✓ Stamped`;
