@@ -1880,20 +1880,35 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       });
     }
 
-    // 3. Single shared lightweight animation observer for gentle library-life motion & floating markers
+    // 3. Single shared lightweight animation observer (20 Hz throttled + 15m distance-culled for high FPS!)
     let elapsed = 0;
+    let readerAccum = 0;
+    const READER_ANIM_RANGE_SQ = 15 * 15;
     scene.onBeforeRenderObservable.add(() => {
       const engine = scene.getEngine();
       const rawDt = engine ? engine.getDeltaTime() / 1000 : 0.016;
-      elapsed += Math.min(rawDt > 0 ? rawDt : 0.016, 0.05);
+      const dt = Math.min(rawDt > 0 ? rawDt : 0.016, 0.05);
+      elapsed += dt;
+      readerAccum += dt;
 
       for (const item of animatedMarkers) {
         if (item.collider.isEnabled && !item.collider.isEnabled(true)) continue;
         item.marker.mesh.position.y = item.marker.baseY + Math.sin(elapsed * 2.6 + item.phase) * 0.04;
       }
 
+      // Subtle breathing/typing/reading idle motion runs smoothly at 20 Hz and skips distant patrons (> 15m)
+      if (readerAccum < 0.05) return;
+      readerAccum = 0;
+
+      const camPos = scene.activeCamera?.position || null;
+
       for (const rd of animatedReaders) {
         if (rd.seatNode.isEnabled && !rd.seatNode.isEnabled(true)) continue;
+        if (camPos && rd.seatNode.position) {
+          const dx = rd.seatNode.position.x - camPos.x;
+          const dz = rd.seatNode.position.z - camPos.z;
+          if (dx * dx + dz * dz > READER_ANIM_RANGE_SQ) continue;
+        }
         const t = elapsed + rd.phase;
 
         if (rd.pose === 'sleeping') {

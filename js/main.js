@@ -17,13 +17,13 @@ import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v
 import { createScene }           from './scene.js?v=12.35';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.27';
-import { InteractionManager }    from './interactionManager.js?v=12.37';
+import { InteractionManager }    from './interactionManager.js?v=12.38';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=12.37';
-import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.37';
-import { placeBookshelf }        from './furniture/bookshelf.js?v=12.23';
+import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.38';
+import { placeBookshelf }        from './furniture/bookshelf.js?v=12.38';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=12.18';
@@ -39,6 +39,7 @@ import { ExhibitReader }         from './systems/exhibitReader.js?v=12.27';
 import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.36';
 import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.36';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
+import { optimizeStaticSubtree, attachRuntimeOptimizer } from './systems/sceneOptimizer.js?v=12.38';
 
 
 const canvas     = document.getElementById('renderCanvas');
@@ -149,6 +150,7 @@ function syncFloorLights(scene, floor) {
       light.setEnabled(!onSecondFloor);
     }
   }
+  scene?._refreshRuntimeOptimizer?.();
 }
 
 /**
@@ -576,7 +578,7 @@ async function init() {
 
     setProgress(15, 'Starting UB 3D graphics engine...');
     const engine = new BABYLON.Engine(canvas, true, {
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: false,
       stencil: true,
       antialias: true,
       powerPreference: 'high-performance'
@@ -726,6 +728,21 @@ async function init() {
     // Philippine Cyber Nook / Computer Shop (8 Station PCs in South-West Room)
     initCyberCafeSection(scene, scene._groundFloor);
 
+    // High-impact static geometry batching & matrix freezing (cuts ~5,500+ 1F draw calls by ~10x-20x!)
+    optimizeStaticSubtree(scene, scene._groundFloor, { label: '1F', cellSize: 10 });
+    if (scene._secondFloorInterior) {
+      optimizeStaticSubtree(scene, scene._secondFloorInterior, { label: '2F', cellSize: 10 });
+    }
+    // Freeze top-level static exterior & floor shell meshes that are outside _groundFloor
+    for (const m of scene.meshes) {
+      if (!m || m.parent || m.skeleton || m.billboardMode) continue;
+      if (typeof m.freezeWorldMatrix === 'function') {
+        m.computeWorldMatrix?.(true);
+        m.freezeWorldMatrix();
+        m.doNotSyncBoundingInfo = true;
+      }
+    }
+
     const minimapCanvas = document.getElementById('minimap-canvas');
     if (minimapCanvas) new Minimap(minimapCanvas, player, [], scene);
 
@@ -778,6 +795,7 @@ async function init() {
       }
     }
     syncFloorLights(scene, 0);
+    attachRuntimeOptimizer(scene, player, { groundFloor: scene._groundFloor });
 
     setProgress(92, 'Settling Ground Floor environment & textures...');
     await warmFloorMaterials(scene, [scene._groundFloor, scene._secondFloor], 4000);

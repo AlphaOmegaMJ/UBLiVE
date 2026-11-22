@@ -16,27 +16,63 @@ export const SHELF_INFO = {
   'shelf_3_12': { id: 'shelf_3_12', label: 'Shelf C-3', category: 'University of Batangas Thesis Archives', dewey: 'THESIS CS/IT' },
 };
 
+const _shelfContainerCache = new WeakMap();
+
+async function getBookshelfContainer(scene) {
+  let promise = _shelfContainerCache.get(scene);
+  if (!promise) {
+    promise = BABYLON.SceneLoader.LoadAssetContainerAsync('./assets/models/', BOOKSHELF_MODEL, scene);
+    _shelfContainerCache.set(scene, promise);
+  }
+  return promise;
+}
+
 export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0, shelfId = null) {
   try {
-    const result = await BABYLON.SceneLoader.ImportMeshAsync(
-      '', './assets/models/', BOOKSHELF_MODEL, scene
-    );
+    let root;
+    let meshes;
 
-    const root = result.meshes[0];
+    if (typeof BABYLON.SceneLoader?.LoadAssetContainerAsync === 'function') {
+      const container = await getBookshelfContainer(scene);
+      const inst = container.instantiateModelsToScene(n => `${name}_${n}`, false);
+      root = inst.rootNodes[0];
+      meshes = root?.getChildMeshes ? root.getChildMeshes(false) : [];
+    } else {
+      const result = await BABYLON.SceneLoader.ImportMeshAsync(
+        '', './assets/models/', BOOKSHELF_MODEL, scene
+      );
+      root = result.meshes[0];
+      meshes = result.meshes;
+    }
+
     root.name = name;
     root.parent = parent;
     root.position = new BABYLON.Vector3(x, y, z);
     root.rotation = new BABYLON.Vector3(0, rotationY, 0);
 
     const info = shelfId && SHELF_INFO[shelfId] ? SHELF_INFO[shelfId] : null;
+    const shelfMeta = info ? {
+      type: 'bookshelf',
+      shelfId: info.id,
+      label: info.label,
+      category: info.category,
+      dewey: info.dewey,
+      position: new BABYLON.Vector3(x, y + 1.2, z),
+      halfW: 0.25,
+      halfD: 0.65,
+    } : null;
 
-    result.meshes.forEach(m => {
-      m.checkCollisions = true;
+    // Disable heavy per-triangle GLB collisions; a single lightweight box collider handles player collision!
+    meshes.forEach(m => {
+      m.checkCollisions = false;
       m.receiveShadows = false;
       m.isPickable = Boolean(info);
       if (m.material) {
         m.material.dithering = false;
         if ('ditheringEnabled' in m.material) m.material.ditheringEnabled = false;
+        if ('maxSimultaneousLights' in m.material && m.material.maxSimultaneousLights > 4) {
+          m.material.maxSimultaneousLights = 4;
+        }
         if (m.material.imageProcessingConfiguration) {
           m.material.imageProcessingConfiguration.ditheringEnabled = false;
           m.material.imageProcessingConfiguration.ditheringIntensity = 0;
@@ -48,19 +84,27 @@ export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0
           m.material.enableSpecularAntiAliasing = true;
         }
       }
-      if (info) {
-        m.metadata = {
-          type: 'bookshelf',
-          shelfId: info.id,
-          label: info.label,
-          category: info.category,
-          dewey: info.dewey,
-          position: new BABYLON.Vector3(x, y + 1.2, z),
-          halfW: 0.25,
-          halfD: 0.65,
-        };
-      }
+      if (shelfMeta) m.metadata = shelfMeta;
+      m.computeWorldMatrix?.(true);
+      m.freezeWorldMatrix?.();
+      m.doNotSyncBoundingInfo = true;
     });
+
+    // Single lightweight collision box per bookshelf rack (replaces thousands of GLB collision triangles!)
+    const colBox = BABYLON.MeshBuilder.CreateBox(`${name}_col`, {
+      width: 1.32,
+      height: 2.15,
+      depth: 0.52,
+    }, scene);
+    colBox.parent = parent;
+    colBox.position = new BABYLON.Vector3(x, y + 1.075, z);
+    colBox.rotation = new BABYLON.Vector3(0, rotationY, 0);
+    colBox.isVisible = false;
+    colBox.isPickable = false;
+    colBox.checkCollisions = true;
+    colBox.computeWorldMatrix?.(true);
+    colBox.freezeWorldMatrix?.();
+    colBox.doNotSyncBoundingInfo = true;
 
     // If shelfId provided, attach an invisible interaction hitbox between the pair
     if (info && !name.endsWith('_b')) {
@@ -84,6 +128,8 @@ export async function placeBookshelf(scene, parent, x, y, z, name, rotationY = 0
         halfW: 0.20,
         halfD: 0.65,
       };
+      trigger.computeWorldMatrix?.(true);
+      trigger.freezeWorldMatrix?.();
     }
 
     return root;
