@@ -609,8 +609,9 @@
   color: #5c0b1c;
 }
 
-/* ── Live 2F Book Carry HUD Bookmark Pill (Warm Parchment & Maroon Binding) ── */
-#book-carry-hud {
+/* ── Live Carry HUD Bookmark Pills (2F Book Return & 1F Guard Lost & Found) ── */
+#book-carry-hud,
+#guard-task-hud {
   position: fixed;
   top: 76px;
   left: 50%;
@@ -629,11 +630,13 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-#book-carry-hud.hidden {
+#book-carry-hud.hidden,
+#guard-task-hud.hidden {
   display: none;
 }
 
-#book-carry-hud.is-full {
+#book-carry-hud.is-full,
+#guard-task-hud.is-full {
   border-color: #b45309;
   border-left-color: #b45309;
   box-shadow: 0 10px 28px rgba(24, 10, 6, 0.48), 0 0 18px rgba(234, 179, 8, 0.42);

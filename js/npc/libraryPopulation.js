@@ -98,6 +98,7 @@ export const AREA_NPCS = [
     sectionIds: ['lobby'],
     badgeIcon: '🛡️',
     welcomeOnly: true,
+    taskType: 'guard_lost_found',
     file: 'librarian_male_v2.glb',
     palette: 'security_guard',
     appearance: {
@@ -117,7 +118,7 @@ export const AREA_NPCS = [
     lookAt: [-14.20, 17.20],
     greeting: [
       'Good day, and a very warm welcome to the <strong>University of Batangas Learning Resource Center</strong>!',
-      'We are glad to have you here today. Make yourself comfortable, take your time exploring the library, and have a wonderful visit!',
+      'Make yourself right at home! If you happen to spot any forgotten student belongings around the Ground Floor tables, could you bring them back here to my Depository Desk? Even bringing back just 1 item helps a classmate out!',
     ],
   },
   {

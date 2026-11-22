@@ -11,7 +11,7 @@ import {
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.31';
+} from './npc/libraryPopulation.js?v=12.32';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -126,6 +126,7 @@ export class InteractionManager {
     this.shelfBrowser = null;
     this.exhibitReader = null;
     this.bookReturnTask = null;
+    this.guardTask = null;
 
     this._setupClickPicking();
     this._setupProximityLoop();
@@ -147,6 +148,7 @@ export class InteractionManager {
   setShelfBrowser(shelf) { this.shelfBrowser = shelf; }
   setExhibitReader(reader) { this.exhibitReader = reader; }
   setBookReturnTask(task) { this.bookReturnTask = task; }
+  setGuardTask(task) { this.guardTask = task; }
 
   _getActiveFloor() {
     if (this.scene && typeof this.scene._onFloor === 'number') {
@@ -380,6 +382,7 @@ export class InteractionManager {
         this._nearObject = null;
         const isStaffBorrow = nearestNPC.name.includes('Ebreo') || nearestNPC.name.includes('Magpantay') || nearestNPC.name.includes('Javier') || nearestNPC.name.includes('Navarro') || nearestNPC.name.includes('Villanueva');
         const areaMission = nearestNPC.npcData?.mission || null;
+        const guardStatus = this.guardTask?.getStatus?.() || null;
         if (nearestNPC.npcData?.taskType === 'book_return_2f' && returnStatus) {
           if (returnStatus.carriedCount > 0) {
             showInteractPrompt(`[E] Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} to ${nearestNPC.name}`);
@@ -389,6 +392,14 @@ export class InteractionManager {
             showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Book Return Task`);
           } else {
             showInteractPrompt(`[E] Talk to ${nearestNPC.name}`);
+          }
+        } else if (nearestNPC.npcData?.taskType === 'guard_lost_found' && guardStatus) {
+          if (guardStatus.carriedCount > 0) {
+            showInteractPrompt(`[E] Hand Over ${guardStatus.carriedCount} Lost Item${guardStatus.carriedCount === 1 ? '' : 's'} to ${nearestNPC.name}`);
+          } else if (!guardStatus.allReturned) {
+            showInteractPrompt(`[E] Greet ${nearestNPC.name} • Lost & Found Task`);
+          } else {
+            showInteractPrompt(`[E] Greet ${nearestNPC.name}`);
           }
         } else if (nearestNPC.npcData?.welcomeOnly) {
           showInteractPrompt(`[E] Greet ${nearestNPC.name}`);
@@ -415,6 +426,8 @@ export class InteractionManager {
             const c = returnStatus ? `${returnStatus.carriedCount}/${returnStatus.maxCarry}` : '0/5';
             showInteractPrompt(`[E] Pick Up "${nearestObj.title}" (${c} carried)`);
           }
+        } else if (nearestObj.type === 'guard_lost_item') {
+          showInteractPrompt(`[E] Pick Up ${nearestObj.name}`);
         } else if (nearestObj.type === 'return_cart') {
           showInteractPrompt('[E] Sort Returned Books (Dewey Decimal Challenge)');
         } else if (nearestObj.type === 'circulation_desk') {
@@ -583,6 +596,10 @@ export class InteractionManager {
       if (this.bookReturnTask) {
         this.bookReturnTask.pickupBook(meta);
       }
+    } else if (meta.type === 'guard_lost_item') {
+      if (this.guardTask) {
+        this.guardTask.pickupItem(meta);
+      }
     } else if (meta.type === 'return_cart') {
       this._miniGame.start('dewey_sort_game', result => {
         if (result.passed) {
@@ -694,6 +711,7 @@ export class InteractionManager {
       this.scene,
       this.circulationSystem,
       this.bookReturnTask,
+      this.guardTask,
       () => {
         this._dialogueOpening = false;
       },
@@ -714,7 +732,7 @@ export class InteractionManager {
 }
 
 // ─── Librarian & Area NPC Dialogue ────────────────────────────────────────────
-async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, circulationSystem, bookReturnTask, onReady, onClose) {
+async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, circulationSystem, bookReturnTask, guardTask, onReady, onClose) {
   const activeNPC   = (activeNPCOrName && typeof activeNPCOrName === 'object') ? activeNPCOrName : null;
   const speakerName = activeNPC?.name ?? (typeof activeNPCOrName === 'string' ? activeNPCOrName : 'Library Staff');
   const npcData     = activeNPC?.npcData || null;
@@ -739,6 +757,8 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   }
 
   const isWelcomeOnly   = Boolean(npcData?.welcomeOnly);
+  const isGuardTaskNPC  = npcData?.taskType === 'guard_lost_found' && Boolean(guardTask);
+  const guardStatus     = isGuardTaskNPC ? guardTask.getStatus() : null;
   const isBookReturnNPC = npcData?.taskType === 'book_return_2f' && Boolean(bookReturnTask);
   const returnStatus    = isBookReturnNPC ? bookReturnTask.getStatus() : null;
   const isIntroQuest    = !npcData && activeQuest?.type === 'main_quest_intro';
@@ -750,7 +770,38 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   const areaMission = npcData?.mission || null;
   const missionDone = areaMission ? isNpcMissionCompleted(areaMission.id) : false;
 
-  if (isWelcomeOnly) {
+  if (isGuardTaskNPC && guardStatus) {
+    const lines = Array.isArray(npcData.greeting) ? npcData.greeting : [String(npcData.greeting || '')];
+    dialogue = lines.map(line => `<p>${line}</p>`).join('');
+    if (guardStatus.allReturned && guardStatus.carriedCount === 0) {
+      missionBlockHtml = `
+        <div class="dialogue-mission-done">
+          <div class="dialogue-mission-badge">🛡️ All ${guardStatus.totalItems} Lost Belongings Safely Logged!</div>
+          <p class="dialogue-mission-after">Maraming salamat! Every forgotten item on the Ground Floor is safe behind the Depository Desk for our students to claim. Enjoy your stay!</p>
+        </div>
+      `;
+    } else {
+      const itemListHtml = guardStatus.carriedItems.length
+        ? `<ul class="dialogue-book-list">${guardStatus.carriedItems.map(it => `<li>${it.icon} <strong>${it.name}</strong> <span>(${it.locationHint})</span></li>`).join('')}</ul>`
+        : `<ul class="dialogue-book-list">${guardStatus.remainingItems.slice(0, 4).map(it => `<li>${it.icon} <strong>${it.name}</strong> <span>— ${it.locationHint}</span></li>`).join('')}</ul>`;
+      missionBlockHtml = `
+        <div class="dialogue-mission-card" id="dialogue-guard-task-card">
+          <div class="dialogue-mission-head">
+            <span class="dialogue-mission-kicker">🛡️ DEPOSITORY LOST &amp; FOUND</span>
+            <span class="dialogue-mission-xp">ENTRANCE</span>
+          </div>
+          <div class="dialogue-book-stats" id="dialogue-guard-stats">
+            <span>Carrying: <strong>${guardStatus.carriedCount}</strong></span>
+            <span>Logged: <strong>${guardStatus.returnedCount} / ${guardStatus.totalItems}</strong></span>
+            <span>Around 1F: <strong>${guardStatus.remainingCount}</strong></span>
+          </div>
+          ${itemListHtml}
+          <p class="dialogue-book-rule">💡 Walk up to any forgotten item on a Ground Floor table and press <strong>[E]</strong> to pick it up — returning even <strong>1 item</strong> helps out right away!</p>
+          <div class="dialogue-mission-feedback" id="dialogue-guard-feedback" role="status"></div>
+        </div>
+      `;
+    }
+  } else if (isWelcomeOnly) {
     const lines = Array.isArray(npcData.greeting) ? npcData.greeting : [String(npcData.greeting || '')];
     dialogue = lines.map(line => `<p>${line}</p>`).join('');
     missionBlockHtml = `
@@ -959,11 +1010,13 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       </div>
     </div>
   ` : '';
-  const rightHeading = isWelcomeOnly
-    ? 'WARM WELCOME'
-    : isBookReturnNPC
-      ? 'BOOK COLLECTION LEDGER'
-      : (areaMission ? 'QUICK AREA MISSION' : 'DESK & QUEST ACTIONS');
+  const rightHeading = isGuardTaskNPC
+    ? 'DEPOSITORY LOST & FOUND'
+    : isWelcomeOnly
+      ? 'WARM WELCOME'
+      : isBookReturnNPC
+        ? 'BOOK COLLECTION LEDGER'
+        : (areaMission ? 'QUICK AREA MISSION' : 'DESK & QUEST ACTIONS');
 
   const overlay = document.createElement('div');
   overlay.id = 'dialogue-overlay';
@@ -1017,6 +1070,16 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
               ${missionBlockHtml || rightPageFallback}
             </div>
             <div class="dialogue-action-row">
+              ${isGuardTaskNPC && guardStatus && guardStatus.carriedCount > 0 ? `
+                <button class="dialogue-close dialogue-btn-gold" id="dialogue-guard-turnin-btn" type="button">
+                  🛡️ Hand Over ${guardStatus.carriedCount} Lost Item${guardStatus.carriedCount === 1 ? '' : 's'}
+                </button>
+              ` : ''}
+              ${isGuardTaskNPC && guardStatus && guardStatus.carriedCount === 0 && !guardStatus.accepted && guardStatus.returnedCount === 0 && !guardStatus.allReturned ? `
+                <button class="dialogue-close dialogue-btn-emerald" id="dialogue-guard-accept-btn" type="button">
+                  ✅ Accept &amp; Help Look Around 1F
+                </button>
+              ` : ''}
               ${isBookReturnNPC && returnStatus && returnStatus.carriedCount > 0 ? `
                 <button class="dialogue-close dialogue-btn-gold" id="dialogue-return-books-btn" type="button">
                   📚 Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'}
@@ -1048,6 +1111,43 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   `;
   document.body.appendChild(overlay);
   onReady?.();
+
+  // Wire Entrance Guard Lost & Found buttons (Guard Ramon D. Castillo)
+  if (isGuardTaskNPC && guardStatus) {
+    const turnInBtn = overlay.querySelector?.('#dialogue-guard-turnin-btn') || document.getElementById('dialogue-guard-turnin-btn');
+    const acceptBtn = overlay.querySelector?.('#dialogue-guard-accept-btn') || document.getElementById('dialogue-guard-accept-btn');
+    const gFbEl     = overlay.querySelector?.('#dialogue-guard-feedback') || document.getElementById('dialogue-guard-feedback');
+    const gStatsEl  = overlay.querySelector?.('#dialogue-guard-stats') || document.getElementById('dialogue-guard-stats');
+
+    if (turnInBtn) {
+      turnInBtn.addEventListener('click', () => {
+        const res = guardTask.turnInCarriedItems();
+        if (!res.ok) return;
+        turnInBtn.disabled = true;
+        turnInBtn.textContent = `✅ Handed Over ${res.count} Item${res.count === 1 ? '' : 's'}`;
+        const updated = guardTask.getStatus();
+        if (gStatsEl) {
+          gStatsEl.innerHTML = `
+            <span>Carrying: <strong>${updated.carriedCount}</strong></span>
+            <span>Logged: <strong>${updated.returnedCount} / ${updated.totalItems}</strong></span>
+            <span>Around 1F: <strong>${updated.remainingCount}</strong></span>
+          `;
+        }
+        if (gFbEl) {
+          gFbEl.className = 'dialogue-mission-feedback is-success';
+          const allNote = updated.allReturned ? ' Every lost item on the Ground Floor is now safely logged!' : '';
+          gFbEl.innerHTML = `🛡️ <strong>Maraming salamat!</strong> Safely logged ${res.count} item${res.count === 1 ? '' : 's'} at the Depository Desk.${allNote} Enjoy your visit!`;
+        }
+      });
+    }
+
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', () => {
+        guardTask.acceptTask();
+        cleanupAndClose();
+      });
+    }
+  }
 
   // Wire 2F Table Book Collection Task buttons (Ms. Marisol D. Villanueva)
   if (isBookReturnNPC && returnStatus) {
