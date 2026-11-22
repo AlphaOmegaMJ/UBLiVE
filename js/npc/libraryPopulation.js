@@ -1010,8 +1010,73 @@ function getAccessoryMat(scene, matCache, key, rgb, spec = 0.14) {
   return m;
 }
 
+// ─── Strip Specific-Bone Prop Triangles (Removes Welded Hand Books/Clipboard) ─
+function stripBoneTriangles(mesh, skeleton, boneName, posPredicate = null) {
+  if (!mesh || !skeleton || !Array.isArray(skeleton.bones)) return false;
+  const targetBone = skeleton.bones.find(b => b?.name === boneName || b?.name?.endsWith(`_${boneName}`));
+  if (!targetBone) return false;
+  const rawIdx = typeof targetBone.getIndex === 'function' ? targetBone.getIndex() : -1;
+  const boneIdx = (typeof rawIdx === 'number' && rawIdx >= 0) ? rawIdx : skeleton.bones.indexOf(targetBone);
+  if (boneIdx < 0) return false;
+
+  const indices = mesh.getIndices?.();
+  const matIndices = mesh.getVerticesData?.(BABYLON.VertexBuffer?.MatricesIndicesKind || 'matricesIndices');
+  if (!indices || !matIndices || indices.length < 3) return false;
+
+  const matWeights = mesh.getVerticesData?.(BABYLON.VertexBuffer?.MatricesWeightsKind || 'matricesWeights');
+  const positions = posPredicate
+    ? mesh.getVerticesData?.(BABYLON.VertexBuffer?.PositionKind || 'position')
+    : null;
+
+  const vertMatches = (vi) => {
+    const base = vi * 4;
+    let bound = false;
+    for (let k = 0; k < 4; k++) {
+      const w = matWeights ? matWeights[base + k] : (k === 0 ? 1 : 0);
+      if (w > 0.05 && Math.round(matIndices[base + k]) === boneIdx) {
+        bound = true;
+        break;
+      }
+    }
+    if (!bound) return false;
+    if (posPredicate && positions) {
+      return posPredicate(positions[vi * 3], positions[vi * 3 + 1], positions[vi * 3 + 2]);
+    }
+    return true;
+  };
+
+  const kept = [];
+  let removed = 0;
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i];
+    const b = indices[i + 1];
+    const c = indices[i + 2];
+    if (vertMatches(a) || vertMatches(b) || vertMatches(c)) {
+      removed++;
+    } else {
+      kept.push(a, b, c);
+    }
+  }
+
+  if (removed === 0) return false;
+  if (kept.length === 0) {
+    mesh.isVisible = false;
+    if (typeof mesh.setEnabled === 'function') mesh.setEnabled(false);
+    return true;
+  }
+
+  // Clone geometry before mutating indices so AssetContainer / keepHeldProp instances stay untouched
+  if (typeof mesh.makeGeometryUnique === 'function') {
+    mesh.makeGeometryUnique();
+  }
+  if (typeof mesh.setIndices === 'function') {
+    mesh.setIndices(kept, null, false);
+  }
+  return true;
+}
+
 // ─── Model-Aware Material Tinting + Hide Cloned Librarian Hand Props ──────────
-function applyUniqueAppearance(scene, root, meshes, style, matCache) {
+function applyUniqueAppearance(scene, root, meshes, style, matCache, skeletons = []) {
   const { pal, paletteKey, hairKey, hairRGB, skinKey, skinRGB, isMale, isLibV2, keepHeldProp } = style;
   const isFem2 = !isMale && !isLibV2;
 
@@ -1032,9 +1097,12 @@ function applyUniqueAppearance(scene, root, meshes, style, matCache) {
 
   const shouldHidePropMat = (matName) => {
     if (keepHeldProp || !matName) return false;
-    // On librarian_female2_v2.glb, Screen_Glow + Pants_Charcoal are 100% self-contained left-hand tablet meshes;
-    // hiding them removes the cloned librarian tablet cleanly with zero leftover geometry!
+    // On librarian_female2_v2.glb, Screen_Glow + Pants_Charcoal are 100% self-contained left-hand tablet meshes
     if (isFem2 && /Screen_Glow|Pants_Charcoal/i.test(matName)) return true;
+    // On librarian_male_v2.glb, Book_Pages + Book_Navy are 100% self-contained left-hand held book stack meshes
+    if (isMale && /Book_Pages|Book_Navy/i.test(matName)) return true;
+    // On librarian_v2.glb, Clipboard_Wood is the self-contained left-hand clipboard board
+    if (isLibV2 && /Clipboard_Wood/i.test(matName)) return true;
     return false;
   };
 
@@ -1119,12 +1187,26 @@ function applyUniqueAppearance(scene, root, meshes, style, matCache) {
     return origMat;
   };
 
+  const activeSkeleton = skeletons?.[0] || meshes.find(m => m?.skeleton)?.skeleton || null;
+
   for (const m of meshes) {
     if (!m.material) continue;
-    if (!Array.isArray(m.material.subMaterials) && shouldHidePropMat(m.material.name)) {
+    const matName = m.material.name || '';
+    if (!Array.isArray(m.material.subMaterials) && shouldHidePropMat(matName)) {
       m.isVisible = false;
       if (typeof m.setEnabled === 'function') m.setEnabled(false);
       continue;
+    }
+    // Strip Forearm_L-attached held books / clipboard clip & paper that share torso materials
+    if (!keepHeldProp && !Array.isArray(m.material.subMaterials)) {
+      const skel = m.skeleton || activeSkeleton;
+      if (isMale && /UB_Maroon|UB_Gold/i.test(matName)) {
+        stripBoneTriangles(m, skel, 'Forearm_L');
+      } else if (isLibV2 && /UB_Gold/i.test(matName)) {
+        stripBoneTriangles(m, skel, 'Forearm_L');
+      } else if (isLibV2 && /Shirt_Pure/i.test(matName)) {
+        stripBoneTriangles(m, skel, 'Forearm_L', (_x, _y, z) => Math.abs(z) > 0.08);
+      }
     }
     if (Array.isArray(m.material.subMaterials)) {
       const modelTag = isMale ? 'm' : (isLibV2 ? 'v2' : 'f2');
@@ -1768,7 +1850,7 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       root.rotation = new BABYLON.Vector3(0, 0, 0);
 
       const style = resolveCharacterStyle(cfg, aIdx, Boolean(cfg.isSeated));
-      applyUniqueAppearance(scene, root, meshes, style, matCache);
+      applyUniqueAppearance(scene, root, meshes, style, matCache, skeletons);
       const pickMeta = { type: 'npc', npcId: cfg.id };
       meshes.forEach(m => {
         m.metadata = pickMeta;
@@ -1848,7 +1930,7 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       const pose = rCfg.pose || 'reading';
       const isSeatedPatron = pose !== 'browsing_standing';
       const style = resolveCharacterStyle(rCfg, idx + AREA_NPCS.length, isSeatedPatron);
-      applyUniqueAppearance(scene, root, meshes, style, matCache);
+      applyUniqueAppearance(scene, root, meshes, style, matCache, skeletons);
       meshes.forEach(m => {
         m.isPickable = false;
         m.checkCollisions = false;
