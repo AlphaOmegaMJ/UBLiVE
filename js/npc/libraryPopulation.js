@@ -33,12 +33,13 @@ const PALETTES = {
   olive_utility:    { top: [0.34, 0.38, 0.22], accent: [0.95, 0.94, 0.90], pants: [0.19, 0.24, 0.34], shoes: [0.46, 0.30, 0.17], trim: [0.84, 0.72, 0.36] },
   sunset_amber:     { top: [0.76, 0.38, 0.16], accent: [0.97, 0.94, 0.88], pants: [0.20, 0.22, 0.26], shoes: [0.92, 0.91, 0.88], trim: [0.95, 0.80, 0.32] },
   rose_cardigan:    { top: [0.74, 0.44, 0.50], accent: [0.98, 0.96, 0.96], pants: [0.22, 0.30, 0.46], shoes: [0.94, 0.92, 0.90], trim: [0.92, 0.78, 0.54] },
-  security_guard:   { top: [0.82, 0.90, 0.97], accent: [0.09, 0.16, 0.32], pants: [0.09, 0.13, 0.24], shoes: [0.06, 0.06, 0.08], trim: [0.94, 0.78, 0.22] },
-  ub_male_student:  { top: [0.97, 0.97, 0.98], accent: [0.52, 0.08, 0.16], pants: [0.14, 0.17, 0.27], shoes: [0.07, 0.07, 0.09], trim: [0.93, 0.74, 0.22] },
+  security_guard:    { top: [0.82, 0.90, 0.97], accent: [0.09, 0.16, 0.32], pants: [0.09, 0.13, 0.24], shoes: [0.06, 0.06, 0.08], trim: [0.94, 0.78, 0.22] },
+  ub_male_student:   { top: [0.97, 0.97, 0.98], accent: [0.52, 0.08, 0.16], pants: [0.14, 0.17, 0.27], shoes: [0.07, 0.07, 0.09], trim: [0.93, 0.74, 0.22] },
+  ub_female_student: { top: [0.14, 0.17, 0.26], accent: [0.97, 0.97, 0.98], pants: [0.14, 0.17, 0.26], shoes: [0.06, 0.06, 0.08], trim: [0.93, 0.74, 0.22] },
 };
 
 const PALETTE_KEYS = Object.keys(PALETTES);
-const STUDENT_PALETTE_KEYS = PALETTE_KEYS.filter(k => k !== 'security_guard' && k !== 'ub_male_student');
+const STUDENT_PALETTE_KEYS = PALETTE_KEYS.filter(k => !['security_guard', 'ub_male_student', 'ub_female_student'].includes(k));
 
 // ─── Natural & Stylish Campus Hair Colors & Skin Tones ────────────────────────
 const HAIR_COLORS = {
@@ -130,8 +131,8 @@ export const AREA_NPCS = [
     sectionIds: ['lobby', 'periodicals'],
     badgeIcon: '🏛️',
     file: 'librarian_female2_v2.glb',
-    palette: 'ub_polo_maroon',
-    appearance: { hairColor: 'chestnut', skinTone: 'warm_ivory', headgear: 'ponytail', accColor: 'ub_maroon', glasses: 'none', neck: 'lanyard', backpack: false, scaleY: 0.98, scaleXZ: 0.97 },
+    palette: 'ub_female_student',
+    appearance: { hairColor: 'chestnut', skinTone: 'warm_ivory', headgear: 'ponytail', accColor: 'ub_maroon', glasses: 'none', neck: 'ub_female_uniform', lanyardColor: 'ub_maroon', backpack: false, scaleY: 0.98, scaleXZ: 0.97 },
     floor: 0,
     x: -7.80,
     z: 21.35,
@@ -235,8 +236,8 @@ export const AREA_NPCS = [
     sectionIds: ['reading_area'],
     badgeIcon: '📖',
     file: 'librarian_female2_v2.glb',
-    palette: 'rose_cardigan',
-    appearance: { hairColor: 'caramel', skinTone: 'fair_peach', headgear: 'top_bun', accColor: 'cream', glasses: 'gold', neck: 'scarf', scarfColor: 'cream', backpack: false, scaleY: 0.96, scaleXZ: 0.96 },
+    palette: 'ub_female_student',
+    appearance: { hairColor: 'caramel', skinTone: 'fair_peach', headgear: 'top_bun', accColor: 'cream', glasses: 'gold', neck: 'ub_female_uniform', lanyardColor: 'navy', backpack: false, scaleY: 0.96, scaleXZ: 0.96 },
     floor: 0,
     x: 0.22,
     z: 23.15,
@@ -303,8 +304,8 @@ export const AREA_NPCS = [
     sectionIds: ['study_area', 'undergrad_theses'],
     badgeIcon: '🎓',
     file: 'librarian_female2_v2.glb',
-    palette: 'sage_cardigan',
-    appearance: { hairColor: 'auburn', skinTone: 'warm_ivory', headgear: 'headband', accColor: 'mustard', glasses: 'none', neck: 'lanyard', backpack: true, backpackColor: 'cream', scaleY: 0.95, scaleXZ: 0.95 },
+    palette: 'ub_female_student',
+    appearance: { hairColor: 'auburn', skinTone: 'warm_ivory', headgear: 'headband', accColor: 'mustard', glasses: 'none', neck: 'ub_female_uniform', lanyardColor: 'teal', backpack: true, backpackColor: 'cream', scaleY: 0.95, scaleXZ: 0.95 },
     floor: 0,
     x: 10.65,
     z: 15.85,
@@ -439,8 +440,8 @@ export const AREA_NPCS = [
     sectionIds: ['outdoor_study_area'],
     badgeIcon: '🌳',
     file: 'librarian_female2_v2.glb',
-    palette: 'sky_oxford',
-    appearance: { hairColor: 'burgundy_dye', skinTone: 'kayumanggi', headgear: 'twin_buns', accColor: 'coral', glasses: 'gold', neck: 'none', backpack: true, backpackColor: 'lavender', scaleY: 0.94, scaleXZ: 0.95 },
+    palette: 'ub_female_student',
+    appearance: { hairColor: 'burgundy_dye', skinTone: 'kayumanggi', headgear: 'twin_buns', accColor: 'coral', glasses: 'gold', neck: 'ub_female_uniform', lanyardColor: 'lavender', backpack: true, backpackColor: 'lavender', scaleY: 0.94, scaleXZ: 0.95 },
     floor: 0,
     x: -14.45,
     z: 3.55,
@@ -825,14 +826,18 @@ export function resolveCharacterStyle(cfg, idx = 0, isSeated = false) {
   const isStand  = !isSeated || cfg.pose === 'browsing_standing';
   const custom   = cfg.appearance || null;
 
-  // All ambient male students wear the official UB Male Student Uniform (white polo, maroon->navy UB seal tie, dark navy slacks, college lanyard)
-  // while keeping unique hair, skin tone, hairstyles/caps, glasses, headphones, lanyard color, backpack & build!
-  const isAmbientMaleStudent = isMale && !custom;
+  // All ambient male students wear the official UB Male Student Uniform (white polo, maroon->navy UB seal tie, navy slacks)
+  // and all ambient female students (librarian_female2_v2.glb) wear the official UB Female Student Uniform
+  // (white short-sleeve blouse, dark navy sleeveless vest, maroon plaid tie, college lanyard, and maroon/charcoal tartan pleated skirt)!
+  const isAmbientMaleStudent   = isMale && !custom;
+  const isAmbientFemaleStudent = !isMale && !isLibV2 && !custom;
   const paletteKey = isAmbientMaleStudent
     ? 'ub_male_student'
-    : (custom
-      ? (PALETTES[cfg.palette] ? cfg.palette : STUDENT_PALETTE_KEYS[idx % STUDENT_PALETTE_KEYS.length])
-      : STUDENT_PALETTE_KEYS[(idx * 7 + 11) % STUDENT_PALETTE_KEYS.length]);
+    : isAmbientFemaleStudent
+      ? 'ub_female_student'
+      : (custom
+        ? (PALETTES[cfg.palette] ? cfg.palette : STUDENT_PALETTE_KEYS[idx % STUDENT_PALETTE_KEYS.length])
+        : STUDENT_PALETTE_KEYS[(idx * 7 + 11) % STUDENT_PALETTE_KEYS.length]);
   const hairKey = custom?.hairColor || HAIR_KEYS[(idx * 3 + (isMale ? 0 : 2)) % HAIR_KEYS.length];
   const skinKey = custom?.skinTone  || SKIN_KEYS[(idx * 5 + (isMale ? 1 : 4)) % SKIN_KEYS.length];
   const accColorKey = custom?.accColor || ACC_COLOR_KEYS[(idx * 5 + 3) % ACC_COLOR_KEYS.length];
@@ -875,6 +880,7 @@ export function resolveCharacterStyle(cfg, idx = 0, isSeated = false) {
   let neck = custom?.neck;
   if (neck === undefined) {
     if (isAmbientMaleStudent) neck = 'ub_male_uniform';
+    else if (isAmbientFemaleStudent) neck = 'ub_female_uniform';
     else if (isLibV2 && idx % 2 === 0) neck = 'bowtie';
     else if (idx % 5 === 0) neck = 'scarf';
     else if (idx % 5 === 2) neck = 'lanyard';
@@ -914,9 +920,75 @@ export function resolveCharacterStyle(cfg, idx = 0, isSeated = false) {
     keepHeldProp: Boolean(cfg.keepHeldProp),
     isMale,
     isLibV2,
+    isSeated: Boolean(isSeated),
     scaleY,
     scaleXZ,
   };
+}
+
+// ─── Procedural UB Maroon & Charcoal Tartan Plaid Skirt Texture (Shared) ──────
+function getUbTartanPlaidMat(scene, matCache) {
+  const key = 'acc_mat_ub_tartan_plaid';
+  if (matCache.has(key)) return matCache.get(key);
+  const existing = scene.getMaterialByName?.(key);
+  if (existing) {
+    matCache.set(key, existing);
+    return existing;
+  }
+
+  const m = new BABYLON.StandardMaterial(key, scene);
+  m.diffuseColor  = new BABYLON.Color3(0.64, 0.13, 0.19);
+  m.specularColor = new BABYLON.Color3(0.08, 0.08, 0.08);
+  m.specularPower = 18;
+  if ('maxSimultaneousLights' in m) m.maxSimultaneousLights = 4;
+  if ('ditheringEnabled' in m) m.ditheringEnabled = false;
+
+  if (typeof BABYLON.DynamicTexture === 'function') {
+    const dt = new BABYLON.DynamicTexture('dt_ub_tartan_plaid', { width: 256, height: 256 }, scene, false);
+    const ctx = dt.getContext();
+    // Base rich UB crimson-maroon cloth
+    ctx.fillStyle = '#7e1826';
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Subtle brighter crimson plaid blocks
+    ctx.fillStyle = 'rgba(176, 36, 52, 0.42)';
+    for (let i = 0; i < 256; i += 64) {
+      ctx.fillRect(i + 8, 0, 24, 256);
+      ctx.fillRect(0, i + 8, 256, 24);
+    }
+
+    // Bold intersecting dark charcoal-navy tartan bands (matches official UB female skirt!)
+    ctx.fillStyle = 'rgba(26, 29, 38, 0.78)';
+    for (let i = 36; i < 256; i += 64) {
+      ctx.fillRect(i, 0, 22, 256);
+      ctx.fillRect(0, i, 256, 22);
+    }
+
+    // Crisp thin dark & warm-gold tartan overchecks
+    ctx.fillStyle = 'rgba(18, 18, 22, 0.55)';
+    for (let i = 18; i < 256; i += 64) {
+      ctx.fillRect(i, 0, 3, 256);
+      ctx.fillRect(0, i, 256, 3);
+    }
+    ctx.fillStyle = 'rgba(232, 198, 138, 0.24)';
+    for (let i = 46; i < 256; i += 64) {
+      ctx.fillRect(i, 0, 2, 256);
+      ctx.fillRect(0, i, 256, 2);
+    }
+
+    // Subtle vertical pleat shadow lines
+    ctx.fillStyle = 'rgba(14, 10, 14, 0.24)';
+    for (let x = 0; x < 256; x += 32) {
+      ctx.fillRect(x, 0, 3, 256);
+    }
+
+    dt.update();
+    m.diffuseTexture = dt;
+    m.diffuseColor = new BABYLON.Color3(1, 1, 1);
+  }
+
+  matCache.set(key, m);
+  return m;
 }
 
 // ─── Shared Flat/Low-Gloss Material Helper for 3D Accessories ─────────────────
@@ -1258,6 +1330,68 @@ function attachUniqueAccessories(scene, boneNodes, id, style, matCache, pickMeta
 
       // Silver waist belt buckle
       addBox('ubm_belt_bkl', chest, 0.042, 0.030, 0.014,  0.000, -0.178, zFront - 0.006, silverMat);
+    } else if (style.neck === 'ub_female_uniform') {
+      // Authentic University of Batangas Female Student Uniform:
+      // White short-sleeve blouse + pointed white collar + Dark Navy sleeveless V-neck vest
+      // + UB Maroon plaid necktie + UB College Lanyard & Student ID Card
+      // + Iconic UB Maroon & Charcoal Tartan Plaid Pleated Skirt (standing A-line OR seated lap-draped!)
+      const ubMaroonMat = getAccessoryMat(scene, matCache, 'ubf_tie_maroon', [0.54, 0.09, 0.16], 0.16);
+      const ubNavyMat   = getAccessoryMat(scene, matCache, 'ubf_vest_navy',  [0.14, 0.17, 0.26], 0.14);
+      const silverMat   = getAccessoryMat(scene, matCache, 'ubf_buckle',     [0.78, 0.80, 0.84], 0.50);
+      const lanMat      = getAccessoryMat(scene, matCache, `ubf_lan_${style.lanyardColorKey}`, style.lanyardRGB, 0.16);
+      const plaidMat    = getUbTartanPlaidMat(scene, matCache);
+      const zFront = 0.106;
+
+      // Crisp white short-sleeve blouse sleeves on upper arms (bends naturally with all poses!)
+      if (boneNodes.UpperArm_L) {
+        addBox('ubf_slv_l', boneNodes.UpperArm_L, 0.120, 0.172, 0.120, 0, 0.088, 0, whiteMat);
+      }
+      if (boneNodes.UpperArm_R) {
+        addBox('ubf_slv_r', boneNodes.UpperArm_R, 0.120, 0.172, 0.120, 0, 0.088, 0, whiteMat);
+      }
+
+      // Pointed white blouse collar & V-neck inner blouse triangle
+      addBox('ubf_col_l',  chest, 0.068, 0.028, 0.014, -0.052, 0.182, zFront, whiteMat, 0, 0, -0.26);
+      addBox('ubf_col_r',  chest, 0.068, 0.028, 0.014,  0.052, 0.182, zFront, whiteMat, 0, 0,  0.26);
+      addBox('ubf_vneck',  chest, 0.090, 0.092, 0.008,  0.000, 0.140, zFront - 0.002, whiteMat);
+
+      // Maroon plaid necktie tucked neatly inside the dark navy vest V-neck
+      addBox('ubf_tie_kn', chest, 0.034, 0.028, 0.014,  0.000, 0.166, zFront + 0.003, ubMaroonMat);
+      addBox('ubf_tie_bl', chest, 0.042, 0.125, 0.010,  0.000, 0.095, zFront + 0.002, plaidMat);
+
+      // Tailored Dark Navy vest front panels & center buttons
+      addBox('ubf_vst_l',  chest, 0.064, 0.255, 0.010, -0.068, 0.010, zFront, ubNavyMat);
+      addBox('ubf_vst_r',  chest, 0.064, 0.255, 0.010,  0.068, 0.010, zFront, ubNavyMat);
+      addBox('ubf_vst_c',  chest, 0.092, 0.175, 0.010,  0.000, -0.032, zFront, ubNavyMat);
+      addBox('ubf_btn_1',  chest, 0.014, 0.014, 0.012,  0.000,  0.025, zFront + 0.004, silverMat);
+      addBox('ubf_btn_2',  chest, 0.014, 0.014, 0.012,  0.000, -0.035, zFront + 0.004, silverMat);
+      addBox('ubf_btn_3',  chest, 0.014, 0.014, 0.012,  0.000, -0.095, zFront + 0.004, silverMat);
+
+      // UB College Lanyard + Hanging Student ID Card (centered over vest just like the reference photo!)
+      addBox('ubf_lan_l',  chest, 0.018, 0.195, 0.009, -0.036,  0.075, zFront + 0.006, lanMat, 0, 0,  0.18);
+      addBox('ubf_lan_r',  chest, 0.018, 0.195, 0.009,  0.036,  0.075, zFront + 0.006, lanMat, 0, 0, -0.18);
+      addBox('ubf_lan_cl', chest, 0.024, 0.024, 0.012,  0.000, -0.028, zFront + 0.008, silverMat);
+      addBox('ubf_id_crd', chest, 0.058, 0.084, 0.008,  0.000, -0.086, zFront + 0.009, whiteMat);
+      addBox('ubf_id_hdr', chest, 0.058, 0.018, 0.010,  0.000, -0.054, zFront + 0.010, lanMat);
+
+      // Iconic UB Maroon & Charcoal Tartan Plaid Pleated Skirt!
+      if (boneNodes.Hips) {
+        if (!style.isSeated) {
+          // Standing knee-length pleated A-line tartan skirt
+          addBox('ubf_skt_main', boneNodes.Hips, 0.345, 0.430, 0.245, 0.000, -0.205, 0.000, plaidMat);
+          addBox('ubf_skt_fl',   boneNodes.Hips, 0.055, 0.420, 0.242, -0.168, -0.210, 0.000, plaidMat, 0, 0, -0.08);
+          addBox('ubf_skt_fr',   boneNodes.Hips, 0.055, 0.420, 0.242,  0.168, -0.210, 0.000, plaidMat, 0, 0,  0.08);
+        } else {
+          // Seated waist band + tartan lap panels parented to Thighs so the skirt drapes cleanly over her knees!
+          addBox('ubf_skt_wst',  boneNodes.Hips, 0.330, 0.155, 0.225, 0.000, -0.025, 0.015, plaidMat);
+          if (boneNodes.Thigh_L) {
+            addBox('ubf_skt_tl', boneNodes.Thigh_L, 0.175, 0.345, 0.168, 0.012, 0.180, 0.012, plaidMat);
+          }
+          if (boneNodes.Thigh_R) {
+            addBox('ubf_skt_tr', boneNodes.Thigh_R, 0.175, 0.345, 0.168, -0.012, 0.180, 0.012, plaidMat);
+          }
+        }
+      }
     } else if (style.neck === 'guard_gear') {
       const navyMat  = getAccessoryMat(scene, matCache, 'guard_navy',  [0.09, 0.14, 0.28], 0.18);
       const radioMat = getAccessoryMat(scene, matCache, 'guard_radio', [0.09, 0.10, 0.12], 0.28);
