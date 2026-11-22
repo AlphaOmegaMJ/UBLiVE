@@ -17,12 +17,12 @@ import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v
 import { createScene }           from './scene.js?v=12.35';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.27';
-import { InteractionManager }    from './interactionManager.js?v=12.35';
+import { InteractionManager }    from './interactionManager.js?v=12.37';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=12.24';
-import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.35';
+import { initLibrarian }         from './npc/librarian.js?v=12.37';
+import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.37';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=12.23';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
@@ -648,8 +648,8 @@ async function init() {
     manager.registerSections(sections);
     scene._interactionManager = manager;
 
-    // Load librarian NPCs & area population (interactive area NPCs + seated readers)
-    initLibrarian(scene, scene._groundFloor).then(npcs => {
+    // Load librarian NPCs (1F Chief & Technical Librarians + 2F Stacks Supervisor) & area population
+    initLibrarian(scene, scene._groundFloor, scene._secondFloorInterior).then(npcs => {
       if (npcs.length) manager.addNPCs(npcs);
     });
     initLibraryPopulation(scene, scene._groundFloor, scene._secondFloorInterior).then(areaNpcs => {

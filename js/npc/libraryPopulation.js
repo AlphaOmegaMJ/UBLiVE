@@ -7,7 +7,7 @@
  * with lightweight per-palette wardrobe materials for high FPS and visual variety.
  */
 
-import { NPCController } from './librarian.js?v=12.24';
+import { NPCController } from './librarian.js?v=12.37';
 
 const STORAGE_KEY = 'ublive_npc_missions_v1';
 

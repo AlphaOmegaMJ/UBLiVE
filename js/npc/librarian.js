@@ -34,15 +34,16 @@ const NPCS = [
   },
   {
     file: 'librarian_male_v2.glb',
-    name: 'Mr. Aguido B. Ebreo', // Library Assistant (Stacks Supervisor)
-    x: 2.2,
-    z: 17.2,
+    name: 'Mr. Aguido B. Ebreo', // Library Assistant (2F Stacks Supervisor)
+    floor: 1,                    // Second Floor — General Circulation & North Promenade
+    x: -4.60,
+    z: 23.35,
     speed: 1.15,
     waypoints: [
-      { x: 2.2, z: 17.2, pause: 1.5 }, // Promenade outside Law Library partition
-      { x: 4.8, z: 17.2, pause: 1.5 }, // Open promenade outside General Reference Entrance
-      { x: 7.0, z: 17.2, pause: 1.5 }, // Promenade outside Technical Room & Thesis Section
-      { x: 4.8, z: 17.2, pause: 1.2 }, // Return promenade
+      { x: -4.60, z: 23.35, pause: 1.6 }, // 2F Promenade outside Discussion Room 3 & West Stacks
+      { x: -1.40, z: 23.35, pause: 1.6 }, // In front of 2F OPAC Station & General Circulation Stacks 1–3
+      { x:  1.45, z: 23.35, pause: 1.6 }, // In front of New Acquisitions & General Circulation Stacks 4–5
+      { x: -1.40, z: 23.35, pause: 1.4 }, // Return sweep along 2F North Promenade
     ],
   },
 ];
@@ -243,12 +244,13 @@ export class NPCController {
         const dirX = dx / dist;
         const dirZ = dz / dist;
 
-        // 1. Dual-Height 3-Ray Environmental Collision Probe Ahead (catches both 0.75m desks & waist-high glass partitions)
+        // 1. Dual-Height 3-Ray Environmental Collision Probe Ahead (world-Y aware for both 1F and 2F!)
         let blocked = false;
         const angles = [0, -0.35, 0.35];
+        const floorBaseY = (this.collider.getAbsolutePosition?.().y ?? 0.90) - 0.90;
         for (const probeY of [0.50, 1.05]) {
           if (blocked) break;
-          const rayOrigin = new BABYLON.Vector3(curX, probeY, curZ);
+          const rayOrigin = new BABYLON.Vector3(curX, floorBaseY + probeY, curZ);
           for (const a of angles) {
             const rx = dirX * Math.cos(a) - dirZ * Math.sin(a);
             const rz = dirX * Math.sin(a) + dirZ * Math.cos(a);
@@ -370,9 +372,14 @@ async function loadNPC(scene, parentNode, cfg) {
   return controller;
 }
 
-export async function initLibrarian(scene, groundFloor) {
+export async function initLibrarian(scene, groundFloor, secondFloorInterior = null) {
   try {
-    const npcs = await Promise.all(NPCS.map(cfg => loadNPC(scene, groundFloor, cfg)));
+    const npcs = await Promise.all(
+      NPCS.map(cfg => {
+        const parentNode = (cfg.floor === 1 && secondFloorInterior) ? secondFloorInterior : groundFloor;
+        return loadNPC(scene, parentNode, cfg);
+      })
+    );
     return npcs;
   } catch (e) {
     console.warn('[Librarian] load failed:', e);

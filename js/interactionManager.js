@@ -11,7 +11,7 @@ import {
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.35';
+} from './npc/libraryPopulation.js?v=12.37';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -903,7 +903,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     `;
   } else if (speakerName === 'Mr. Aguido B. Ebreo') {
     dialogue = `
-      <p>Good day! I'm <strong>Mr. Aguido B. Ebreo</strong>, Library Assistant.</p>
+      <p>Good day! I'm <strong>Mr. Aguido B. Ebreo</strong>, Library Assistant supervising the <strong>Second Floor Stacks</strong>.</p>
       <p><strong>📋 Library Guidelines:</strong></p>
       <ul style="margin:4px 0 8px 16px; font-size:0.88rem;">
         <li>Log-in is required upon entering the library</li>
@@ -950,7 +950,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   const speakerRole = npcData?.role || (
     speakerName === 'Mrs. Paulita A. Javier'        ? 'Chief Librarian' :
     speakerName === 'Ms. Honey Grace D. Magpantay'  ? 'Technical Services Librarian' :
-    'Library Assistant'
+    'Library Assistant • 2F Stacks'
   );
   const speakerIcon = npcData?.badgeIcon || '👓';
   const areaPillHtml = npcData?.area ? `<span class="dialogue-area-pill">${npcData.area}</span>` : '';
