@@ -14,7 +14,8 @@ export function buildStaircase(scene, gfNode, sfNode, x, zBase) {
     step.parent   = gfNode;
     step.position = new BABYLON.Vector3(x, i * 0.18 + 0.09, zBase - i * 0.32);
     step.material = stairMat;
-    step.checkCollisions = true;
+    // Legacy hidden staircase kept non-colliding so invisible steps NEVER block the 1F Study Area / Technical Room corridor!
+    step.checkCollisions = false;
     step.isVisible = false;
   }
 

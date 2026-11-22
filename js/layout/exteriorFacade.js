@@ -901,7 +901,8 @@ export function buildExteriorFacade(scene) {
       DOOR_Z
     );
     step.material = trimMat;
-    step.checkCollisions = true;
+    // Purely visual entrance steps — outdoor ground plane supports player smoothly so steps never block walking into entrance or Outdoor Study Area!
+    step.checkCollisions = false;
 
     // Step front riser painted with UB Maroon accent
     const riser = BABYLON.MeshBuilder.CreateBox(`facade_step_riser_${s}`, {
@@ -1210,7 +1211,8 @@ export function buildExteriorFacade(scene) {
   verandaMat.diffuseColor = new BABYLON.Color3(0.88, 0.85, 0.80);
   verandaMat.specularColor = new BABYLON.Color3(0.1, 0.1, 0.1);
   veranda.material = verandaMat;
-  veranda.checkCollisions = true;
+  // Purely visual pavement overlay — prevents 12cm vertical curb from blocking players walking between courtyard, entrance, and Outdoor Study Area!
+  veranda.checkCollisions = false;
   veranda.receiveShadows = true;
 
   console.log('[Facade] Built authentic University of Batangas LRC exterior facade.');

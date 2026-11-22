@@ -13,7 +13,7 @@
  */
 
 import { BW, CH } from './anchors.js';
-import { createRoofTileTexture } from './exteriorFacade.js';
+import { createRoofTileTexture } from './exteriorFacade.js?v=12.41';
 
 export function buildOutdoorStudyArea(scene, parent) {
   const root = new BABYLON.TransformNode('outdoor_study_area', scene);
@@ -129,6 +129,19 @@ export function buildOutdoorStudyArea(scene, parent) {
   buntingGoldMat.backFaceCulling = false;
 
   // ── 1. Concrete Study Floor Slab ──────────────────────────────────────────
+  // Flush Y = 0 invisible ground collider overlapping outdoor_ground (X <= -17.33),
+  // floor_w_gf (Z >= 5.15), and floor_m_gf (X >= -5.33) so walking over the Outdoor Study
+  // Commons stays 100% solid at Y = 0 with zero curb snag and zero drop-off!
+  const studyGround = BABYLON.MeshBuilder.CreateGround('study_floor_ground', {
+    width: 13.5,
+    height: 10.2,
+  }, scene);
+  if (parent) studyGround.parent = parent;
+  studyGround.position = new BABYLON.Vector3(-11.58, 0, 0.50);
+  studyGround.isVisible = false;
+  studyGround.checkCollisions = true;
+  root._floorGround = studyGround;
+
   const floorH = 0.10;
   const floor = BABYLON.MeshBuilder.CreateBox('study_floor', {
     width: SPAN_X,
@@ -138,7 +151,8 @@ export function buildOutdoorStudyArea(scene, parent) {
   floor.parent = root;
   floor.position = new BABYLON.Vector3(MID_X, floorH / 2, MID_Z);
   floor.material = floorMat;
-  floor.checkCollisions = true;
+  // Purely visual raised slab overlay — study_floor_ground at Y=0 supports player cleanly without a 10cm curb snag!
+  floor.checkCollisions = false;
   floor.receiveShadows = true;
 
   // Entrance Chamfer Step on West edge (approaching from the front courtyard promenade)
@@ -150,7 +164,7 @@ export function buildOutdoorStudyArea(scene, parent) {
   stepW.parent = root;
   stepW.position = new BABYLON.Vector3(X_START - 0.15, floorH / 4, MID_Z);
   stepW.material = floorMat;
-  stepW.checkCollisions = true;
+  stepW.checkCollisions = false;
 
   // Chamfer Step on South edge (facing campus garden path)
   const stepS = BABYLON.MeshBuilder.CreateBox('study_step_s', {
@@ -161,7 +175,7 @@ export function buildOutdoorStudyArea(scene, parent) {
   stepS.parent = root;
   stepS.position = new BABYLON.Vector3(MID_X, floorH / 4, FRONT_Z - 0.15);
   stepS.material = floorMat;
-  stepS.checkCollisions = true;
+  stepS.checkCollisions = false;
 
   // ── 2. Structural Steel Support Posts ──────────────────────────────────────
   const postSize = 0.14;

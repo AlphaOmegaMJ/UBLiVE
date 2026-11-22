@@ -328,10 +328,10 @@ export function attachRuntimeOptimizer(scene, player, { groundFloor } = {}) {
       if (!outdoorZone) outdoorZone = findZoneByName('outdoor_study_area');
       if (!internetZone) internetZone = findZoneByName('internet_room_interior_root');
 
-      // Outdoor Study Commons sits outside the West facade (X = -21..-16.5):
-      // visible outside and through Lobby West windows (X < -8.0), invisible deep in East/Central rooms.
+      // Outdoor Study Commons sits along the South exterior wall (X = -17.33..-7.33, Z = -1.35..5.15):
+      // keep enabled whenever outside, inside/approaching the Outdoor Study Commons, or in West Lobby.
       if (outdoorZone && typeof outdoorZone.setEnabled === 'function') {
-        const wantOutdoor = px < -7.5;
+        const wantOutdoor = px < -4.0 || pz < 6.5;
         if (outdoorZone.isEnabled(false) !== wantOutdoor) {
           outdoorZone.setEnabled(wantOutdoor);
         }

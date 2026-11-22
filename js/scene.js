@@ -5,10 +5,10 @@
 
 import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
 import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=12.09';
-import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=12.15';
+import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=12.41';
 import { buildOutdoorArea }                from './layout/outdoor.js';
-import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js?v=12.23';
-import { buildExteriorFacade }             from './layout/exteriorFacade.js';
+import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js?v=12.41';
+import { buildExteriorFacade }             from './layout/exteriorFacade.js?v=12.41';
 import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.23';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=12.18';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=11.71';
@@ -85,7 +85,8 @@ export async function createScene(engine, canvas) {
   const libStairs = buildLibraryStairs(scene, groundFloor, secondFloor);
   floorMeshes.push(buildOutdoorArea(scene));
   buildExteriorFacade(scene);
-  buildOutdoorStudyArea(scene, groundFloor);
+  const outdoorStudyRoot = buildOutdoorStudyArea(scene, groundFloor);
+  if (outdoorStudyRoot?._floorGround) floorMeshes.push(outdoorStudyRoot._floorGround);
 
   buildDiscussionRoom1(scene, groundFloor);
   buildNorthEntryRoom(scene, groundFloor);

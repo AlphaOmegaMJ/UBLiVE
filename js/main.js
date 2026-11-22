@@ -14,7 +14,7 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.40';
+import { createScene }           from './scene.js?v=12.41';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.27';
 import { InteractionManager }    from './interactionManager.js?v=12.40';
@@ -39,7 +39,7 @@ import { ExhibitReader }         from './systems/exhibitReader.js?v=12.27';
 import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.36';
 import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.36';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
-import { optimizeStaticSubtree, attachRuntimeOptimizer } from './systems/sceneOptimizer.js?v=12.38';
+import { optimizeStaticSubtree, attachRuntimeOptimizer } from './systems/sceneOptimizer.js?v=12.41';
 
 
 const canvas     = document.getElementById('renderCanvas');
