@@ -168,15 +168,12 @@ export const AREA_NPCS = [
     palette: 'ub_male_student',
     appearance: { hairColor: 'jet_black', skinTone: 'light_tan', headgear: 'spiky_quiff', headphones: 'charcoal', glasses: 'black', neck: 'ub_male_uniform', lanyardColor: 'navy', scaleY: 1.02, scaleXZ: 1.01 },
     floor: 0,
-    x: -15.955,
-    z: 13.05,
-    lookAt: [-15.955, 11.45],
-    isSeated: true,
-    pose: 'reading',
-    bookColor: [0.14, 0.28, 0.52],
+    x: -15.35,
+    z: 13.38,
+    lookAt: [-14.40, 13.70],
     greeting: [
-      'Oh, hi! We are rehearsing our software engineering capstone presentation here in <strong>Discussion Room 1</strong>.',
-      'This glass-enclosed room lets UB study groups brainstorm together without disturbing quiet readers outside.',
+      'Oh, hi! Come on in! We are rehearsing our software engineering capstone presentation here in <strong>Discussion Room 1</strong>.',
+      'Feel free to check out our smart presentation screen and whiteboard — this glass-enclosed room lets UB study groups brainstorm together without disturbing quiet readers outside.',
     ],
     afterMission: 'Thanks for dropping by! Good luck on your library tour — feel free to reserve Discussion Room 1 anytime with your classmates.',
     mission: {
@@ -555,6 +552,40 @@ export const AREA_NPCS = [
       successReply: 'Exactly right! Pick up the book, head to the Circulation Desk, and present your ID.',
     },
   },
+  {
+    id: 'area_2f_discussion_3',
+    name: 'Bianca Soriano',
+    role: 'BSIT 4th Year • Capstone Lead',
+    area: '2F Discussion Room 3',
+    sectionIds: ['discussion_room'],
+    badgeIcon: '💬',
+    file: 'librarian_female2_v2.glb',
+    palette: 'ub_female_student',
+    appearance: { hairColor: 'espresso', skinTone: 'fair_peach', headgear: 'ponytail', accColor: 'ub_gold', glasses: 'gold', neck: 'ub_female_uniform', lanyardColor: 'ub_gold', backpack: false, scaleY: 0.99, scaleXZ: 0.98 },
+    floor: 1,
+    x: -2.85,
+    z: 26.85,
+    lookAt: [-3.02, 25.45],
+    greeting: [
+      'Hey, welcome inside <strong>Discussion Room 3</strong>! Our capstone team just reserved this room to practice our final defense slides and map out our system architecture on the whiteboard.',
+      'Any UB student group of 3 to 8 members can book Discussion Room 3 at the <strong>2F Circulation Desk</strong> for brainstorming, thesis reviews, or group study.',
+    ],
+    afterMission: 'Thanks for stopping by Discussion Room 3! Feel free to look around the smart display and whiteboard anytime you need study space with your group.',
+    mission: {
+      id: 'npc_mission_dr3',
+      title: 'Discussion Room 3 Reservation',
+      xp: 35,
+      prompt: 'Quick question before our next rehearsal: Where do UB students reserve Discussion Room 3, and what should you do before leaving?',
+      choices: [
+        'Reserve at the 2F Circulation Desk, erase the whiteboard, and tidy the chairs',
+        'Claim the room indefinitely by locking the door from inside',
+        'Bring lunch trays inside and leave notes written across the board',
+      ],
+      answerIndex: 0,
+      hint: 'Check the Discussion Room Guidelines right beside the doorway — reserve at the desk and leave the room neat for the next group!',
+      successReply: 'Spot on! Booking at the 2F Circulation Desk and resetting the whiteboard keeps Discussion Room 3 ready for every UB study group.',
+    },
+  },
 ];
 
 // ─── Ambient Seated Reading & Studying Patrons (Verified Real Chair Coords) ───
@@ -574,9 +605,9 @@ export const AMBIENT_READERS = [
   { id: 'r_inet_3', floor: 0, x: -4.44, z: 5.96,  lookAt: [-4.44, 5.42],  file: 'librarian_male_v2.glb',    palette: 'ub_polo_maroon', pose: 'computer' },
   { id: 'r_inet_4', floor: 0, x: -10.42, z: 8.35, lookAt: [-10.94, 8.35], file: 'librarian_female2_v2.glb', palette: 'cs_navy',        pose: 'computer' },
 
-  // Ground Floor — Discussion Room 1 Classmates (discussing & reading with Carlo!)
-  { id: 'r_dr1_1',  floor: 0, x: -15.30, z: 10.55, lookAt: [-15.955, 10.55], file: 'librarian_female2_v2.glb', palette: 'ochre_sweater', pose: 'reading', bookColor: [0.58, 0.16, 0.20] },
-  { id: 'r_dr1_2',  floor: 0, x: -16.61, z: 11.45, lookAt: [-15.955, 11.45], file: 'librarian_male_v2.glb',    palette: 'sage_cardigan', pose: 'reading', bookColor: [0.16, 0.36, 0.46] },
+  // Ground Floor — Discussion Room 1 Classmates (collaborating at modernized oak conference table!)
+  { id: 'r_dr1_1',  floor: 0, x: -15.48, z: 10.45, lookAt: [-16.12, 10.45], file: 'librarian_female2_v2.glb', palette: 'ochre_sweater', pose: 'laptop' },
+  { id: 'r_dr1_2',  floor: 0, x: -16.76, z: 11.20, lookAt: [-16.12, 11.20], file: 'librarian_male_v2.glb',    palette: 'sage_cardigan', pose: 'writing' },
 
   // Ground Floor — Law Library & General References Reading Tables
   { id: 'r_law_1',  floor: 0, x:  3.92, z: 12.16, lookAt: [ 3.92, 11.65], file: 'librarian_female2_v2.glb', palette: 'law_charcoal',   pose: 'reading', bookColor: [0.46, 0.08, 0.12] },
@@ -622,6 +653,10 @@ export const AMBIENT_READERS = [
   { id: 'r_2f_e_r4b', floor: 1, x: 15.45, z: 12.98, lookAt: [15.45, 12.20], file: 'librarian_male_v2.glb',    palette: 'ub_polo_maroon', pose: 'reading',  bookColor: [0.14, 0.30, 0.48] },
   { id: 'r_2f_e_r5a', floor: 1, x: 11.55, z:  8.92, lookAt: [11.55,  9.70], file: 'librarian_female2_v2.glb', palette: 'sage_cardigan',  pose: 'sleeping' },
   { id: 'r_2f_e_r6b', floor: 1, x: 15.45, z:  7.98, lookAt: [15.45,  7.20], file: 'librarian_male_v2.glb',    palette: 'arch_teal',      pose: 'laptop' },
+
+  // Second Floor — Discussion Room 3 Capstone Teammates (collaborating with Camille!)
+  { id: 'r_2f_dr3_1', floor: 1, x: -5.65, z: 26.64, lookAt: [-5.65, 27.42], file: 'librarian_male_v2.glb',    palette: 'ub_male_student',   pose: 'laptop' },
+  { id: 'r_2f_dr3_2', floor: 1, x: -4.85, z: 28.20, lookAt: [-4.85, 27.42], file: 'librarian_female2_v2.glb', palette: 'ub_female_student', pose: 'writing' },
 
   // Second Floor — Standing Stack Browsers (quietly scanning books in the steel stacks!)
   { id: 'r_2f_stk1',  floor: 1, x:  3.75, z: 15.80, lookAt: [ 4.55, 15.80], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'browsing_standing' },

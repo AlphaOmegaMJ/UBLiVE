@@ -592,14 +592,14 @@ export function buildSecondFloor(scene, parent) {
     box('sf_n_wall_crown', nSpanW, 0.08, 0.06, nMidX, CH - 0.04, Z_N_WALL - 0.07, darkWoodTrim, false);
 
     // (A) DISCUSSION ROOM 3 (X = -7.64 -> -1.64, Z = 25.55 -> 28.95 — flush corner against ENT_WALL_X = -7.72!)
-    // Includes 3 crisp 1.40 m glazed bays West of door (-7.64..-3.44), Door (-3.44..-2.60), AND 4th glazed bay East of door (-2.60..-1.64!)
+    // Wide-open 1.16 m entrance doorway (X = -3.60 -> -2.44) with swung-open honey-amber wood door leaf & modern collaborative study suite!
     const d3WallZ = 25.55;
     const d3X1 = ENT_WALL_X + 0.08; // -7.64 (exact flush join with East face of sf_ent_wall_n — zero corner gap!)
     const d3X2 = -1.64;
-    const d3DoorX1 = -3.44;
-    const d3DoorX2 = -2.60;
-    const d3GlassSpan = d3DoorX1 - d3X1; // -7.64 -> -3.44 (4.20m)
-    const d3GlassMid  = (d3DoorX1 + d3X1) / 2; // -5.54
+    const d3DoorX1 = -3.60;
+    const d3DoorX2 = -2.44;
+    const d3GlassSpan = d3DoorX1 - d3X1; // -7.64 -> -3.60 (4.04m)
+    const d3GlassMid  = (d3DoorX1 + d3X1) / 2; // -5.62
 
     // West 3 glazed bays: Bottom honey wainscot (0..0.96), middle glass band (0.96..1.60), smooth glossy honey upper paneling (1.60..CH)
     box('sf_d3_bot_panel', d3GlassSpan, 0.96, 0.08, d3GlassMid, 0.48, d3WallZ, amberWood, true);
@@ -609,13 +609,13 @@ export function buildSecondFloor(scene, parent) {
     box('sf_d3_sill',      d3GlassSpan, 0.045, 0.10, d3GlassMid, 0.96, d3WallZ, darkWoodTrim, false);
     box('sf_d3_hdr_rail',  d3GlassSpan, 0.045, 0.10, d3GlassMid, 1.60, d3WallZ, darkWoodTrim, false);
     box('sf_d3_crown',     d3GlassSpan, 0.055, 0.10, d3GlassMid, CH - 0.028, d3WallZ, darkWoodTrim, false);
-    for (const mx of [-7.605, -6.22, -4.83, -3.44]) {
+    for (const mx of [-7.605, -6.27, -4.93, -3.60]) {
       box(`sf_d3_mull_${mx}`, 0.07, CH, 0.10, mx, CH / 2, d3WallZ, darkWoodTrim, false);
     }
 
-    // 4th full-height glazed bay EAST of Discussion Room 3 door (X = -2.60 -> -1.64)
-    const d3EastSpan = d3X2 - d3DoorX2; // 0.96 m
-    const d3EastMid  = (d3DoorX2 + d3X2) / 2; // -2.12
+    // 4th full-height glazed bay EAST of Discussion Room 3 open doorway (X = -2.44 -> -1.64)
+    const d3EastSpan = d3X2 - d3DoorX2; // 0.80 m
+    const d3EastMid  = (d3DoorX2 + d3X2) / 2; // -2.04
     box('sf_d3_e4_bot',   d3EastSpan, 0.96, 0.08, d3EastMid, 0.48, d3WallZ, amberWood, true);
     box('sf_d3_e4_gls',   d3EastSpan, 0.64, 0.025, d3EastMid, 1.28, d3WallZ, glassMat, true);
     box('sf_d3_e4_top',   d3EastSpan, CH - 1.60, 0.08, d3EastMid, 1.60 + (CH - 1.60) / 2, d3WallZ, amberWood, true);
@@ -624,51 +624,224 @@ export function buildSecondFloor(scene, parent) {
     box('sf_d3_e4_hdr',   d3EastSpan, 0.045, 0.10, d3EastMid, 1.60, d3WallZ, darkWoodTrim, false);
     box('sf_d3_e4_crown', d3EastSpan, 0.055, 0.10, d3EastMid, CH - 0.028, d3WallZ, darkWoodTrim, false);
     box('sf_d3_mull_e4',  0.07, CH, 0.10, d3X2, CH / 2, d3WallZ, darkWoodTrim, false);
+    box('sf_d3_mull_de',  0.07, CH, 0.10, d3DoorX2, CH / 2, d3WallZ, darkWoodTrim, false);
 
-    // White electrical conduit & twin sockets along lower amber wainscot (Video 1 00:08–00:12)
-    box('sf_d3_conduit_h', 2.20, 0.024, 0.024, -3.80, 0.24, d3WallZ - 0.045, warmWhite, false);
-    box('sf_d3_conduit_v', 0.024, 2.95, 0.024, -2.58, 1.60, d3WallZ - 0.045, warmWhite, false);
+    // White electrical conduit & twin sockets along lower amber wainscot
+    box('sf_d3_conduit_h', 2.00, 0.024, 0.024, -4.65, 0.24, d3WallZ - 0.045, warmWhite, false);
+    box('sf_d3_conduit_v', 0.024, 2.95, 0.024, -2.42, 1.60, d3WallZ - 0.045, warmWhite, false);
     box('sf_d3_outlet',    0.12, 0.20, 0.03, -4.40, 0.34, d3WallZ - 0.05, laminateWht, false);
-    box('sf_d3_outlet_2',  0.12, 0.20, 0.03, -2.12, 0.26, d3WallZ - 0.05, laminateWht, false);
+    box('sf_d3_outlet_2',  0.12, 0.20, 0.03, -2.04, 0.26, d3WallZ - 0.05, laminateWht, false);
 
-    // Solid Honey-Amber Wood Door of Discussion Room 3 (X = -3.44 -> -2.60)
+    // Wide-Open 1.16m Entrance Doorway into Discussion Room 3 (X = -3.60 -> -2.44)
     const doorMid = (d3DoorX1 + d3DoorX2) / 2; // -3.02
-    box('sf_d3_door_hdr',  0.88, CH - 2.15, 0.09, doorMid, 2.15 + (CH - 2.15) / 2, d3WallZ, amberWood, true);
-    box('sf_d3_door_leaf', 0.84, 2.15, 0.055, doorMid, 1.075, d3WallZ, amberWood, true);
+    box('sf_d3_door_hdr', 1.20, CH - 2.18, 0.09, doorMid, 2.18 + (CH - 2.18) / 2, d3WallZ, amberWood, true);
+
+    // Honey-Amber Wood Door Leaf swung wide open (82° inward against East bay, non-colliding so players walk right in!)
+    const d3DoorPivot = new BABYLON.TransformNode('sf_d3_door_pivot', scene);
+    d3DoorPivot.parent = root;
+    d3DoorPivot.position = new BABYLON.Vector3(d3DoorX2 - 0.03, 0, d3WallZ + 0.04);
+    d3DoorPivot.rotation.y = 1.44; // Swung inward +Z toward East bay, completely clear of the 1.16m entrance!
+    const d3LeafW = 0.86;
+    box('sf_d3_door_leaf', d3LeafW, 2.16, 0.055, -d3LeafW / 2, 1.08, 0, amberWood, false, d3DoorPivot);
     const d3Knob = BABYLON.MeshBuilder.CreateSphere('sf_d3_knob', { diameter: 0.055 }, scene);
-    d3Knob.parent = root;
-    d3Knob.position = new BABYLON.Vector3(doorMid - 0.33, 1.00, d3WallZ - 0.05);
+    d3Knob.parent = d3DoorPivot;
+    d3Knob.position = new BABYLON.Vector3(-d3LeafW + 0.11, 1.00, -0.05);
     d3Knob.material = chromeMat;
 
-    const d3SignMat = makeRedHeaderSignMat('sf_d3_sign', 'DISCUSSION ROOM 3', { w: 384, h: 96, font: '900 32px Arial, sans-serif' });
-    plane('sf_d3_sign',  0.44, 0.11, doorMid, 2.02, d3WallZ - 0.035, 0, d3SignMat);
+    // Prominent "DISCUSSION ROOM 3" header plaque centered directly above the open doorway
+    const d3SignMat = makeRedHeaderSignMat('sf_d3_sign', 'DISCUSSION ROOM 3', { w: 448, h: 104, font: '900 34px Arial, sans-serif' });
+    plane('sf_d3_sign', 0.72, 0.17, doorMid, 2.40, d3WallZ - 0.052, 0, d3SignMat);
+
+    // Guidelines plaque mounted cleanly beside the open doorway on the East bay glass
     const dtRules = new BABYLON.DynamicTexture('dt_sf_d3_rules', { width: 256, height: 340 }, scene, false);
     {
       const rc = dtRules.getContext();
       rc.fillStyle = '#ffffff'; rc.fillRect(0, 0, 256, 340);
-      rc.strokeStyle = '#94a3b8'; rc.lineWidth = 4; rc.strokeRect(4, 4, 248, 332);
-      rc.fillStyle = '#1e293b'; rc.font = 'bold 12px Arial, sans-serif'; rc.textAlign = 'center';
+      rc.strokeStyle = '#991b1b'; rc.lineWidth = 5; rc.strokeRect(4, 4, 248, 332);
+      rc.fillStyle = '#7f1d1d'; rc.fillRect(6, 6, 244, 58);
+      rc.fillStyle = '#ffffff'; rc.font = 'bold 13px Arial, sans-serif'; rc.textAlign = 'center';
       rc.fillText('GUIDELINES IN THE USE OF', 128, 28);
-      rc.fillText('DISCUSSION ROOM', 128, 46);
-      rc.fillStyle = '#475569';
-      for (let y = 72; y < 312; y += 20) rc.fillRect(22, y, 212 - (y % 40), 7);
+      rc.fillText('DISCUSSION ROOM', 128, 48);
+      rc.fillStyle = '#1e293b'; rc.font = 'bold 12px Arial, sans-serif'; rc.textAlign = 'left';
+      const rules = [
+        '1. Reserve at 2F Circulation Desk',
+        '2. 3–8 UB students per session',
+        '3. Keep voices moderate inside',
+        '4. No food or drinks permitted',
+        '5. Erase whiteboard after use',
+        '6. Tidy chairs & power off TV',
+      ];
+      rules.forEach((line, i) => rc.fillText(line, 18, 96 + i * 36));
       dtRules.update();
     }
-    box('sf_d3_rules', 0.38, 0.52, 0.008, doorMid, 1.48, d3WallZ - 0.033, laminateWht, false);
-    plane('sf_d3_rules_txt', 0.36, 0.50, doorMid, 1.48, d3WallZ - 0.039, 0, makeUnlitSignMat('d3_rules', dtRules));
+    box('sf_d3_rules', 0.38, 0.52, 0.008, d3EastMid, 1.32, d3WallZ - 0.044, laminateWht, false);
+    plane('sf_d3_rules_txt', 0.36, 0.50, d3EastMid, 1.32, d3WallZ - 0.050, 0, makeUnlitSignMat('d3_rules', dtRules));
 
-    // Discussion Room 3 Interior: Long white conference table + 10 black padded chairs + East side table + North window shade
-    box('sf_d3_conf_top', 3.60, 0.04, 1.12, -5.25, 0.74, 27.30, laminateWht, true);
-    box('sf_d3_conf_lw',  0.04, 0.72, 0.90, -6.90, 0.36, 27.30, darkMetal, false);
-    box('sf_d3_conf_le',  0.04, 0.72, 0.90, -3.60, 0.36, 27.30, darkMetal, false);
-    box('sf_d3_side_tbl', 0.78, 0.74, 0.76, -2.14, 0.37, 27.20, laminateWht, true);
-    for (let i = 0; i < 5; i++) {
-      const cx = -6.61 + i * 0.68;
-      addPaddedBlackChair(`d3_s_${i}`, cx, 26.58, Math.PI, root);
-      addPaddedBlackChair(`d3_n_${i}`, cx, 28.02, 0, root);
+    // ── Modernized Discussion Room 3 Interior (Wide 1.35m Front Aisle & 1.93m East Presentation Zone!) ──
+    const d3RugMat    = mat('d3_rug',       0.32, 0.25, 0.28, { spec: 0.04, power: 8 });
+    const d3RugEdge   = mat('d3_rug_edge',  0.52, 0.10, 0.15, { spec: 0.05, power: 8 });
+    const d3LedGreen  = mat('d3_led_grn',   0.18, 0.92, 0.42, { emi: [0.22, 0.96, 0.46] });
+    const d3StickyMat = mat('d3_sticky',    0.98, 0.88, 0.34, { spec: 0.08, power: 12 });
+
+    // Low-pile warm slate/maroon area rug beneath the conference table (non-colliding)
+    box('sf_d3_rug_border', 4.30, 0.006, 2.26, -5.05, 0.004, 27.42, d3RugEdge, false);
+    box('sf_d3_rug_inner',  4.16, 0.008, 2.12, -5.05, 0.005, 27.42, d3RugMat,  false);
+
+    // Modern Matte-White & Oak-Trim Conference Table (X = -6.85 -> -3.65, Z = 26.94 -> 27.90)
+    const d3TblX = -5.25;
+    const d3TblZ = 27.42;
+    const d3TblW = 3.20;
+    const d3TblD = 0.96;
+    const d3TblH = 0.74;
+    box('sf_d3_conf_top',    d3TblW, 0.04, d3TblD, d3TblX, d3TblH - 0.02, d3TblZ, laminateWht, true);
+    box('sf_d3_conf_trim_n', d3TblW + 0.02, 0.044, 0.02, d3TblX, d3TblH - 0.02, d3TblZ + d3TblD / 2, oakWood, false);
+    box('sf_d3_conf_trim_s', d3TblW + 0.02, 0.044, 0.02, d3TblX, d3TblH - 0.02, d3TblZ - d3TblD / 2, oakWood, false);
+    box('sf_d3_conf_hub',    0.72, 0.012, 0.12, d3TblX, d3TblH + 0.002, d3TblZ, matteBlack, false);
+    for (const dxOff of [-0.22, 0, 0.22]) {
+      box(`sf_d3_hub_led_${dxOff}`, 0.018, 0.014, 0.018, d3TblX + dxOff, d3TblH + 0.004, d3TblZ, d3LedGreen, false);
     }
-    box('sf_d3_n_shade', 5.60, 1.25, 0.04, -4.64, 1.65, Z_N_WALL - 0.08, rollerShade, false);
-    box('sf_d3_wall_e',  0.08, CH, 28.95 - d3WallZ, d3X2, CH / 2, (d3WallZ + 28.95) / 2, amberWood, true);
+    box('sf_d3_conf_lw', 0.045, 0.72, 0.80, d3TblX - 1.38, 0.36, d3TblZ, darkMetal, false);
+    box('sf_d3_conf_le', 0.045, 0.72, 0.80, d3TblX + 1.38, 0.36, d3TblZ, darkMetal, false);
+    box('sf_d3_conf_bm', 2.74,  0.06, 0.06, d3TblX, 0.66, d3TblZ, darkMetal, false);
+
+    // Side Console Table neatly tucked in NE corner (keeps East whiteboard & NPC welcome area 100% open!)
+    box('sf_d3_side_tbl',     0.78, 0.74, 0.68, -2.08, 0.37, 28.50, laminateWht, true);
+    box('sf_d3_side_top_trm', 0.80, 0.03, 0.70, -2.08, 0.74, 28.50, oakWood, false);
+    box('sf_d3_side_binder',  0.26, 0.04, 0.32, -2.20, 0.775, 28.50, maroonChair, false);
+    cyl('sf_d3_side_thermos', 0.09, 0.09, 0.24, -1.90, 0.87, 28.48, chromeMat, false, root, 12);
+
+    // 8 Ergonomic Padded Black Chairs (4 South, 4 North along the conference table — non-colliding!)
+    for (let i = 0; i < 4; i++) {
+      const cx = -6.45 + i * 0.80;
+      addPaddedBlackChair(`d3_s_${i}`, cx, 26.64, Math.PI, root);
+      addPaddedBlackChair(`d3_n_${i}`, cx, 28.20, 0,       root);
+    }
+
+    // Tabletop Collaboration Props: 3 Sleek Laptops with Glowing Slides, Textbooks, Notebooks & Sticky Notes
+    const dtD3Lap = new BABYLON.DynamicTexture('dt_sf_d3_lap', { width: 256, height: 160 }, scene, false);
+    {
+      const lc = dtD3Lap.getContext();
+      lc.fillStyle = '#0f172a'; lc.fillRect(0, 0, 256, 160);
+      lc.fillStyle = '#7f1d1d'; lc.fillRect(0, 0, 256, 28);
+      lc.fillStyle = '#fde68a'; lc.font = 'bold 13px Arial, sans-serif'; lc.fillText('UBLiVE 2F CAPSTONE', 12, 19);
+      lc.fillStyle = '#38bdf8'; lc.fillRect(14, 42, 100, 56);
+      lc.fillStyle = '#e2e8f0';
+      for (let i = 0; i < 4; i++) lc.fillRect(126, 44 + i * 16, 114 - i * 12, 7);
+      lc.fillStyle = '#10b981'; lc.fillRect(14, 112, 224, 30);
+      dtD3Lap.update();
+    }
+    const d3LapScrMat = makeUnlitSignMat('d3_lap_scr', dtD3Lap);
+    const addD3Laptop = (name, lx, lz, rotY) => {
+      const ln = new BABYLON.TransformNode('sf_' + name, scene);
+      ln.parent = root;
+      ln.position = new BABYLON.Vector3(lx, d3TblH, lz);
+      ln.rotation.y = rotY;
+      box(`${name}_base`, 0.30, 0.014, 0.21, 0, 0.007, 0, alumMat, false, ln);
+      box(`${name}_kbd`,  0.26, 0.004, 0.11, 0, 0.015, -0.02, matteBlack, false, ln);
+      const lid = box(`${name}_lid`, 0.30, 0.20, 0.01, 0, 0.105, 0.10, alumMat, false, ln);
+      lid.rotation.x = -0.22;
+      const scr = plane(`${name}_scr`, 0.27, 0.175, 0, 0, -0.007, 0, d3LapScrMat, lid);
+      return scr;
+    };
+    addD3Laptop('d3_lap_1', -5.65, 27.18, 0);       // South seat teammate (r_2f_dr3_1)
+    addD3Laptop('d3_lap_2', -4.05, 27.66, Math.PI); // North-East seat
+    addD3Laptop('d3_lap_3', -6.45, 27.64, Math.PI); // North-West seat
+
+    box('sf_d3_tbl_bk1',    0.22, 0.036, 0.28, -4.35, d3TblH + 0.018, 27.18, maroonChair, false);
+    box('sf_d3_tbl_bk2',    0.20, 0.030, 0.26, -4.34, d3TblH + 0.051, 27.19, blueLamMat,  false);
+    box('sf_d3_tbl_nb',     0.22, 0.010, 0.28, -4.85, d3TblH + 0.005, 27.66, warmWhite,   false);
+    box('sf_d3_tbl_sticky', 0.09, 0.012, 0.09, -5.05, d3TblH + 0.006, 27.20, d3StickyMat, false);
+
+    // Wall-Mounted 55" Smart Presentation Display on West Wall (X = -7.58)
+    const d3TvW = 1.44;
+    const d3TvH = 0.82;
+    const d3TvY = 1.66;
+    const d3TvZ = 27.42;
+    box('sf_d3_tv_bezel', 0.045, d3TvH + 0.05, d3TvW + 0.05, d3X1 + 0.04, d3TvY, d3TvZ, matteBlack, false);
+    box('sf_d3_tv_shelf', 0.22,  0.035, 1.32, d3X1 + 0.13, d3TvY - d3TvH / 2 - 0.16, d3TvZ, oakWood, false);
+    box('sf_d3_tv_hub',   0.12,  0.035, 0.22, d3X1 + 0.12, d3TvY - d3TvH / 2 - 0.125, d3TvZ, matteBlack, false);
+
+    const dtD3Tv = new BABYLON.DynamicTexture('dt_sf_d3_tv', { width: 768, height: 440 }, scene, false);
+    {
+      const c = dtD3Tv.getContext();
+      const g = c.createLinearGradient(0, 0, 768, 440);
+      g.addColorStop(0, '#3a0a14'); g.addColorStop(1, '#0f172a');
+      c.fillStyle = g; c.fillRect(0, 0, 768, 440);
+      c.fillStyle = '#ffd700'; c.fillRect(0, 0, 768, 12);
+      c.fillStyle = '#fde68a'; c.font = 'bold 21px Arial, sans-serif'; c.textAlign = 'center';
+      c.fillText('UNIVERSITY OF BATANGAS • SECOND FLOOR LRC', 384, 58);
+      c.fillStyle = '#ffffff'; c.font = '900 42px Arial, sans-serif';
+      c.fillText('DISCUSSION ROOM 3', 384, 130);
+      c.fillStyle = '#93c5fd'; c.font = 'bold 25px Arial, sans-serif';
+      c.fillText('BSIT Capstone Defense • Live Research Briefing', 384, 182);
+      c.fillStyle = 'rgba(255,255,255,0.10)';
+      c.fillRect(50, 224, 206, 152); c.fillRect(281, 224, 206, 152); c.fillRect(512, 224, 206, 152);
+      c.fillStyle = '#fde68a'; c.font = 'bold 19px Arial, sans-serif';
+      c.fillText('DEWEY STACKS', 153, 272); c.fillText('TEAM SPRINT', 384, 272); c.fillText('DEFENSE DEMO', 615, 272);
+      c.fillStyle = '#e2e8f0'; c.font = '15px Arial, sans-serif';
+      c.fillText('000–999 Citations', 153, 318); c.fillText('Whiteboard & Slides', 384, 318); c.fillText('Ready for Panel Q&A', 615, 318);
+      dtD3Tv.update();
+    }
+    plane('sf_d3_tv_screen', d3TvW, d3TvH, d3X1 + 0.068, d3TvY, d3TvZ, -Math.PI / 2, makeUnlitSignMat('d3_tv', dtD3Tv));
+
+    // Large Magnetic Glass Whiteboard + Marker Tray on East Wall (X = -1.70)
+    const d3WbW = 1.82;
+    const d3WbH = 0.96;
+    const d3WbY = 1.60;
+    const d3WbZ = 27.18;
+    box('sf_d3_wb_frame', 0.03, d3WbH + 0.06, d3WbW + 0.06, d3X2 - 0.055, d3WbY, d3WbZ, alumMat, false);
+    box('sf_d3_wb_tray',  0.07, 0.025, 0.68, d3X2 - 0.10, d3WbY - d3WbH / 2 - 0.015, d3WbZ, alumMat, false);
+    box('sf_d3_wb_mkr1',  0.016, 0.016, 0.11, d3X2 - 0.11, d3WbY - d3WbH / 2 + 0.005, d3WbZ - 0.18, fireRedMat, false);
+    box('sf_d3_wb_mkr2',  0.016, 0.016, 0.11, d3X2 - 0.11, d3WbY - d3WbH / 2 + 0.005, d3WbZ - 0.02, blueLamMat, false);
+    box('sf_d3_wb_erase', 0.045, 0.032, 0.12, d3X2 - 0.11, d3WbY - d3WbH / 2 + 0.012, d3WbZ + 0.18, matteBlack, false);
+
+    const dtD3Wb = new BABYLON.DynamicTexture('dt_sf_d3_wb', { width: 768, height: 420 }, scene, false);
+    {
+      const c = dtD3Wb.getContext();
+      c.fillStyle = '#fafcfd'; c.fillRect(0, 0, 768, 420);
+      c.fillStyle = '#7f1d1d'; c.font = 'bold 26px Arial, sans-serif';
+      c.fillText('DISCUSSION ROOM 3 — CAPSTONE RESEARCH BOARD', 28, 46);
+      c.strokeStyle = '#cbd5e1'; c.lineWidth = 2; c.beginPath(); c.moveTo(24, 60); c.lineTo(744, 60); c.stroke();
+      const cards = [
+        { x: 36,  y: 90, w: 196, h: 80, col: '#1d4ed8', t: 'LITERATURE' },
+        { x: 286, y: 90, w: 196, h: 80, col: '#047857', t: 'PROTOTYPE' },
+        { x: 536, y: 90, w: 196, h: 80, col: '#991b1b', t: 'USER EVAL' },
+      ];
+      cards.forEach((b) => {
+        c.strokeStyle = b.col; c.lineWidth = 4; c.strokeRect(b.x, b.y, b.w, b.h);
+        c.fillStyle = b.col; c.font = 'bold 20px Arial, sans-serif'; c.fillText(b.t, b.x + 22, b.y + 48);
+      });
+      c.strokeStyle = '#334155'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(232, 130); c.lineTo(286, 130); c.moveTo(482, 130); c.lineTo(536, 130); c.stroke();
+      c.fillStyle = '#1e293b'; c.font = 'bold 21px Arial, sans-serif';
+      c.fillText('Today\'s Group Goals:', 36, 218);
+      c.font = '19px Arial, sans-serif'; c.fillStyle = '#0f766e';
+      c.fillText('✓ Cite 2F Dewey 000–099 & Filipiniana references', 48, 258);
+      c.fillText('✓ Finalize UBLiVE virtual tour walkthrough script', 48, 294);
+      c.fillStyle = '#b45309';
+      c.fillText('→ Practice 10-minute capstone defense timing', 48, 330);
+      c.fillStyle = '#64748b'; c.font = 'italic 17px Arial, sans-serif';
+      c.fillText('Need help reserving Room 3? Chat with Bianca right inside!', 36, 386);
+      dtD3Wb.update();
+    }
+    plane('sf_d3_wb_face', d3WbW, d3WbH, d3X2 - 0.072, d3WbY, d3WbZ, Math.PI / 2, makeUnlitSignMat('d3_wb', dtD3Wb));
+
+    // North Window Shade, Flanking Warm Acoustic Wood-Slat Panels, Split AC & Dual LED Ceiling Lights
+    box('sf_d3_n_shade', 3.60, 1.25, 0.04, -4.64, 1.65, Z_N_WALL - 0.08, rollerShade, false);
+    for (const slatX of [-7.05, -2.25]) {
+      box(`sf_d3_slat_bg_${slatX}`, 0.72, 2.25, 0.02, slatX, 1.50, Z_N_WALL - 0.07, darkMetal, false);
+      for (let s = 0; s < 8; s++) {
+        box(`sf_d3_slat_${slatX}_${s}`, 0.04, 2.22, 0.03, slatX - 0.31 + s * 0.088, 1.50, Z_N_WALL - 0.085, oakWood, false);
+      }
+    }
+    box('sf_d3_ac_body',   1.02, 0.26, 0.20, -4.64, 2.74, Z_N_WALL - 0.16, warmWhite, false);
+    box('sf_d3_ac_louver', 0.90, 0.05, 0.02, -4.64, 2.65, Z_N_WALL - 0.265, matteBlack, false);
+    for (const lx of [-6.05, -3.25]) {
+      box(`sf_d3_led_fr_${lx}`, 1.15, 0.035, 0.52, lx, CH - 0.018, 27.25, alumMat, false);
+      box(`sf_d3_led_lt_${lx}`, 1.07, 0.02,  0.44, lx, CH - 0.032, 27.25, trofferGlow, false);
+    }
+
+    box('sf_d3_wall_e', 0.08, CH, 28.95 - d3WallZ, d3X2, CH / 2, (d3WallZ + 28.95) / 2, amberWood, true);
 
     // Single continuous aligned amber-wood & glass partition line from Discussion Room 3 -> OPAC -> New Acquisitions -> Circulation/Staff at Z = 25.55!
     // Keeps 3.40 m deep New Acquisitions room (fits 2 parallel long shelves w/ wide 1.36 m center aisle & 1.05 m front aisle!)

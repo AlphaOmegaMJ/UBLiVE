@@ -11,7 +11,7 @@ import {
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.39';
+} from './npc/libraryPopulation.js?v=12.42';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -54,14 +54,30 @@ const GF_WALL_SEGMENTS = [
   // Internet Room North partition wall (Z = 10.65); open sliding door at X = -9.18..-7.48
   [-11.33, 10.65,  -9.18, 10.65],
   [ -7.48, 10.65,   0.47, 10.65],
-  // Discussion Room 1 South & East glass walls; door at Z = 13.20..14.35
+  // Discussion Room 1 South & East glass walls; wide open doorway at Z = 13.10..14.35
   [-17.33,  9.00, -14.58,  9.00],
-  [-14.58,  9.00, -14.58, 13.20],
+  [-14.58,  9.00, -14.58, 13.10],
   // North half-height partition behind the 3 front-facing lobby pop-up booths (Z = 24.65)
   [-11.33, 24.65,  -5.55, 24.65],
 ];
 
+// Solid second-floor glass/wood partitions (leaving Discussion Room 3 open doorway X = -3.60..-2.44 clear!)
+const SF_WALL_SEGMENTS = [
+  [-7.64, 25.55, -3.60, 25.55],
+  [-2.44, 25.55, -1.64, 25.55],
+  [-1.64, 25.55, -1.64, 28.95],
+];
+
 function _isBlockedByWall(px, pz, tx, tz, floor) {
+  if (floor === 1) {
+    for (let i = 0; i < SF_WALL_SEGMENTS.length; i++) {
+      const [x1, z1, x2, z2] = SF_WALL_SEGMENTS[i];
+      if (_segmentsIntersect2D(px, pz, tx, tz, x1, z1, x2, z2)) {
+        return true;
+      }
+    }
+    return false;
+  }
   if (floor !== 0) return false;
   // Never bleed prompts, clicks, or NPCs across the exterior building walls (Outdoor <-> Indoor)
   if (_isInsideGroundBuilding(px, pz) !== _isInsideGroundBuilding(tx, tz)) {

@@ -1,18 +1,17 @@
 /**
- * discussionRoom1.js — Authentic UB LRC Discussion Room 1 (South-West of Main Entrance).
+ * discussionRoom1.js — Modernized UB LRC Discussion Room 1 (South-West of Main Entrance).
  *
- * Faithfully reproduces the entrance walkthrough video (00:08–00:10):
- * - Low dark-brown wooden wainscot (0.34m) with rectangular wooden mullions & upper glass transom
- * - 3 tall clear glass bays on the East wall (Z = 9.00 -> 13.20)
- * - Right-hand (North end, Z = 13.20 -> 14.28) brown wooden stile-and-rail glass-panel door
- *   with silver cylindrical doorknob and red/white "DISCUSSION ROOM 1" sign on the upper glass
- * - Interior long light-grey modular conference table surrounded by 8 grey plastic monobloc chairs
- * - Interior white structural pillar with brown crown molding, blue/white NOTICE sign,
- *   high-mounted beige wall AC unit on the South wall, and recessed fluorescent ceiling troffer
+ * Authentic UB LRC glazed group study room with:
+ * - Wide-open 1.12 m wooden glass-panel doorway (swung inward 80°, non-colliding) & prominent header sign
+ * - Generous 1.05 m East aisle & 1.92 m North entry foyer for effortless walk-in & NPC interaction
+ * - Modern birch-oak & charcoal steel conference table with recessed power hub, laptops, notebooks & books
+ * - Wall-mounted 48" Smart Presentation Display + vertical oak acoustic slat accent wall (West wall)
+ * - Magnetic glass whiteboard with UB capstone brainstorm diagram, marker tray & markers (South wall)
+ * - Ergonomic navy-padded conference chairs, warm neutral rug, split AC & dual LED ceiling panels
  */
 
 import { CH, X_W_WALL, X_E_ENTRY } from '../layout/anchors.js';
-import { C, mkMat, createWall } from '../layout/walls.js';
+import { createWall } from '../layout/walls.js';
 
 export function buildDiscussionRoom1(scene, parent) {
   const root = new BABYLON.TransformNode('discussion_room_1_root', scene);
@@ -35,23 +34,61 @@ export function buildDiscussionRoom1(scene, parent) {
     return m;
   };
 
-  const woodDark   = mat('wood_dark',   0.38, 0.20, 0.10, { spec: 0.22, power: 32 }); // Dark mahogany frame
-  const woodDoor   = mat('wood_door',   0.48, 0.26, 0.13, { spec: 0.25, power: 32 }); // Warm brown wooden door
-  const woodTrim   = mat('wood_trim',   0.30, 0.14, 0.07, { spec: 0.18, power: 24 });
-  const glassMat   = mat('glass',       0.88, 0.94, 0.98, { spec: 0.90, power: 64, alpha: 0.18 });
-  const wallWhite  = mat('wall_white',  0.95, 0.95, 0.94, { spec: 0.06, power: 16, emi: [0.16, 0.16, 0.15] });
-  const tableGrey  = mat('table_grey',  0.76, 0.78, 0.80, { spec: 0.35, power: 40 });
-  const chairGrey  = mat('chair_grey',  0.54, 0.56, 0.58, { spec: 0.30, power: 32 });
-  const chromeMat  = mat('chrome',      0.82, 0.84, 0.88, { spec: 0.95, power: 64 });
-  const acBeige    = mat('ac_beige',    0.86, 0.80, 0.68, { spec: 0.25, power: 24 });
-  const blackMat   = mat('black',       0.12, 0.12, 0.14);
+  const makeUnlitSignMat = (name, dt) => {
+    const m = new BABYLON.StandardMaterial('mat_dr1_sign_' + name, scene);
+    m.diffuseTexture  = dt;
+    m.emissiveTexture = dt;
+    m.emissiveColor   = new BABYLON.Color3(1, 1, 1);
+    m.disableLighting = true;
+    m.backFaceCulling = false;
+    return m;
+  };
 
-  const x_w  = X_W_WALL;  // -17.33
-  const x_e  = X_E_ENTRY; // -14.58
-  const z_s  = 9.00;
-  const z_n  = 14.35;
-  const roomW = x_e - x_w; // 2.75
-  const roomD = z_n - z_s; // 5.35
+  // Warm Birch-Oak Wood-Grain Table Texture
+  const dtOak = new BABYLON.DynamicTexture('dt_dr1_oak_tbl', { width: 512, height: 256 }, scene, false);
+  {
+    const ctx = dtOak.getContext();
+    ctx.fillStyle = '#d4a673';
+    ctx.fillRect(0, 0, 512, 256);
+    for (let y = 0; y < 256; y += 3) {
+      ctx.fillStyle = (y % 9 === 0) ? 'rgba(130, 82, 38, 0.18)' : 'rgba(255, 240, 215, 0.10)';
+      ctx.fillRect(0, y, 512, 2);
+    }
+    dtOak.update();
+  }
+  const tableOak = new BABYLON.StandardMaterial('mat_dr1_table_oak', scene);
+  tableOak.diffuseTexture = dtOak;
+  tableOak.specularColor  = new BABYLON.Color3(0.28, 0.25, 0.20);
+  tableOak.specularPower  = 40;
+
+  const woodDark    = mat('wood_dark',    0.36, 0.19, 0.10, { spec: 0.22, power: 32 });
+  const woodDoor    = mat('wood_door',    0.48, 0.26, 0.13, { spec: 0.25, power: 32 });
+  const woodTrim    = mat('wood_trim',    0.28, 0.13, 0.07, { spec: 0.18, power: 24 });
+  const woodSlat    = mat('wood_slat',    0.62, 0.41, 0.23, { spec: 0.18, power: 24 });
+  const glassMat    = mat('glass',        0.88, 0.94, 0.98, { spec: 0.90, power: 64, alpha: 0.16 });
+  const wallWhite   = mat('wall_white',   0.96, 0.95, 0.93, { spec: 0.06, power: 16, emi: [0.18, 0.18, 0.17] });
+  const steelDark   = mat('steel_dark',   0.18, 0.20, 0.23, { spec: 0.40, power: 36 });
+  const chairNavy   = mat('chair_navy',   0.14, 0.22, 0.36, { spec: 0.22, power: 24 });
+  const chromeMat   = mat('chrome',       0.84, 0.86, 0.90, { spec: 0.95, power: 64 });
+  const acWhite     = mat('ac_white',     0.94, 0.94, 0.93, { spec: 0.28, power: 28 });
+  const blackMat    = mat('black',        0.10, 0.11, 0.13, { spec: 0.35, power: 32 });
+  const laptopSilv  = mat('laptop_silv',  0.78, 0.80, 0.84, { spec: 0.55, power: 48 });
+  const rugMat      = mat('rug_neutral',  0.34, 0.26, 0.28, { spec: 0.04, power: 8 });
+  const rugBorder   = mat('rug_border',   0.52, 0.12, 0.16, { spec: 0.05, power: 8 });
+  const paperMat    = mat('paper',        0.96, 0.95, 0.92, { spec: 0.08, power: 12 });
+  const ledGreen    = mat('led_green',    0.18, 0.92, 0.42, { emi: [0.22, 0.96, 0.46] });
+  const bookMaroon  = mat('bk_maroon',    0.54, 0.09, 0.14, { spec: 0.20, power: 24 });
+  const bookNavy    = mat('bk_navy',      0.13, 0.25, 0.46, { spec: 0.20, power: 24 });
+  const stickyYel   = mat('sticky_yel',   0.98, 0.88, 0.34, { spec: 0.08, power: 12 });
+  const markerRed   = mat('mkr_red',      0.86, 0.16, 0.18);
+  const markerBlue  = mat('mkr_blue',     0.14, 0.36, 0.84);
+
+  const x_w   = X_W_WALL;  // -17.33
+  const x_e   = X_E_ENTRY; // -14.58
+  const z_s   = 9.00;
+  const z_n   = 14.35;
+  const roomW = x_e - x_w; // 2.75 m
+  const roomD = z_n - z_s; // 5.35 m
   const midX  = (x_w + x_e) / 2; // -15.955
   const midZ  = (z_s + z_n) / 2; //  11.675
 
@@ -64,7 +101,7 @@ export function buildDiscussionRoom1(scene, parent) {
     return b;
   };
 
-  // Section trigger (extends slightly into lobby outside door so approaching Discussion Room 1 triggers it cleanly)
+  // Section trigger (strictly scoped inside Discussion Room 1 so it never bleeds outside West exterior wall)
   const trigger = BABYLON.MeshBuilder.CreateBox('section_discussion_room_1',
     { width: 3.4, height: 2.4, depth: 4.8 }, scene);
   trigger.parent          = parent;
@@ -85,7 +122,7 @@ export function buildDiscussionRoom1(scene, parent) {
     },
   };
 
-  // ── 1. Solid South Back Wall, West White Wall Liner & Interior White Pillar ──
+  // ── 1. Solid South Back Wall, West Interior Liner, Structural Column & Acoustic Slats ──
   createWall(scene, root, 'dr1_south_wall', roomW + thick, CH, thick,
     new BABYLON.Vector3(midX, CH / 2, z_s - thick / 2), wallWhite);
   box('west_interior_liner', 0.06, CH, 5.88, x_w + 0.03, CH / 2, 11.94, wallWhite, false);
@@ -96,17 +133,50 @@ export function buildDiscussionRoom1(scene, parent) {
   box('base_s',    roomW, 0.08, 0.04, midX, 0.04, z_s + 0.02, woodTrim, false);
   box('base_w',    0.04, 0.08, roomD, x_w + 0.02, 0.04, midZ, woodTrim, false);
 
-  // White structural column on West wall (Video 00:08-00:09)
+  // White structural column on West wall (flush at Z = 12.65)
   const pilX = x_w + 0.22;
   const pilZ = 12.65;
   box('west_pillar',       0.42, CH, 0.42, pilX, CH / 2, pilZ, wallWhite, true);
   box('west_pillar_crown', 0.48, 0.10, 0.48, pilX, CH - 0.05, pilZ, woodTrim, false);
   box('west_pillar_base',  0.46, 0.08, 0.46, pilX, 0.04, pilZ, woodTrim, false);
 
-  // Inner white structural post behind mullion just left of door (with blue/white NOTICE sign in Video 00:09-00:10)
-  box('inner_post_ne', 0.26, CH, 0.28, x_e - 0.18, CH / 2, 13.02, wallWhite, false);
-  box('inner_post_ne_crown', 0.32, 0.09, 0.34, x_e - 0.18, CH - 0.045, 13.02, woodTrim, false);
+  // Vertical Warm Oak Acoustic Slat Panels flanking the West presentation TV
+  for (const slatBandZ of [9.72, 12.02]) {
+    box(`acoust_back_${slatBandZ}`, 0.02, 2.25, 0.52, x_w + 0.07, 1.50, slatBandZ, steelDark, false);
+    for (let s = 0; s < 7; s++) {
+      const sz = slatBandZ - 0.22 + s * 0.073;
+      box(`acoust_slat_${slatBandZ}_${s}`, 0.03, 2.22, 0.038, x_w + 0.085, 1.50, sz, woodSlat, false);
+    }
+  }
 
+  // ── 2. North Partition Wall (Z = 14.35, Glazed with Low Wood Wainscot) ─────
+  box('n_sill',        roomW, sillH, 0.10, midX, sillH / 2, z_n, woodDark, true);
+  box('n_glass',       roomW, glassH, pThick, midX, sillH + glassH / 2, z_n, glassMat, true);
+  box('n_transom_bar', roomW, 0.07, 0.10, midX, transY, z_n, woodDark, false);
+  box('n_trans_glass', roomW, lintH - 0.08, pThick, midX, transY + (lintH - 0.08) / 2, z_n, glassMat, false);
+  box('n_top_rail',    roomW, 0.08, 0.10, midX, CH - 0.04, z_n, woodDark, false);
+  for (const xPos of [x_w + 0.05, midX, x_e - 0.05]) {
+    box(`n_mull_${xPos.toFixed(1)}`, 0.09, CH, 0.10, xPos, CH / 2, z_n, woodDark, false);
+  }
+
+  // ── 3. East Partition Wall (X = -14.58): 3 Tall Glass Bays + Wide 1.12m Open Doorway ──
+  const glassBayEndZ = 13.10;
+  const glassSpan    = glassBayEndZ - z_s; // 4.10 m (3 bays of 1.37 m)
+  const glassMidZ    = (z_s + glassBayEndZ) / 2;
+
+  box('e_sill',        0.10, sillH, glassSpan, x_e, sillH / 2, glassMidZ, woodDark, true);
+  box('e_sill_lip',    0.13, 0.035, glassSpan + 0.02, x_e, sillH, glassMidZ, woodTrim, false);
+  box('e_glass_main',  pThick, glassH, glassSpan, x_e, sillH + glassH / 2, glassMidZ, glassMat, true);
+  box('e_transom_bar', 0.10, 0.08, roomD, x_e, transY, midZ, woodDark, false);
+  box('e_trans_glass', pThick, lintH - 0.08, roomD, x_e, transY + (lintH - 0.08) / 2, midZ, glassMat, false);
+  box('e_top_rail',    0.10, 0.08, roomD, x_e, CH - 0.04, midZ, woodDark, false);
+
+  const mullionZs = [z_s + 0.04, z_s + 1.37, z_s + 2.74, glassBayEndZ, z_n - 0.04];
+  mullionZs.forEach((mz, idx) => {
+    box(`e_mullion_${idx}`, 0.10, CH, 0.09, x_e, CH / 2, mz, woodDark, true);
+  });
+
+  // Compact blue/white "NOTICE: NO FOOD OR DRINK" plaque mounted neatly on Bay 3 glass beside doorway
   const dtNotice = new BABYLON.DynamicTexture('dt_dr1_notice', { width: 160, height: 220 }, scene, false);
   const nCtx = dtNotice.getContext();
   nCtx.fillStyle = '#ffffff';
@@ -127,169 +197,268 @@ export function buildDiscussionRoom1(scene, parent) {
   nCtx.fillText('NO FOOD OR DRINK', 80, 178);
   nCtx.fillText('ALLOWED', 80, 198);
   dtNotice.update();
-  const noticeMat = new BABYLON.StandardMaterial('mat_dr1_notice', scene);
-  noticeMat.diffuseTexture = dtNotice;
-  noticeMat.emissiveColor = new BABYLON.Color3(0.85, 0.85, 0.85);
-  const noticePlane = BABYLON.MeshBuilder.CreatePlane('dr1_notice_sign', { width: 0.14, height: 0.19 }, scene);
+  const noticePlane = BABYLON.MeshBuilder.CreatePlane('dr1_notice_sign', { width: 0.16, height: 0.22 }, scene);
   noticePlane.parent = root;
-  noticePlane.position = new BABYLON.Vector3(x_e - 0.045, 1.56, 13.02);
-  noticePlane.rotation.y = Math.PI / 2;
-  noticePlane.material = noticeMat;
+  noticePlane.position = new BABYLON.Vector3(x_e + 0.036, 1.54, 12.82);
+  noticePlane.rotation.y = -Math.PI / 2;
+  noticePlane.material = makeUnlitSignMat('notice', dtNotice);
 
-  // ── 2. North Partition Wall (Z = 14.35, Glazed with Low Wood Wainscot) ─────
-  box('n_sill',        roomW, sillH, 0.10, midX, sillH / 2, z_n, woodDark, true);
-  box('n_glass',       roomW, glassH, pThick, midX, sillH + glassH / 2, z_n, glassMat, true);
-  box('n_transom_bar', roomW, 0.07, 0.10, midX, transY, z_n, woodDark, false);
-  box('n_trans_glass', roomW, lintH - 0.08, pThick, midX, transY + (lintH - 0.08) / 2, z_n, glassMat, false);
-  box('n_top_rail',    roomW, 0.08, 0.10, midX, CH - 0.04, z_n, woodDark, false);
-  for (const xPos of [x_w + 0.05, midX, x_e - 0.05]) {
-    box(`n_mull_${xPos.toFixed(1)}`, 0.09, CH, 0.10, xPos, CH / 2, z_n, woodDark, false);
-  }
-
-  // ── 3. East Partition Wall (X = -14.58): 3 Tall Glass Bays + Right Wooden Door ──
-  const glassBayEndZ = 13.20;
-  const glassSpan    = glassBayEndZ - z_s; // 4.20 m (3 bays of 1.40 m)
-  const glassMidZ    = (z_s + glassBayEndZ) / 2;
-
-  // Low dark-brown wooden wainscot with recessed molding panels (Video 00:08-00:09)
-  box('e_sill',        0.10, sillH, glassSpan, x_e, sillH / 2, glassMidZ, woodDark, true);
-  box('e_sill_lip',    0.13, 0.035, glassSpan + 0.02, x_e, sillH, glassMidZ, woodTrim, false);
-  box('e_glass_main',  pThick, glassH, glassSpan, x_e, sillH + glassH / 2, glassMidZ, glassMat, true);
-  box('e_transom_bar', 0.10, 0.08, roomD, x_e, transY, midZ, woodDark, false);
-  box('e_trans_glass', pThick, lintH - 0.08, roomD, x_e, transY + (lintH - 0.08) / 2, midZ, glassMat, false);
-  box('e_top_rail',    0.10, 0.08, roomD, x_e, CH - 0.04, midZ, woodDark, false);
-
-  // Rectangular vertical wooden mullions dividing the 3 glass bays + door frame
-  const mullionZs = [z_s + 0.04, z_s + 1.40, z_s + 2.80, glassBayEndZ, z_n - 0.04];
-  mullionZs.forEach((mz, idx) => {
-    box(`e_mullion_${idx}`, 0.10, CH, 0.09, x_e, CH / 2, mz, woodDark, true);
-  });
-
-  // ── 4. Right-Side Wooden Stile-and-Rail Door with "DISCUSSION ROOM 1" Sign (Video 00:09-00:10) ──
-  const doorZStart = glassBayEndZ + 0.045; // 13.245
-  const doorZEnd   = z_n - 0.085;          // 14.265
-  const doorW      = doorZEnd - doorZStart; // 1.02 m
-  const doorMidZ   = (doorZStart + doorZEnd) / 2; // 13.755
+  // ── 4. Wide-Open Swung-Inward Wooden Glass-Panel Door + Header "DISCUSSION ROOM 1" Sign ──
+  const doorZStart = glassBayEndZ + 0.045; // 13.145
+  const doorZEnd   = z_n - 0.085;          // 14.265 -> 1.12 m clear open doorway!
+  const doorW      = doorZEnd - doorZStart;
+  const doorMidZ   = (doorZStart + doorZEnd) / 2; // 13.705
   const doorH      = transY - 0.04; // 2.38 m
-  const stileW     = 0.15;
+  const stileW     = 0.14;
   const botRailH   = 0.42;
   const topRailH   = 0.20;
   const paneH      = doorH - botRailH - topRailH;
   const paneW      = doorW - stileW * 2;
 
-  // Non-colliding door leaf meshes so player can walk inside while preserving the exact look
-  box('door_stile_s', 0.05, doorH, stileW, x_e, doorH / 2, doorZStart + stileW / 2, woodDoor, false);
-  box('door_stile_n', 0.05, doorH, stileW, x_e, doorH / 2, doorZEnd - stileW / 2,   woodDoor, false);
-  box('door_rail_b',  0.05, botRailH, paneW, x_e, botRailH / 2, doorMidZ,           woodDoor, false);
-  box('door_rail_t',  0.05, topRailH, paneW, x_e, doorH - topRailH / 2, doorMidZ,   woodDoor, false);
-  box('door_glass',   0.02, paneH,    paneW, x_e, botRailH + paneH / 2, doorMidZ,   glassMat, false);
+  // Pivot door leaf open 82° inward against the North glass wall so the entrance looks & walks 100% open!
+  const doorPivot = new BABYLON.TransformNode('dr1_door_open_pivot', scene);
+  doorPivot.parent = root;
+  doorPivot.position = new BABYLON.Vector3(x_e - 0.03, 0, doorZEnd - 0.02);
+  doorPivot.rotation.y = 1.44; // ~82.5° swung cleanly inward along North glass partition (Z ~ 14.15)
 
-  // Silver cylindrical doorknob on left (South) stile (Video 00:09-00:10)
-  const knobZ = doorZStart + stileW * 0.62;
+  const leafCenterZ = -doorW / 2;
+  box('door_stile_n', 0.05, doorH, stileW, 0, doorH / 2, -stileW / 2,            woodDoor, false, doorPivot);
+  box('door_stile_s', 0.05, doorH, stileW, 0, doorH / 2, -doorW + stileW / 2,    woodDoor, false, doorPivot);
+  box('door_rail_b',  0.05, botRailH, paneW, 0, botRailH / 2, leafCenterZ,       woodDoor, false, doorPivot);
+  box('door_rail_t',  0.05, topRailH, paneW, 0, doorH - topRailH / 2, leafCenterZ, woodDoor, false, doorPivot);
+  box('door_glass',   0.02, paneH,    paneW, 0, botRailH + paneH / 2, leafCenterZ, glassMat, false, doorPivot);
+
+  // Silver cylindrical doorknob on swung-open door stile
+  const knobZLocal = -doorW + stileW * 0.62;
   const knobStem = BABYLON.MeshBuilder.CreateCylinder('dr1_knob_stem', { diameter: 0.028, height: 0.11 }, scene);
-  knobStem.parent = root;
-  knobStem.position = new BABYLON.Vector3(x_e, 0.98, knobZ);
+  knobStem.parent = doorPivot;
+  knobStem.position = new BABYLON.Vector3(0, 0.98, knobZLocal);
   knobStem.rotation.z = Math.PI / 2;
   knobStem.material = chromeMat;
+  for (const [kName, kx] of [['dr1_knob_out', 0.055], ['dr1_knob_in', -0.055]]) {
+    const k = BABYLON.MeshBuilder.CreateSphere(kName, { diameter: 0.052 }, scene);
+    k.parent = doorPivot;
+    k.position = new BABYLON.Vector3(kx, 0.98, knobZLocal);
+    k.material = chromeMat;
+  }
 
-  const knobOut = BABYLON.MeshBuilder.CreateSphere('dr1_knob_out', { diameter: 0.052 }, scene);
-  knobOut.parent = root;
-  knobOut.position = new BABYLON.Vector3(x_e + 0.055, 0.98, knobZ);
-  knobOut.material = chromeMat;
-
-  const knobIn = BABYLON.MeshBuilder.CreateSphere('dr1_knob_in', { diameter: 0.052 }, scene);
-  knobIn.parent = root;
-  knobIn.position = new BABYLON.Vector3(x_e - 0.055, 0.98, knobZ);
-  knobIn.material = chromeMat;
-
-  // Red & White "DISCUSSION ROOM 1" Sign centered on upper door glass (Video 00:09-00:10)
-  const dtDoorSign = new BABYLON.DynamicTexture('dt_dr1_door_sign', { width: 512, height: 320 }, scene, false);
-  const sCtx = dtDoorSign.getContext();
-  sCtx.fillStyle = '#ffffff';
-  sCtx.fillRect(0, 0, 512, 320);
-  sCtx.fillStyle = '#d9534f';
-  sCtx.fillRect(14, 14, 484, 292);
-  sCtx.strokeStyle = '#ffffff';
-  sCtx.lineWidth = 6;
-  sCtx.strokeRect(22, 22, 468, 276);
-  sCtx.fillStyle = '#ffffff';
-  sCtx.textAlign = 'center';
-  sCtx.textBaseline = 'middle';
-  sCtx.font = '900 58px "Arial Black", Arial, sans-serif';
-  sCtx.fillText('DISCUSSION', 256, 92);
-  sCtx.fillText('ROOM', 256, 166);
-  sCtx.font = '900 66px "Arial Black", Arial, sans-serif';
-  sCtx.fillText('1', 256, 244);
-  dtDoorSign.update();
-
-  const doorSignMat = new BABYLON.StandardMaterial('mat_dr1_door_sign', scene);
-  doorSignMat.diffuseTexture  = dtDoorSign;
-  doorSignMat.emissiveTexture = dtDoorSign;
-  doorSignMat.emissiveColor   = new BABYLON.Color3(1, 1, 1);
-  doorSignMat.disableLighting = true;
-  doorSignMat.backFaceCulling = false;
-
-  const doorSign = BABYLON.MeshBuilder.CreatePlane('dr1_door_sign', { width: 0.34, height: 0.21 }, scene);
+  // Prominent Red & White "DISCUSSION ROOM 1" Transom Header Sign directly above the open doorway
+  const dtDoorSign = new BABYLON.DynamicTexture('dt_dr1_door_sign', { width: 640, height: 180 }, scene, false);
+  {
+    const sCtx = dtDoorSign.getContext();
+    sCtx.fillStyle = '#ffffff';
+    sCtx.fillRect(0, 0, 640, 180);
+    sCtx.fillStyle = '#8b1a25';
+    sCtx.fillRect(10, 10, 620, 160);
+    sCtx.strokeStyle = '#ffd700';
+    sCtx.lineWidth = 5;
+    sCtx.strokeRect(18, 18, 604, 144);
+    sCtx.fillStyle = '#ffffff';
+    sCtx.textAlign = 'center';
+    sCtx.textBaseline = 'middle';
+    sCtx.font = '900 50px "Arial Black", Arial, sans-serif';
+    sCtx.fillText('DISCUSSION ROOM 1', 320, 74);
+    sCtx.fillStyle = '#fde68a';
+    sCtx.font = 'bold 24px Arial, sans-serif';
+    sCtx.fillText('OPEN FOR GROUP STUDY • WALK RIGHT IN', 320, 128);
+    dtDoorSign.update();
+  }
+  const doorSign = BABYLON.MeshBuilder.CreatePlane('dr1_door_sign', { width: 1.02, height: 0.29 }, scene);
   doorSign.parent = root;
-  doorSign.position = new BABYLON.Vector3(x_e + 0.015, 1.74, doorMidZ);
+  doorSign.position = new BABYLON.Vector3(x_e + 0.056, transY + 0.22, doorMidZ);
   doorSign.rotation.y = -Math.PI / 2;
-  doorSign.material = doorSignMat;
+  doorSign.material = makeUnlitSignMat('door_hdr', dtDoorSign);
 
-  // ── 5. Interior Long Grey Conference Table & 8 Grey Monobloc Chairs (Video 00:08-00:09) ──
-  const tblX = midX;
-  const tblZ = 11.45;
-  const tblW = 1.02;
-  const tblL = 2.68;
+  // ── 5. Floor Accent Rug & Modern Oak-and-Steel Conference Table (Generous 1.05m East Aisle!) ──
+  const tblX = -16.12;
+  const tblZ = 11.20;
+  const tblW = 0.88; // X = -16.56 .. -15.68 -> leaves 1.05m wide East aisle & 1.92m North entry landing!
+  const tblL = 2.36; // Z =  10.02 ..  12.38
   const tblH = 0.74;
 
-  // Two joined modular grey tabletops with dark edge banding
-  box('conf_tbl_top_s', tblW, 0.035, tblL / 2 - 0.005, tblX, tblH - 0.018, tblZ - tblL / 4, tableGrey, true);
-  box('conf_tbl_top_n', tblW, 0.035, tblL / 2 - 0.005, tblX, tblH - 0.018, tblZ + tblL / 4, tableGrey, true);
-  box('conf_tbl_seam',  tblW + 0.005, 0.036, 0.012, tblX, tblH - 0.018, tblZ, woodTrim, false);
+  // Low-pile warm slate/maroon area rug beneath the conference table (purely visual)
+  box('area_rug_border', 1.88, 0.006, 3.06, tblX + 0.04, 0.005, tblZ, rugBorder, false);
+  box('area_rug_inner',  1.76, 0.008, 2.94, tblX + 0.04, 0.006, tblZ, rugMat,    false);
 
-  // Slab panel legs & modesty panel
-  for (const lz of [tblZ - tblL / 2 + 0.08, tblZ, tblZ + tblL / 2 - 0.08]) {
-    box(`conf_tbl_leg_${lz.toFixed(1)}`, tblW - 0.12, tblH - 0.035, 0.04, tblX, (tblH - 0.035) / 2, lz, tableGrey, true);
+  // Warm Birch-Oak tabletop + dark charcoal steel edging + recessed power/USB grommet bar
+  box('conf_tbl_top_s', tblW, 0.036, tblL / 2 - 0.004, tblX, tblH - 0.018, tblZ - tblL / 4, tableOak, true);
+  box('conf_tbl_top_n', tblW, 0.036, tblL / 2 - 0.004, tblX, tblH - 0.018, tblZ + tblL / 4, tableOak, true);
+  box('conf_tbl_edge_e', 0.016, 0.04, tblL, tblX + tblW / 2, tblH - 0.018, tblZ, steelDark, false);
+  box('conf_tbl_edge_w', 0.016, 0.04, tblL, tblX - tblW / 2, tblH - 0.018, tblZ, steelDark, false);
+  box('conf_tbl_power',  0.11,  0.012, 0.72, tblX, tblH + 0.002, tblZ, blackMat, false);
+  for (const lzOff of [-0.22, 0, 0.22]) {
+    box(`conf_pwr_led_${lzOff}`, 0.018, 0.014, 0.018, tblX, tblH + 0.004, tblZ + lzOff, ledGreen, false);
   }
-  box('conf_tbl_modesty', 0.03, 0.42, tblL - 0.16, tblX, tblH - 0.25, tblZ, tableGrey, false);
 
-  // Helper for authentic grey plastic monobloc chairs with arched backrest cutout
-  const buildGreyMonobloc = (name, cx, cz, rotY) => {
+  // Sleek charcoal steel sled legs & central cable modesty beam
+  for (const lz of [tblZ - tblL / 2 + 0.14, tblZ + tblL / 2 - 0.14]) {
+    box(`conf_leg_l_${lz.toFixed(1)}`, 0.045, tblH - 0.04, 0.045, tblX - tblW / 2 + 0.10, (tblH - 0.04) / 2, lz, steelDark, true);
+    box(`conf_leg_r_${lz.toFixed(1)}`, 0.045, tblH - 0.04, 0.045, tblX + tblW / 2 - 0.10, (tblH - 0.04) / 2, lz, steelDark, true);
+    box(`conf_foot_${lz.toFixed(1)}`,  tblW - 0.16, 0.03, 0.05, tblX, 0.015, lz, steelDark, false);
+  }
+  box('conf_tbl_beam', 0.05, 0.06, tblL - 0.30, tblX, tblH - 0.08, tblZ, steelDark, false);
+
+  // Tabletop Collaboration Props (2 Laptops with Glowing Slides, Textbooks, Notebooks, Sticky Notes)
+  const dtLapScr = new BABYLON.DynamicTexture('dt_dr1_lap_scr', { width: 256, height: 160 }, scene, false);
+  {
+    const c = dtLapScr.getContext();
+    c.fillStyle = '#0f172a'; c.fillRect(0, 0, 256, 160);
+    c.fillStyle = '#7f1d1d'; c.fillRect(0, 0, 256, 30);
+    c.fillStyle = '#fde68a'; c.font = 'bold 14px Arial, sans-serif'; c.fillText('UBLiVE CAPSTONE', 12, 20);
+    c.fillStyle = '#38bdf8'; c.fillRect(14, 46, 94, 48);
+    c.fillStyle = '#e2e8f0';
+    for (let i = 0; i < 4; i++) c.fillRect(120, 48 + i * 16, 118 - i * 14, 7);
+    c.fillStyle = '#22c55e'; c.fillRect(14, 110, 224, 28);
+    dtLapScr.update();
+  }
+  const lapScrMat = makeUnlitSignMat('lap_scr', dtLapScr);
+
+  const addLaptop = (name, lx, lz, rotY) => {
+    const ln = new BABYLON.TransformNode('dr1_' + name, scene);
+    ln.parent = root;
+    ln.position = new BABYLON.Vector3(lx, tblH, lz);
+    ln.rotation.y = rotY;
+    box(`${name}_base`, 0.30, 0.014, 0.21, 0, 0.007, 0, laptopSilv, false, ln);
+    box(`${name}_kbd`,  0.26, 0.004, 0.11, 0, 0.015, -0.02, blackMat, false, ln);
+    const lid = box(`${name}_lid`, 0.30, 0.20, 0.01, 0, 0.105, 0.10, laptopSilv, false, ln);
+    lid.rotation.x = -0.22;
+    const scr = BABYLON.MeshBuilder.CreatePlane(`dr1_${name}_scr`, { width: 0.27, height: 0.175 }, scene);
+    scr.parent = lid;
+    scr.position = new BABYLON.Vector3(0, 0, -0.007);
+    scr.material = lapScrMat;
+  };
+  addLaptop('lap_1', tblX + 0.18, 10.45,  Math.PI / 2); // Facing East teammate r_dr1_1
+  addLaptop('lap_2', tblX - 0.18, 11.75, -Math.PI / 2); // Facing West seat
+
+  // Stacked UB Reference Books, Open Spiral Notebook & Sticky-Note Pad
+  box('tbl_bk_1',     0.22, 0.036, 0.28, tblX + 0.18, tblH + 0.018, 11.72, bookMaroon, false);
+  box('tbl_bk_2',     0.20, 0.030, 0.26, tblX + 0.19, tblH + 0.051, 11.73, bookNavy,   false);
+  box('tbl_notebook', 0.22, 0.010, 0.28, tblX - 0.18, tblH + 0.005, 11.15, paperMat,   false);
+  box('tbl_sticky',   0.09, 0.012, 0.09, tblX + 0.06, tblH + 0.006, 10.95, stickyYel,  false);
+
+  // ── 6. Ergonomic Padded Navy/Charcoal Conference Chairs (Non-Colliding!) ──
+  const buildModernChair = (name, cx, cz, rotY) => {
     const cNode = new BABYLON.TransformNode('dr1_ch_' + name, scene);
     cNode.parent = root;
     cNode.position = new BABYLON.Vector3(cx, 0, cz);
     cNode.rotation.y = rotY;
 
-    const sH = 0.43;
-    const sW = 0.44;
-    const sD = 0.42;
-    box(`${name}_seat`, sW, 0.035, sD, 0, sH, 0, chairGrey, false, cNode);
-    for (const [lx, lz] of [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]]) {
-      box(`${name}_leg_${lx}_${lz}`, 0.032, sH, 0.032, lx, sH / 2, lz, chairGrey, false, cNode);
+    const sH = 0.44;
+    box(`${name}_seat`, 0.43, 0.045, 0.42, 0, sH, 0, chairNavy, false, cNode);
+    for (const [lx, lz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) {
+      box(`${name}_leg_${lx}_${lz}`, 0.026, sH, 0.026, lx, sH / 2, lz, steelDark, false, cNode);
     }
-    // Backrest stiles & curved top rail leaving center cutout open (Video 00:08-00:09)
-    box(`${name}_bk_l`, 0.055, 0.42, 0.03, -0.18, sH + 0.21, -0.19, chairGrey, false, cNode);
-    box(`${name}_bk_r`, 0.055, 0.42, 0.03,  0.18, sH + 0.21, -0.19, chairGrey, false, cNode);
-    box(`${name}_bk_t`, sW,    0.14, 0.03,  0,    sH + 0.35, -0.19, chairGrey, false, cNode);
-    box(`${name}_bk_m`, sW - 0.08, 0.05, 0.025, 0, sH + 0.14, -0.19, chairGrey, false, cNode);
-    // Side armrests
-    box(`${name}_arm_l`, 0.04, 0.025, 0.36, -0.21, sH + 0.18, -0.02, chairGrey, false, cNode);
-    box(`${name}_arm_r`, 0.04, 0.025, 0.36,  0.21, sH + 0.18, -0.02, chairGrey, false, cNode);
+    box(`${name}_bk_post_l`, 0.028, 0.36, 0.028, -0.16, sH + 0.18, -0.19, steelDark, false, cNode);
+    box(`${name}_bk_post_r`, 0.028, 0.36, 0.028,  0.16, sH + 0.18, -0.19, steelDark, false, cNode);
+    box(`${name}_bk_pad`,    0.42,  0.28, 0.04,   0,    sH + 0.28, -0.19, chairNavy, false, cNode);
+    box(`${name}_arm_l`,     0.035, 0.024, 0.32, -0.21, sH + 0.18, -0.02, steelDark, false, cNode);
+    box(`${name}_arm_r`,     0.035, 0.024, 0.32,  0.21, sH + 0.18, -0.02, steelDark, false, cNode);
   };
 
-  // 3 chairs on East side facing West (-X), 3 on West side facing East (+X), 1 North, 1 South
-  for (const [idx, cz] of [10.55, 11.45, 12.35].entries()) {
-    buildGreyMonobloc(`east_${idx}`, tblX + 0.62, cz, -Math.PI / 2);
-    buildGreyMonobloc(`west_${idx}`, tblX - 0.62, cz,  Math.PI / 2);
+  // Neatly arranged chairs synced with ambient study teammates (r_dr1_1, r_dr1_2)
+  for (const [idx, cz] of [10.45, 11.20, 11.95].entries()) {
+    buildModernChair(`east_${idx}`, tblX + 0.64, cz, -Math.PI / 2);
+    buildModernChair(`west_${idx}`, tblX - 0.64, cz,  Math.PI / 2);
   }
-  buildGreyMonobloc('south_end', tblX, tblZ - tblL / 2 - 0.24, Math.PI);
-  buildGreyMonobloc('north_end', tblX, tblZ + tblL / 2 + 0.24, 0);
+  buildModernChair('south_end', tblX, tblZ - tblL / 2 - 0.26, Math.PI);
 
-  // ── 6. High-Mounted Beige AC Unit (South Wall) & Ceiling Fluorescent Troffer (Video 00:08-00:09) ──
-  box('south_ac_body',   0.92, 0.28, 0.22, midX, 2.64, z_s + 0.12, acBeige, false);
-  box('south_ac_louver', 0.84, 0.06, 0.02, midX, 2.54, z_s + 0.23, blackMat, false);
+  // ── 7. Wall-Mounted Magnetic Glass Whiteboard (South Wall) ────────────────
+  const wbW = 1.66;
+  const wbH = 0.94;
+  const wbY = 1.56;
+  const wbZ = z_s + 0.035;
+  box('wb_frame', wbW + 0.06, wbH + 0.06, 0.03, midX, wbY, wbZ, chromeMat, false);
+  box('wb_tray',  0.64, 0.025, 0.07, midX, wbY - wbH / 2 - 0.015, wbZ + 0.045, chromeMat, false);
+  box('wb_mkr_r', 0.11, 0.016, 0.016, midX - 0.16, wbY - wbH / 2 + 0.005, wbZ + 0.055, markerRed,  false);
+  box('wb_mkr_b', 0.11, 0.016, 0.016, midX - 0.02, wbY - wbH / 2 + 0.005, wbZ + 0.055, markerBlue, false);
+  box('wb_erase', 0.12, 0.032, 0.045, midX + 0.18, wbY - wbH / 2 + 0.012, wbZ + 0.055, blackMat,   false);
 
-  const trofferMat = mat('troffer_glow', 0.98, 0.99, 1.0, { emi: [0.85, 0.88, 0.92] });
-  box('ceil_troffer_frame', 0.62, 0.04, 1.24, midX, CH - 0.02, 11.65, woodTrim, false);
-  box('ceil_troffer_light', 0.52, 0.02, 1.14, midX, CH - 0.035, 11.65, trofferMat, false);
+  const dtWB = new BABYLON.DynamicTexture('dt_dr1_whiteboard', { width: 768, height: 440 }, scene, false);
+  {
+    const c = dtWB.getContext();
+    c.fillStyle = '#fafcfd'; c.fillRect(0, 0, 768, 440);
+    c.fillStyle = '#7f1d1d'; c.font = 'bold 28px Arial, sans-serif';
+    c.fillText('BSCS CAPSTONE — GROUP 1 BRAINSTORM', 32, 48);
+    c.strokeStyle = '#cbd5e1'; c.lineWidth = 2; c.beginPath(); c.moveTo(28, 62); c.lineTo(740, 62); c.stroke();
+    // Flow boxes
+    const boxes = [
+      { x: 42,  y: 95,  w: 185, h: 78, col: '#1d4ed8', t: '1. VR TOUR UI' },
+      { x: 288, y: 95,  w: 185, h: 78, col: '#047857', t: '2. OPAC + NPCs' },
+      { x: 534, y: 95,  w: 185, h: 78, col: '#991b1b', t: '3. FIREBASE DB' },
+    ];
+    boxes.forEach((b) => {
+      c.strokeStyle = b.col; c.lineWidth = 4; c.strokeRect(b.x, b.y, b.w, b.h);
+      c.fillStyle = b.col; c.font = 'bold 20px Arial, sans-serif'; c.fillText(b.t, b.x + 14, b.y + 46);
+    });
+    c.strokeStyle = '#334155'; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(227, 134); c.lineTo(288, 134); c.moveTo(473, 134); c.lineTo(534, 134); c.stroke();
+    // Checklist notes
+    c.fillStyle = '#1e293b'; c.font = 'bold 22px Arial, sans-serif';
+    c.fillText('Sprint Checklist:', 42, 224);
+    c.font = '20px Arial, sans-serif'; c.fillStyle = '#0f766e';
+    c.fillText('✓ 1F & 2F Interactive Library Guides', 54, 266);
+    c.fillText('✓ Live OPAC Search & Wayfinding Beacons', 54, 304);
+    c.fillStyle = '#b45309';
+    c.fillText('→ Rehearse Defense Slides in Discussion Room 1', 54, 342);
+    c.fillStyle = '#64748b'; c.font = 'italic 18px Arial, sans-serif';
+    c.fillText('Reminder: Erase board & tidy chairs before leaving!', 42, 404);
+    dtWB.update();
+  }
+  const wbPlane = BABYLON.MeshBuilder.CreatePlane('dr1_whiteboard_face', { width: wbW, height: wbH }, scene);
+  wbPlane.parent = root;
+  wbPlane.position = new BABYLON.Vector3(midX, wbY, wbZ + 0.018);
+  wbPlane.rotation.y = Math.PI;
+  wbPlane.material = makeUnlitSignMat('wb_face', dtWB);
+
+  // ── 8. Wall-Mounted 48" Smart Presentation TV (West Wall) ─────────────────
+  const tvW = 1.24;
+  const tvH = 0.72;
+  const tvY = 1.66;
+  const tvZ = 10.88;
+  box('tv_bezel', 0.045, tvH + 0.05, tvW + 0.05, x_w + 0.085, tvY, tvZ, blackMat, false);
+  box('tv_shelf', 0.22, 0.035, 1.10, x_w + 0.17, tvY - tvH / 2 - 0.16, tvZ, tableOak, false);
+  box('tv_hub',   0.12, 0.035, 0.20, x_w + 0.16, tvY - tvH / 2 - 0.125, tvZ, blackMat, false);
+
+  const dtTV = new BABYLON.DynamicTexture('dt_dr1_tv_slide', { width: 768, height: 440 }, scene, false);
+  {
+    const c = dtTV.getContext();
+    const g = c.createLinearGradient(0, 0, 768, 440);
+    g.addColorStop(0, '#3a0a14'); g.addColorStop(1, '#171e30');
+    c.fillStyle = g; c.fillRect(0, 0, 768, 440);
+    c.fillStyle = '#ffd700'; c.fillRect(0, 0, 768, 12);
+    c.fillStyle = '#fde68a'; c.font = 'bold 22px Arial, sans-serif'; c.textAlign = 'center';
+    c.fillText('UNIVERSITY OF BATANGAS • LEARNING RESOURCE CENTER', 384, 62);
+    c.fillStyle = '#ffffff'; c.font = '900 44px Arial, sans-serif';
+    c.fillText('DISCUSSION ROOM 1', 384, 136);
+    c.fillStyle = '#93c5fd'; c.font = 'bold 26px Arial, sans-serif';
+    c.fillText('Software Engineering Capstone Presentation', 384, 190);
+    // Slide cards
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    c.fillRect(54, 232, 200, 146); c.fillRect(284, 232, 200, 146); c.fillRect(514, 232, 200, 146);
+    c.fillStyle = '#fde68a'; c.font = 'bold 20px Arial, sans-serif';
+    c.fillText('COLLABORATE', 154, 278); c.fillText('RESEARCH', 384, 278); c.fillText('INNOVATE', 614, 278);
+    c.fillStyle = '#e2e8f0'; c.font = '16px Arial, sans-serif';
+    c.fillText('Group Brainstorming', 154, 324); c.fillText('OPAC & E-Resources', 384, 324); c.fillText('UBLiVE 3D Campus', 614, 324);
+    dtTV.update();
+  }
+  const tvPlane = BABYLON.MeshBuilder.CreatePlane('dr1_tv_screen', { width: tvW, height: tvH }, scene);
+  tvPlane.parent = root;
+  tvPlane.position = new BABYLON.Vector3(x_w + 0.112, tvY, tvZ);
+  tvPlane.rotation.y = -Math.PI / 2;
+  tvPlane.material = makeUnlitSignMat('tv_slide', dtTV);
+
+  // ── 9. Modern Split AC Unit, Dual LED Ceiling Panels & Warm Interior Lighting ──
+  box('south_ac_body',   0.92, 0.26, 0.20, midX, 2.66, z_s + 0.11, acWhite, false);
+  box('south_ac_louver', 0.82, 0.05, 0.02, midX, 2.57, z_s + 0.215, blackMat, false);
+
+  const trofferMat = mat('troffer_glow', 0.99, 0.98, 0.95, { emi: [0.90, 0.90, 0.88] });
+  for (const tz of [10.65, 12.95]) {
+    box(`ceil_led_fr_${tz}`, 0.56, 0.035, 1.12, midX, CH - 0.018, tz, chromeMat, false);
+    box(`ceil_led_lt_${tz}`, 0.48, 0.02,  1.04, midX, CH - 0.032, tz, trofferMat, false);
+  }
+
+  const dr1Light = new BABYLON.PointLight('dr1_interior_light', new BABYLON.Vector3(midX, 2.72, 11.75), scene);
+  dr1Light.diffuse   = new BABYLON.Color3(1.0, 0.97, 0.91);
+  dr1Light.intensity = 0.48;
+  dr1Light.range     = 8.0;
 }
