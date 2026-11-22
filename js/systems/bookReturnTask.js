@@ -69,21 +69,21 @@ function buildTableBookSpecs() {
     });
   };
 
-  // 1. East Golden-Oak Reading Wing (12 tables: X = 12.60 & 15.65, Z = 7.20..19.70, size 2.30m X x 1.24m Z)
+  // 1. East Golden-Oak Reading Wing (12 tables: X = 11.55 & 15.45, Z = 7.20..19.70, size 2.20m X x 1.24m Z)
   const eastZs = [7.20, 9.70, 12.20, 14.70, 17.20, 19.70];
   eastZs.forEach((tz, rIdx) => {
-    // Inner East column (X = 12.60): 2 nicely spread books on alternating corners (1.42m apart!)
-    // Note: seated reader r_2f_e1 open book is at (12.60, 15.04) on tz = 14.70 — corners stay >= 0.80m clear!
+    // Inner East column (X = 11.55): 2 nicely spread books on alternating corners (1.36m apart!)
+    // Seated readers sit along center X = 11.55 — corners stay >= 0.72m clear!
     const flip = rIdx % 2 === 0 ? 1 : -1;
-    addBook(`East Oak Table W-${rIdx + 1}`, 12.60 - 0.72, tz - 0.30 * flip, 0.22 * flip);
+    addBook(`East Oak Table W-${rIdx + 1}`, 11.55 - 0.68, tz - 0.30 * flip, 0.22 * flip);
     if (rIdx !== 2) {
-      addBook(`East Oak Table W-${rIdx + 1}`, 12.60 + 0.72, tz + 0.30 * flip, -0.34 * flip);
+      addBook(`East Oak Table W-${rIdx + 1}`, 11.55 + 0.68, tz + 0.30 * flip, -0.34 * flip);
     }
 
-    // Outer East window column (X = 15.65): 1-2 well-spaced books per table
-    addBook(`East Oak Table E-${rIdx + 1}`, 15.65 - 0.68, tz + 0.28 * flip, -0.18 * flip);
+    // Outer East window column (X = 15.45): 1-2 well-spaced books per table
+    addBook(`East Oak Table E-${rIdx + 1}`, 15.45 - 0.66, tz + 0.28 * flip, -0.18 * flip);
     if (rIdx % 2 === 0) {
-      addBook(`East Oak Table E-${rIdx + 1}`, 15.65 + 0.66, tz - 0.30 * flip, 0.31 * flip);
+      addBook(`East Oak Table E-${rIdx + 1}`, 15.45 + 0.64, tz - 0.30 * flip, 0.31 * flip);
     }
   });
 

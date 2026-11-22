@@ -613,7 +613,7 @@
 #book-carry-hud,
 #guard-task-hud {
   position: fixed;
-  top: 76px;
+  top: 128px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 260;

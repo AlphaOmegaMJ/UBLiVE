@@ -609,19 +609,19 @@ export const AMBIENT_READERS = [
   { id: 'r_2f_fw3',   floor: 1, x:  5.38, z: 14.88, lookAt: [ 6.20, 14.88], file: 'librarian_female2_v2.glb', palette: 'heritage_brown', pose: 'writing' },
   { id: 'r_2f_fw4',   floor: 1, x:  7.02, z: 12.26, lookAt: [ 6.20, 12.26], file: 'librarian_v2.glb',         palette: 'faculty_slate',  pose: 'reading',  bookColor: [0.16, 0.34, 0.46] },
 
-  // Second Floor — East Golden-Oak Reading Wing (12 lively tables: sleeping, laptops, writing, phone, reading!)
-  { id: 'r_2f_e_fg1', floor: 1, x: 12.60, z: 20.48, lookAt: [12.60, 19.70], file: 'librarian_male_v2.glb',    palette: 'cs_navy',        pose: 'sleeping' },
-  { id: 'r_2f_e_fg2', floor: 1, x: 12.60, z: 18.92, lookAt: [12.60, 19.70], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'laptop' },
-  { id: 'r_2f_e_fg3', floor: 1, x: 15.65, z: 18.92, lookAt: [15.65, 19.70], file: 'librarian_male_v2.glb',    palette: 'sage_cardigan',  pose: 'writing' },
-  { id: 'r_2f_e_r2a', floor: 1, x: 12.60, z: 16.42, lookAt: [12.60, 17.20], file: 'librarian_female2_v2.glb', palette: 'nursing_white',  pose: 'reading',  bookColor: [0.54, 0.14, 0.20] },
-  { id: 'r_2f_e_r2b', floor: 1, x: 13.38, z: 17.98, lookAt: [13.38, 17.20], file: 'librarian_male_v2.glb',    palette: 'varsity_maroon', pose: 'phone' },
-  { id: 'r_2f_e_r2c', floor: 1, x: 15.65, z: 17.98, lookAt: [15.65, 17.20], file: 'librarian_female2_v2.glb', palette: 'ochre_sweater',  pose: 'sleeping' },
-  { id: 'r_2f_e1',    floor: 1, x: 12.60, z: 15.48, lookAt: [12.60, 14.70], file: 'librarian_female2_v2.glb', palette: 'arch_teal',      pose: 'reading',  bookColor: [0.54, 0.14, 0.20] },
-  { id: 'r_2f_e_r3b', floor: 1, x: 15.65, z: 13.92, lookAt: [15.65, 14.70], file: 'librarian_male_v2.glb',    palette: 'law_charcoal',   pose: 'laptop' },
-  { id: 'r_2f_e_r4a', floor: 1, x: 12.60, z: 12.98, lookAt: [12.60, 12.20], file: 'librarian_female2_v2.glb', palette: 'heritage_brown', pose: 'writing' },
-  { id: 'r_2f_e_r4b', floor: 1, x: 15.65, z: 12.98, lookAt: [15.65, 12.20], file: 'librarian_male_v2.glb',    palette: 'ub_polo_maroon', pose: 'reading',  bookColor: [0.14, 0.30, 0.48] },
-  { id: 'r_2f_e_r5a', floor: 1, x: 12.60, z:  8.92, lookAt: [12.60,  9.70], file: 'librarian_female2_v2.glb', palette: 'sage_cardigan',  pose: 'sleeping' },
-  { id: 'r_2f_e_r6b', floor: 1, x: 15.65, z:  7.98, lookAt: [15.65,  7.20], file: 'librarian_male_v2.glb',    palette: 'arch_teal',      pose: 'laptop' },
+  // Second Floor — East Golden-Oak Reading Wing (12 lively tables: X = 11.55 & 15.45 with wide 1.70m center walkway!)
+  { id: 'r_2f_e_fg1', floor: 1, x: 11.55, z: 20.48, lookAt: [11.55, 19.70], file: 'librarian_male_v2.glb',    palette: 'cs_navy',        pose: 'sleeping' },
+  { id: 'r_2f_e_fg2', floor: 1, x: 11.55, z: 18.92, lookAt: [11.55, 19.70], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'laptop' },
+  { id: 'r_2f_e_fg3', floor: 1, x: 15.45, z: 18.92, lookAt: [15.45, 19.70], file: 'librarian_male_v2.glb',    palette: 'sage_cardigan',  pose: 'writing' },
+  { id: 'r_2f_e_r2a', floor: 1, x: 11.55, z: 16.42, lookAt: [11.55, 17.20], file: 'librarian_female2_v2.glb', palette: 'nursing_white',  pose: 'reading',  bookColor: [0.54, 0.14, 0.20] },
+  { id: 'r_2f_e_r2b', floor: 1, x: 12.33, z: 17.98, lookAt: [12.33, 17.20], file: 'librarian_male_v2.glb',    palette: 'varsity_maroon', pose: 'phone' },
+  { id: 'r_2f_e_r2c', floor: 1, x: 15.45, z: 17.98, lookAt: [15.45, 17.20], file: 'librarian_female2_v2.glb', palette: 'ochre_sweater',  pose: 'sleeping' },
+  { id: 'r_2f_e1',    floor: 1, x: 11.55, z: 15.48, lookAt: [11.55, 14.70], file: 'librarian_female2_v2.glb', palette: 'arch_teal',      pose: 'reading',  bookColor: [0.54, 0.14, 0.20] },
+  { id: 'r_2f_e_r3b', floor: 1, x: 15.45, z: 13.92, lookAt: [15.45, 14.70], file: 'librarian_male_v2.glb',    palette: 'law_charcoal',   pose: 'laptop' },
+  { id: 'r_2f_e_r4a', floor: 1, x: 11.55, z: 12.98, lookAt: [11.55, 12.20], file: 'librarian_female2_v2.glb', palette: 'heritage_brown', pose: 'writing' },
+  { id: 'r_2f_e_r4b', floor: 1, x: 15.45, z: 12.98, lookAt: [15.45, 12.20], file: 'librarian_male_v2.glb',    palette: 'ub_polo_maroon', pose: 'reading',  bookColor: [0.14, 0.30, 0.48] },
+  { id: 'r_2f_e_r5a', floor: 1, x: 11.55, z:  8.92, lookAt: [11.55,  9.70], file: 'librarian_female2_v2.glb', palette: 'sage_cardigan',  pose: 'sleeping' },
+  { id: 'r_2f_e_r6b', floor: 1, x: 15.45, z:  7.98, lookAt: [15.45,  7.20], file: 'librarian_male_v2.glb',    palette: 'arch_teal',      pose: 'laptop' },
 
   // Second Floor — Standing Stack Browsers (quietly scanning books in the steel stacks!)
   { id: 'r_2f_stk1',  floor: 1, x:  3.75, z: 15.80, lookAt: [ 4.55, 15.80], file: 'librarian_female2_v2.glb', palette: 'ub_polo_maroon', pose: 'browsing_standing' },

@@ -1090,9 +1090,9 @@ export function buildSecondFloor(scene, parent) {
     buildSteelBookRack(`gc_stack_s_${numSouth}`, sx, 11.40, 4.00, numSouth, false, `2F General Circulation Stack ${numSouth} (${band})`, numSouth, band, '#991b1b');
   });
 
-  // Low tilted warm-brown wooden atlas stand + open reference atlas in front of Stack 5–6 (Photo 2 center-left)
-  box('sf_atlas_stand', 0.72, 0.88, 0.56, 3.65, 0.44, 18.55, mahoganyWood, true);
-  const atlasTop = box('sf_atlas_top', 0.76, 0.03, 0.62, 3.65, 0.90, 18.55, oakWood, false);
+  // Low tilted warm-brown wooden atlas stand + open reference atlas centered at Stack 5 North endcap (keeps Stack 5-6 aisle 100% open!)
+  box('sf_atlas_stand', 0.72, 0.88, 0.56, 2.90, 0.44, 18.55, mahoganyWood, true);
+  const atlasTop = box('sf_atlas_top', 0.76, 0.03, 0.62, 2.90, 0.90, 18.55, oakWood, false);
   atlasTop.rotation.x = 0.22;
   box('sf_atlas_book_cov', 0.56, 0.014, 0.38, 0, 0.022, 0, maroonChair, false, atlasTop);
   box('sf_atlas_book_pgL', 0.25, 0.018, 0.34, -0.135, 0.034, 0, warmWhite, false, atlasTop);
@@ -1212,10 +1212,11 @@ export function buildSecondFloor(scene, parent) {
   box('sf_sw_end_crown', swWallSpan, 0.08, 0.06, swWallMidX, CH - 0.04, 5.26, darkWoodTrim, false);
 
   // ── 7. East Reading Wing: EAST-WEST Golden-Oak Tables, East Window Wall & Protruding NE "DULO" EXIT Box Room (Exact Mirror of ENTRANCE Door!) ──
-  // 2 Columns x 6 Rows = 12 Warm Golden-Oak 6-seat tables oriented EAST-WEST (rotY = Math.PI/2, clearing Z = 22.05 Exit Box Room & NE alcove cleanly!)
+  // 2 Columns x 6 Rows = 12 Warm Golden-Oak 6-seat tables oriented EAST-WEST (rotY = Math.PI/2)
+  // Wide 1.70m center aisle (12.65 .. 14.35) so visitors walk smoothly between both table columns!
   for (const tz of [7.20, 9.70, 12.20, 14.70, 17.20, 19.70]) {
-    buildStudyTable(`east_oak_w_${tz}`, 12.60, tz, oakWood, oakWood, 'maroon', { w: 1.24, l: 2.30, rotY: Math.PI / 2 });
-    buildStudyTable(`east_oak_e_${tz}`, 15.65, tz, oakWood, oakWood, 'maroon', { w: 1.24, l: 2.30, rotY: Math.PI / 2 });
+    buildStudyTable(`east_oak_w_${tz}`, 11.55, tz, oakWood, oakWood, 'maroon', { w: 1.24, l: 2.20, rotY: Math.PI / 2 });
+    buildStudyTable(`east_oak_e_${tz}`, 15.45, tz, oakWood, oakWood, 'maroon', { w: 1.24, l: 2.20, rotY: Math.PI / 2 });
   }
 
   // East Exterior Window Wall (X = +17.27, Z = 5.30 -> 22.05 — mirrors boxZMin = 22.05 so EXIT door aligns 100% pantay with ENTRANCE!)
