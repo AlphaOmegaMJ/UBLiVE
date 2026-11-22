@@ -1627,17 +1627,30 @@ export function buildSecondFloor(scene, parent) {
   // Small blue/white wall notice card beside the mid pilaster (Photo 1 Left!)
   box('sf_e_small_notice', 0.02, 0.24, 0.19, eWallX - 0.09, 2.02, 17.85, blueTentMat, false);
 
-  // Dark-Mahogany Paneled Double-Door Back Wall closing the ENTIRE South end of Photo 1 Aisle + Faculty Tables + Stacks (Z = 5.30, X = +1.50 -> +17.28!)
+  // Dark-Mahogany Paneled Double-Door Entrance Wall to the 2F UNIVERSITY MUSEUM (Z = 5.30, X = +1.50 -> +17.28!)
+  // Wide 1.60 m Museum double doorway at X = 8.55 -> 10.15 (center X = 9.35) with dual push-open mahogany leaves!
   const sWallZ = 5.30;
-  const swSpan = 17.28 - 1.50;
-  const swMid  = (1.50 + 17.28) / 2;
-  box('sf_s_mahog_wall', swSpan, CH, 0.14, swMid, CH / 2, sWallZ, mahoganyWood, true);
-  box('sf_s_mahog_base', swSpan, 0.12, 0.18, swMid, 0.06, sWallZ, darkWoodTrim, false);
-  box('sf_s_mahog_crn',  swSpan, 0.14, 0.18, swMid, CH - 0.07, sWallZ, darkWoodTrim, false);
+  const swX1   = 1.50;
+  const swX2   = 17.28;
+  const swSpan = swX2 - swX1;
+  const swMid  = (swX1 + swX2) / 2;
+  const musDoorX1 = 8.55;
+  const musDoorX2 = 10.15;
+  const musDoorMid = (musDoorX1 + musDoorX2) / 2; // 9.35
+  const musDoorW   = musDoorX2 - musDoorX1;       // 1.60 m
+  const musDoorH   = 2.25;
+
+  // Continuous upper mahogany cornice frieze (preserves full 15.78 m width above door height) + flanking solid lower walls
+  box('sf_s_mahog_wall',   swSpan, CH - musDoorH, 0.14, swMid, musDoorH + (CH - musDoorH) / 2, sWallZ, mahoganyWood, true);
+  box('sf_s_mahog_wall_w', musDoorX1 - swX1, musDoorH, 0.14, (swX1 + musDoorX1) / 2, musDoorH / 2, sWallZ, mahoganyWood, true);
+  box('sf_s_mahog_wall_e', swX2 - musDoorX2, musDoorH, 0.14, (musDoorX2 + swX2) / 2, musDoorH / 2, sWallZ, mahoganyWood, true);
+  box('sf_s_mahog_base_w', musDoorX1 - swX1, 0.12, 0.18, (swX1 + musDoorX1) / 2, 0.06, sWallZ, darkWoodTrim, false);
+  box('sf_s_mahog_base_e', swX2 - musDoorX2, 0.12, 0.18, (musDoorX2 + swX2) / 2, 0.06, sWallZ, darkWoodTrim, false);
+  box('sf_s_mahog_crn',    swSpan, 0.14, 0.18, swMid, CH - 0.07, sWallZ, darkWoodTrim, false);
   for (const px of [1.8, 3.8, 5.8, 8.2, 10.5, 12.6, 14.8, 16.8]) {
     box(`sf_s_pil_${px}`, 0.18, CH, 0.18, px, CH / 2, sWallZ + 0.03, darkWoodTrim, false);
   }
-  // Recessed architectural wood molding frames between pilasters across the full South mahogany wall (Photo 1!)
+  // Recessed architectural wood molding frames between pilasters across the full South mahogany wall
   for (const [bIdx, [bx1, bx2]] of [
     [0, [1.8, 3.8]], [1, [3.8, 5.8]], [2, [5.8, 8.2]],
     [3, [10.5, 12.6]], [4, [12.6, 14.8]], [5, [14.8, 16.8]],
@@ -1649,13 +1662,279 @@ export function buildSecondFloor(scene, parent) {
     box(`sf_s_mold_lo_${bIdx}`, bw, 0.92, 0.04, bm, 0.68, sWallZ + 0.075, darkWoodTrim, false);
     box(`sf_s_in_lo_${bIdx}`,   bw - 0.14, 0.78, 0.045, bm, 0.68, sWallZ + 0.08, mahoganyWood, false);
   }
-  // Twin dark wooden center doors aligned dead-center with the glossy promenade (X = +9.35) + brass handles + Exit sign
-  box('sf_s_dbl_door',  1.60, 2.25, 0.18, 9.35, 1.125, sWallZ + 0.03, mahoganyWood, true);
-  box('sf_s_dbl_seam',  0.03, 2.25, 0.20, 9.35, 1.125, sWallZ + 0.03, darkWoodTrim, false);
-  box('sf_s_dbl_hdl_l', 0.025, 0.34, 0.04, 9.23, 1.06, sWallZ + 0.14, brassMat, false);
-  box('sf_s_dbl_hdl_r', 0.025, 0.34, 0.04, 9.47, 1.06, sWallZ + 0.14, brassMat, false);
-  const sExitMat = makeRedHeaderSignMat('sf_s_exit', 'EXIT', { w: 192, h: 84, font: '900 44px Arial, sans-serif' });
-  plane('sf_s_exit_sign', 0.34, 0.14, 9.35, 2.40, sWallZ + 0.10, Math.PI, sExitMat);
+
+  // Dual Push-Open Mahogany Museum Double Doors (hinged at X = 8.57 & X = 10.13, parting symmetrically when pushed!)
+  const musLeafW = 0.78;
+  const musDoorPivotW = new BABYLON.TransformNode('push_door_2f_museum_w', scene);
+  musDoorPivotW.parent = root;
+  musDoorPivotW.position = new BABYLON.Vector3(musDoorX1 + 0.02, 0, sWallZ);
+  box('sf_s_dbl_door_w',  musLeafW, musDoorH, 0.07,  musLeafW / 2, musDoorH / 2, 0, mahoganyWood, false, musDoorPivotW);
+  box('sf_s_dbl_trim_w1', musLeafW - 0.16, 0.96, 0.085, musLeafW / 2, 1.56, 0, darkWoodTrim, false, musDoorPivotW);
+  box('sf_s_dbl_trim_w2', musLeafW - 0.16, 0.66, 0.085, musLeafW / 2, 0.56, 0, darkWoodTrim, false, musDoorPivotW);
+  box('sf_s_dbl_hdl_l',   0.028, 0.36, 0.045, musLeafW - 0.10, 1.06,  0.055, brassMat, false, musDoorPivotW);
+  box('sf_s_dbl_hdl_li',  0.028, 0.36, 0.045, musLeafW - 0.10, 1.06, -0.055, brassMat, false, musDoorPivotW);
+
+  const musDoorPivotE = new BABYLON.TransformNode('push_door_2f_museum_e', scene);
+  musDoorPivotE.parent = root;
+  musDoorPivotE.position = new BABYLON.Vector3(musDoorX2 - 0.02, 0, sWallZ);
+  box('sf_s_dbl_door',    musLeafW, musDoorH, 0.07, -musLeafW / 2, musDoorH / 2, 0, mahoganyWood, false, musDoorPivotE);
+  box('sf_s_dbl_trim_e1', musLeafW - 0.16, 0.96, 0.085, -musLeafW / 2, 1.56, 0, darkWoodTrim, false, musDoorPivotE);
+  box('sf_s_dbl_trim_e2', musLeafW - 0.16, 0.66, 0.085, -musLeafW / 2, 0.56, 0, darkWoodTrim, false, musDoorPivotE);
+  box('sf_s_dbl_hdl_r',   0.028, 0.36, 0.045, -musLeafW + 0.10, 1.06,  0.055, brassMat, false, musDoorPivotE);
+  box('sf_s_dbl_hdl_ri',  0.028, 0.36, 0.045, -musLeafW + 0.10, 1.06, -0.055, brassMat, false, musDoorPivotE);
+
+  // Brass door frame trim around the museum portal
+  box('sf_s_mus_jamb_w', 0.06, musDoorH, 0.18, musDoorX1, musDoorH / 2, sWallZ, darkWoodTrim, false);
+  box('sf_s_mus_jamb_e', 0.06, musDoorH, 0.18, musDoorX2, musDoorH / 2, sWallZ, darkWoodTrim, false);
+  box('sf_s_mus_lintel', musDoorW + 0.14, 0.08, 0.20, musDoorMid, musDoorH + 0.04, sWallZ, darkWoodTrim, false);
+
+  registerPushDoor(scene, {
+    id: 'sf_museum_door_west',
+    pivot: musDoorPivotW,
+    floor: 1,
+    centerX: musDoorMid,
+    centerZ: sWallZ,
+    normalX: 0,
+    normalZ: -1,
+    halfSpan: musDoorW / 2,
+    closedAngle: 0,
+    pushPositiveAngle:  1.42, // entering South (-Z) swings local +X West leaf inward South (-Z)
+    pushNegativeAngle: -1.42, // exiting North (+Z) swings local +X West leaf outward North (+Z)
+  });
+  registerPushDoor(scene, {
+    id: 'sf_museum_door_east',
+    pivot: musDoorPivotE,
+    floor: 1,
+    centerX: musDoorMid,
+    centerZ: sWallZ,
+    normalX: 0,
+    normalZ: -1,
+    halfSpan: musDoorW / 2,
+    closedAngle: 0,
+    pushPositiveAngle: -1.42, // entering South (-Z) swings local -X East leaf inward South (-Z)
+    pushNegativeAngle:  1.42, // exiting North (+Z) swings local -X East leaf outward North (+Z)
+  });
+
+  // Regal UB Maroon & Gold "UNIVERSITY MUSEUM" Header Plaque centered above the double doors (replaces incorrect EXIT sign!)
+  const dtMusHdr = new BABYLON.DynamicTexture('dt_sf_museum_hdr', { width: 768, height: 192 }, scene, false);
+  {
+    const mc = dtMusHdr.getContext();
+    mc.fillStyle = '#4a0b15'; mc.fillRect(0, 0, 768, 192);
+    mc.strokeStyle = '#e5b84b'; mc.lineWidth = 10; mc.strokeRect(8, 8, 752, 176);
+    mc.strokeStyle = 'rgba(229,184,75,0.45)'; mc.lineWidth = 3; mc.strokeRect(18, 18, 732, 156);
+    mc.fillStyle = '#fde68a'; mc.font = 'bold 26px Georgia, serif'; mc.textAlign = 'center'; mc.textBaseline = 'middle';
+    mc.fillText('UNIVERSITY OF BATANGAS • EST. 1946', 384, 52);
+    mc.fillStyle = '#ffffff'; mc.font = '900 54px Georgia, serif';
+    mc.fillText('UNIVERSITY MUSEUM', 384, 114);
+    mc.fillStyle = '#f5d07a'; mc.font = 'bold 20px Arial, sans-serif';
+    mc.fillText('HERITAGE, ARTIFACTS & ARCHIVES GALLERY', 384, 158);
+    dtMusHdr.update();
+  }
+  box('sf_s_museum_sign_bg', 1.48, 0.38, 0.04, musDoorMid, 2.58, sWallZ + 0.09, darkWoodTrim, false);
+  plane('sf_s_museum_sign',  1.42, 0.34, musDoorMid, 2.58, sWallZ + 0.114, Math.PI, makeUnlitSignMat('sf_mus_hdr', dtMusHdr));
+
+  // ── 7B. WALK-IN UNIVERSITY OF BATANGAS MUSEUM INTERIOR (East Gallery X=7.57..17.26, Z=3.26..5.22 + Grand Hall X=0.56..7.55, Z=0.06..5.18) ──
+  const buildUniversityMuseum = () => {
+    const musWallMat   = mat('mus_wall',    0.94, 0.90, 0.83, { spec: 0.06, power: 16, emi: [0.22, 0.20, 0.17] });
+    const musCarpetMat = mat('mus_carpet',  0.48, 0.08, 0.13, { spec: 0.05, power: 10, emi: [0.06, 0.01, 0.02] });
+    const musGoldTrim  = mat('mus_gold',    0.86, 0.68, 0.22, { spec: 0.85, power: 64, emi: [0.14, 0.10, 0.02] });
+    const musParquet   = makeWoodMat('mus_parquet', '#966135', 'rgba(255,224,180,0.08)', 'rgba(60,30,10,0.12)', { spec: 0.34, power: 48, emi: [0.08, 0.05, 0.02], vertical: false });
+    const musPedGlass  = mat('mus_vitrine', 0.88, 0.95, 0.99, { spec: 0.92, power: 64, alpha: 0.22 });
+    const musLeather   = mat('mus_bench',   0.22, 0.12, 0.09, { spec: 0.30, power: 32 });
+    const musTerracot  = mat('mus_clay',    0.66, 0.34, 0.20, { spec: 0.25, power: 24 });
+    const musIvory     = mat('mus_ivory',   0.95, 0.92, 0.84, { spec: 0.16, power: 20, emi: [0.12, 0.11, 0.09] });
+    const musVelvet    = mat('mus_velvet',  0.34, 0.05, 0.09, { spec: 0.08, power: 12 });
+
+    // Rich museum parquet floor overlays & UB Maroon velvet gallery runners (purely visual, flush over floor_m_sf & floor_e_sf!)
+    box('sf_mus_fl_hall',   7.00, 0.008, 5.14,  4.05, 0.014, 2.62, musParquet,   false);
+    box('sf_mus_fl_east',   9.72, 0.008, 1.98, 12.41, 0.014, 4.24, musParquet,   false);
+    box('sf_mus_rug_entry', 1.60, 0.006, 1.72,  9.35, 0.019, 4.30, musCarpetMat, false);
+    box('sf_mus_rug_hall',  5.20, 0.006, 3.30,  4.05, 0.019, 2.60, musCarpetMat, false);
+    box('sf_mus_rug_corr',  8.40, 0.006, 1.12, 11.75, 0.019, 4.24, musCarpetMat, false);
+
+    // Seamless warm off-white museum ceilings & black architectural gallery track lighting beams
+    const musCeilM = BABYLON.MeshBuilder.CreateGround('sf_mus_ceil_m', { width: 7.04, height: 5.24 }, scene);
+    musCeilM.parent = root; musCeilM.position = new BABYLON.Vector3(4.05, CH - 0.006, 2.62); musCeilM.rotation.x = Math.PI; musCeilM.material = warmWhite;
+    const musCeilE = BABYLON.MeshBuilder.CreateGround('sf_mus_ceil_e', { width: 9.74, height: 2.08 }, scene);
+    musCeilE.parent = root; musCeilE.position = new BABYLON.Vector3(12.42, CH - 0.006, 4.26); musCeilE.rotation.x = Math.PI; musCeilE.material = warmWhite;
+
+    for (const tz of [1.20, 2.60, 4.05]) {
+      box(`sf_mus_track_m_${tz}`, 5.60, 0.04, 0.06, 4.05, CH - 0.04, tz, matteBlack, false);
+      for (const sx of [1.80, 3.30, 4.80, 6.30]) {
+        cyl(`sf_mus_spot_m_${tz}_${sx}`, 0.06, 0.075, 0.14, sx, CH - 0.11, tz, matteBlack, false, root, 10);
+        box(`sf_mus_lamp_m_${tz}_${sx}`, 0.055, 0.015, 0.055, sx, CH - 0.18, tz, trofferGlow, false);
+      }
+    }
+    box('sf_mus_track_e', 8.60, 0.04, 0.06, 12.10, CH - 0.04, 4.24, matteBlack, false);
+    for (const sx of [8.50, 10.20, 11.90, 13.60, 15.30]) {
+      cyl(`sf_mus_spot_e_${sx}`, 0.06, 0.075, 0.14, sx, CH - 0.11, 4.24, matteBlack, false, root, 10);
+      box(`sf_mus_lamp_e_${sx}`, 0.055, 0.015, 0.055, sx, CH - 0.18, 4.24, trofferGlow, false);
+    }
+
+    // Museum Perimeter Gallery Wall Liners (warm museum cream + mahogany wainscot & crown molding — zero bare grey wall!)
+    const addMusWallLiner = (tag, w, d, cx, cz) => {
+      box(`sf_mus_wl_${tag}`, w, CH, d, cx, CH / 2, cz, musWallMat, false);
+      box(`sf_mus_wn_${tag}`, w, 0.88, d + 0.02, cx, 0.44, cz, mahoganyWood, false);
+      box(`sf_mus_dr_${tag}`, w, 0.05, d + 0.04, cx, 0.90, cz, darkWoodTrim, false);
+      box(`sf_mus_cr_${tag}`, w, 0.10, d + 0.04, cx, CH - 0.05, cz, darkWoodTrim, false);
+    };
+    addMusWallLiner('se_s',  9.70, 0.06, 12.42, 3.28); // South wall of East Gallery
+    addMusWallLiner('e_end', 0.06, 2.00, 17.24, 4.26); // Far East wall
+    addMusWallLiner('m_s',   7.02, 0.06,  4.04, 0.06); // South wall of Grand Hall
+    addMusWallLiner('m_w',   0.06, 5.16,  0.56, 2.62); // West wall of Grand Hall
+    addMusWallLiner('m_se',  0.06, 3.24,  7.52, 1.66); // East step wall of Grand Hall (Z = 0.04..3.28)
+    addMusWallLiner('m_n',   1.00, 0.06,  1.04, 5.16); // Closes gap between sw_v_sf (0.50) & sf_s_mahog_wall (1.50)
+
+    // Helper: Illuminated Museum Framed Gallery Artwork / Historical Panel
+    const addMuseumArtwork = (tag, w, h, cx, cy, cz, rotY, title, subtitle, bg1, bg2, accent, lines) => {
+      const an = new BABYLON.TransformNode('sf_mus_art_' + tag, scene);
+      an.parent = root;
+      an.position = new BABYLON.Vector3(cx, cy, cz);
+      an.rotation.y = rotY;
+      box(`mus_fr_${tag}`,   w + 0.10, h + 0.10, 0.04, 0, 0, 0, darkWoodTrim, false, an);
+      box(`mus_gfr_${tag}`,  w + 0.04, h + 0.04, 0.046, 0, 0, 0.004, musGoldTrim, false, an);
+      // Warm gallery picture light bar above frame
+      box(`mus_plmp_${tag}`, Math.min(0.48, w * 0.5), 0.03, 0.09, 0, h / 2 + 0.09, 0.06, musGoldTrim, false, an);
+
+      const dt = new BABYLON.DynamicTexture('dt_sf_mus_' + tag, { width: 640, height: 420 }, scene, false);
+      const c = dt.getContext();
+      const gr = c.createLinearGradient(0, 0, 640, 420);
+      gr.addColorStop(0, bg1); gr.addColorStop(1, bg2);
+      c.fillStyle = gr; c.fillRect(0, 0, 640, 420);
+      c.strokeStyle = accent; c.lineWidth = 8; c.strokeRect(14, 14, 612, 392);
+      c.fillStyle = accent; c.font = 'bold 20px Georgia, serif'; c.textAlign = 'center';
+      c.fillText(subtitle, 320, 58);
+      c.fillStyle = '#ffffff'; c.font = '900 36px Georgia, serif';
+      c.fillText(title, 320, 110);
+      // Decorative heritage crest / illustration frame
+      c.fillStyle = 'rgba(255,255,255,0.10)';
+      c.fillRect(58, 142, 524, 212);
+      c.strokeStyle = 'rgba(253,230,138,0.55)'; c.lineWidth = 2; c.strokeRect(68, 152, 504, 192);
+      c.fillStyle = '#f8fafc'; c.font = '21px Georgia, serif';
+      lines.forEach((ln, idx) => c.fillText(ln, 320, 198 + idx * 42));
+      dt.update();
+      plane(`mus_cv_${tag}`, w, h, 0, 0, 0.026, Math.PI, makeUnlitSignMat('mus_' + tag, dt), an);
+    };
+
+    // 1. Focal Welcome Wall Directly Opposite the Mahogany Double Doors (X = 9.35, Z = 3.33, facing North +Z!)
+    addMuseumArtwork(
+      'welcome_focal', 2.30, 1.32, 9.35, 1.72, 3.33, 0,
+      'UNIVERSITY OF BATANGAS MUSEUM', 'EST. 1946 • WESTERN PHILIPPINE COLLEGES',
+      '#480a14', '#1b1019', '#f5c542',
+      [
+        'Preserving Eight Decades of Batangueño Academic Excellence',
+        'Founding Charters • Historical Photographs • Cultural Treasures',
+        'Walk West into the Grand Hall or East to the Archives Gallery',
+      ]
+    );
+
+    // 2. East Gallery Wall Exhibits (South wall Z = 3.33 facing +Z & North wall Z = 5.20 facing -Z)
+    addMuseumArtwork(
+      'east_founding', 1.70, 1.08, 12.25, 1.72, 3.33, 0,
+      'FOUNDING ERA (1946)', 'PIONEERING BATANGAS EDUCATION',
+      '#2d1810', '#5a2b18', '#f5c542',
+      ['Founded as Western Philippine Colleges', 'First Batangas City Campus & Early Scholars', 'Original Wooden Seal & Registrar Ledgers']
+    );
+    addMuseumArtwork(
+      'east_heritage', 1.70, 1.08, 15.10, 1.72, 3.33, 0,
+      'BATANGAS HERITAGE', 'TAAL LAKE & CALABARZON CULTURE',
+      '#102a43', '#243b53', '#62d2a2',
+      ['Historic Taal Basilica & Heritage Mansions', 'Traditional Barong Embroidery & Craftsmanship', 'Batangueño Literature, Music & Folk Arts']
+    );
+    addMuseumArtwork(
+      'east_milestones', 1.75, 1.08, 13.65, 1.72, 5.20, Math.PI,
+      '80 YEARS OF EXCELLENCE', 'UNIVERSITY STATUS & MODERN CAMPUS',
+      '#3a0a14', '#6b1426', '#fde68a',
+      ['2001: Granted Full University Status by CHED', 'ISO-Certified Quality & Global Alumni Network', '2026: UBLiVE Digital & Virtual Reality Library']
+    );
+
+    // 3. Grand Central Museum Hall Artworks (South wall Z = 0.11, West wall X = 0.61, East step wall X = 7.46)
+    addMuseumArtwork(
+      'hall_south_l', 1.85, 1.14, 2.35, 1.74, 0.11, 0,
+      'HALL OF PRESIDENTS', 'LEADERSHIP THROUGH THE DECADES',
+      '#2b1218', '#4f1824', '#f5c542',
+      ['Honoring the Founders & University Presidents', 'Visionaries Who Shaped Batangas Higher Education', 'Decades of Service, Faith & Academic Honor']
+    );
+    addMuseumArtwork(
+      'hall_south_r', 1.85, 1.14, 5.75, 1.74, 0.11, 0,
+      'BRAHMAN PRIDE & HONORS', 'CHAMPIONSHIPS & NATIONAL AWARDS',
+      '#172038', '#2a3c61', '#fbbf24',
+      ['National Board Exam Topnotchers & Research Grants', 'NCAA-South & Regional Varsity Championships', 'Community Extension & Civic Service Awards']
+    );
+    addMuseumArtwork(
+      'hall_west_main', 2.20, 1.24, 0.61, 1.74, 2.60, Math.PI / 2,
+      'BATANGAS CULTURAL GALLERY', 'ARTIFACTS OF DAILY LIFE & ARTISTRY',
+      '#1e2920', '#334d39', '#e5b84b',
+      ['Handcrafted Earthenware, Textiles & Heirloom Relics', 'Historical Maps of Batangas Province (1800s–1950s)', 'Curated in Partnership with the UB Heritage Center']
+    );
+    addMuseumArtwork(
+      'hall_east_step', 1.80, 1.12, 7.46, 1.74, 1.66, -Math.PI / 2,
+      'RARE ARCHIVES & MANUSCRIPTS', 'SPECIAL COLLECTIONS',
+      '#2c1a12', '#4a2c1d', '#f5d07a',
+      ['Preserved Yearbooks, Campus Chronicles & Maps', 'Original Architectural Blueprints of UB Buildings', 'Ask Curator Ms. Elena for Guided Archive Tours']
+    );
+
+    // Helper: Illuminated Museum Glass Vitrine Display Pedestal Case
+    const addDisplayVitrine = (tag, w, d, cx, cz, artifactBuilder) => {
+      const vn = new BABYLON.TransformNode('sf_mus_vit_' + tag, scene);
+      vn.parent = root;
+      vn.position = new BABYLON.Vector3(cx, 0, cz);
+      const baseH = 0.88;
+      const hoodH = 0.68;
+      box(`vit_base_${tag}`,  w, baseH, d, 0, baseH / 2, 0, mahoganyWood, true, vn);
+      box(`vit_kick_${tag}`,  w - 0.06, 0.08, d - 0.06, 0, 0.04, 0, darkWoodTrim, false, vn);
+      box(`vit_deck_${tag}`,  w + 0.04, 0.04, d + 0.04, 0, baseH, 0, darkWoodTrim, false, vn);
+      box(`vit_velv_${tag}`,  w - 0.08, 0.025, d - 0.08, 0, baseH + 0.025, 0, musVelvet, false, vn);
+      // Clear glass display hood + brass corner framing & overhead micro-LED bar
+      box(`vit_gls_${tag}`,   w - 0.04, hoodH, d - 0.04, 0, baseH + hoodH / 2, 0, musPedGlass, false, vn);
+      box(`vit_cap_${tag}`,   w + 0.02, 0.045, d + 0.02, 0, baseH + hoodH + 0.02, 0, darkWoodTrim, false, vn);
+      box(`vit_led_${tag}`,   w - 0.24, 0.015, 0.06, 0, baseH + hoodH - 0.01, 0, trofferGlow, false, vn);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        box(`vit_post_${tag}_${sx}_${sz}`, 0.022, hoodH, 0.022, sx * (w / 2 - 0.02), baseH + hoodH / 2, sz * (d / 2 - 0.02), musGoldTrim, false, vn);
+      }
+      // Small angled brass museum plaque on pedestal front
+      box(`vit_plq_${tag}`, 0.34, 0.11, 0.016, 0, baseH - 0.14, d / 2 + 0.01, musGoldTrim, false, vn);
+      if (artifactBuilder) artifactBuilder(vn, baseH + 0.04);
+    };
+
+    // Centerpiece Grand Island Vitrine in Main Museum Hall (X = 4.05, Z = 2.55 — leaves >= 1.55m clear walkways on ALL 4 sides!)
+    addDisplayVitrine('center_crest', 1.72, 0.86, 4.05, 2.55, (vn, y0) => {
+      // Golden UB Commemorative Ceremonial Mace & Founding Bell + Leather Charter Book
+      cyl('art_bell_base', 0.24, 0.28, 0.08, -0.45, y0 + 0.04, 0, darkWoodTrim, false, vn, 16);
+      cyl('art_bell_body', 0.10, 0.22, 0.28, -0.45, y0 + 0.22, 0, musGoldTrim,  false, vn, 16);
+      cyl('art_bell_top',  0.05, 0.07, 0.08, -0.45, y0 + 0.38, 0, musGoldTrim,  false, vn, 12);
+      // Open Founding Charter Book on tilted brass cradle (center)
+      const chBook = box('art_charter_bk', 0.42, 0.05, 0.30, 0, y0 + 0.10, 0, musIvory, false, vn);
+      chBook.rotation.x = 0.24;
+      const chCov  = box('art_charter_cv', 0.45, 0.025, 0.33, 0, y0 + 0.075, 0, musCarpetMat, false, vn);
+      chCov.rotation.x = 0.24;
+      // Golden Championship Chalice Trophy (right)
+      cyl('art_cup_base', 0.14, 0.18, 0.09, 0.48, y0 + 0.045, 0, darkWoodTrim, false, vn, 14);
+      cyl('art_cup_stem', 0.04, 0.05, 0.16, 0.48, y0 + 0.17,  0, musGoldTrim,  false, vn, 12);
+      cyl('art_cup_bowl', 0.20, 0.08, 0.20, 0.48, y0 + 0.34,  0, musGoldTrim,  false, vn, 16);
+    });
+
+    // West Wall Cultural Pottery & Scroll Vitrine (X = 1.06, Z = 2.60)
+    addDisplayVitrine('west_pottery', 0.66, 1.38, 1.06, 2.60, (vn, y0) => {
+      cyl('art_jar1_bot', 0.24, 0.14, 0.26, 0, y0 + 0.13, -0.32, musTerracot, false, vn, 16);
+      cyl('art_jar1_top', 0.12, 0.24, 0.16, 0, y0 + 0.34, -0.32, musTerracot, false, vn, 16);
+      cyl('art_jar2_b',   0.18, 0.12, 0.22, 0, y0 + 0.11,  0.30, musIvory,    false, vn, 14);
+      box('art_scroll',   0.18, 0.05, 0.40, 0, y0 + 0.04,  0.00, musIvory,    false, vn);
+    });
+
+    // East Gallery End Showcase Vitrine (X = 16.65, Z = 4.24 — framing the far end of the East Gallery!)
+    addDisplayVitrine('east_end_case', 0.72, 1.18, 16.65, 4.24, (vn, y0) => {
+      box('art_arch_base', 0.44, 0.04, 0.72, 0, y0 + 0.02, 0, musIvory, false, vn);
+      box('art_arch_bldg', 0.26, 0.18, 0.46, 0, y0 + 0.13, 0, musWallMat, false, vn);
+      box('art_arch_roof', 0.30, 0.06, 0.50, 0, y0 + 0.25, 0, musCarpetMat, false, vn);
+    });
+
+    // Sleek Museum Gallery Leather Bench in Grand Hall (X = 4.05, Z = 4.55 — facing centerpiece & South gallery!)
+    box('sf_mus_bench_seat', 1.56, 0.09, 0.46, 4.05, 0.46, 4.55, musLeather, true);
+    box('sf_mus_bench_l1',   0.06, 0.44, 0.40, 3.38, 0.22, 4.55, darkWoodTrim, false);
+    box('sf_mus_bench_l2',   0.06, 0.44, 0.40, 4.72, 0.22, 4.55, darkWoodTrim, false);
+  };
+  buildUniversityMuseum();
 
   // ── 8. Glossy Warm Off-White 2F Painted Ceiling Overlay, Fluorescent Strip Lights, Point Fill Lights & Open Wire-Cage Orbit Fans ──
   // Semi-gloss warm off-white painted ceiling (matches Photos 1–3 & Videos 1–2 so walls meet a clean bright ceiling without grey cast!)

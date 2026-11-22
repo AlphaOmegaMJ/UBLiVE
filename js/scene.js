@@ -19,7 +19,7 @@ import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js?v=12.43';
 import { buildReferenceSection }         from './sections/referenceSection.js?v=12.40';
-import { buildSecondFloor }              from './sections/secondFloor.js?v=12.43';
+import { buildSecondFloor }              from './sections/secondFloor.js?v=12.44';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
 
@@ -143,7 +143,7 @@ export async function createScene(engine, canvas) {
     { id: 'faculty_reading',     label: 'Faculty Reading Area',    root: secondFloorInterior, bounds: { minX:  -4.20, maxX:  7.60, minZ: 19.25, maxZ: 24.40, minY: 3.2, maxY: 7.8 } },
     { id: 'discussion_room',     label: '2F Discussion Room',      root: secondFloorInterior, bounds: { minX:  -7.60, maxX: -1.68, minZ: 25.58, maxZ: 28.95, minY: 3.2, maxY: 7.8 } },
     { id: 'filipiniana',         label: '2F Filipiniana & Carrels',root: secondFloorInterior, bounds: { minX: -15.50, maxX: -5.15, minZ:  5.30, maxZ: 19.50, minY: 3.2, maxY: 7.8 } },
-    { id: 'museum',              label: '2F East Wing & Museum',   root: secondFloorInterior, bounds: { minX:   9.90, maxX: 17.20, minZ:  5.30, maxZ: 21.80, minY: 3.2, maxY: 7.8 } },
+    { id: 'museum',              label: '2F University Museum',    root: secondFloorInterior, bounds: { minX:   0.50, maxX: 17.25, minZ:  0.00, maxZ:  5.28, minY: 3.2, maxY: 7.8 } },
     { id: 'storage',             label: '2F Circulation & Staff',  root: secondFloorInterior, bounds: { minX:   5.80, maxX: 13.50, minZ: 24.45, maxZ: 28.95, minY: 3.2, maxY: 7.8 } },
   ];
   for (const s of extraSectionBounds) {

@@ -11,7 +11,7 @@ import {
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.43';
+} from './npc/libraryPopulation.js?v=12.44';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -61,11 +61,14 @@ const GF_WALL_SEGMENTS = [
   [-11.33, 24.65,  -5.55, 24.65],
 ];
 
-// Solid second-floor glass/wood partitions (leaving Discussion Room 3 open doorway X = -3.60..-2.44 clear!)
+// Solid second-floor glass/wood partitions (leaving Discussion Room 3 doorway X=-3.60..-2.44 & Museum double doorway X=8.55..10.15 clear!)
 const SF_WALL_SEGMENTS = [
   [-7.64, 25.55, -3.60, 25.55],
   [-2.44, 25.55, -1.64, 25.55],
   [-1.64, 25.55, -1.64, 28.95],
+  // 2F University Museum South Mahogany Wall (Z = 5.30); push-open double doors at X = 8.55..10.15
+  [ 1.50,  5.30,  8.55,  5.30],
+  [10.15,  5.30, 17.28,  5.30],
 ];
 
 function _isBlockedByWall(px, pz, tx, tz, floor) {

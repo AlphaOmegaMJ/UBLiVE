@@ -586,6 +586,40 @@ export const AREA_NPCS = [
       successReply: 'Spot on! Booking at the 2F Circulation Desk and resetting the whiteboard keeps Discussion Room 3 ready for every UB study group.',
     },
   },
+  {
+    id: 'area_2f_museum_curator',
+    name: 'Ms. Elena R. Dimaculangan',
+    role: 'University Museum Curator',
+    area: '2F University Museum',
+    sectionIds: ['museum'],
+    badgeIcon: '🏛️',
+    file: 'librarian_v2.glb',
+    palette: 'plum_blazer',
+    appearance: { hairColor: 'ash_brown', skinTone: 'light_tan', headgear: 'beret', accColor: 'ub_gold', glasses: 'gold', neck: 'scarf', scarfColor: 'cream', backpack: false, scaleY: 0.99, scaleXZ: 0.98 },
+    floor: 1,
+    x: 6.10,
+    z: 3.90,
+    lookAt: [9.00, 4.10],
+    greeting: [
+      'Welcome to the <strong>University of Batangas Museum</strong>! You just walked right through our grand mahogany double doors from the Second Floor Reading Hall.',
+      'Here we preserve eight decades of Batangueño heritage — from our <strong>1946 founding as Western Philippine Colleges</strong> to cultural pottery, founding charters, and Brahman championship trophies.',
+    ],
+    afterMission: 'Enjoy exploring both the East Archives Gallery and our Grand Museum Hall! Take your time viewing the centerpiece charter and Batangas artifacts.',
+    mission: {
+      id: 'npc_mission_museum',
+      title: 'UB Museum Heritage Check',
+      xp: 35,
+      prompt: 'Before you tour our vitrines: Under what original name was the University of Batangas founded in 1946?',
+      choices: [
+        'Western Philippine Colleges',
+        'Southern Luzon Polytechnic Academy',
+        'Batangas Harbor Maritime Institute',
+      ],
+      answerIndex: 0,
+      hint: 'Take a look at our illuminated University of Batangas Museum focal wall right opposite the mahogany entrance doors!',
+      successReply: 'Bravo! Founded in 1946 as Western Philippine Colleges, our university has celebrated 80 proud years of Batangueño scholarship.',
+    },
+  },
 ];
 
 // ─── Ambient Seated Reading & Studying Patrons (Verified Real Chair Coords) ───
