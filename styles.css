@@ -1340,10 +1340,6 @@ body {
   align-items: center;
   gap: 6px;
 }
-.quest-title::before {
-  content: '📖';
-  font-size: 0.90rem;
-}
 .quest-desc {
   color: #cfd4e8;
   font-size: 0.78rem;

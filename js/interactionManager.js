@@ -4,7 +4,7 @@
  * across NPCs, OPAC terminals, Bookshelves, Return Carts, and Circulation Desks.
  */
 
-import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.27';
+import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.45';
 import { MiniGame } from './miniGame.js?v=11.49';
 import {
   isNpcMissionCompleted,
@@ -987,7 +987,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       showGameBtn ? async () => {
         scene._vrManager.ui.hideDialogue();
         await miniGame.start(linkedGame, result => {
-          import('./ui.js?v=12.27').then(({ showFeedback }) => {
+          import('./ui.js?v=12.45').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
@@ -1300,7 +1300,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     document.getElementById('dialogue-minigame-btn')?.addEventListener('click', async () => {
       cleanupAndClose(async () => {
         await miniGame.start(linkedGame, result => {
-          import('./ui.js?v=12.27').then(({ showFeedback }) => {
+          import('./ui.js?v=12.45').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;

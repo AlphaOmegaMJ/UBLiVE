@@ -5,7 +5,7 @@
  */
 
 import { getCurrentUser, loadQuestProgress, saveQuestProgress } from '../firebaseConfig.js?v=12.08';
-import { updateQuestUI, displayActiveQuest } from '../ui.js?v=12.27';
+import { updateQuestUI } from '../ui.js?v=12.45';
 
 const ALL_SECTIONS = [
   // Ground floor (14)
@@ -81,10 +81,8 @@ export class QuestSystem {
       }
     }
 
-    const activeQuest = this.getActiveQuest();
-    if (activeQuest && activeQuest.type !== 'main_quest_intro') {
-      displayActiveQuest(activeQuest);
-    }
+    // Keep top-left HUD dedicated to overall game completion percentage (0%–100%).
+    updateQuestUI(this._state);
   }
 
   getActiveQuest() {
@@ -120,7 +118,6 @@ export class QuestSystem {
     const nextQuest = this._allQuests.find(q => !q.completed && q.questNumber > activeQuest.questNumber);
     if (nextQuest) {
       this._activeQuestId = nextQuest.id;
-      displayActiveQuest(nextQuest);
       this._showQuestNotification(`Quest Completed! Moving to: ${nextQuest.title}`);
     } else {
       this._showQuestNotification('All Quests Complete! You are a certified UB Library Explorer!');
@@ -136,9 +133,6 @@ export class QuestSystem {
     if (!quest) return false;
 
     this._activeQuestId = questId;
-    if (displayActiveQuest) {
-      displayActiveQuest(quest);
-    }
     this._state.lastUpdated = Date.now();
     this._save();
     return true;
@@ -168,8 +162,8 @@ export class QuestSystem {
       this._state.completed = true;
       this._save();
       setTimeout(() => {
-        import('../ui.js?v=12.27').then(({ showFeedback }) =>
-          showFeedback('🏆 Certified UBLiVE Library Explorer! All sections cataloged!', 'success', 6000));
+        import('../ui.js?v=12.45').then(({ showFeedback }) =>
+          showFeedback('🏆 100% Game Completed! Certified UBLiVE Library Explorer!', 'success', 6000));
       }, 1200);
     }
   }
@@ -205,7 +199,7 @@ export class QuestSystem {
     this._syncToCloud();
     updateQuestUI(this._state);
     if (reason) {
-      import('../ui.js?v=12.27').then(({ showFeedback }) =>
+      import('../ui.js?v=12.45').then(({ showFeedback }) =>
         showFeedback(`✅ ${reason}`, 'success', 3200));
     }
   }
@@ -256,7 +250,7 @@ export class QuestSystem {
   }
 
   _showQuestNotification(message) {
-    import('../ui.js?v=12.27').then(({ showFeedback }) => {
+    import('../ui.js?v=12.45').then(({ showFeedback }) => {
       showFeedback(message, 'success', 4500);
     }).catch(() => {});
   }

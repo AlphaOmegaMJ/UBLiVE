@@ -91,13 +91,13 @@ const GROUND_SECTIONS = {
 };
 
 const SECOND_SECTIONS = {
-  gen_circulation:  'Gen. Circulation',
-  filipiniana:      'Filipiniana',
-  new_acquisition:  'New Acquisition',
-  museum:           'Museum',
-  faculty_reading:  'Faculty Reading Area',
-  discussion_room:  'Discussion Room',
-  storage:          'Storage Room',
+  gen_circulation:  '📚 Gen. Circulation',
+  filipiniana:      '🇵🇭 Filipiniana',
+  new_acquisition:  '✨ New Acquisition',
+  museum:           '🏛️ University Museum',
+  faculty_reading:  '👩‍🏫 Faculty Reading Area',
+  discussion_room:  '💬 Discussion Room 3',
+  storage:          '🗂️ Storage Room',
 };
 
 const ALL_LABELS = { ...GROUND_SECTIONS, ...SECOND_SECTIONS };
@@ -122,17 +122,50 @@ export function showSectionInfo(label, desc, onClose) {
 }
 
 export function updateQuestUI(questState) {
-  if (!questAreas) return;
+  const areasEl = questAreas || document.getElementById('quest-areas');
+  if (!areasEl) return;
+
   const rawVisited = Array.isArray(questState?.visitedSections) ? questState.visitedSections : [];
   const visitedSections = [...new Set(rawVisited.filter(id => Object.prototype.hasOwnProperty.call(ALL_LABELS, id)))];
-  const total   = Object.keys(ALL_LABELS).length;
-  const visited = visitedSections.length;
-  const pct     = total > 0 ? Math.round((visited / total) * 100) : 0;
+  const total      = Object.keys(ALL_LABELS).length;
+  const visited    = visitedSections.length;
+  const remaining  = Math.max(0, total - visited);
+  const pct        = total > 0 ? Math.round((visited / total) * 100) : 0;
+  const isComplete = total > 0 && visited >= total;
 
-  const pctEl  = document.getElementById('quest-pct');
-  const fillEl = document.getElementById('quest-progress-fill');
-  if (pctEl)  pctEl.textContent    = pct + '%';
-  if (fillEl) fillEl.style.width   = pct + '%';
+  const panelEl    = questPanel || document.getElementById('quest-panel');
+  const titleEl    = document.getElementById('quest-title-label') || questTitle || panelEl?.querySelector('.quest-title');
+  const descEl     = document.getElementById('quest-desc') || questDesc || panelEl?.querySelector('.quest-desc');
+  const pctEl      = document.getElementById('quest-pct');
+  const progressEl = document.getElementById('quest-progress-bar');
+  const legacyFill = document.getElementById('quest-progress-fill');
+
+  if (panelEl?.classList) {
+    if (isComplete) panelEl.classList.add('completed');
+    else panelEl.classList.remove('completed');
+  }
+
+  if (titleEl) {
+    titleEl.textContent = isComplete ? '🏆 Game Completed!' : '📖 Game Progress';
+  }
+
+  if (descEl) {
+    if (isComplete) {
+      descEl.textContent = `You've completed 100% of UBLiVE! All ${total} areas explored.`;
+    } else if (visited === 0) {
+      descEl.textContent = `Explore all ${total} library areas to finish the game.`;
+    } else {
+      const areaWord = remaining === 1 ? 'area' : 'areas';
+      descEl.textContent = `${visited} of ${total} areas completed — ${remaining} ${areaWord} left to reach 100%.`;
+    }
+  }
+
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (progressEl) {
+    progressEl.value = pct;
+    progressEl.max   = 100;
+  }
+  if (legacyFill?.style) legacyFill.style.width = pct + '%';
 
   const renderItems = (sections) =>
     Object.entries(sections).map(([id, label]) =>
@@ -142,7 +175,12 @@ export function updateQuestUI(questState) {
       </div>`
     ).join('');
 
-  questAreas.innerHTML =
+  const completeBanner = isComplete
+    ? `<div class="quest-complete-banner">🏆 100% Complete — Certified UBLiVE Explorer!</div>`
+    : '';
+
+  areasEl.innerHTML =
+    completeBanner +
     `<div class="quest-counter">${visited} / ${total} sections explored</div>` +
     `<div class="quest-floor-header ground">Ground Floor</div>` +
     renderItems(GROUND_SECTIONS) +
@@ -151,24 +189,20 @@ export function updateQuestUI(questState) {
 }
 
 /**
- * Display active quest header from the quest system (DB2)
- * without overwriting the 21-section exploration checklist in #quest-areas.
- * @param {Object} quest - Quest object from quests.json
+ * Preserved export for compatibility — intentionally does NOT overwrite the
+ * top-left HUD card (#quest-panel), which exclusively tracks overall
+ * UBLiVE game completion (0%–100%).
+ * @param {Object} _quest - Quest object from quests.json
  */
-export function displayActiveQuest(quest) {
-  if (!quest || !questPanel) return;
-
-  if (questTitle) questTitle.textContent = `🎯 ${quest.title}`;
-  if (questDesc) questDesc.textContent = quest.description;
+export function displayActiveQuest(_quest) {
+  // No-op: keep #quest-panel dedicated to overall game completion percentage.
 }
 
 /**
- * Display mini-game challenge header without showing XP spoilers
- * @param {Object} game - Mini-game object from minigames.json
+ * Preserved export for compatibility — mini-game prompts must not hijack
+ * the overall game completion HUD card.
+ * @param {Object} _game - Mini-game object from minigames.json
  */
-export function displayMiniGameChallenge(game) {
-  if (!game || !questPanel) return;
-
-  if (questTitle) questTitle.textContent = `🎮 ${game.title}`;
-  if (questDesc) questDesc.textContent = game.description;
+export function displayMiniGameChallenge(_game) {
+  // No-op: keep #quest-panel dedicated to overall game completion percentage.
 }

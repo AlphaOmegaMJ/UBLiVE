@@ -11,7 +11,7 @@
  * - Silently credits XP into QuestSystem for journal & analytics tracking.
  */
 
-import { showFeedback } from '../ui.js?v=12.27';
+import { showFeedback } from '../ui.js?v=12.45';
 
 const STORAGE_KEY = 'ublive_guard_lost_found_v1';
 

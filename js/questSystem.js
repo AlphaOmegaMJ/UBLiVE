@@ -4,7 +4,7 @@
  */
 
 import { getCurrentUser, loadQuestProgress, saveQuestProgress } from './firebaseConfig.js';
-import { updateQuestUI, displayActiveQuest } from './ui.js';
+import { updateQuestUI } from './ui.js?v=12.45';
 
 const ALL_SECTIONS = [
   // Ground floor
@@ -68,11 +68,8 @@ export class QuestSystem {
     this._allQuests = this._db2.quests || [];
     this._activeQuestId = this._db2.activeQuestId || DEFAULT_DB2.activeQuestId;
     
-    // Find and display the current active quest
-    const activeQuest = this.getActiveQuest();
-    if (activeQuest && activeQuest.type !== 'main_quest_intro') {
-      displayActiveQuest(activeQuest);
-    }
+    // Keep top-left HUD dedicated to overall game completion percentage.
+    updateQuestUI(this._state);
   }
 
   /**
@@ -113,14 +110,14 @@ export class QuestSystem {
     const nextQuest = this._allQuests.find(q => !q.completed && q.questNumber > activeQuest.questNumber);
     if (nextQuest) {
       this._activeQuestId = nextQuest.id;
-      displayActiveQuest(nextQuest);
       this._showQuestNotification(`Quest Complete! Moving to: ${nextQuest.title}`, xpEarned);
     } else {
-      this._showQuestNotification(`All Quests Complete! You've earned ${this._state.totalXP} XP!`, xpEarned);
+      this._showQuestNotification(`All Quests Complete! You are a certified UB Library Explorer!`, xpEarned);
     }
 
     this._save();
     this._syncToCloud();
+    updateQuestUI(this._state);
   }
 
   /**
@@ -131,9 +128,6 @@ export class QuestSystem {
     if (!quest) return false;
 
     this._activeQuestId = questId;
-    if (displayActiveQuest) {
-      displayActiveQuest(quest);
-    }
     this._state.lastUpdated = Date.now();
     this._save();
     return true;

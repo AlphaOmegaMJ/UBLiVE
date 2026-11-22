@@ -8,10 +8,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
   <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
-  <link rel="stylesheet" href="styles.css?v=12.21" />
+  <link rel="stylesheet" href="styles.css?v=12.45" />
   <link rel="stylesheet" href="dialogue.css?v=12.36" />
   <link rel="stylesheet" href="miniGame.css" />
-  <link rel="stylesheet" href="bookTheme.css?v=12.36" />
+  <link rel="stylesheet" href="bookTheme.css?v=12.45" />
 
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
   <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
@@ -214,16 +214,20 @@
         <div id="quest-panel" class="collapsed">
           <div class="quest-header" id="quest-toggle">
             <div class="quest-header-top">
-              <span class="quest-title">📖 Library Orientation Quest</span>
+              <span class="quest-title" id="quest-title-label">📖 Game Progress</span>
               <div class="quest-header-right">
                 <span class="quest-pct" id="quest-pct">0%</span>
-                <span class="quest-chevron">▼</span>
+                <span class="quest-chevron" aria-hidden="true">▼</span>
               </div>
             </div>
-            <div class="quest-desc">Explore all Learning Resource Center sections</div>
-            <div class="quest-progress-track">
-              <div class="quest-progress-fill" id="quest-progress-fill"></div>
-            </div>
+            <div class="quest-desc" id="quest-desc" role="status" aria-live="polite">Explore all 21 library areas to finish the game.</div>
+            <progress
+              id="quest-progress-bar"
+              class="quest-progress-bar"
+              value="0"
+              max="100"
+              aria-labelledby="quest-title-label"
+            ></progress>
           </div>
           <div class="quest-body">
             <div id="quest-areas"></div>
@@ -785,6 +789,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=12.44"></script>
+  <script type="module" src="js/main.js?v=12.45"></script>
 </body>
 </html>

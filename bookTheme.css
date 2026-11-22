@@ -865,6 +865,10 @@
   font-family: 'Cinzel', serif !important;
 }
 
+#quest-panel .quest-title::before {
+  content: none !important;
+}
+
 #quest-panel .quest-desc,
 #quest-panel .quest-counter,
 #quest-panel .quest-area-item {
@@ -891,12 +895,67 @@
   color: #7b1127 !important;
 }
 
-#quest-panel .quest-progress-track {
-  background: rgba(123, 17, 39, 0.14) !important;
+#quest-panel progress.quest-progress-bar {
+  --progress-bar-radius: 1e5px;
+  --progress-bar-track: rgba(123, 17, 39, 0.16);
+  --progress-bar-fill: linear-gradient(90deg, #7b1127, #d97706);
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  display: block;
+  inline-size: 100%;
+  block-size: 7px;
+  border-radius: var(--progress-bar-radius);
+  background: var(--progress-bar-track);
+  box-shadow: inset 0 1px 2px rgba(24, 10, 6, 0.14);
 }
 
-#quest-panel .quest-progress-fill {
-  background: linear-gradient(90deg, #7b1127, #d97706) !important;
+#quest-panel progress.quest-progress-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+#quest-panel progress.quest-progress-bar::-webkit-progress-value {
+  background: var(--progress-bar-fill);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.35s ease;
+}
+
+#quest-panel progress.quest-progress-bar::-moz-progress-bar {
+  background: var(--progress-bar-fill);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.35s ease;
+}
+
+#quest-panel.completed {
+  border-color: rgba(21, 128, 61, 0.55) !important;
+  border-left-color: #15803d !important;
+}
+
+#quest-panel.completed .quest-title {
+  color: #14532d !important;
+}
+
+#quest-panel.completed .quest-pct {
+  color: #14532d !important;
+  background: rgba(21, 128, 61, 0.14) !important;
+  border-color: rgba(21, 128, 61, 0.38) !important;
+}
+
+#quest-panel.completed progress.quest-progress-bar {
+  --progress-bar-track: rgba(21, 128, 61, 0.16);
+  --progress-bar-fill: linear-gradient(90deg, #15803d, #059669 55%, #d97706);
+}
+
+#quest-panel .quest-complete-banner {
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.14), rgba(217, 119, 6, 0.14));
+  border: 1px solid rgba(21, 128, 61, 0.32);
+  color: #14532d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 /* Bottom-Center [E] Interaction Bookmark Pill (#interact-prompt) */
