@@ -33,9 +33,11 @@ const PALETTES = {
   olive_utility:    { top: [0.34, 0.38, 0.22], accent: [0.95, 0.94, 0.90], pants: [0.19, 0.24, 0.34], shoes: [0.46, 0.30, 0.17], trim: [0.84, 0.72, 0.36] },
   sunset_amber:     { top: [0.76, 0.38, 0.16], accent: [0.97, 0.94, 0.88], pants: [0.20, 0.22, 0.26], shoes: [0.92, 0.91, 0.88], trim: [0.95, 0.80, 0.32] },
   rose_cardigan:    { top: [0.74, 0.44, 0.50], accent: [0.98, 0.96, 0.96], pants: [0.22, 0.30, 0.46], shoes: [0.94, 0.92, 0.90], trim: [0.92, 0.78, 0.54] },
+  security_guard:   { top: [0.82, 0.90, 0.97], accent: [0.09, 0.16, 0.32], pants: [0.09, 0.13, 0.24], shoes: [0.06, 0.06, 0.08], trim: [0.94, 0.78, 0.22] },
 };
 
 const PALETTE_KEYS = Object.keys(PALETTES);
+const STUDENT_PALETTE_KEYS = PALETTE_KEYS.filter(k => k !== 'security_guard');
 
 // ─── Natural & Stylish Campus Hair Colors & Skin Tones ────────────────────────
 const HAIR_COLORS = {
@@ -86,8 +88,38 @@ const GLASSES_COLORS = {
   crimson:  [0.56, 0.10, 0.16],
 };
 
-// ─── Interactive Area NPCs (12 Areas Across 1F & 2F — Conversation + XP Mission) ─
+// ─── Interactive Area NPCs (1F & 2F — Entrance Guard, Librarians & Area Guides) ─
 export const AREA_NPCS = [
+  {
+    id: 'area_entrance_guard',
+    name: 'Guard Ramon D. Castillo',
+    role: 'Campus Security Guard',
+    area: 'Main Entrance & Depository',
+    sectionIds: ['lobby'],
+    badgeIcon: '🛡️',
+    welcomeOnly: true,
+    file: 'librarian_male_v2.glb',
+    palette: 'security_guard',
+    appearance: {
+      hairColor: 'jet_black',
+      skinTone: 'kayumanggi',
+      headgear: 'guard_cap',
+      accColor: 'navy',
+      glasses: 'none',
+      neck: 'guard_gear',
+      backpack: false,
+      scaleY: 1.03,
+      scaleXZ: 1.04,
+    },
+    floor: 0,
+    x: -15.55,
+    z: 18.50,
+    lookAt: [-14.20, 17.20],
+    greeting: [
+      'Good day, and a very warm welcome to the <strong>University of Batangas Learning Resource Center</strong>!',
+      'We are glad to have you here today. Make yourself comfortable, take your time exploring the library, and have a wonderful visit!',
+    ],
+  },
   {
     id: 'area_lobby_ambassador',
     name: 'Trisha Mendoza',
@@ -791,10 +823,10 @@ export function resolveCharacterStyle(cfg, idx = 0, isSeated = false) {
   const isStand  = !isSeated || cfg.pose === 'browsing_standing';
   const custom   = cfg.appearance || null;
 
-  // Deterministic prime-stride scatter so adjacent patrons NEVER look alike!
+  // Deterministic prime-stride scatter so adjacent patrons NEVER look alike (and students never wear guard uniform)!
   const paletteKey = custom
-    ? (PALETTES[cfg.palette] ? cfg.palette : PALETTE_KEYS[idx % PALETTE_KEYS.length])
-    : PALETTE_KEYS[(idx * 7 + (isMale ? 3 : 11)) % PALETTE_KEYS.length];
+    ? (PALETTES[cfg.palette] ? cfg.palette : STUDENT_PALETTE_KEYS[idx % STUDENT_PALETTE_KEYS.length])
+    : STUDENT_PALETTE_KEYS[(idx * 7 + (isMale ? 3 : 11)) % STUDENT_PALETTE_KEYS.length];
   const hairKey = custom?.hairColor || HAIR_KEYS[(idx * 3 + (isMale ? 0 : 2)) % HAIR_KEYS.length];
   const skinKey = custom?.skinTone  || SKIN_KEYS[(idx * 5 + (isMale ? 1 : 4)) % SKIN_KEYS.length];
   const accColorKey = custom?.accColor || ACC_COLOR_KEYS[(idx * 5 + 3) % ACC_COLOR_KEYS.length];
@@ -1117,6 +1149,16 @@ function attachUniqueAccessories(scene, boneNodes, id, style, matCache, pickMeta
       case 'hair_clip':
         addBox('hc_pin',  head, 0.048, 0.020, 0.018,  0.072, 0.218,  0.118, accMat, 0, 0, -0.15);
         break;
+      case 'guard_cap': {
+        const navyMat  = getAccessoryMat(scene, matCache, 'guard_navy',  [0.09, 0.14, 0.28], 0.18);
+        const visorMat = getAccessoryMat(scene, matCache, 'guard_visor', [0.05, 0.05, 0.07], 0.55);
+        addBox('gcap_band',  head, 0.256, 0.048, 0.264, 0, 0.222, 0.000, navyMat);
+        addBox('gcap_crown', head, 0.278, 0.064, 0.284, 0, 0.274, -0.008, navyMat, -0.06, 0, 0);
+        addBox('gcap_gold',  head, 0.260, 0.016, 0.268, 0, 0.206, 0.002, goldMat);
+        addBox('gcap_visor', head, 0.224, 0.016, 0.116, 0, 0.198, 0.168, visorMat, 0.14, 0, 0);
+        addBox('gcap_crest', head, 0.052, 0.052, 0.014, 0, 0.256, 0.138, goldMat);
+        break;
+      }
       default:
         break;
     }
@@ -1175,6 +1217,21 @@ function attachUniqueAccessories(scene, boneNodes, id, style, matCache, pickMeta
       addBox('bow_l', chest, 0.040, 0.028, 0.016, -0.024, 0.158, zFront, accMat, 0, 0,  0.14);
       addBox('bow_r', chest, 0.040, 0.028, 0.016,  0.024, 0.158, zFront, accMat, 0, 0, -0.14);
       addBox('bow_c', chest, 0.018, 0.022, 0.020,  0.000, 0.158, zFront + 0.003, accMat);
+    } else if (style.neck === 'guard_gear') {
+      const navyMat  = getAccessoryMat(scene, matCache, 'guard_navy',  [0.09, 0.14, 0.28], 0.18);
+      const radioMat = getAccessoryMat(scene, matCache, 'guard_radio', [0.09, 0.10, 0.12], 0.28);
+      const zFront = style.isMale ? 0.128 : 0.108;
+      // Shoulder epaulettes with gold stripes
+      addBox('gg_epl', chest, 0.095, 0.018, 0.056, -0.190, 0.198, 0.000, navyMat);
+      addBox('gg_epr', chest, 0.095, 0.018, 0.056,  0.190, 0.198, 0.000, navyMat);
+      addBox('gg_gpl', chest, 0.024, 0.020, 0.058, -0.215, 0.199, 0.000, goldMat);
+      addBox('gg_gpr', chest, 0.024, 0.020, 0.058,  0.215, 0.199, 0.000, goldMat);
+      // Shiny gold security shield badge on left chest + navy nameplate on right
+      addBox('gg_bdg', chest, 0.048, 0.058, 0.012, -0.088, 0.085, zFront, goldMat);
+      addBox('gg_nam', chest, 0.068, 0.022, 0.010,  0.088, 0.085, zFront, navyMat);
+      // Clipped shoulder/chest walkie-talkie radio with antenna
+      addBox('gg_rad', chest, 0.036, 0.068, 0.024,  0.118, 0.135, zFront + 0.006, radioMat);
+      addBox('gg_ant', chest, 0.008, 0.072, 0.008,  0.128, 0.198, zFront + 0.006, radioMat);
     }
 
     // 6. Campus Backpack (standing / stack-browsing characters only so it never clips chair backs!)
@@ -1574,9 +1631,12 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
         };
       }
 
-      const missionDone = isNpcMissionCompleted(cfg.mission?.id);
-      const marker = createMissionMarker(scene, collider, cfg.id, cfg.isSeated, missionDone);
-      animatedMarkers.push({ marker, collider, phase: animatedMarkers.length * 0.9 });
+      let marker = null;
+      if (!cfg.welcomeOnly) {
+        const missionDone = isNpcMissionCompleted(cfg.mission?.id);
+        marker = createMissionMarker(scene, collider, cfg.id, cfg.isSeated, missionDone);
+        animatedMarkers.push({ marker, collider, phase: animatedMarkers.length * 0.9 });
+      }
 
       const controller = new NPCController(collider, root, cfg.name, {
         floor: cfg.floor,
@@ -1585,7 +1645,7 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
         homeYaw,
         npcData: cfg,
         onAttentionPose,
-        onMissionCompleteVisual: (done) => marker.setCompleted(done),
+        onMissionCompleteVisual: marker ? (done) => marker.setCompleted(done) : null,
       }, animationGroups, scene);
 
       interactiveControllers.push(controller);

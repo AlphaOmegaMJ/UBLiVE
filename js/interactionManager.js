@@ -11,7 +11,7 @@ import {
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.29';
+} from './npc/libraryPopulation.js?v=12.31';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -390,6 +390,8 @@ export class InteractionManager {
           } else {
             showInteractPrompt(`[E] Talk to ${nearestNPC.name}`);
           }
+        } else if (nearestNPC.npcData?.welcomeOnly) {
+          showInteractPrompt(`[E] Greet ${nearestNPC.name}`);
         } else if (heldBook && isStaffBorrow) {
           showInteractPrompt(`[E] Borrow "${heldBook.title}" with ${nearestNPC.name}`);
         } else if (areaMission && !isNpcMissionCompleted(areaMission.id)) {
@@ -736,18 +738,34 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     console.warn('[InteractionManager] miniGame.getGameForQuest fallback:', e);
   }
 
+  const isWelcomeOnly   = Boolean(npcData?.welcomeOnly);
   const isBookReturnNPC = npcData?.taskType === 'book_return_2f' && Boolean(bookReturnTask);
   const returnStatus    = isBookReturnNPC ? bookReturnTask.getStatus() : null;
   const isIntroQuest    = !npcData && activeQuest?.type === 'main_quest_intro';
   const showGameBtn     = !npcData && Boolean(linkedGame) && !isIntroQuest;
-  const canBorrowHere   = Boolean(heldBook) && (!npcData || speakerName.includes('Navarro') || isBookReturnNPC);
+  const canBorrowHere   = !isWelcomeOnly && Boolean(heldBook) && (!npcData || speakerName.includes('Navarro') || isBookReturnNPC);
 
   let dialogue = '';
   let missionBlockHtml = '';
   const areaMission = npcData?.mission || null;
   const missionDone = areaMission ? isNpcMissionCompleted(areaMission.id) : false;
 
-  if (canBorrowHere && !(isBookReturnNPC && returnStatus?.carriedCount > 0)) {
+  if (isWelcomeOnly) {
+    const lines = Array.isArray(npcData.greeting) ? npcData.greeting : [String(npcData.greeting || '')];
+    dialogue = lines.map(line => `<p>${line}</p>`).join('');
+    missionBlockHtml = `
+      <div class="dialogue-mission-card dialogue-desk-card">
+        <div class="dialogue-mission-head">
+          <span class="dialogue-mission-kicker">🛡️ ENTRANCE WELCOME</span>
+          <span class="dialogue-mission-xp">UB-LRC</span>
+        </div>
+        <div class="dialogue-mission-title">Welcome to the UB Learning Resource Center!</div>
+        <p class="dialogue-mission-prompt">
+          Feel right at home — step through the glass doors ahead to explore our reading halls, study rooms, and collections at your own pace. Wishing you a great day!
+        </p>
+      </div>
+    `;
+  } else if (canBorrowHere && !(isBookReturnNPC && returnStatus?.carriedCount > 0)) {
     dialogue = `
       <p>I see you have <strong>"${heldBook.title}"</strong> (${heldBook.callNumber}) ready to borrow!</p>
       <p>As a reminder: General circulation items can be borrowed for <strong>overnight / 7-day academic reading</strong>. Please present your student credentials to approve the circulation slip.</p>
@@ -941,9 +959,11 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       </div>
     </div>
   ` : '';
-  const rightHeading = isBookReturnNPC
-    ? 'BOOK COLLECTION LEDGER'
-    : (areaMission ? 'QUICK AREA MISSION' : 'DESK & QUEST ACTIONS');
+  const rightHeading = isWelcomeOnly
+    ? 'WARM WELCOME'
+    : isBookReturnNPC
+      ? 'BOOK COLLECTION LEDGER'
+      : (areaMission ? 'QUICK AREA MISSION' : 'DESK & QUEST ACTIONS');
 
   const overlay = document.createElement('div');
   overlay.id = 'dialogue-overlay';
@@ -975,9 +995,11 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
             <div class="dialogue-text">${dialogue}</div>
             <div class="dialogue-page-footer">
               <div class="dialogue-progress" id="dialogue-progress-bar">
-                Quests: <strong>${progress.completedQuestCount}/${progress.totalQuestCount}</strong>
-                &bull; Missions: <strong id="dialogue-side-count">${sideDone}/${sideTotal}</strong>
-                &bull; Rooms: <strong>${progress.visited}/${progress.totalSections}</strong>
+                ${isWelcomeOnly
+                  ? 'UB Learning Resource Center &bull; Main Entrance'
+                  : `Quests: <strong>${progress.completedQuestCount}/${progress.totalQuestCount}</strong>
+                     &bull; Missions: <strong id="dialogue-side-count">${sideDone}/${sideTotal}</strong>
+                     &bull; Rooms: <strong>${progress.visited}/${progress.totalSections}</strong>`}
               </div>
               <span class="dialogue-folio-num">1</span>
             </div>
