@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
   <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
   <link rel="stylesheet" href="styles.css?v=12.21" />
-  <link rel="stylesheet" href="dialogue.css?v=12.35" />
+  <link rel="stylesheet" href="dialogue.css?v=12.36" />
   <link rel="stylesheet" href="miniGame.css" />
-  <link rel="stylesheet" href="bookTheme.css?v=12.31" />
+  <link rel="stylesheet" href="bookTheme.css?v=12.36" />
 
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
   <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
@@ -208,61 +208,71 @@
       <div class="keycap-chip"><kbd>ESC</kbd><span class="keycap-lbl">Catalog Menu</span></div>
     </div>
 
-    <!-- World Architect Real-Time Coordinates HUD (hidden by default; re-enable via ?architect=1) -->
-    <div id="architect-hud" class="architect-hud hidden">
-      <div class="architect-header">
-        <span class="architect-badge">📐 WORLD ARCHITECT</span>
-        <button id="toggle-grid-btn" class="architect-toggle-btn" type="button" title="Toggle floor grid (or press G)">Grid: ON</button>
-      </div>
-      <div class="architect-coords">
-        <span class="coord-item"><span class="coord-lbl">X:</span> <span id="arch-x" class="coord-val">0.00</span></span>
-        <span class="coord-item"><span class="coord-lbl">Y:</span> <span id="arch-y" class="coord-val">0.00</span></span>
-        <span class="coord-item"><span class="coord-lbl">Z:</span> <span id="arch-z" class="coord-val">0.00</span></span>
-        <span class="coord-item"><span class="coord-lbl">Yaw:</span> <span id="arch-yaw" class="coord-val">0°</span></span>
-      </div>
-    </div>
-
-    <div id="section-label"></div>
-
-    <div id="quest-panel" class="collapsed">
-      <div class="quest-header" id="quest-toggle">
-        <div class="quest-header-top">
-          <span class="quest-title">📖 Library Orientation Quest</span>
-          <div class="quest-header-right">
-            <span class="quest-pct" id="quest-pct">0%</span>
-            <span class="quest-chevron">▼</span>
+    <!-- Unified Zero-Overlap Top HUD Grid (Left Quest Folio | Center Auto-Stack | Right Actions) -->
+    <div id="hud-top-bar" class="hud-top-bar">
+      <div class="hud-top-left">
+        <div id="quest-panel" class="collapsed">
+          <div class="quest-header" id="quest-toggle">
+            <div class="quest-header-top">
+              <span class="quest-title">📖 Library Orientation Quest</span>
+              <div class="quest-header-right">
+                <span class="quest-pct" id="quest-pct">0%</span>
+                <span class="quest-chevron">▼</span>
+              </div>
+            </div>
+            <div class="quest-desc">Explore all Learning Resource Center sections</div>
+            <div class="quest-progress-track">
+              <div class="quest-progress-fill" id="quest-progress-fill"></div>
+            </div>
+          </div>
+          <div class="quest-body">
+            <div id="quest-areas"></div>
           </div>
         </div>
-        <div class="quest-desc">Explore all Learning Resource Center sections</div>
-        <div class="quest-progress-track">
-          <div class="quest-progress-fill" id="quest-progress-fill"></div>
+
+        <!-- World Architect Real-Time Coordinates HUD (hidden by default; re-enable via ?architect=1) -->
+        <div id="architect-hud" class="architect-hud hidden">
+          <div class="architect-header">
+            <span class="architect-badge">📐 WORLD ARCHITECT</span>
+            <button id="toggle-grid-btn" class="architect-toggle-btn" type="button" title="Toggle floor grid (or press G)">Grid: ON</button>
+          </div>
+          <div class="architect-coords">
+            <span class="coord-item"><span class="coord-lbl">X:</span> <span id="arch-x" class="coord-val">0.00</span></span>
+            <span class="coord-item"><span class="coord-lbl">Y:</span> <span id="arch-y" class="coord-val">0.00</span></span>
+            <span class="coord-item"><span class="coord-lbl">Z:</span> <span id="arch-z" class="coord-val">0.00</span></span>
+            <span class="coord-item"><span class="coord-lbl">Yaw:</span> <span id="arch-yaw" class="coord-val">0°</span></span>
+          </div>
         </div>
       </div>
-      <div class="quest-body">
-        <div id="quest-areas"></div>
+
+      <div id="hud-top-stack" class="hud-top-stack" role="region" aria-label="Library navigation and task banners">
+        <div id="section-label"></div>
+        <div id="section-unlock-popup">
+          <div class="unlock-tag">📚 Section Cataloged • UB-LRC</div>
+          <div class="unlock-name" id="section-unlock-name"></div>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="hud-top-actions">
+          <div class="hud-music-pill" id="hud-music-player">
+            <button id="hud-music-toggle" class="hud-music-toggle" type="button" aria-label="Background music" aria-pressed="false" title="Play / Pause library music (M)">
+              <span class="music-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="music-track-name" id="hud-music-track-name">Stacks &amp; Rain</span>
+            </button>
+            <button id="hud-music-next" class="hud-music-next" type="button" aria-label="Next background music track" title="Next track (N)">⏭</button>
+          </div>
+          <button id="hud-settings-btn" title="Reading Room Settings">⚙️ Reading Room</button>
+          <button id="vr-btn">🥽 Immersive VR</button>
+          <button id="quests-btn" title="View all library quests">📜 Library Guide</button>
+        </div>
+        <div id="fps-counter" class="hidden">FPS: <span id="fps-val">60</span></div>
       </div>
     </div>
 
-    <div id="section-unlock-popup">
-      <div class="unlock-tag">📚 Section Cataloged • UB-LRC</div>
-      <div class="unlock-name" id="section-unlock-name"></div>
+    <div id="hud-bottom-stack" class="hud-bottom-stack" role="region" aria-label="Library status messages">
+      <div id="feedback-toast" role="status" aria-live="polite"></div>
     </div>
-
-    <div id="fps-counter" class="hidden">FPS: <span id="fps-val">60</span></div>
-
-    <div class="hud-top-actions">
-      <div class="hud-music-pill" id="hud-music-player">
-        <button id="hud-music-toggle" class="hud-music-toggle" type="button" aria-label="Background music" aria-pressed="false" title="Play / Pause library music (M)">
-          <span class="music-eq" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="music-track-name" id="hud-music-track-name">Stacks &amp; Rain</span>
-        </button>
-        <button id="hud-music-next" class="hud-music-next" type="button" aria-label="Next background music track" title="Next track (N)">⏭</button>
-      </div>
-      <button id="hud-settings-btn" title="Reading Room Settings">⚙️ Reading Room</button>
-      <button id="vr-btn">🥽 Immersive VR</button>
-      <button id="quests-btn" title="View all library quests">📜 Library Guide</button>
-    </div>
-    <div id="feedback-toast"></div>
   </div>
 
   <div id="interact-prompt" class="hidden"><kbd>E</kbd> <span id="interact-prompt-text">INTERACT</span></div>
@@ -775,6 +785,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=12.35"></script>
+  <script type="module" src="js/main.js?v=12.36"></script>
 </body>
 </html>

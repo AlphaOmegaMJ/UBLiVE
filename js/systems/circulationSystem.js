@@ -28,7 +28,7 @@ export class CirculationSystem {
       bar = document.createElement('div');
       bar.id = 'hud-held-book-bar';
       bar.className = 'hud-held-book-bar hidden';
-      document.getElementById('hud')?.appendChild(bar);
+      (document.getElementById('hud-bottom-stack') || document.getElementById('hud'))?.appendChild(bar);
     }
     this._hudBarEl = bar;
   }

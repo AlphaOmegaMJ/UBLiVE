@@ -389,7 +389,7 @@ export class GuardLostFoundSystem {
     const el = document.createElement('div');
     el.id = 'guard-task-hud';
     el.className = 'book-carry-hud guard-task-hud hidden';
-    document.body.appendChild(el);
+    (document.getElementById('hud-top-stack') || document.body).appendChild(el);
     this._hudEl = el;
   }
 

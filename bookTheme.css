@@ -709,16 +709,155 @@
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
-   7. IN-GAME HUD BOOKMARKS & PARCHMENT INDEX CARDS
+   7. UNIFIED ZERO-OVERLAP HUD GRID & PARCHMENT INDEX CARDS
    ═════════════════════════════════════════════════════════════════════════════ */
 
-/* Top-Left Quest Folio Card (#quest-panel) */
+/* Override #hud > * pointer-events: auto so grid/stack gaps never block 3D camera drag */
+#hud > .hud-top-bar,
+#hud > .hud-bottom-stack {
+  pointer-events: none !important;
+}
+
+/* Top HUD 3-Region CSS Grid (Wide: Left | Center | Right; Medium: Left+Right / Center; Narrow: Stacked) */
+.hud-top-bar {
+  position: fixed;
+  inset-block-start: 14px;
+  inset-inline: 16px;
+  display: grid;
+  grid-template-columns: minmax(250px, 305px) minmax(260px, 1fr) auto;
+  grid-template-areas: "left center right";
+  align-items: start;
+  column-gap: 14px;
+  row-gap: 10px;
+  z-index: 260;
+  pointer-events: none;
+}
+
+.hud-top-left {
+  grid-area: left;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-inline-size: 0;
+  pointer-events: none;
+}
+
+.hud-top-stack {
+  grid-area: center;
+  display: flex;
+  flex-direction: column;
+  align-items: safe center;
+  gap: 8px;
+  min-inline-size: 0;
+  pointer-events: none;
+}
+
+.hud-top-right {
+  grid-area: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-inline-size: 0;
+  pointer-events: none;
+}
+
+/* Medium / Split-Screen / Tablet: Row 1 holds Left + Right cleanly; Row 2 centers stacked banners underneath */
+@media (max-width: 1359px) {
+  .hud-top-bar {
+    grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+    grid-template-areas:
+      "left right"
+      "center center";
+  }
+}
+
+/* Narrow / Mobile Reflow (down to 320px): clean single non-overlapping column */
+@media (max-width: 680px) {
+  .hud-top-bar {
+    inset-block-start: 10px;
+    inset-inline: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "right"
+      "left"
+      "center";
+    row-gap: 8px;
+  }
+  .hud-top-left,
+  .hud-top-right {
+    align-items: stretch;
+  }
+  .hud-top-right > .hud-top-actions {
+    justify-content: center !important;
+  }
+  .hud-top-left > #quest-panel {
+    max-inline-size: 100% !important;
+  }
+}
+
+/* Top-Left Quest Folio Card (#quest-panel) — dropdown drawer never shoves center stack down */
+.hud-top-left > #quest-panel {
+  position: relative !important;
+  inset: auto !important;
+  inline-size: 100% !important;
+  max-inline-size: 305px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+  z-index: 20 !important;
+}
+
+.hud-top-left > .architect-hud {
+  position: static !important;
+  inset: auto !important;
+  inline-size: 100%;
+  max-inline-size: 305px;
+  min-inline-size: 0;
+  pointer-events: auto;
+}
+
 #quest-panel {
   background: linear-gradient(180deg, #fdf9ee 0%, #f3e7ce 100%) !important;
   border: 1.5px solid rgba(123, 17, 39, 0.48) !important;
   border-left: 6px solid #7b1127 !important;
   box-shadow: 0 8px 22px rgba(24, 10, 6, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
   color: var(--book-ink) !important;
+}
+
+#quest-panel .quest-header {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(123, 17, 39, 0.22) !important;
+  padding: 10px 14px !important;
+}
+
+#quest-panel .quest-header:hover {
+  background: rgba(123, 17, 39, 0.06) !important;
+}
+
+#quest-panel.collapsed .quest-header {
+  border-bottom-color: transparent !important;
+}
+
+#quest-panel .quest-body {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: -6px;
+  inline-size: calc(100% + 7.5px);
+  max-block-size: min(56dvh, 340px);
+  background: linear-gradient(180deg, #fdf9ee 0%, #f3e7ce 100%);
+  border: 1.5px solid rgba(123, 17, 39, 0.48);
+  border-left: 6px solid #7b1127;
+  border-radius: 10px;
+  box-shadow: 0 14px 30px rgba(24, 10, 6, 0.44);
+  z-index: 320;
+}
+
+#quest-panel.collapsed .quest-body {
+  display: none !important;
+  pointer-events: none;
 }
 
 #quest-panel .quest-title {
@@ -776,14 +915,24 @@
   color: #fff8e0 !important;
 }
 
-/* Top-Right Bookmark Buttons & Section Banners (single clean flex row, zero overlap!) */
-.hud-top-actions {
+/* Top-Right Bookmark Action Bar & FPS Badge (flex-wrap: balance keeps wrapped rows even, zero overlap!) */
+.hud-top-right > .hud-top-actions {
+  position: static !important;
+  inset: auto !important;
   display: flex !important;
   flex-wrap: wrap !important;
+  flex-wrap: balance;
   justify-content: flex-end !important;
   align-items: center !important;
-  gap: 8px !important;
-  max-inline-size: calc(100vw - 340px) !important;
+  gap: 6px !important;
+  max-inline-size: 100% !important;
+  pointer-events: auto !important;
+}
+
+.hud-top-right > #fps-counter {
+  position: static !important;
+  inset: auto !important;
+  pointer-events: none;
 }
 
 .hud-top-actions > #hud-settings-btn,
@@ -792,6 +941,7 @@
   position: static !important;
   inset: auto !important;
   margin: 0 !important;
+  white-space: nowrap;
 }
 
 .hud-top-actions button {
@@ -800,7 +950,9 @@
   border-bottom: 3px solid #7b1127 !important;
   color: #4d0917 !important;
   font-family: 'Cinzel', serif !important;
+  font-size: 0.72rem !important;
   font-weight: 800 !important;
+  padding: 7px 11px !important;
   box-shadow: 0 4px 12px rgba(24, 10, 6, 0.30) !important;
 }
 
@@ -831,10 +983,10 @@
 .hud-top-actions .hud-music-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-block-size: 36px;
+  gap: 7px;
+  min-block-size: 34px;
   min-inline-size: 36px;
-  padding: 6px 12px !important;
+  padding: 6px 10px !important;
   border-radius: 8px 0 0 8px !important;
   border-right: 1px solid rgba(123, 17, 39, 0.25) !important;
   transition: background-color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out !important;
@@ -844,12 +996,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 36px;
-  min-inline-size: 34px;
-  padding: 6px 9px !important;
+  min-block-size: 34px;
+  min-inline-size: 32px;
+  padding: 6px 8px !important;
   border-radius: 0 8px 8px 0 !important;
   border-left: none !important;
-  font-size: 0.84rem !important;
+  font-size: 0.82rem !important;
   transition: background-color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out !important;
 }
 
@@ -860,12 +1012,12 @@
 }
 
 .music-track-name {
-  max-inline-size: 122px;
+  max-inline-size: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
+  font-size: 0.70rem;
+  letter-spacing: 0.04em;
 }
 
 /* 3-bar equalizer (compositor transform only; honors prefers-reduced-motion) */
@@ -921,6 +1073,153 @@
     min-block-size: 42px;
     min-inline-size: 42px;
   }
+}
+
+/* ── Top-Center Stacked Banners & Chips (100% flex-managed, NEVER overlap!) ─ */
+@keyframes hudStackSlideIn {
+  from { transform: translateY(-6px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+#hud-top-stack > #section-label,
+#hud-top-stack > #section-unlock-popup,
+#hud-top-stack > #hud-waypoint-chip {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  animation: none !important;
+  margin: 0 !important;
+  max-inline-size: min(440px, 100%) !important;
+  min-inline-size: 0 !important;
+  z-index: auto !important;
+}
+
+#hud-top-stack > #section-label {
+  display: none !important;
+  white-space: normal !important;
+  pointer-events: none !important;
+  padding: 8px 20px !important;
+  border-radius: 10px !important;
+}
+
+#hud-top-stack > #section-label.visible {
+  display: block !important;
+  opacity: 1 !important;
+}
+
+#hud-top-stack > #section-label .section-banner-inner {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 2px !important;
+}
+
+#hud-top-stack > #section-label .section-banner-kicker {
+  color: #7b1127 !important;
+  font-size: 0.62rem !important;
+}
+
+#hud-top-stack > #section-label .section-banner-title {
+  color: #3b190d !important;
+  font-family: 'Cinzel', serif !important;
+  font-size: 1.05rem !important;
+  text-shadow: none !important;
+}
+
+#hud-top-stack > #section-label .section-banner-gem {
+  color: #b45309 !important;
+}
+
+#hud-top-stack > #section-unlock-popup {
+  pointer-events: none !important;
+}
+
+#hud-top-stack > #section-unlock-popup.visible {
+  display: block !important;
+}
+
+#hud-top-stack > #hud-waypoint-chip {
+  pointer-events: auto !important;
+  border-radius: 12px !important;
+  padding: 8px 14px !important;
+  gap: 10px !important;
+}
+
+#hud-waypoint-chip .waypoint-info,
+#hud-waypoint-chip .waypoint-text {
+  min-inline-size: 0;
+}
+
+#hud-waypoint-chip .waypoint-title {
+  color: #4d0917 !important;
+  max-inline-size: min(300px, 58dvw) !important;
+  font-weight: 800 !important;
+}
+
+#hud-waypoint-chip .waypoint-target {
+  color: #7b1127 !important;
+  font-weight: 700 !important;
+}
+
+#hud-waypoint-chip .waypoint-dismiss {
+  flex-shrink: 0;
+  background: rgba(123, 17, 39, 0.12) !important;
+  border: 1px solid rgba(123, 17, 39, 0.36) !important;
+  color: #5c0b1c !important;
+}
+
+#hud-waypoint-chip .waypoint-dismiss:hover {
+  background: #7b1127 !important;
+  border-color: #7b1127 !important;
+  color: #fff8e0 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #hud-top-stack > #section-label.visible,
+  #hud-top-stack > #section-unlock-popup.visible {
+    animation: hudStackSlideIn 220ms ease-out !important;
+  }
+}
+
+/* ── Bottom-Center Stacked Status & Held Book Bar (zero overlap!) ────────── */
+.hud-bottom-stack {
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: safe center;
+  gap: 8px;
+  inline-size: min(460px, calc(100dvw - 32px));
+  z-index: 250;
+  pointer-events: none;
+}
+
+#hud-bottom-stack > #feedback-toast {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  display: none;
+  max-inline-size: 100%;
+  white-space: normal !important;
+  text-align: center;
+  pointer-events: none;
+}
+
+#hud-bottom-stack > #feedback-toast.show {
+  display: block;
+  opacity: 1;
+}
+
+#hud-bottom-stack > #hud-held-book-bar {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  max-inline-size: 100%;
+  pointer-events: auto;
 }
 
 #section-label,

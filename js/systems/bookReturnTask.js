@@ -463,7 +463,7 @@ export class BookReturnTaskSystem {
     const el = document.createElement('div');
     el.id = 'book-carry-hud';
     el.className = 'book-carry-hud hidden';
-    document.body.appendChild(el);
+    (document.getElementById('hud-top-stack') || document.body).appendChild(el);
     this._hudEl = el;
   }
 

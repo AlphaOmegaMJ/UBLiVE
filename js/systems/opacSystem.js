@@ -401,7 +401,7 @@ export class OPACSystem {
       chip = document.createElement('div');
       chip.id = 'hud-waypoint-chip';
       chip.className = 'hud-waypoint-chip';
-      document.getElementById('hud')?.appendChild(chip);
+      (document.getElementById('hud-top-stack') || document.getElementById('hud'))?.appendChild(chip);
     }
 
     chip.classList.remove('hidden');

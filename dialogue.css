@@ -613,12 +613,12 @@
 #book-carry-hud,
 #guard-task-hud {
   position: fixed;
-  top: 128px;
-  left: 50%;
+  inset-block-start: 128px;
+  inset-inline-start: 50%;
   transform: translateX(-50%);
   z-index: 260;
-  min-width: 265px;
-  max-width: 92dvw;
+  inline-size: min(350px, 92dvw);
+  min-inline-size: 0;
   background: linear-gradient(180deg, #fdf8ec 0%, #f3e8d0 100%);
   border: 2px solid #7b1127;
   border-left: 7px solid #7b1127;
@@ -628,6 +628,18 @@
   pointer-events: none;
   color: #2c1810;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* When mounted inside #hud-top-stack, participate cleanly in vertical flex flow (zero overlap!) */
+#hud-top-stack > #book-carry-hud,
+#hud-top-stack > #guard-task-hud {
+  position: static;
+  inset: auto;
+  transform: none;
+  z-index: auto;
+  inline-size: min(350px, 100%);
+  max-inline-size: 100%;
+  margin: 0;
 }
 
 #book-carry-hud.hidden,

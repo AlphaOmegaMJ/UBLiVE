@@ -32,12 +32,12 @@ import { settingsManager }       from './systems/settingsManager.js?v=12.30';
 import { libraryMusic }          from './systems/libraryMusic.js?v=12.30';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
-import { OPACSystem }            from './systems/opacSystem.js?v=12.19';
+import { OPACSystem }            from './systems/opacSystem.js?v=12.36';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
-import { CirculationSystem }     from './systems/circulationSystem.js?v=12.27';
+import { CirculationSystem }     from './systems/circulationSystem.js?v=12.36';
 import { ExhibitReader }         from './systems/exhibitReader.js?v=12.27';
-import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.35';
-import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.32';
+import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.36';
+import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.36';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
 
 
