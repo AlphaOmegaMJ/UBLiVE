@@ -34,10 +34,11 @@ const PALETTES = {
   sunset_amber:     { top: [0.76, 0.38, 0.16], accent: [0.97, 0.94, 0.88], pants: [0.20, 0.22, 0.26], shoes: [0.92, 0.91, 0.88], trim: [0.95, 0.80, 0.32] },
   rose_cardigan:    { top: [0.74, 0.44, 0.50], accent: [0.98, 0.96, 0.96], pants: [0.22, 0.30, 0.46], shoes: [0.94, 0.92, 0.90], trim: [0.92, 0.78, 0.54] },
   security_guard:   { top: [0.82, 0.90, 0.97], accent: [0.09, 0.16, 0.32], pants: [0.09, 0.13, 0.24], shoes: [0.06, 0.06, 0.08], trim: [0.94, 0.78, 0.22] },
+  ub_male_student:  { top: [0.97, 0.97, 0.98], accent: [0.52, 0.08, 0.16], pants: [0.14, 0.17, 0.27], shoes: [0.07, 0.07, 0.09], trim: [0.93, 0.74, 0.22] },
 };
 
 const PALETTE_KEYS = Object.keys(PALETTES);
-const STUDENT_PALETTE_KEYS = PALETTE_KEYS.filter(k => k !== 'security_guard');
+const STUDENT_PALETTE_KEYS = PALETTE_KEYS.filter(k => k !== 'security_guard' && k !== 'ub_male_student');
 
 // ─── Natural & Stylish Campus Hair Colors & Skin Tones ────────────────────────
 const HAIR_COLORS = {
@@ -163,8 +164,8 @@ export const AREA_NPCS = [
     sectionIds: ['discussion_room_1'],
     badgeIcon: '💬',
     file: 'librarian_male_v2.glb',
-    palette: 'cs_navy',
-    appearance: { hairColor: 'jet_black', skinTone: 'light_tan', headgear: 'spiky_quiff', headphones: 'charcoal', glasses: 'black', neck: 'none', scaleY: 1.02, scaleXZ: 1.01 },
+    palette: 'ub_male_student',
+    appearance: { hairColor: 'jet_black', skinTone: 'light_tan', headgear: 'spiky_quiff', headphones: 'charcoal', glasses: 'black', neck: 'ub_male_uniform', lanyardColor: 'navy', scaleY: 1.02, scaleXZ: 1.01 },
     floor: 0,
     x: -15.955,
     z: 13.05,
@@ -200,8 +201,8 @@ export const AREA_NPCS = [
     sectionIds: ['internet_room'],
     badgeIcon: '💻',
     file: 'librarian_male_v2.glb',
-    palette: 'denim_jacket',
-    appearance: { hairColor: 'espresso', skinTone: 'kayumanggi', headgear: 'backwards_cap', accColor: 'navy', glasses: 'black', neck: 'lanyard', backpack: false, scaleY: 1.01, scaleXZ: 0.98 },
+    palette: 'ub_male_student',
+    appearance: { hairColor: 'espresso', skinTone: 'kayumanggi', headgear: 'backwards_cap', accColor: 'navy', glasses: 'black', neck: 'ub_male_uniform', lanyardColor: 'teal', backpack: false, scaleY: 1.01, scaleXZ: 0.98 },
     floor: 0,
     x: -7.25,
     z: 9.35,
@@ -268,8 +269,8 @@ export const AREA_NPCS = [
     sectionIds: ['gen_references'],
     badgeIcon: '⚖️',
     file: 'librarian_male_v2.glb',
-    palette: 'forest_polo',
-    appearance: { hairColor: 'chestnut', skinTone: 'golden_bronze', headgear: 'spiky_quiff', glasses: 'tortoise', neck: 'none', backpack: true, backpackColor: 'tan', scaleY: 1.05, scaleXZ: 1.03 },
+    palette: 'ub_male_student',
+    appearance: { hairColor: 'chestnut', skinTone: 'golden_bronze', headgear: 'spiky_quiff', glasses: 'tortoise', neck: 'ub_male_uniform', lanyardColor: 'ub_maroon', backpack: true, backpackColor: 'tan', scaleY: 1.05, scaleXZ: 1.03 },
     floor: 0,
     x: 3.25,
     z: 14.35,
@@ -527,8 +528,8 @@ export const AREA_NPCS = [
     sectionIds: ['discussion_room', 'storage', 'faculty_reading'],
     badgeIcon: '✏️',
     file: 'librarian_male_v2.glb',
-    palette: 'olive_utility',
-    appearance: { hairColor: 'midnight_blue', skinTone: 'deep_warm', headgear: 'knit_beanie', accColor: 'mustard', headphones: 'silver', glasses: 'none', neck: 'none', backpack: true, backpackColor: 'ub_maroon', scaleY: 1.03, scaleXZ: 1.01 },
+    palette: 'ub_male_student',
+    appearance: { hairColor: 'midnight_blue', skinTone: 'deep_warm', headgear: 'knit_beanie', accColor: 'mustard', headphones: 'silver', glasses: 'none', neck: 'ub_male_uniform', lanyardColor: 'ub_gold', backpack: true, backpackColor: 'ub_maroon', scaleY: 1.03, scaleXZ: 1.01 },
     floor: 1,
     x: -7.60,
     z: 14.80,
@@ -824,13 +825,19 @@ export function resolveCharacterStyle(cfg, idx = 0, isSeated = false) {
   const isStand  = !isSeated || cfg.pose === 'browsing_standing';
   const custom   = cfg.appearance || null;
 
-  // Deterministic prime-stride scatter so adjacent patrons NEVER look alike (and students never wear guard uniform)!
-  const paletteKey = custom
-    ? (PALETTES[cfg.palette] ? cfg.palette : STUDENT_PALETTE_KEYS[idx % STUDENT_PALETTE_KEYS.length])
-    : STUDENT_PALETTE_KEYS[(idx * 7 + (isMale ? 3 : 11)) % STUDENT_PALETTE_KEYS.length];
+  // All ambient male students wear the official UB Male Student Uniform (white polo, maroon->navy UB seal tie, dark navy slacks, college lanyard)
+  // while keeping unique hair, skin tone, hairstyles/caps, glasses, headphones, lanyard color, backpack & build!
+  const isAmbientMaleStudent = isMale && !custom;
+  const paletteKey = isAmbientMaleStudent
+    ? 'ub_male_student'
+    : (custom
+      ? (PALETTES[cfg.palette] ? cfg.palette : STUDENT_PALETTE_KEYS[idx % STUDENT_PALETTE_KEYS.length])
+      : STUDENT_PALETTE_KEYS[(idx * 7 + 11) % STUDENT_PALETTE_KEYS.length]);
   const hairKey = custom?.hairColor || HAIR_KEYS[(idx * 3 + (isMale ? 0 : 2)) % HAIR_KEYS.length];
   const skinKey = custom?.skinTone  || SKIN_KEYS[(idx * 5 + (isMale ? 1 : 4)) % SKIN_KEYS.length];
   const accColorKey = custom?.accColor || ACC_COLOR_KEYS[(idx * 5 + 3) % ACC_COLOR_KEYS.length];
+  const collegeLanyardPool = ['navy', 'ub_maroon', 'ub_gold', 'forest', 'teal', 'lavender', 'coral'];
+  const lanyardColorKey = custom?.lanyardColor || collegeLanyardPool[idx % collegeLanyardPool.length];
 
   let headgear = custom?.headgear;
   if (!headgear) {
@@ -867,7 +874,8 @@ export function resolveCharacterStyle(cfg, idx = 0, isSeated = false) {
 
   let neck = custom?.neck;
   if (neck === undefined) {
-    if (isLibV2 && idx % 2 === 0) neck = 'bowtie';
+    if (isAmbientMaleStudent) neck = 'ub_male_uniform';
+    else if (isLibV2 && idx % 2 === 0) neck = 'bowtie';
     else if (idx % 5 === 0) neck = 'scarf';
     else if (idx % 5 === 2) neck = 'lanyard';
     else neck = 'none';
@@ -896,6 +904,8 @@ export function resolveCharacterStyle(cfg, idx = 0, isSeated = false) {
     headphonesRGB: headphones ? (ACCESSORY_COLORS[headphones] || ACCESSORY_COLORS.charcoal) : null,
     glasses,
     neck,
+    lanyardColorKey,
+    lanyardRGB: ACCESSORY_COLORS[lanyardColorKey] || ACCESSORY_COLORS.navy,
     scarfColorKey,
     scarfRGB: ACCESSORY_COLORS[scarfColorKey] || ACCESSORY_COLORS.cream,
     backpack,
@@ -1218,6 +1228,36 @@ function attachUniqueAccessories(scene, boneNodes, id, style, matCache, pickMeta
       addBox('bow_l', chest, 0.040, 0.028, 0.016, -0.024, 0.158, zFront, accMat, 0, 0,  0.14);
       addBox('bow_r', chest, 0.040, 0.028, 0.016,  0.024, 0.158, zFront, accMat, 0, 0, -0.14);
       addBox('bow_c', chest, 0.018, 0.022, 0.020,  0.000, 0.158, zFront + 0.003, accMat);
+    } else if (style.neck === 'ub_male_uniform') {
+      // Authentic University of Batangas Male Student Uniform:
+      // White pointed polo collar + Maroon-to-Navy two-tone UB necktie with Golden UB Seal emblem
+      // + Black belt silver buckle + UB College Lanyard & Hanging Student ID Card!
+      const ubMaroonMat = getAccessoryMat(scene, matCache, 'ubm_tie_maroon', [0.52, 0.08, 0.16], 0.18);
+      const ubNavyMat   = getAccessoryMat(scene, matCache, 'ubm_tie_navy',   [0.14, 0.19, 0.34], 0.18);
+      const silverMat   = getAccessoryMat(scene, matCache, 'ubm_buckle',     [0.78, 0.80, 0.84], 0.55);
+      const lanMat      = getAccessoryMat(scene, matCache, `ubm_lan_${style.lanyardColorKey}`, style.lanyardRGB, 0.16);
+      const zFront = 0.129;
+
+      // Crisp pointed white collar flaps on chest top
+      addBox('ubm_col_l', chest, 0.072, 0.030, 0.016, -0.056, 0.186, zFront - 0.004, whiteMat, 0, 0, -0.26);
+      addBox('ubm_col_r', chest, 0.072, 0.030, 0.016,  0.056, 0.186, zFront - 0.004, whiteMat, 0, 0,  0.26);
+
+      // Official UB Two-Tone Necktie (UB Maroon upper blade -> diagonal gold divider -> Navy tip -> Gold UB Seal!)
+      addBox('ubm_tie_knt',  chest, 0.036, 0.032, 0.016,  0.000,  0.166, zFront + 0.002, ubMaroonMat);
+      addBox('ubm_tie_up',   chest, 0.044, 0.150, 0.012,  0.000,  0.078, zFront + 0.001, ubMaroonMat);
+      addBox('ubm_tie_div',  chest, 0.050, 0.010, 0.014,  0.000, -0.002, zFront + 0.002, goldMat, 0, 0, -0.24);
+      addBox('ubm_tie_low',  chest, 0.052, 0.122, 0.012,  0.000, -0.068, zFront + 0.001, ubNavyMat);
+      addBox('ubm_tie_seal', chest, 0.034, 0.034, 0.008,  0.000, -0.092, zFront + 0.007, goldMat);
+
+      // UB College Lanyard draping beside the tie + Clear-Cased Student ID Badge
+      addBox('ubm_lan_l',    chest, 0.018, 0.210, 0.009, -0.054,  0.075, zFront + 0.003, lanMat, 0, 0,  0.14);
+      addBox('ubm_lan_r',    chest, 0.018, 0.175, 0.009,  0.022,  0.105, zFront + 0.002, lanMat, 0, 0, -0.34);
+      addBox('ubm_lan_clsp', chest, 0.024, 0.024, 0.012, -0.042, -0.032, zFront + 0.005, silverMat);
+      addBox('ubm_id_card',  chest, 0.058, 0.082, 0.008, -0.042, -0.088, zFront + 0.006, whiteMat);
+      addBox('ubm_id_hdr',   chest, 0.058, 0.018, 0.010, -0.042, -0.056, zFront + 0.007, lanMat);
+
+      // Silver waist belt buckle
+      addBox('ubm_belt_bkl', chest, 0.042, 0.030, 0.014,  0.000, -0.178, zFront - 0.006, silverMat);
     } else if (style.neck === 'guard_gear') {
       const navyMat  = getAccessoryMat(scene, matCache, 'guard_navy',  [0.09, 0.14, 0.28], 0.18);
       const radioMat = getAccessoryMat(scene, matCache, 'guard_radio', [0.09, 0.10, 0.12], 0.28);

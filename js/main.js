@@ -17,12 +17,12 @@ import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v
 import { createScene }           from './scene.js?v=12.27';
 import { setupPlayerController } from './player/playerController.js?v=12.20';
 import { QuestSystem }           from './systems/questSystem.js?v=12.27';
-import { InteractionManager }    from './interactionManager.js?v=12.32';
+import { InteractionManager }    from './interactionManager.js?v=12.33';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=12.24';
-import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.32';
+import { initLibraryPopulation } from './npc/libraryPopulation.js?v=12.33';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=12.23';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
