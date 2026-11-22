@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css?v=12.21" />
   <link rel="stylesheet" href="dialogue.css?v=12.26" />
   <link rel="stylesheet" href="miniGame.css" />
-  <link rel="stylesheet" href="bookTheme.css?v=12.26" />
+  <link rel="stylesheet" href="bookTheme.css?v=12.30" />
 
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
   <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
@@ -203,6 +203,7 @@
       <div class="keycap-chip"><span class="keycap-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="keycap-lbl">Walk Stacks</span></div>
       <div class="keycap-chip"><kbd>Drag</kbd><span class="keycap-lbl">Look Around</span></div>
       <div class="keycap-chip"><kbd>E</kbd><span class="keycap-lbl">Interact / Read</span></div>
+      <div class="keycap-chip"><kbd>M</kbd><span class="keycap-lbl">Music</span></div>
       <div id="world-grid-hint" class="keycap-chip hidden"><kbd>G</kbd><span class="keycap-lbl">World Grid</span></div>
       <div class="keycap-chip"><kbd>ESC</kbd><span class="keycap-lbl">Catalog Menu</span></div>
     </div>
@@ -250,6 +251,13 @@
     <div id="fps-counter" class="hidden">FPS: <span id="fps-val">60</span></div>
 
     <div class="hud-top-actions">
+      <div class="hud-music-pill" id="hud-music-player">
+        <button id="hud-music-toggle" class="hud-music-toggle" type="button" aria-label="Background music" aria-pressed="false" title="Play / Pause library music (M)">
+          <span class="music-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="music-track-name" id="hud-music-track-name">Stacks &amp; Rain</span>
+        </button>
+        <button id="hud-music-next" class="hud-music-next" type="button" aria-label="Next background music track" title="Next track (N)">⏭</button>
+      </div>
       <button id="hud-settings-btn" title="Reading Room Settings">⚙️ Reading Room</button>
       <button id="vr-btn">🥽 Immersive VR</button>
       <button id="quests-btn" title="View all library quests">📜 Library Guide</button>
@@ -299,6 +307,18 @@
               <input id="setting-bgm-volume" type="range" min="0" max="100" value="70" />
               <span id="setting-bgm-val" class="setting-slider-val">70%</span>
             </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label class="setting-name" for="setting-bgm-track">Background Soundtrack</label>
+              <span class="setting-desc">Choose your interactive study atmosphere (M to toggle, N to skip)</span>
+            </div>
+            <select id="setting-bgm-track" class="settings-select">
+              <option value="stacks_and_rain">Stacks &amp; Rain (Study Lo-Fi)</option>
+              <option value="batangas_morning">Batangas Morning (Felt Piano)</option>
+              <option value="courtyard_breeze">Courtyard Breeze (Acoustic)</option>
+            </select>
           </div>
 
           <div class="setting-row">
@@ -755,6 +775,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=12.29"></script>
+  <script type="module" src="js/main.js?v=12.30"></script>
 </body>
 </html>

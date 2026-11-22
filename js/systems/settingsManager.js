@@ -224,6 +224,11 @@ export class SettingsManager {
       muted: this.settings.muted,
     };
 
+    // Notify procedural Web Audio BGM engine immediately
+    if (typeof window._onUbAudioConfigChange === 'function') {
+      try { window._onUbAudioConfigChange(window._ubAudioConfig); } catch (_) {}
+    }
+
     // Update any active HTML5 audio tags
     document.querySelectorAll('audio').forEach(audio => {
       if (audio.dataset.audioType === 'bgm') {

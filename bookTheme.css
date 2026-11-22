@@ -793,6 +793,119 @@
   border-color: #c89a2c !important;
 }
 
+.hud-top-actions button:active {
+  scale: 0.96;
+}
+
+.hud-top-actions button:focus-visible {
+  outline: 2px solid #eab308 !important;
+  outline-offset: 3px !important;
+}
+
+/* Interactive Hardcover Bookmark Music Player Pill (#hud-music-player) */
+.hud-music-pill {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 8px;
+  overflow: visible;
+  gap: 0;
+}
+
+.hud-top-actions .hud-music-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  min-inline-size: 36px;
+  padding: 6px 12px !important;
+  border-radius: 8px 0 0 8px !important;
+  border-right: 1px solid rgba(123, 17, 39, 0.25) !important;
+  transition: background-color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out !important;
+}
+
+.hud-top-actions .hud-music-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 36px;
+  min-inline-size: 34px;
+  padding: 6px 9px !important;
+  border-radius: 0 8px 8px 0 !important;
+  border-left: none !important;
+  font-size: 0.84rem !important;
+  transition: background-color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out !important;
+}
+
+.hud-top-actions .hud-music-toggle[aria-pressed="true"] {
+  background: linear-gradient(135deg, #7b1127, #520a18) !important;
+  color: #fff8e0 !important;
+  border-color: #c89a2c !important;
+}
+
+.music-track-name {
+  max-inline-size: 122px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+/* 3-bar equalizer (compositor transform only; honors prefers-reduced-motion) */
+.music-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 13px;
+  inline-size: 13px;
+}
+
+.music-eq span {
+  display: block;
+  inline-size: 3px;
+  block-size: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom center;
+  transform: scaleY(0.32);
+  opacity: 0.65;
+  transition: transform 160ms ease-out, opacity 160ms ease-out;
+}
+
+.hud-music-toggle[aria-pressed="true"] .music-eq span {
+  opacity: 1;
+  transform: scaleY(0.72);
+}
+
+.hud-music-toggle[aria-pressed="true"] .music-eq span:nth-child(2) {
+  transform: scaleY(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hud-music-toggle[aria-pressed="true"] .music-eq span:nth-child(1) {
+    animation: ubMusicEq 820ms ease-in-out infinite alternate;
+  }
+  .hud-music-toggle[aria-pressed="true"] .music-eq span:nth-child(2) {
+    animation: ubMusicEq 640ms ease-in-out 180ms infinite alternate;
+  }
+  .hud-music-toggle[aria-pressed="true"] .music-eq span:nth-child(3) {
+    animation: ubMusicEq 940ms ease-in-out 90ms infinite alternate;
+  }
+}
+
+@keyframes ubMusicEq {
+  0%   { transform: scaleY(0.28); }
+  100% { transform: scaleY(1.0); }
+}
+
+@media (pointer: coarse) {
+  .hud-top-actions .hud-music-toggle,
+  .hud-top-actions .hud-music-next {
+    min-block-size: 42px;
+    min-inline-size: 42px;
+  }
+}
+
 #section-label,
 #section-unlock-popup,
 #feedback-toast,

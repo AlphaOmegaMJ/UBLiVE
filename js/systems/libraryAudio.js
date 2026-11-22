@@ -21,11 +21,19 @@ function getAudioContext() {
 
 function getEffectiveVolume(type = 'sfx') {
   const cfg = window._ubAudioConfig;
-  if (!cfg) return 0.5;
-  if (cfg.muteAll) return 0;
-  const master = (cfg.master ?? 80) / 100;
-  const sfx = (cfg.sfx ?? 85) / 100;
-  return master * sfx;
+  if (!cfg) return 0.55;
+  if (cfg.muted || cfg.muteAll) return 0;
+  // settingsManager stores pre-multiplied 0..1 values (cfg.sfx, cfg.bgm, cfg.master);
+  // gracefully support legacy 0..100 percentages too.
+  if (type === 'bgm' && typeof cfg.bgm === 'number') {
+    return cfg.bgm > 1 ? Math.min(1, cfg.bgm / 100) : Math.max(0, Math.min(1, cfg.bgm));
+  }
+  if (type === 'sfx' && typeof cfg.sfx === 'number') {
+    return cfg.sfx > 1 ? Math.min(1, cfg.sfx / 100) : Math.max(0, Math.min(1, cfg.sfx));
+  }
+  const rawMaster = cfg.master ?? 0.8;
+  const master = rawMaster > 1 ? rawMaster / 100 : rawMaster;
+  return Math.max(0, Math.min(1, master));
 }
 
 /**

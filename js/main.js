@@ -28,7 +28,8 @@ import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=12.18';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
-import { settingsManager }       from './systems/settingsManager.js?v=11.20';
+import { settingsManager }       from './systems/settingsManager.js?v=12.30';
+import { libraryMusic }          from './systems/libraryMusic.js?v=12.30';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=12.19';
@@ -531,6 +532,8 @@ function populateQuestsList() {
 function proceedToEnvironment() {
   landingPage?.classList.add('hidden');
   closeAuthModal();
+  settingsManager.applyToAudio();
+  libraryMusic.start();
   init();
 }
 
@@ -772,15 +775,28 @@ async function init() {
     await waitSceneReady(scene, 3500);
 
     let lastFpsUpdate = 0;
+    let lastAudioPoll = 0;
     const fpsVal = document.getElementById('fps-val');
     engine.runRenderLoop(() => {
       if (scene.activeCamera) scene.render();
-      if (settingsManager.get('fpsCounter') && fpsVal) {
-        const now = performance.now();
-        if (now - lastFpsUpdate > 450) {
-          lastFpsUpdate = now;
-          fpsVal.textContent = Math.round(engine.getFps());
-        }
+      const now = performance.now();
+      if (settingsManager.get('fpsCounter') && fpsVal && now - lastFpsUpdate > 450) {
+        lastFpsUpdate = now;
+        fpsVal.textContent = Math.round(engine.getFps());
+      }
+      if (now - lastAudioPoll > 350) {
+        lastAudioPoll = now;
+        const modalOpen = Boolean(
+          document.getElementById('dialogue-overlay') ||
+          document.querySelector('dialog[open]') ||
+          document.getElementById('minigame-overlay') ||
+          (document.getElementById('opac-modal') && !document.getElementById('opac-modal').classList.contains('hidden')) ||
+          (document.getElementById('shelf-modal') && !document.getElementById('shelf-modal').classList.contains('hidden')) ||
+          (pauseMenu && !pauseMenu.classList.contains('hidden'))
+        );
+        libraryMusic.setDucked(modalOpen);
+        const secName = String(scene._currentSectionName || '');
+        libraryMusic.setEnvironmentMode(/Outdoor|Courtyard/i.test(secName));
       }
     });
 
@@ -1128,6 +1144,7 @@ function respawnPlayer(player, scene) {
 function returnToMainMenu(engine, scene) {
   if (!engine || !scene) return;
   isPaused = false;
+  libraryMusic.stop(false);
   pauseMenu?.classList.add('hidden');
   hud?.classList.add('hidden');
   document.exitPointerLock?.();
@@ -1327,6 +1344,9 @@ function setupSettingsUI() {
   const sfxSlider    = document.getElementById('setting-sfx-volume');
   const sfxVal       = document.getElementById('setting-sfx-val');
   const muteToggle   = document.getElementById('setting-mute-toggle');
+  const trackSelect  = document.getElementById('setting-bgm-track');
+
+  window._onUbAudioConfigChange = () => libraryMusic.syncVolume();
 
   masterSlider?.addEventListener('input', e => {
     const val = parseInt(e.target.value, 10);
@@ -1352,6 +1372,75 @@ function setupSettingsUI() {
   muteToggle?.addEventListener('change', e => {
     settingsManager.set('muted', e.target.checked);
     settingsManager.applyToAudio();
+  });
+
+  trackSelect?.addEventListener('change', e => {
+    const chosen = libraryMusic.selectTrack(e.target.value);
+    if (!libraryMusic.getState().isPlaying) libraryMusic.start(true);
+    import('./ui.js?v=12.27').then(({ showFeedback }) => {
+      showFeedback(`🎵 Now playing: ${chosen.title} — ${chosen.subtitle}`, 'info', 2600);
+    }).catch(() => {});
+  });
+
+  // ── Interactive HUD Background Music Controls & Hotkeys (M = Play/Pause, N = Next Track) ──
+  const musicToggleBtn = document.getElementById('hud-music-toggle');
+  const musicNextBtn   = document.getElementById('hud-music-next');
+  const musicTrackLbl  = document.getElementById('hud-music-track-name');
+
+  const syncMusicHudUI = (st) => {
+    const playing = Boolean(st?.isPlaying) && !settingsManager.get('muted');
+    if (musicToggleBtn) {
+      musicToggleBtn.setAttribute('aria-pressed', String(playing));
+    }
+    if (musicTrackLbl && st?.trackTitle) {
+      musicTrackLbl.textContent = st.trackTitle;
+    }
+    if (trackSelect && st?.trackId) {
+      trackSelect.value = st.trackId;
+    }
+  };
+
+  libraryMusic.onChange(syncMusicHudUI);
+  settingsManager.onChange(() => syncMusicHudUI(libraryMusic.getState()));
+  syncMusicHudUI(libraryMusic.getState());
+
+  musicToggleBtn?.addEventListener('click', () => {
+    if (settingsManager.get('muted')) {
+      settingsManager.set('muted', false);
+      settingsManager.applyToAudio();
+      syncSettingsUI();
+      libraryMusic.start(true);
+      return;
+    }
+    const nowPlaying = libraryMusic.toggle();
+    import('./ui.js?v=12.27').then(({ showFeedback }) => {
+      const tr = libraryMusic.getCurrentTrack();
+      showFeedback(nowPlaying ? `🎵 Playing: ${tr.title}` : '🔇 Library background music paused', 'info', 2200);
+    }).catch(() => {});
+  });
+
+  musicNextBtn?.addEventListener('click', () => {
+    if (settingsManager.get('muted')) {
+      settingsManager.set('muted', false);
+      settingsManager.applyToAudio();
+      syncSettingsUI();
+    }
+    const next = libraryMusic.nextTrack();
+    import('./ui.js?v=12.27').then(({ showFeedback }) => {
+      showFeedback(`🎵 Track: ${next.title} — ${next.subtitle}`, 'info', 2600);
+    }).catch(() => {});
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const tag = (e.target?.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (landingPage && !landingPage.classList.contains('hidden')) return;
+    if (e.code === 'KeyM') {
+      musicToggleBtn?.click();
+    } else if (e.code === 'KeyN') {
+      musicNextBtn?.click();
+    }
   });
 
   // ── Graphics Inputs ──
@@ -1457,6 +1546,8 @@ function syncSettingsUI() {
   if (sfxSlider)    sfxSlider.value = s.sfxVolume;
   if (sfxVal)       sfxVal.textContent = `${s.sfxVolume}%`;
   if (muteToggle)   muteToggle.checked = s.muted;
+  const trackSelect = document.getElementById('setting-bgm-track');
+  if (trackSelect)  trackSelect.value = libraryMusic.getCurrentTrack().id;
 
   // Graphics
   const renderScaleSelect = document.getElementById('setting-render-scale');
