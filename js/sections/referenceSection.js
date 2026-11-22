@@ -116,23 +116,23 @@ export function buildReferenceSection(scene, parent) {
     return c;
   };
 
-  // ── Section Hitbox & Quest Registration ─────────────────────────────────────
+  // ── Section Hitbox & Quest Registration (Law Library & General References ONLY — never shadows Study Area or Theses!) ──
   const sectionTrigger = BABYLON.MeshBuilder.CreateBox('section_ref_trigger', {
-    width: 12.0, height: 2.8, depth: 9.0
+    width: 7.70, height: 2.8, depth: 8.70
   }, scene);
   sectionTrigger.parent = root;
-  sectionTrigger.position = new BABYLON.Vector3(7.4, 1.4, 12.0);
+  sectionTrigger.position = new BABYLON.Vector3(4.30, 1.4, 11.85);
   sectionTrigger.isVisible = false;
   sectionTrigger.checkCollisions = false;
   sectionTrigger.metadata = {
     type: 'section',
-    id: 'section_reference',
-    label: 'Law Library, General References & Undergraduate Theses',
+    id: 'gen_references',
+    label: 'General References & Law Library',
     bounds: {
-      minX: 1.40,
-      maxX: 13.40,
+      minX: 0.45,
+      maxX: 8.14,
       minZ: 7.50,
-      maxZ: 16.50,
+      maxZ: 16.20,
       minY: -0.5,
       maxY: 3.2,
     },
@@ -745,13 +745,13 @@ export function buildReferenceSection(scene, parent) {
     box('aisle_bar_r_top',  rW + 0.03, 0.04, bD + 0.03, rX, bH - 0.02, 15.65, woodMahogany, true, barNode);
     box('aisle_bar_r_kick', rW, 0.08, bD - 0.04, rX, 0.04, 15.65, woodDark, false, barNode);
 
-    // B. Short Mahogany L-Return at North tip of th_main_counter (X = 11.25 -> 12.25, Z = 14.85)
-    // Forms clean Theses aisle corner without blocking the Study Table or East corridor entry (00:03-00:04)!
+    // B. Short Mahogany L-Return at North tip of th_main_counter (X = 11.25 -> 11.85, Z = 14.85)
+    // Leaves a generous 1.09m wide open entrance into Undergrad Theses (X = 11.98 -> 13.07)!
     const lNode = new BABYLON.TransformNode('theses_fg_bar_node', scene);
     lNode.parent = barNode;
-    lNode.position.set(11.75, 0, 14.85);
+    lNode.position.set(11.55, 0, 14.85);
     lNode.rotation.y = Math.PI / 2;
-    const lLen = 1.00;
+    const lLen = 0.60;
     const lBarH = 1.06;
     const lBarD = 0.28;
     box('aisle_bar_l_body', lBarD, lBarH - 0.04, lLen, 0, (lBarH - 0.04) / 2, 0, woodMahogany, true, lNode);

@@ -40,9 +40,9 @@ const FRAME_T = 0.10;   // frame depth (across the run)
 const GLASS_T = 0.02;
 const COL     = 0.36;   // white corner column
 
-// Front door (on the front storefront, near its south end — as in the photo)
-const DOOR_S  = 20.05;
-const DOOR_N  = 21.00;
+// Front door (on the front storefront, near its south end — generous 1.20m walkable opening!)
+const DOOR_S  = 19.95;
+const DOOR_N  = 21.15;
 const DOOR_OPEN_ANGLE = 1.50; // ≈ 86°, swung inward so players can walk in
 
 export function buildTechnicalRoom(scene, parent) {
@@ -214,12 +214,12 @@ export function buildTechnicalRoom(scene, parent) {
   const lp = (name, zw, h, z0, y0, t, m, coll = false) =>
     box('door_' + name, t, h, zw, 0, y0 + h / 2, z0 + zw / 2, m, coll, hinge);
 
-  lp('stile_hinge', 0.11, LH, 0,         0,         LT, woodMat, true);
-  lp('stile_lock',  0.11, LH, LW - 0.11, 0,         LT, woodMat, true);
-  lp('panel_low',   LW - 0.22, 1.00, 0.11, 0,       LT, woodMat, true);
+  lp('stile_hinge', 0.11, LH, 0,         0,         LT, woodMat, false);
+  lp('stile_lock',  0.11, LH, LW - 0.11, 0,         LT, woodMat, false);
+  lp('panel_low',   LW - 0.22, 1.00, 0.11, 0,       LT, woodMat, false);
   lp('rail_mid',    LW - 0.22, 0.10, 0.11, 1.00,    LT, woodMat);
   lp('rail_top',    LW - 0.22, 0.14, 0.11, LH - 0.14, LT, woodMat);
-  lp('vision_glass', LW - 0.22, LH - 1.24, 0.11, 1.10, 0.012, glassMat, true);
+  lp('vision_glass', LW - 0.22, LH - 1.24, 0.11, 1.10, 0.012, glassMat, false);
   // Raised-panel detail on both faces of the lower panel
   [-1, 1].forEach((s, i) => {
     box(`door_raised_${i}`, 0.008, 0.70, LW - 0.36, s * (LT / 2 + 0.004), 0.50, 0.18 + (LW - 0.36) / 2,

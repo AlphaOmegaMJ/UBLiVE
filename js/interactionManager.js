@@ -257,16 +257,15 @@ export class InteractionManager {
       const pp = this.player.position;
       const activeFloor = this._getActiveFloor();
 
-      // Section detection using exact room bounding boxes (never bleeds through walls!)
+      // Section detection using exact room bounding boxes (never bleeds through walls & never shadows sibling zones!)
       let activeSection = null;
       for (const section of this.sections) {
         if (section.root?.isEnabled && !section.root.isEnabled(true)) continue;
         if (_isPointInSection(pp, section)) {
-          activeSection = section;
+          if (!activeSection) activeSection = section;
           if (!section.visited) {
             this._visitSection(section);
           }
-          break;
         }
       }
       if (activeSection) {

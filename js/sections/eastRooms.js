@@ -229,9 +229,10 @@ export function buildEastRooms(scene, parent) {
   // 2 tall crystal-clear glass window panes (Y = 0.36 -> 2.86m)
   box('er_r1_glass_bays', r1GlassW, nTopY - nSillH, 0.04, r1GlassMidX, nSillH + (nTopY - nSillH) / 2, Z_N, glassClear, true);
 
-  // Vertical dark-brown wooden mullions for Sub-Room 1 (X = -5.18, -4.22, -3.325, -2.43)
+  // Vertical dark-brown wooden mullions for Sub-Room 1 (door jambs non-colliding so players glide smoothly into Chief Librarian's Office!)
   for (const mx of [r1DoorX1, r1DoorX2, r1GlassMidX, X_DIV]) {
-    box(`er_r1_mull_${mx.toFixed(2)}`, 0.085, nTopY, 0.11, mx, nTopY / 2, Z_N, woodTrimMat, true);
+    const isDoorJamb = (mx === r1DoorX1 || mx === r1DoorX2);
+    box(`er_r1_mull_${mx.toFixed(2)}`, 0.085, nTopY, 0.11, mx, nTopY / 2, Z_N, woodTrimMat, !isDoorJamb);
   }
 
   // ── 4. Complete Authentic Interior of Sub-Room 1 (X = -5.33 -> -2.43, Z = 10.65 -> 15.65) ──

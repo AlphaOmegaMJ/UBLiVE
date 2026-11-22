@@ -14,11 +14,11 @@ import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=11.71';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=12.18';
 import { buildInternetHallway }            from './sections/internetHallway.js?v=11.78';
-import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=12.19';
+import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=12.40';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
-import { buildEastRooms }                from './sections/eastRooms.js?v=11.76';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=12.23';
+import { buildEastRooms }                from './sections/eastRooms.js?v=12.40';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=12.40';
 import { buildSecondFloor }              from './sections/secondFloor.js?v=12.35';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
@@ -128,8 +128,9 @@ export async function createScene(engine, canvas) {
     { id: 'lobby',               label: 'Lobby / Circulation',     root: groundFloor, bounds: { minX: -11.30, maxX: -2.50, minZ: 19.40, maxZ: 28.95, minY: -0.5, maxY: 3.2 } },
     { id: 'periodicals',         label: 'Periodicals',             root: groundFloor, bounds: { minX: -11.30, maxX: -5.38, minZ: 10.75, maxZ: 19.35, minY: -0.5, maxY: 3.2 } },
     { id: 'reading_area',        label: 'Reading Area',            root: groundFloor, bounds: { minX:  -2.45, maxX:  7.45, minZ: 18.95, maxZ: 28.95, minY: -0.5, maxY: 3.2 } },
-    { id: 'study_area',          label: 'Study Area',              root: groundFloor, bounds: { minX:   8.15, maxX: 11.40, minZ:  9.00, maxZ: 15.40, minY: -0.5, maxY: 3.2 } },
-    { id: 'undergrad_theses',    label: 'Undergrad Theses',        root: groundFloor, bounds: { minX:  11.41, maxX: 13.50, minZ:  9.00, maxZ: 15.40, minY: -0.5, maxY: 3.2 } },
+    { id: 'gen_references',      label: 'General References & Law Library', root: groundFloor, bounds: { minX:   0.45, maxX:  8.14, minZ:  7.50, maxZ: 16.20, minY: -0.5, maxY: 3.2 } },
+    { id: 'study_area',          label: 'Study Area',              root: groundFloor, bounds: { minX:   8.15, maxX: 11.35, minZ:  7.50, maxZ: 16.20, minY: -0.5, maxY: 3.2 } },
+    { id: 'undergrad_theses',    label: 'Undergrad Theses',        root: groundFloor, bounds: { minX:  11.36, maxX: 13.50, minZ:  7.50, maxZ: 16.20, minY: -0.5, maxY: 3.2 } },
     { id: 'graduate_collection', label: 'Graduate Collection',     root: groundFloor, bounds: { minX:  13.55, maxX: 17.25, minZ:  3.30, maxZ: 15.40, minY: -0.5, maxY: 3.2 } },
     { id: 'technical_room',      label: 'Technical Room',          root: groundFloor, bounds: { minX:   7.62, maxX: 13.48, minZ: 18.96, maxZ: 28.95, minY: -0.5, maxY: 3.2 } },
     { id: 'heritage_center',     label: 'Batangas Heritage Center',root: groundFloor, bounds: { minX:  13.58, maxX: 17.25, minZ: 18.96, maxZ: 28.95, minY: -0.5, maxY: 3.2 } },

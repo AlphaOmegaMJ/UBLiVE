@@ -20,7 +20,7 @@
 
 import { BW, CH, V1X, Z_N_WALL, Z_NWR_S } from '../layout/anchors.js';
 import { C, mkMat, hWall, vWall, buildGlassPanel } from '../layout/walls.js';
-import { buildTechnicalRoom } from './technicalRoom.js';
+import { buildTechnicalRoom } from './technicalRoom.js?v=12.40';
 
 const X_E_WALL = BW / 2;            //  17.33
 const X_NE_W   = V1X;               //   7.57  west edge of NE zone
@@ -38,8 +38,9 @@ export function buildNorthEastRooms(scene, parent) {
   // Technical Room (formerly NE Room 1): storefront, door with sign, interior & furniture
   buildTechnicalRoom(scene, parent);
 
-  // Remaining perimeter walls for Room 2 (South wall se_rm_s built below as mahogany & glass storefront)
-  buildGlassPanel(scene, parent, 'ne_s_wall', X_NE_DIV, Z_NE_S, X_E_WALL, Z_NE_S);
+  // Remaining perimeter walls for Room 2 (Batangas Heritage Center: open 1.35m center glass doorway at X = 14.80..16.15!)
+  buildGlassPanel(scene, parent, 'ne_s_wall_w', X_NE_DIV, Z_NE_S, 14.80, Z_NE_S);
+  buildGlassPanel(scene, parent, 'ne_s_wall_e', 16.15,    Z_NE_S, X_E_WALL, Z_NE_S);
   vWall(scene, parent, 'ne_div',    X_NE_DIV, Z_NE_S,   Z_N_WALL, wallMat);
 
   // ── Corridor & East Storefront Details (media_1794997998598_58530689.mp4 00:00-00:04) ──
