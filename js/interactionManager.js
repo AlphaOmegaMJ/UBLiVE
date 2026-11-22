@@ -11,7 +11,7 @@ import {
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.27';
+} from './npc/libraryPopulation.js?v=12.29';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;

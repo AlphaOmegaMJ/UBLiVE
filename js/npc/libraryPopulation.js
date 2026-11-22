@@ -11,78 +11,79 @@ import { NPCController } from './librarian.js?v=12.24';
 
 const STORAGE_KEY = 'ublive_npc_missions_v1';
 
-// ─── Distinct Campus Wardrobe Palettes ────────────────────────────────────────
+// ─── Rich Campus Outfit Palettes (Model-Aware: Top, Accent, Pants, Shoes, Trim)
 const PALETTES = {
-  ub_polo_maroon: {
-    top:   [0.95, 0.95, 0.96], // Crisp white UB polo
-    trim:  [0.52, 0.07, 0.13], // UB maroon accent
-    pants: [0.14, 0.16, 0.22], // Dark navy slacks
-    hair:  [0.07, 0.06, 0.07],
-    skin:  [0.91, 0.76, 0.67],
-  },
-  cs_navy: {
-    top:   [0.12, 0.20, 0.38], // Navy CS hoodie / shirt
-    trim:  [0.88, 0.90, 0.94],
-    pants: [0.16, 0.17, 0.20],
-    hair:  [0.06, 0.05, 0.06],
-    skin:  [0.87, 0.71, 0.61],
-  },
-  nursing_white: {
-    top:   [0.97, 0.98, 0.99], // Crisp nursing clinical white
-    trim:  [0.16, 0.42, 0.56],
-    pants: [0.18, 0.22, 0.28],
-    hair:  [0.14, 0.09, 0.07],
-    skin:  [0.93, 0.79, 0.70],
-  },
-  sage_cardigan: {
-    top:   [0.24, 0.44, 0.34], // Sage-green knit cardigan
-    trim:  [0.95, 0.93, 0.87],
-    pants: [0.18, 0.19, 0.22],
-    hair:  [0.24, 0.14, 0.09],
-    skin:  [0.92, 0.77, 0.68],
-  },
-  ochre_sweater: {
-    top:   [0.78, 0.55, 0.16], // Warm golden-ochre pullover
-    trim:  [0.96, 0.95, 0.92],
-    pants: [0.22, 0.20, 0.18],
-    hair:  [0.08, 0.07, 0.07],
-    skin:  [0.85, 0.69, 0.58],
-  },
-  varsity_maroon: {
-    top:   [0.48, 0.08, 0.14], // UB burgundy varsity sweater
-    trim:  [0.94, 0.76, 0.20],
-    pants: [0.15, 0.17, 0.23],
-    hair:  [0.08, 0.06, 0.06],
-    skin:  [0.89, 0.74, 0.64],
-  },
-  faculty_slate: {
-    top:   [0.22, 0.31, 0.44], // Faculty slate-blue blazer
-    trim:  [0.95, 0.95, 0.96],
-    pants: [0.14, 0.15, 0.18],
-    hair:  [0.15, 0.13, 0.13],
-    skin:  [0.88, 0.73, 0.63],
-  },
-  law_charcoal: {
-    top:   [0.20, 0.21, 0.25], // Formal charcoal law coat
-    trim:  [0.96, 0.96, 0.97],
-    pants: [0.12, 0.13, 0.15],
-    hair:  [0.06, 0.06, 0.07],
-    skin:  [0.90, 0.75, 0.66],
-  },
-  arch_teal: {
-    top:   [0.14, 0.42, 0.46], // Deep teal campus polo
-    trim:  [0.95, 0.94, 0.89],
-    pants: [0.17, 0.18, 0.21],
-    hair:  [0.22, 0.13, 0.09],
-    skin:  [0.91, 0.77, 0.68],
-  },
-  heritage_brown: {
-    top:   [0.44, 0.28, 0.18], // Warm espresso cardigan
-    trim:  [0.95, 0.92, 0.85],
-    pants: [0.16, 0.15, 0.16],
-    hair:  [0.12, 0.08, 0.06],
-    skin:  [0.86, 0.70, 0.60],
-  },
+  ub_polo_maroon:   { top: [0.95, 0.95, 0.96], accent: [0.54, 0.08, 0.14], pants: [0.14, 0.17, 0.26], shoes: [0.09, 0.09, 0.11], trim: [0.92, 0.74, 0.18] },
+  cs_navy:          { top: [0.13, 0.22, 0.42], accent: [0.80, 0.88, 0.96], pants: [0.64, 0.56, 0.42], shoes: [0.92, 0.92, 0.93], trim: [0.90, 0.76, 0.24] },
+  nursing_white:    { top: [0.95, 0.97, 0.99], accent: [0.15, 0.46, 0.62], pants: [0.17, 0.24, 0.34], shoes: [0.94, 0.94, 0.95], trim: [0.18, 0.56, 0.68] },
+  sage_cardigan:    { top: [0.28, 0.48, 0.36], accent: [0.96, 0.93, 0.86], pants: [0.28, 0.22, 0.18], shoes: [0.36, 0.22, 0.14], trim: [0.88, 0.78, 0.52] },
+  ochre_sweater:    { top: [0.82, 0.56, 0.15], accent: [0.97, 0.95, 0.90], pants: [0.20, 0.27, 0.40], shoes: [0.52, 0.34, 0.18], trim: [0.95, 0.85, 0.45] },
+  varsity_maroon:   { top: [0.52, 0.08, 0.15], accent: [0.95, 0.78, 0.22], pants: [0.18, 0.25, 0.38], shoes: [0.93, 0.92, 0.90], trim: [0.95, 0.78, 0.22] },
+  faculty_slate:    { top: [0.22, 0.31, 0.45], accent: [0.96, 0.96, 0.97], pants: [0.15, 0.16, 0.20], shoes: [0.10, 0.09, 0.09], trim: [0.86, 0.70, 0.26] },
+  law_charcoal:     { top: [0.19, 0.20, 0.24], accent: [0.95, 0.95, 0.97], pants: [0.13, 0.14, 0.17], shoes: [0.08, 0.08, 0.09], trim: [0.76, 0.64, 0.30] },
+  arch_teal:        { top: [0.12, 0.44, 0.48], accent: [0.96, 0.94, 0.88], pants: [0.68, 0.61, 0.48], shoes: [0.40, 0.26, 0.16], trim: [0.90, 0.74, 0.28] },
+  heritage_brown:   { top: [0.46, 0.28, 0.17], accent: [0.96, 0.92, 0.84], pants: [0.24, 0.22, 0.20], shoes: [0.26, 0.16, 0.10], trim: [0.90, 0.72, 0.30] },
+  lavender_hoodie:  { top: [0.52, 0.42, 0.68], accent: [0.96, 0.95, 0.98], pants: [0.18, 0.20, 0.25], shoes: [0.94, 0.94, 0.95], trim: [0.85, 0.78, 0.95] },
+  coral_blouse:     { top: [0.78, 0.34, 0.28], accent: [0.98, 0.95, 0.91], pants: [0.16, 0.20, 0.30], shoes: [0.54, 0.36, 0.24], trim: [0.94, 0.76, 0.42] },
+  forest_polo:      { top: [0.14, 0.34, 0.22], accent: [0.94, 0.92, 0.85], pants: [0.66, 0.58, 0.44], shoes: [0.34, 0.21, 0.13], trim: [0.88, 0.74, 0.28] },
+  sky_oxford:       { top: [0.42, 0.64, 0.84], accent: [0.97, 0.98, 0.99], pants: [0.58, 0.50, 0.38], shoes: [0.44, 0.28, 0.16], trim: [0.90, 0.82, 0.42] },
+  denim_jacket:     { top: [0.22, 0.34, 0.54], accent: [0.96, 0.96, 0.96], pants: [0.14, 0.15, 0.18], shoes: [0.93, 0.93, 0.94], trim: [0.84, 0.64, 0.24] },
+  cream_knit:       { top: [0.88, 0.83, 0.73], accent: [0.62, 0.24, 0.16], pants: [0.26, 0.32, 0.22], shoes: [0.38, 0.24, 0.14], trim: [0.72, 0.36, 0.22] },
+  plum_blazer:      { top: [0.38, 0.18, 0.36], accent: [0.96, 0.91, 0.94], pants: [0.16, 0.15, 0.19], shoes: [0.11, 0.10, 0.12], trim: [0.92, 0.76, 0.30] },
+  olive_utility:    { top: [0.34, 0.38, 0.22], accent: [0.95, 0.94, 0.90], pants: [0.19, 0.24, 0.34], shoes: [0.46, 0.30, 0.17], trim: [0.84, 0.72, 0.36] },
+  sunset_amber:     { top: [0.76, 0.38, 0.16], accent: [0.97, 0.94, 0.88], pants: [0.20, 0.22, 0.26], shoes: [0.92, 0.91, 0.88], trim: [0.95, 0.80, 0.32] },
+  rose_cardigan:    { top: [0.74, 0.44, 0.50], accent: [0.98, 0.96, 0.96], pants: [0.22, 0.30, 0.46], shoes: [0.94, 0.92, 0.90], trim: [0.92, 0.78, 0.54] },
+};
+
+const PALETTE_KEYS = Object.keys(PALETTES);
+
+// ─── Natural & Stylish Campus Hair Colors & Skin Tones ────────────────────────
+const HAIR_COLORS = {
+  jet_black:     [0.06, 0.06, 0.07],
+  espresso:      [0.16, 0.10, 0.07],
+  chestnut:      [0.36, 0.20, 0.11],
+  caramel:       [0.56, 0.37, 0.19],
+  honey_blonde:  [0.74, 0.58, 0.30],
+  auburn:        [0.48, 0.17, 0.11],
+  burgundy_dye:  [0.40, 0.10, 0.18],
+  ash_brown:     [0.34, 0.29, 0.25],
+  silver_gray:   [0.66, 0.67, 0.71],
+  midnight_blue: [0.10, 0.15, 0.28],
+};
+const HAIR_KEYS = Object.keys(HAIR_COLORS);
+
+const SKIN_TONES = {
+  fair_peach:    [0.95, 0.82, 0.74],
+  warm_ivory:    [0.92, 0.78, 0.68],
+  light_tan:     [0.88, 0.72, 0.60],
+  kayumanggi:    [0.80, 0.61, 0.48],
+  golden_bronze: [0.73, 0.54, 0.40],
+  deep_warm:     [0.60, 0.42, 0.31],
+};
+const SKIN_KEYS = Object.keys(SKIN_TONES);
+
+const ACCESSORY_COLORS = {
+  ub_maroon:  [0.52, 0.08, 0.14],
+  ub_gold:    [0.92, 0.74, 0.20],
+  navy:       [0.13, 0.22, 0.40],
+  forest:     [0.16, 0.36, 0.24],
+  mustard:    [0.84, 0.60, 0.16],
+  cream:      [0.94, 0.90, 0.82],
+  charcoal:   [0.16, 0.17, 0.20],
+  lavender:   [0.56, 0.46, 0.74],
+  coral:      [0.80, 0.36, 0.30],
+  teal:       [0.14, 0.48, 0.52],
+  tan:        [0.66, 0.50, 0.32],
+  rose:       [0.78, 0.46, 0.54],
+  silver:     [0.76, 0.78, 0.82],
+};
+const ACC_COLOR_KEYS = Object.keys(ACCESSORY_COLORS);
+
+const GLASSES_COLORS = {
+  black:    [0.10, 0.10, 0.12],
+  gold:     [0.88, 0.70, 0.20],
+  tortoise: [0.42, 0.22, 0.10],
+  crimson:  [0.56, 0.10, 0.16],
 };
 
 // ─── Interactive Area NPCs (12 Areas Across 1F & 2F — Conversation + XP Mission) ─
@@ -96,6 +97,7 @@ export const AREA_NPCS = [
     badgeIcon: '🏛️',
     file: 'librarian_female2_v2.glb',
     palette: 'ub_polo_maroon',
+    appearance: { hairColor: 'chestnut', skinTone: 'warm_ivory', headgear: 'ponytail', accColor: 'ub_maroon', glasses: 'none', neck: 'lanyard', backpack: false, scaleY: 0.98, scaleXZ: 0.97 },
     floor: 0,
     x: -7.80,
     z: 21.35,
@@ -129,6 +131,7 @@ export const AREA_NPCS = [
     badgeIcon: '💬',
     file: 'librarian_male_v2.glb',
     palette: 'cs_navy',
+    appearance: { hairColor: 'jet_black', skinTone: 'light_tan', headgear: 'spiky_quiff', headphones: 'charcoal', glasses: 'black', neck: 'none', scaleY: 1.02, scaleXZ: 1.01 },
     floor: 0,
     x: -15.955,
     z: 13.05,
@@ -164,7 +167,8 @@ export const AREA_NPCS = [
     sectionIds: ['internet_room'],
     badgeIcon: '💻',
     file: 'librarian_male_v2.glb',
-    palette: 'arch_teal',
+    palette: 'denim_jacket',
+    appearance: { hairColor: 'espresso', skinTone: 'kayumanggi', headgear: 'backwards_cap', accColor: 'navy', glasses: 'black', neck: 'lanyard', backpack: false, scaleY: 1.01, scaleXZ: 0.98 },
     floor: 0,
     x: -7.25,
     z: 9.35,
@@ -197,7 +201,8 @@ export const AREA_NPCS = [
     sectionIds: ['reading_area'],
     badgeIcon: '📖',
     file: 'librarian_female2_v2.glb',
-    palette: 'sage_cardigan',
+    palette: 'rose_cardigan',
+    appearance: { hairColor: 'caramel', skinTone: 'fair_peach', headgear: 'top_bun', accColor: 'cream', glasses: 'gold', neck: 'scarf', scarfColor: 'cream', backpack: false, scaleY: 0.96, scaleXZ: 0.96 },
     floor: 0,
     x: 0.22,
     z: 23.15,
@@ -230,7 +235,8 @@ export const AREA_NPCS = [
     sectionIds: ['gen_references'],
     badgeIcon: '⚖️',
     file: 'librarian_male_v2.glb',
-    palette: 'law_charcoal',
+    palette: 'forest_polo',
+    appearance: { hairColor: 'chestnut', skinTone: 'golden_bronze', headgear: 'spiky_quiff', glasses: 'tortoise', neck: 'none', backpack: true, backpackColor: 'tan', scaleY: 1.05, scaleXZ: 1.03 },
     floor: 0,
     x: 3.25,
     z: 14.35,
@@ -263,7 +269,8 @@ export const AREA_NPCS = [
     sectionIds: ['study_area', 'undergrad_theses'],
     badgeIcon: '🎓',
     file: 'librarian_female2_v2.glb',
-    palette: 'nursing_white',
+    palette: 'sage_cardigan',
+    appearance: { hairColor: 'auburn', skinTone: 'warm_ivory', headgear: 'headband', accColor: 'mustard', glasses: 'none', neck: 'lanyard', backpack: true, backpackColor: 'cream', scaleY: 0.95, scaleXZ: 0.95 },
     floor: 0,
     x: 10.65,
     z: 15.85,
@@ -297,6 +304,7 @@ export const AREA_NPCS = [
     badgeIcon: '📜',
     file: 'librarian_male_v2.glb',
     palette: 'faculty_slate',
+    appearance: { hairColor: 'silver_gray', skinTone: 'light_tan', headgear: 'none', glasses: 'gold', neck: 'bowtie', accColor: 'ub_maroon', backpack: false, scaleY: 1.04, scaleXZ: 1.05 },
     floor: 0,
     x: 14.15,
     z: 13.45,
@@ -329,7 +337,8 @@ export const AREA_NPCS = [
     sectionIds: ['audio_visual', 'heritage_center'],
     badgeIcon: '🎬',
     file: 'librarian_v2.glb',
-    palette: 'heritage_brown',
+    palette: 'coral_blouse',
+    appearance: { hairColor: 'espresso', skinTone: 'kayumanggi', headgear: 'beret', accColor: 'ub_maroon', neck: 'scarf', scarfColor: 'cream', backpack: false, scaleY: 0.97, scaleXZ: 0.97 },
     floor: 0,
     x: -1.65,
     z: 14.60,
@@ -363,6 +372,7 @@ export const AREA_NPCS = [
     badgeIcon: '📐',
     file: 'librarian_male_v2.glb',
     palette: 'ochre_sweater',
+    appearance: { hairColor: 'ash_brown', skinTone: 'golden_bronze', headgear: 'baseball_cap', accColor: 'forest', glasses: 'none', neck: 'none', backpack: true, backpackColor: 'charcoal', scaleY: 1.06, scaleXZ: 1.04 },
     floor: 0,
     x: -4.55,
     z: 14.45,
@@ -395,7 +405,8 @@ export const AREA_NPCS = [
     sectionIds: ['outdoor_study_area'],
     badgeIcon: '🌳',
     file: 'librarian_female2_v2.glb',
-    palette: 'varsity_maroon',
+    palette: 'sky_oxford',
+    appearance: { hairColor: 'burgundy_dye', skinTone: 'kayumanggi', headgear: 'twin_buns', accColor: 'coral', glasses: 'gold', neck: 'none', backpack: true, backpackColor: 'lavender', scaleY: 0.94, scaleXZ: 0.95 },
     floor: 0,
     x: -14.45,
     z: 3.55,
@@ -428,7 +439,8 @@ export const AREA_NPCS = [
     sectionIds: ['gen_circulation', 'new_acquisition', 'filipiniana'],
     badgeIcon: '📚',
     file: 'librarian_v2.glb',
-    palette: 'ub_polo_maroon',
+    palette: 'plum_blazer',
+    appearance: { hairColor: 'honey_blonde', skinTone: 'fair_peach', headgear: 'top_bun', accColor: 'ub_gold', neck: 'lanyard', backpack: false, scaleY: 0.99, scaleXZ: 0.98 },
     floor: 1,
     x: 3.80,
     z: 23.60,
@@ -462,6 +474,8 @@ export const AREA_NPCS = [
     badgeIcon: '📖',
     file: 'librarian_v2.glb',
     palette: 'varsity_maroon',
+    keepHeldProp: true,
+    appearance: { hairColor: 'espresso', skinTone: 'warm_ivory', headgear: 'top_bun', accColor: 'ub_gold', neck: 'lanyard', backpack: false, scaleY: 1.00, scaleXZ: 1.00 },
     floor: 1,
     x: 8.25,
     z: 25.08,
@@ -480,7 +494,8 @@ export const AREA_NPCS = [
     sectionIds: ['discussion_room', 'storage', 'faculty_reading'],
     badgeIcon: '✏️',
     file: 'librarian_male_v2.glb',
-    palette: 'varsity_maroon',
+    palette: 'olive_utility',
+    appearance: { hairColor: 'midnight_blue', skinTone: 'deep_warm', headgear: 'knit_beanie', accColor: 'mustard', headphones: 'silver', glasses: 'none', neck: 'none', backpack: true, backpackColor: 'ub_maroon', scaleY: 1.03, scaleXZ: 1.01 },
     floor: 1,
     x: -7.60,
     z: 14.80,
@@ -768,10 +783,128 @@ export function applySeatedPose(boneNodes, pose = 'reading') {
   if (boneNodes.Forearm_R)  boneNodes.Forearm_R.rotationQuaternion  = mulQ(quatX(foreX), quatY(-0.18));
 }
 
-// ─── Material Tinting Cache (Fast Shared Palette Materials) ───────────────────
-function applyPaletteToMeshes(scene, meshes, paletteKey, matCache) {
-  const pal = PALETTES[paletteKey];
-  if (!pal) return;
+// ─── Deterministic Unique Character Style Resolver ────────────────────────────
+export function resolveCharacterStyle(cfg, idx = 0, isSeated = false) {
+  const isMale   = /male/i.test(cfg.file || '') && !/female/i.test(cfg.file || '');
+  const isLibV2  = cfg.file === 'librarian_v2.glb';
+  const isSleep  = cfg.pose === 'sleeping';
+  const isStand  = !isSeated || cfg.pose === 'browsing_standing';
+  const custom   = cfg.appearance || null;
+
+  // Deterministic prime-stride scatter so adjacent patrons NEVER look alike!
+  const paletteKey = custom
+    ? (PALETTES[cfg.palette] ? cfg.palette : PALETTE_KEYS[idx % PALETTE_KEYS.length])
+    : PALETTE_KEYS[(idx * 7 + (isMale ? 3 : 11)) % PALETTE_KEYS.length];
+  const hairKey = custom?.hairColor || HAIR_KEYS[(idx * 3 + (isMale ? 0 : 2)) % HAIR_KEYS.length];
+  const skinKey = custom?.skinTone  || SKIN_KEYS[(idx * 5 + (isMale ? 1 : 4)) % SKIN_KEYS.length];
+  const accColorKey = custom?.accColor || ACC_COLOR_KEYS[(idx * 5 + 3) % ACC_COLOR_KEYS.length];
+
+  let headgear = custom?.headgear;
+  if (!headgear) {
+    if (isMale) {
+      const malePool = isSleep
+        ? ['spiky_quiff', 'knit_beanie', 'backwards_cap', 'none', 'knit_beanie', 'spiky_quiff']
+        : ['spiky_quiff', 'baseball_cap', 'knit_beanie', 'backwards_cap', 'none', 'beret', 'spiky_quiff', 'baseball_cap'];
+      headgear = malePool[idx % malePool.length];
+    } else if (isLibV2) {
+      const v2Pool = isSleep
+        ? ['top_bun', 'knit_beanie', 'headband', 'none']
+        : ['top_bun', 'beret', 'headband', 'knit_beanie', 'hair_clip'];
+      headgear = v2Pool[idx % v2Pool.length];
+    } else {
+      const femPool = isSleep
+        ? ['ponytail', 'top_bun', 'knit_beanie', 'long_waves', 'headband', 'twin_buns']
+        : ['ponytail', 'top_bun', 'twin_buns', 'long_waves', 'headband', 'beret', 'knit_beanie', 'baseball_cap', 'hair_clip'];
+      headgear = femPool[idx % femPool.length];
+    }
+  }
+
+  let headphones = custom?.headphones ?? null;
+  if (custom === null && (idx % 4 === 1 || cfg.pose === 'laptop' || cfg.pose === 'computer') && headgear !== 'baseball_cap' && headgear !== 'beret') {
+    const hpColors = ['charcoal', 'silver', 'ub_maroon', 'teal', 'navy', 'cream'];
+    headphones = hpColors[idx % hpColors.length];
+  }
+
+  let glasses = custom?.glasses;
+  if (glasses === undefined) {
+    const gPool = ['none', 'black', 'none', 'gold', 'tortoise', 'none', 'crimson'];
+    glasses = isLibV2 ? 'none' : gPool[(idx * 2 + 1) % gPool.length];
+  }
+  if (isLibV2) glasses = 'none'; // librarian_v2.glb already has built-in gold glasses
+
+  let neck = custom?.neck;
+  if (neck === undefined) {
+    if (isLibV2 && idx % 2 === 0) neck = 'bowtie';
+    else if (idx % 5 === 0) neck = 'scarf';
+    else if (idx % 5 === 2) neck = 'lanyard';
+    else neck = 'none';
+  }
+  const scarfColorKey = custom?.scarfColor || ACC_COLOR_KEYS[(idx * 3 + 5) % ACC_COLOR_KEYS.length];
+
+  // Backpacks ONLY on standing / stack-browsing characters so they never clip chair backs!
+  const backpack = isStand ? Boolean(custom ? custom.backpack : (idx % 2 === 0 || cfg.pose === 'browsing_standing')) : false;
+  const backpackColorKey = custom?.backpackColor || ACC_COLOR_KEYS[(idx * 4 + 2) % ACC_COLOR_KEYS.length];
+
+  // Subtle natural height & build variation (feet stay planted at Y=0!)
+  const scaleY  = custom?.scaleY  ?? (isStand ? +(0.94 + ((idx * 7) % 13) * 0.01).toFixed(2) : +(0.97 + ((idx * 5) % 7) * 0.01).toFixed(2));
+  const scaleXZ = custom?.scaleXZ ?? +(0.94 + ((idx * 3) % 11) * 0.012).toFixed(3);
+
+  return {
+    paletteKey,
+    pal: PALETTES[paletteKey] || PALETTES.ub_polo_maroon,
+    hairKey,
+    hairRGB: HAIR_COLORS[hairKey] || HAIR_COLORS.jet_black,
+    skinKey,
+    skinRGB: SKIN_TONES[skinKey] || SKIN_TONES.warm_ivory,
+    headgear,
+    accColorKey,
+    accRGB: ACCESSORY_COLORS[accColorKey] || ACCESSORY_COLORS.ub_maroon,
+    headphones,
+    headphonesRGB: headphones ? (ACCESSORY_COLORS[headphones] || ACCESSORY_COLORS.charcoal) : null,
+    glasses,
+    neck,
+    scarfColorKey,
+    scarfRGB: ACCESSORY_COLORS[scarfColorKey] || ACCESSORY_COLORS.cream,
+    backpack,
+    backpackColorKey,
+    backpackRGB: ACCESSORY_COLORS[backpackColorKey] || ACCESSORY_COLORS.navy,
+    keepHeldProp: Boolean(cfg.keepHeldProp),
+    isMale,
+    isLibV2,
+    scaleY,
+    scaleXZ,
+  };
+}
+
+// ─── Shared Flat/Low-Gloss Material Helper for 3D Accessories ─────────────────
+function getAccessoryMat(scene, matCache, key, rgb, spec = 0.14) {
+  const fullKey = `acc_mat_${key}`;
+  if (matCache.has(fullKey)) return matCache.get(fullKey);
+  const existing = scene.getMaterialByName?.(fullKey);
+  if (existing) {
+    matCache.set(fullKey, existing);
+    return existing;
+  }
+  const m = new BABYLON.StandardMaterial(fullKey, scene);
+  m.diffuseColor  = new BABYLON.Color3(rgb[0], rgb[1], rgb[2]);
+  m.specularColor = new BABYLON.Color3(spec, spec, spec);
+  m.specularPower = 24;
+  if ('maxSimultaneousLights' in m) m.maxSimultaneousLights = 4;
+  if ('ditheringEnabled' in m) m.ditheringEnabled = false;
+  matCache.set(fullKey, m);
+  return m;
+}
+
+// ─── Model-Aware Material Tinting + Hide Cloned Librarian Hand Props ──────────
+function applyUniqueAppearance(scene, root, meshes, style, matCache) {
+  const { pal, paletteKey, hairKey, hairRGB, skinKey, skinRGB, isMale, isLibV2, keepHeldProp } = style;
+  const isFem2 = !isMale && !isLibV2;
+
+  // Apply natural height & shoulder/build variation while preserving glTF Z-handedness sign!
+  if (root?.scaling && typeof root.scaling.set === 'function') {
+    const zSign = root.scaling.z < 0 ? -1 : 1;
+    root.scaling.set(style.scaleXZ, style.scaleY, style.scaleXZ * zSign);
+  }
 
   const setColor = (mat, rgb) => {
     const col = new BABYLON.Color3(rgb[0], rgb[1], rgb[2]);
@@ -782,30 +915,81 @@ function applyPaletteToMeshes(scene, meshes, paletteKey, matCache) {
     }
   };
 
+  const shouldHidePropMat = (matName) => {
+    if (keepHeldProp || !matName) return false;
+    // On librarian_female2_v2.glb, Screen_Glow + Pants_Charcoal are 100% self-contained left-hand tablet meshes;
+    // hiding them removes the cloned librarian tablet cleanly with zero leftover geometry!
+    if (isFem2 && /Screen_Glow|Pants_Charcoal/i.test(matName)) return true;
+    return false;
+  };
+
   const recolorMat = (origMat) => {
     if (!origMat || !origMat.name) return origMat;
     const n = origMat.name;
     let targetRGB = null;
+    let colorTag = paletteKey;
 
-    if (/UB_MaroonDark/i.test(n)) {
-      targetRGB = pal.top.map(v => Math.max(0.04, v * 0.75));
-    } else if (/UB_Maroon/i.test(n)) {
-      targetRGB = pal.top;
-    } else if (/Shirt_Pure/i.test(n)) {
-      targetRGB = pal.trim;
-    } else if (/Pants_Charcoal|Tights_Fem/i.test(n)) {
-      targetRGB = pal.pants;
-    } else if (/Hair_/i.test(n)) {
-      targetRGB = pal.hair;
-    } else if (/Skin_Smooth/i.test(n)) {
-      targetRGB = pal.skin;
-    } else if (/Skin_Shade/i.test(n)) {
-      targetRGB = pal.skin.map(v => Math.max(0.1, v * 0.90));
+    if (isMale) {
+      // On librarian_male_v2.glb: Shirt_Pure is the ENTIRE torso+sleeves; UB_Maroon is tie/accent!
+      if (/Shirt_Pure/i.test(n)) {
+        targetRGB = pal.top;
+      } else if (/UB_Maroon/i.test(n)) {
+        targetRGB = pal.accent;
+      } else if (/UB_Gold/i.test(n)) {
+        targetRGB = pal.trim;
+      } else if (/Pants_Charcoal/i.test(n)) {
+        targetRGB = pal.pants;
+      } else if (/Shoes_Leather/i.test(n)) {
+        targetRGB = pal.shoes;
+      } else if (/Book_Navy/i.test(n)) {
+        targetRGB = style.accRGB;
+        colorTag = `bk_${style.accColorKey}`;
+      }
+    } else {
+      // On female GLBs: UB_Maroon is jacket/main outfit; Shirt_Pure is inner blouse!
+      if (/UB_MaroonDark/i.test(n)) {
+        targetRGB = pal.top.map(v => Math.max(0.04, v * 0.76));
+      } else if (/UB_Maroon/i.test(n)) {
+        targetRGB = pal.top;
+      } else if (/Shirt_Pure/i.test(n)) {
+        targetRGB = pal.accent;
+      } else if (/UB_Gold/i.test(n)) {
+        targetRGB = pal.trim;
+      } else if (/Tights_Fem|Pants_Charcoal/i.test(n)) {
+        targetRGB = pal.pants;
+      } else if (/Shoes_Leather/i.test(n)) {
+        targetRGB = pal.shoes;
+      } else if (/Clipboard_Wood/i.test(n) && !keepHeldProp) {
+        targetRGB = style.accRGB;
+        colorTag = `cb_${style.accColorKey}`;
+      }
+    }
+
+    if (!targetRGB) {
+      if (/Hair_/i.test(n)) {
+        targetRGB = hairRGB;
+        colorTag = `hair_${hairKey}`;
+      } else if (/Skin_Smooth/i.test(n)) {
+        targetRGB = skinRGB;
+        colorTag = `skin_${skinKey}`;
+      } else if (/Skin_Shade/i.test(n)) {
+        targetRGB = skinRGB.map(v => Math.max(0.10, v * 0.88));
+        colorTag = `skin_${skinKey}`;
+      } else if (/Lips_/i.test(n)) {
+        // Subtle natural lip tint harmonized with skin tone
+        targetRGB = [
+          Math.min(0.92, skinRGB[0] * 0.86 + 0.08),
+          Math.max(0.24, skinRGB[1] * 0.56),
+          Math.max(0.24, skinRGB[2] * 0.58),
+        ];
+        colorTag = `lips_${skinKey}`;
+      }
     }
 
     if (!targetRGB) return origMat;
 
-    const cacheKey = `${paletteKey}__${n}`;
+    const modelTag = isMale ? 'm' : (isLibV2 ? 'v2' : 'f2');
+    const cacheKey = `${modelTag}__${colorTag}__${n}`;
     if (matCache.has(cacheKey)) return matCache.get(cacheKey);
 
     if (typeof origMat.clone !== 'function') return origMat;
@@ -822,8 +1006,14 @@ function applyPaletteToMeshes(scene, meshes, paletteKey, matCache) {
 
   for (const m of meshes) {
     if (!m.material) continue;
+    if (!Array.isArray(m.material.subMaterials) && shouldHidePropMat(m.material.name)) {
+      m.isVisible = false;
+      if (typeof m.setEnabled === 'function') m.setEnabled(false);
+      continue;
+    }
     if (Array.isArray(m.material.subMaterials)) {
-      const multiKey = `${paletteKey}__multi__${m.material.name}`;
+      const modelTag = isMale ? 'm' : (isLibV2 ? 'v2' : 'f2');
+      const multiKey = `${modelTag}__${paletteKey}_${hairKey}_${skinKey}__${m.material.name}`;
       if (matCache.has(multiKey)) {
         m.material = matCache.get(multiKey);
       } else if (typeof m.material.clone === 'function') {
@@ -836,6 +1026,174 @@ function applyPaletteToMeshes(scene, meshes, paletteKey, matCache) {
       m.material = recolorMat(m.material);
     }
   }
+}
+
+// ─── Bone-Parented 3D Hairstyles, Headgear, Glasses, Scarves, Lanyards & Packs ─
+function attachUniqueAccessories(scene, boneNodes, id, style, matCache, pickMeta = null) {
+  if (!boneNodes) return [];
+  const created = [];
+
+  const addBox = (suffix, parent, w, h, d, x, y, z, mat, rx = 0, ry = 0, rz = 0) => {
+    if (!parent) return null;
+    const mesh = BABYLON.MeshBuilder.CreateBox(`npc_acc_${id}_${suffix}`, { width: w, height: h, depth: d }, scene);
+    mesh.parent = parent;
+    mesh.position = new BABYLON.Vector3(x, y, z);
+    if (rx || ry || rz) {
+      mesh.rotation = new BABYLON.Vector3(rx, ry, rz);
+    }
+    mesh.material = mat;
+    mesh.checkCollisions = false;
+    mesh.isPickable = Boolean(pickMeta);
+    if (pickMeta) mesh.metadata = pickMeta;
+    created.push(mesh);
+    return mesh;
+  };
+
+  const head  = boneNodes.Head;
+  const neck  = boneNodes.Neck;
+  const chest = boneNodes.Chest;
+
+  const hairMat = getAccessoryMat(scene, matCache, `hair_${style.hairKey}`, style.hairRGB, 0.12);
+  const accMat  = getAccessoryMat(scene, matCache, `acc_${style.accColorKey}`, style.accRGB, 0.14);
+  const whiteMat = getAccessoryMat(scene, matCache, 'white_id', [0.97, 0.97, 0.98], 0.10);
+  const goldMat  = getAccessoryMat(scene, matCache, 'gold_accent', [0.92, 0.74, 0.20], 0.35);
+
+  // 1. Hairstyles & Headgear (parented to Head bone — moves naturally when nodding/sleeping/turning!)
+  if (head) {
+    switch (style.headgear) {
+      case 'ponytail':
+        addBox('pt_tie',  head, 0.068, 0.046, 0.052,  0, 0.205, -0.132, accMat);
+        addBox('pt_up',   head, 0.072, 0.150, 0.062,  0, 0.125, -0.168, hairMat, 0.28, 0, 0);
+        addBox('pt_low',  head, 0.054, 0.115, 0.048,  0, 0.012, -0.190, hairMat, 0.10, 0, 0);
+        break;
+      case 'top_bun':
+        addBox('bun_tie', head, 0.104, 0.030, 0.104,  0, 0.262, -0.020, accMat);
+        addBox('bun_top', head, 0.092, 0.076, 0.092,  0, 0.305, -0.020, hairMat);
+        break;
+      case 'twin_buns':
+        addBox('tb_tl',   head, 0.064, 0.026, 0.064, -0.112, 0.246, -0.015, accMat);
+        addBox('tb_tr',   head, 0.064, 0.026, 0.064,  0.112, 0.246, -0.015, accMat);
+        addBox('tb_l',    head, 0.078, 0.074, 0.078, -0.118, 0.282, -0.015, hairMat);
+        addBox('tb_r',    head, 0.078, 0.074, 0.078,  0.118, 0.282, -0.015, hairMat);
+        break;
+      case 'long_waves':
+        addBox('lw_l',    head, 0.040, 0.235, 0.095, -0.116, 0.065, -0.015, hairMat);
+        addBox('lw_r',    head, 0.040, 0.235, 0.095,  0.116, 0.065, -0.015, hairMat);
+        addBox('lw_b',    head, 0.220, 0.245, 0.048,  0.000, 0.055, -0.132, hairMat);
+        break;
+      case 'spiky_quiff':
+        addBox('qf_base', head, 0.185, 0.058, 0.185,  0.000, 0.274,  0.020, hairMat, -0.16, 0, 0);
+        addBox('qf_peak', head, 0.135, 0.044, 0.088,  0.018, 0.294,  0.078, hairMat, -0.24, 0, -0.08);
+        break;
+      case 'baseball_cap':
+        addBox('cap_cr',  head, 0.248, 0.092, 0.258,  0, 0.242,  0.000, accMat);
+        addBox('cap_btn', head, 0.032, 0.018, 0.032,  0, 0.292,  0.000, whiteMat);
+        addBox('cap_brm', head, 0.226, 0.018, 0.116,  0, 0.204,  0.165, accMat, 0.08, 0, 0);
+        addBox('cap_emb', head, 0.066, 0.032, 0.012,  0, 0.242,  0.131, goldMat);
+        break;
+      case 'backwards_cap':
+        addBox('bcp_cr',  head, 0.248, 0.092, 0.258,  0, 0.242,  0.000, accMat);
+        addBox('bcp_btn', head, 0.032, 0.018, 0.032,  0, 0.292,  0.000, whiteMat);
+        addBox('bcp_brm', head, 0.226, 0.018, 0.114,  0, 0.204, -0.165, accMat, -0.08, 0, 0);
+        break;
+      case 'knit_beanie': {
+        const cuffRGB = style.accRGB.map(v => Math.max(0.05, v * 0.78));
+        const cuffMat = getAccessoryMat(scene, matCache, `bncuff_${style.accColorKey}`, cuffRGB, 0.08);
+        addBox('bn_cuff', head, 0.254, 0.056, 0.264,  0, 0.214,  0.000, cuffMat);
+        addBox('bn_dome', head, 0.236, 0.090, 0.246,  0, 0.268, -0.004, accMat);
+        addBox('bn_pom',  head, 0.066, 0.062, 0.066,  0, 0.328, -0.008, whiteMat);
+        break;
+      }
+      case 'beret':
+        addBox('br_top',  head, 0.268, 0.056, 0.268,  0.022, 0.266, -0.006, accMat, -0.06, 0, -0.22);
+        addBox('br_stem', head, 0.022, 0.026, 0.022,  0.034, 0.300, -0.006, accMat, 0, 0, -0.22);
+        break;
+      case 'headband':
+        addBox('hb_top',  head, 0.242, 0.024, 0.034,  0.000, 0.260,  0.022, accMat);
+        addBox('hb_l',    head, 0.022, 0.120, 0.030, -0.120, 0.200,  0.022, accMat);
+        addBox('hb_r',    head, 0.022, 0.120, 0.030,  0.120, 0.200,  0.022, accMat);
+        addBox('hb_bow',  head, 0.052, 0.034, 0.028,  0.088, 0.270,  0.030, accMat, 0, 0, -0.25);
+        break;
+      case 'hair_clip':
+        addBox('hc_pin',  head, 0.048, 0.020, 0.018,  0.072, 0.218,  0.118, accMat, 0, 0, -0.15);
+        break;
+      default:
+        break;
+    }
+
+    // 2. Over-ear study headphones (compatible with hair, quiff, ponytail, beanie!)
+    if (style.headphones && style.headphonesRGB) {
+      const hpMat  = getAccessoryMat(scene, matCache, `hp_${style.headphones}`, style.headphonesRGB, 0.28);
+      const padMat = getAccessoryMat(scene, matCache, 'hp_pad', [0.10, 0.10, 0.12], 0.08);
+      addBox('hp_band', head, 0.272, 0.020, 0.034,  0.000, 0.270,  0.006, hpMat);
+      addBox('hp_sl',   head, 0.018, 0.155, 0.026, -0.134, 0.192,  0.006, hpMat);
+      addBox('hp_sr',   head, 0.018, 0.155, 0.026,  0.134, 0.192,  0.006, hpMat);
+      addBox('hp_cl',   head, 0.034, 0.092, 0.082, -0.136, 0.114,  0.006, hpMat);
+      addBox('hp_cr',   head, 0.034, 0.092, 0.082,  0.136, 0.114,  0.006, hpMat);
+      addBox('hp_pl',   head, 0.016, 0.080, 0.072, -0.116, 0.114,  0.006, padMat);
+      addBox('hp_pr',   head, 0.016, 0.080, 0.072,  0.116, 0.114,  0.006, padMat);
+    }
+
+    // 3. Eyewear / Spectacles (skipped on librarian_v2.glb which already has built-in glasses)
+    if (style.glasses && style.glasses !== 'none' && !style.isLibV2) {
+      const fRGB = GLASSES_COLORS[style.glasses] || GLASSES_COLORS.black;
+      const frameMat = getAccessoryMat(scene, matCache, `gl_${style.glasses}`, fRGB, 0.35);
+      const zEye = style.isMale ? 0.120 : 0.110;
+      const lensW = 0.064, lensH = 0.042, bar = 0.008;
+      // Left & right open rectangular frames (top, bottom, inner, outer bars so eyes remain clearly visible!)
+      for (const side of [-1, 1]) {
+        const cx = side * 0.046;
+        const sTag = side < 0 ? 'l' : 'r';
+        addBox(`gl_t_${sTag}`, head, lensW, bar, 0.010, cx, 0.118 + lensH / 2, zEye, frameMat);
+        addBox(`gl_b_${sTag}`, head, lensW, bar, 0.010, cx, 0.118 - lensH / 2, zEye, frameMat);
+        addBox(`gl_i_${sTag}`, head, bar, lensH, 0.010, cx - side * (lensW / 2), 0.118, zEye, frameMat);
+        addBox(`gl_o_${sTag}`, head, bar, lensH, 0.010, cx + side * (lensW / 2), 0.118, zEye, frameMat);
+        addBox(`gl_arm_${sTag}`, head, 0.008, 0.008, 0.115, side * 0.095, 0.124, zEye - 0.056, frameMat);
+      }
+      addBox('gl_brg', head, 0.026, 0.008, 0.010, 0, 0.124, zEye, frameMat);
+    }
+  }
+
+  // 4. Cozy Library Scarf (parented to Neck bone)
+  if (style.neck === 'scarf' && neck) {
+    const scarfMat = getAccessoryMat(scene, matCache, `scf_${style.scarfColorKey}`, style.scarfRGB, 0.06);
+    addBox('scf_col',  neck, 0.256, 0.066, 0.228,  0.000,  0.018, 0.005, scarfMat);
+    addBox('scf_tail', neck, 0.072, 0.180, 0.024,  0.044, -0.088, 0.116, scarfMat, 0, 0, -0.08);
+  }
+
+  // 5. UB Student ID Lanyard or Academic Bow Tie (parented to Chest bone)
+  if (chest) {
+    if (style.neck === 'lanyard') {
+      const lanMat = getAccessoryMat(scene, matCache, 'ub_lanyard', [0.54, 0.07, 0.14], 0.12);
+      const zFront = style.isMale ? 0.126 : 0.106;
+      addBox('lan_sl',   chest, 0.014, 0.175, 0.008, -0.036,  0.095, zFront, lanMat, 0, 0,  0.22);
+      addBox('lan_sr',   chest, 0.014, 0.175, 0.008,  0.036,  0.095, zFront, lanMat, 0, 0, -0.22);
+      addBox('lan_card', chest, 0.062, 0.086, 0.008,  0.000, -0.012, zFront + 0.005, whiteMat);
+      addBox('lan_hdr',  chest, 0.062, 0.020, 0.010,  0.000,  0.022, zFront + 0.006, lanMat);
+    } else if (style.neck === 'bowtie') {
+      const zFront = style.isMale ? 0.128 : 0.108;
+      addBox('bow_l', chest, 0.040, 0.028, 0.016, -0.024, 0.158, zFront, accMat, 0, 0,  0.14);
+      addBox('bow_r', chest, 0.040, 0.028, 0.016,  0.024, 0.158, zFront, accMat, 0, 0, -0.14);
+      addBox('bow_c', chest, 0.018, 0.022, 0.020,  0.000, 0.158, zFront + 0.003, accMat);
+    }
+
+    // 6. Campus Backpack (standing / stack-browsing characters only so it never clips chair backs!)
+    if (style.backpack && style.backpackRGB) {
+      const bpMat   = getAccessoryMat(scene, matCache, `bp_${style.backpackColorKey}`, style.backpackRGB, 0.10);
+      const pockRGB = style.backpackRGB.map(v => Math.max(0.05, v * 0.78));
+      const pockMat = getAccessoryMat(scene, matCache, `bpp_${style.backpackColorKey}`, pockRGB, 0.10);
+      const zBack = style.isMale ? -0.168 : -0.152;
+      const zStrF = style.isMale ?  0.118 :  0.100;
+      addBox('bp_main', chest, 0.270, 0.345, 0.128,  0.000, -0.020, zBack, bpMat);
+      addBox('bp_pock', chest, 0.215, 0.145, 0.042,  0.000, -0.095, zBack - 0.072, pockMat);
+      addBox('bp_zip',  chest, 0.185, 0.012, 0.010,  0.000, -0.032, zBack - 0.092, goldMat);
+      addBox('bp_hdl',  chest, 0.088, 0.026, 0.024,  0.000,  0.165, zBack + 0.010, pockMat);
+      addBox('bp_sl',   chest, 0.036, 0.255, 0.020, -0.115,  0.025, zStrF, pockMat);
+      addBox('bp_sr',   chest, 0.036, 0.255, 0.020,  0.115,  0.025, zStrF, pockMat);
+    }
+  }
+
+  return created;
 }
 
 // ─── 3D Open Book Prop on Desk in Front of Seated Readers ─────────────────────
@@ -1149,8 +1507,9 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       }));
     }
 
-    // 1. Spawn all 12 Interactive Area NPCs (Conversation + Slight XP Mission)
-    for (const cfg of AREA_NPCS) {
+    // 1. Spawn all 13 Interactive Area NPCs (each with a hand-crafted unique campus look!)
+    for (let aIdx = 0; aIdx < AREA_NPCS.length; aIdx++) {
+      const cfg = AREA_NPCS[aIdx];
       const parentNode = cfg.floor === 1 ? secondFloorInterior : groundFloor;
       if (!parentNode) continue;
 
@@ -1176,18 +1535,21 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       root.rotationQuaternion = null;
       root.rotation = new BABYLON.Vector3(0, 0, 0);
 
-      applyPaletteToMeshes(scene, meshes, cfg.palette, matCache);
+      const style = resolveCharacterStyle(cfg, aIdx, Boolean(cfg.isSeated));
+      applyUniqueAppearance(scene, root, meshes, style, matCache);
+      const pickMeta = { type: 'npc', npcId: cfg.id };
       meshes.forEach(m => {
-        m.metadata = { type: 'npc', npcId: cfg.id };
+        m.metadata = pickMeta;
         m.isPickable = true;
         m.checkCollisions = false;
       });
 
-      let boneNodes = null;
+      const boneNodes = collectBoneNodes(root, skeletons);
+      attachUniqueAccessories(scene, boneNodes, cfg.id, style, matCache, pickMeta);
+
       let onAttentionPose = null;
       if (cfg.isSeated) {
         animationGroups.forEach(ag => ag.stop());
-        boneNodes = collectBoneNodes(root, skeletons);
         applySeatedPose(boneNodes, cfg.pose || 'reading');
         if (cfg.pose === 'reading') {
           createOpenReadingBook(scene, parentNode, cfg.id, cfg.x, cfg.z, cfg.lookAt, cfg.bookColor);
@@ -1248,14 +1610,17 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       root.rotation = new BABYLON.Vector3(0, 0, 0);
 
       animationGroups.forEach(ag => ag.stop());
-      applyPaletteToMeshes(scene, meshes, rCfg.palette, matCache);
+      const pose = rCfg.pose || 'reading';
+      const isSeatedPatron = pose !== 'browsing_standing';
+      const style = resolveCharacterStyle(rCfg, idx + AREA_NPCS.length, isSeatedPatron);
+      applyUniqueAppearance(scene, root, meshes, style, matCache);
       meshes.forEach(m => {
         m.isPickable = false;
         m.checkCollisions = false;
       });
 
       const boneNodes = collectBoneNodes(root, skeletons);
-      const pose = rCfg.pose || 'reading';
+      attachUniqueAccessories(scene, boneNodes, rCfg.id, style, matCache, null);
       applySeatedPose(boneNodes, pose);
 
       let sleepBadge = null;
