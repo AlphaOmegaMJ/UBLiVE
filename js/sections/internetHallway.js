@@ -33,6 +33,7 @@
  */
 
 import { CH } from '../layout/anchors.js';
+import { registerPushDoor } from '../systems/doorSystem.js?v=12.43';
 
 export function buildInternetHallway(scene, parent) {
   const root = new BABYLON.TransformNode('internet_hallway_root', scene);
@@ -577,23 +578,40 @@ export function buildInternetHallway(scene, parent) {
     plane('door_sign_front', signW - 0.01, signH - 0.01, signX, signY, wallZ + 0.035 + signD / 2 + 0.002, Math.PI, doorSignMat);
     plane('door_sign_back',  signW - 0.01, signH - 0.01, signX, signY, wallZ + 0.035 - signD / 2 - 0.002, 0,       doorSignMat);
 
-    // G. White/Silver Aluminum Sliding Door Leaf on the LEFT (East) side of the doorway (X = -8.33 -> -7.51),
-    // leaving the RIGHT (West) side (X = -9.14 -> -8.33) completely open for walking through (00:02-00:03)!
+    // G. White/Silver Aluminum Sliding Door Leaf — glides smoothly open East (+0.72m) when you walk through!
     const doorLeafW = 0.82;
     const doorLeafH = 2.38;
     const slidDoorX = doorEndX - 0.06 - doorLeafW / 2; // -7.95 (East/Left half of doorway)
+    const slideNode = new BABYLON.TransformNode('push_door_internet_slide', scene);
+    slideNode.parent = wallNode;
+    slideNode.position = new BABYLON.Vector3(slidDoorX, 0, wallZ + 0.02);
 
-    box('sliding_glass_leaf', doorLeafW, doorLeafH, 0.018, slidDoorX, doorLeafH / 2, wallZ + 0.02, glassMat);
-    box('sliding_frame_t', doorLeafW, 0.05, 0.035, slidDoorX, doorLeafH - 0.025, wallZ + 0.02, alumMat);
-    box('sliding_frame_b', doorLeafW, 0.09, 0.035, slidDoorX, 0.045, wallZ + 0.02, alumMat);
-    box('sliding_frame_m', doorLeafW, 0.045, 0.035, slidDoorX, 1.12, wallZ + 0.02, alumMat); // Authentic horizontal mid-rail!
-    box('sliding_frame_l', 0.05, doorLeafH, 0.035, slidDoorX - doorLeafW / 2 + 0.025, doorLeafH / 2, wallZ + 0.02, alumMat);
-    box('sliding_frame_r', 0.05, doorLeafH, 0.035, slidDoorX + doorLeafW / 2 - 0.025, doorLeafH / 2, wallZ + 0.02, alumMat);
-    cyl('sliding_handle', 0.022, 0.022, 0.34, slidDoorX - doorLeafW / 2 + 0.06, 1.12, wallZ + 0.045, alumMat);
+    box('sliding_glass_leaf', doorLeafW, doorLeafH, 0.018, 0, doorLeafH / 2, 0, glassMat, false, slideNode);
+    box('sliding_frame_t', doorLeafW, 0.05, 0.035, 0, doorLeafH - 0.025, 0, alumMat, false, slideNode);
+    box('sliding_frame_b', doorLeafW, 0.09, 0.035, 0, 0.045, 0, alumMat, false, slideNode);
+    box('sliding_frame_m', doorLeafW, 0.045, 0.035, 0, 1.12, 0, alumMat, false, slideNode); // Authentic horizontal mid-rail!
+    box('sliding_frame_l', 0.05, doorLeafH, 0.035, -doorLeafW / 2 + 0.025, doorLeafH / 2, 0, alumMat, false, slideNode);
+    box('sliding_frame_r', 0.05, doorLeafH, 0.035,  doorLeafW / 2 - 0.025, doorLeafH / 2, 0, alumMat, false, slideNode);
+    cyl('sliding_handle', 0.022, 0.022, 0.34, -doorLeafW / 2 + 0.06, 1.12, 0.025, alumMat, false, slideNode);
 
-    // Small pink/white door notice card mounted above the sliding door mid-rail (visible in 00:02-00:03!)
-    box('sliding_door_notice_bg', 0.22, 0.28, 0.006, slidDoorX - 0.08, 1.30, wallZ + 0.032, mat('sd_pink', 0.92, 0.58, 0.66));
-    box('sliding_door_notice_fg', 0.18, 0.24, 0.008, slidDoorX - 0.08, 1.30, wallZ + 0.034, whitePlastic);
+    // Small pink/white door notice card mounted above the sliding door mid-rail (glides with leaf!)
+    box('sliding_door_notice_bg', 0.22, 0.28, 0.006, -0.08, 1.30, 0.012, mat('sd_pink', 0.92, 0.58, 0.66), false, slideNode);
+    box('sliding_door_notice_fg', 0.18, 0.24, 0.008, -0.08, 1.30, 0.014, whitePlastic, false, slideNode);
+
+    registerPushDoor(scene, {
+      id: 'internet_room_sliding_door',
+      mode: 'slide',
+      pivot: slideNode,
+      floor: 0,
+      centerX: doorMidX,
+      centerZ: wallZ,
+      normalX: 0,
+      normalZ: -1,
+      halfSpan: doorW / 2,
+      axis: 'x',
+      closedOffset: 0,
+      openOffset: 0.72, // smoothly glides East along aluminum track to widen doorway!
+    });
 
     // H. Ceiling fluorescent troffer inside lab casting soft downlight into hallway
     const labLight = new BABYLON.PointLight('ir_door_point_light', new BABYLON.Vector3(-8.33, 3.0, 9.20), scene);

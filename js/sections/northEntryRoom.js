@@ -22,6 +22,7 @@
 
 import { CH, X_W_WALL, X_E_ENTRY, X_W_MID, Z_N_WALL } from '../layout/anchors.js';
 import { createWall } from '../layout/walls.js';
+import { registerPushDoor } from '../systems/doorSystem.js?v=12.43';
 
 export function buildNorthEntryRoom(scene, parent) {
   const root = new BABYLON.TransformNode('depository_north_root', scene);
@@ -327,13 +328,34 @@ export function buildNorthEntryRoom(scene, parent) {
   const nwDoorZ = 26.61;
   box('nw_room_doormat', 0.42, 0.012, 0.62, x_e + 0.42, 0.008, nwDoorZ, darkGreyMat, false);
 
-  // Brown wooden door jambs, header, door panel (non-colliding so player can enter) & silver doorknob
+  // Brown wooden door jambs, header, and push-open wooden door leaf with dual silver doorknobs
   box('nw_door_jamb_s', 0.16, 2.15, 0.07, x_e, 1.075, nwDoorZ - 0.52, woodDark, false);
   box('nw_door_jamb_n', 0.16, 2.15, 0.07, x_e, 1.075, nwDoorZ + 0.52, woodDark, false);
   box('nw_door_hdr',    0.16, 0.08, 1.12, x_e, 2.16,  nwDoorZ,        woodDark, false);
-  box('nw_door_leaf',   0.05, 2.12, 0.98, x_e, 1.06,  nwDoorZ,        woodCounter, false);
-  const nwKnob = BABYLON.MeshBuilder.CreateSphere('dep_nw_door_knob', { diameter: 0.052 }, scene);
-  nwKnob.parent = root;
-  nwKnob.position = new BABYLON.Vector3(x_e + 0.05, 0.98, nwDoorZ + 0.36);
-  nwKnob.material = chromeMat;
+
+  const nwLeafW = 0.98;
+  const nwDoorPivot = new BABYLON.TransformNode('push_door_nw_room', scene);
+  nwDoorPivot.parent = root;
+  nwDoorPivot.position = new BABYLON.Vector3(x_e, 0, nwDoorZ - nwLeafW / 2);
+  box('nw_door_leaf', 0.05, 2.12, nwLeafW, 0, 1.06, nwLeafW / 2, woodCounter, false, nwDoorPivot);
+  for (const [kName, kx] of [['dep_nw_door_knob', 0.05], ['dep_nw_door_knob_in', -0.05]]) {
+    const nwKnob = BABYLON.MeshBuilder.CreateSphere(kName, { diameter: 0.052 }, scene);
+    nwKnob.parent = nwDoorPivot;
+    nwKnob.position = new BABYLON.Vector3(kx, 0.98, nwLeafW - 0.13);
+    nwKnob.material = chromeMat;
+  }
+
+  registerPushDoor(scene, {
+    id: 'nw_room_door',
+    pivot: nwDoorPivot,
+    floor: 0,
+    centerX: x_e,
+    centerZ: nwDoorZ,
+    normalX: -1,
+    normalZ: 0,
+    halfSpan: nwLeafW / 2,
+    closedAngle: 0,
+    pushPositiveAngle: -1.42, // entering West (-X) swings local +Z leaf inward West (-X)
+    pushNegativeAngle:  1.42, // exiting East (+X) swings local +Z leaf outward East (+X)
+  });
 }

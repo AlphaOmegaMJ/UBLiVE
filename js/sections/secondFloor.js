@@ -30,6 +30,7 @@ import {
   Z_PART_S, Z_N_WALL, BD_MAX,
   X_W_WALL, X_W_MID, X_E_WALL,
 } from '../layout/anchors.js';
+import { registerPushDoor } from '../systems/doorSystem.js?v=12.43';
 
 export function buildSecondFloor(scene, parent) {
   const root = new BABYLON.TransformNode('second_floor_interior', scene);
@@ -498,15 +499,19 @@ export function buildSecondFloor(scene, parent) {
     box('sf_ent_jamb_s', 0.14, dH, 0.06, px, dH / 2, dS + 0.03, alumMat, true);
     box('sf_ent_hdr',    0.14, 0.06, dSpan, px, dH - 0.03, dMid, alumMat, false);
 
-    // Left (North) closed aluminum door leaf + Maroon/Gold EBSCO EBOOKS poster w/ crisp white inner backing
+    // Left (North) push-open aluminum door leaf + Maroon/Gold EBSCO EBOOKS poster (hinged at North jamb Z = 25.15!)
     const leafW = (dSpan - 0.12) / 2; // 1.07m
-    const nLeafClosedZ = dN - 0.06 - leafW / 2; // 24.615
-    box('sf_ent_leafL_gls',   0.03, dH - 0.16, leafW - 0.10, px, dH / 2, nLeafClosedZ, glassMat, true);
-    box('sf_ent_leafL_st1',   0.06, dH, 0.055, px, dH / 2, dN - 0.09, alumMat, false);
-    box('sf_ent_leafL_st2',   0.06, dH, 0.055, px, dH / 2, dMid + 0.03, alumMat, false);
-    box('sf_ent_leafL_top',   0.06, 0.06, leafW, px, dH - 0.06, nLeafClosedZ, alumMat, false);
-    box('sf_ent_leafL_bar',   0.06, 0.07, leafW, px, 1.04, nLeafClosedZ, alumMat, false);
-    box('sf_ent_leafL_bot',   0.06, 0.11, leafW, px, 0.055, nLeafClosedZ, alumMat, false);
+    const nHingeZ = dN - 0.06;        // 25.15
+    const nEntPivot = new BABYLON.TransformNode('push_door_2f_ent_n', scene);
+    nEntPivot.parent = root;
+    nEntPivot.position = new BABYLON.Vector3(px, 0, nHingeZ);
+    const nLocalZ = -leafW / 2;
+    box('sf_ent_leafL_gls',   0.03, dH - 0.16, leafW - 0.10, 0, dH / 2, nLocalZ, glassMat, false, nEntPivot);
+    box('sf_ent_leafL_st1',   0.06, dH, 0.055, 0, dH / 2, -0.03,            alumMat, false, nEntPivot);
+    box('sf_ent_leafL_st2',   0.06, dH, 0.055, 0, dH / 2, -leafW + 0.03,    alumMat, false, nEntPivot);
+    box('sf_ent_leafL_top',   0.06, 0.06, leafW, 0, dH - 0.06, nLocalZ, alumMat, false, nEntPivot);
+    box('sf_ent_leafL_bar',   0.06, 0.07, leafW, 0, 1.04, nLocalZ,      alumMat, false, nEntPivot);
+    box('sf_ent_leafL_bot',   0.06, 0.11, leafW, 0, 0.055, nLocalZ,     alumMat, false, nEntPivot);
 
     const dtEbsco = new BABYLON.DynamicTexture('dt_sf_ent_ebsco', { width: 256, height: 340 }, scene, false);
     const eb = dtEbsco.getContext();
@@ -519,8 +524,22 @@ export function buildSecondFloor(scene, parent) {
     eb.fillStyle = '#7c2d12'; eb.font = 'bold 15px Arial, sans-serif';
     eb.fillText('EBSCO & DIGITAL PORTALS', 128, 268);
     dtEbsco.update();
-    plane('sf_ent_poster',      0.42, 0.56, px - 0.022, 1.54, nLeafClosedZ, Math.PI / 2, makeUnlitSignMat('ent_ebsco', dtEbsco));
-    box('sf_ent_poster_back',   0.004, 0.56, 0.42, px - 0.017, 1.54, nLeafClosedZ, laminateWht, false);
+    plane('sf_ent_poster',      0.42, 0.56, -0.022, 1.54, nLocalZ, Math.PI / 2, makeUnlitSignMat('ent_ebsco', dtEbsco), nEntPivot);
+    box('sf_ent_poster_back',   0.004, 0.56, 0.42, -0.017, 1.54, nLocalZ, laminateWht, false, nEntPivot);
+
+    registerPushDoor(scene, {
+      id: 'sf_entrance_north_leaf',
+      pivot: nEntPivot,
+      floor: 1,
+      centerX: px,
+      centerZ: nHingeZ - leafW / 2,
+      normalX: 1,
+      normalZ: 0,
+      halfSpan: leafW / 2,
+      closedAngle: 0,
+      pushPositiveAngle: -1.42, // pushing East (+X) swings local -Z leaf East (+X)
+      pushNegativeAngle:  1.42, // pushing West (-X) swings local -Z leaf West (-X)
+    });
 
     // Right (South) leaf swung inward (+X) along Z = 23.00 (100% clear straight shot down Z = 23.52 to aligned EXIT open South leaf!)
     const sLeafOpenZ = dS + 0.05; // 23.00
@@ -636,17 +655,33 @@ export function buildSecondFloor(scene, parent) {
     const doorMid = (d3DoorX1 + d3DoorX2) / 2; // -3.02
     box('sf_d3_door_hdr', 1.20, CH - 2.18, 0.09, doorMid, 2.18 + (CH - 2.18) / 2, d3WallZ, amberWood, true);
 
-    // Honey-Amber Wood Door Leaf swung wide open (82° inward against East bay, non-colliding so players walk right in!)
-    const d3DoorPivot = new BABYLON.TransformNode('sf_d3_door_pivot', scene);
+    // Push-open Honey-Amber Wood Door Leaf — starts closed across the 1.16m frame & swings smoothly open when pushed!
+    const d3DoorPivot = new BABYLON.TransformNode('push_door_2f_d3', scene);
     d3DoorPivot.parent = root;
-    d3DoorPivot.position = new BABYLON.Vector3(d3DoorX2 - 0.03, 0, d3WallZ + 0.04);
-    d3DoorPivot.rotation.y = 1.44; // Swung inward +Z toward East bay, completely clear of the 1.16m entrance!
-    const d3LeafW = 0.86;
+    d3DoorPivot.position = new BABYLON.Vector3(d3DoorX2 - 0.03, 0, d3WallZ);
+    d3DoorPivot.rotation.y = 0;
+    const d3LeafW = 1.10;
     box('sf_d3_door_leaf', d3LeafW, 2.16, 0.055, -d3LeafW / 2, 1.08, 0, amberWood, false, d3DoorPivot);
-    const d3Knob = BABYLON.MeshBuilder.CreateSphere('sf_d3_knob', { diameter: 0.055 }, scene);
-    d3Knob.parent = d3DoorPivot;
-    d3Knob.position = new BABYLON.Vector3(-d3LeafW + 0.11, 1.00, -0.05);
-    d3Knob.material = chromeMat;
+    for (const [kName, kz] of [['sf_d3_knob', -0.05], ['sf_d3_knob_in', 0.05]]) {
+      const k = BABYLON.MeshBuilder.CreateSphere(kName, { diameter: 0.055 }, scene);
+      k.parent = d3DoorPivot;
+      k.position = new BABYLON.Vector3(-d3LeafW + 0.11, 1.00, kz);
+      k.material = chromeMat;
+    }
+
+    registerPushDoor(scene, {
+      id: 'sf_discussion_room_3_door',
+      pivot: d3DoorPivot,
+      floor: 1,
+      centerX: doorMid,
+      centerZ: d3WallZ,
+      normalX: 0,
+      normalZ: 1,
+      halfSpan: d3LeafW / 2,
+      closedAngle: 0,
+      pushPositiveAngle:  1.44, // entering North (+Z) swings local -X leaf inward North (+Z)
+      pushNegativeAngle: -1.44, // exiting South (-Z) swings local -X leaf outward South (-Z)
+    });
 
     // Prominent "DISCUSSION ROOM 3" header plaque centered directly above the open doorway
     const d3SignMat = makeRedHeaderSignMat('sf_d3_sign', 'DISCUSSION ROOM 3', { w: 448, h: 104, font: '900 34px Arial, sans-serif' });
@@ -1469,14 +1504,18 @@ export function buildSecondFloor(scene, parent) {
   box('sf_dulo_exit_jamb_n', 0.14, exitH, 0.06, duloX, exitH / 2, exitZN - 0.03, alumMat, true);
   box('sf_dulo_exit_hdr',    0.14, 0.06, exitSpan, duloX, exitH - 0.03, exitZMid, alumMat, false);
   const exLeafW = (exitSpan - 0.12) / 2; // 1.07 m — exact match to ENTRANCE leafW!
-  const exLeafN = exitZN - 0.06 - exLeafW / 2; // 24.615 (North closed leaf)
-  // Left (North) closed glass leaf + colorful UB poster w/ crisp white inner backing
-  box('sf_dulo_exit_leaf_n', 0.03, exitH - 0.16, exLeafW - 0.08, duloX, exitH / 2, exLeafN, glassMat, true);
-  box('sf_dulo_exit_st1_n',  0.06, exitH, 0.055, duloX, exitH / 2, exitZN - 0.09, alumMat, false);
-  box('sf_dulo_exit_st2_n',  0.06, exitH, 0.055, duloX, exitH / 2, exitZMid + 0.03, alumMat, false);
-  box('sf_dulo_exit_top_n',  0.06, 0.06, exLeafW, duloX, exitH - 0.06, exLeafN, alumMat, false);
-  box('sf_dulo_exit_bot_n',  0.06, 0.11, exLeafW, duloX, 0.055, exLeafN, alumMat, false);
-  box('sf_dulo_exit_bar_n',  0.06, 0.07, exLeafW, duloX, 1.04, exLeafN, alumMat, false);
+  const exHingeN = exitZN - 0.06;        // 25.15
+  // Left (North) push-open aluminum glass leaf + colorful UB poster (hinged at North jamb Z = 25.15!)
+  const exNPivot = new BABYLON.TransformNode('push_door_2f_exit_n', scene);
+  exNPivot.parent = root;
+  exNPivot.position = new BABYLON.Vector3(duloX, 0, exHingeN);
+  const exLocalZ = -exLeafW / 2;
+  box('sf_dulo_exit_leaf_n', 0.03, exitH - 0.16, exLeafW - 0.08, 0, exitH / 2, exLocalZ, glassMat, false, exNPivot);
+  box('sf_dulo_exit_st1_n',  0.06, exitH, 0.055, 0, exitH / 2, -0.03,            alumMat, false, exNPivot);
+  box('sf_dulo_exit_st2_n',  0.06, exitH, 0.055, 0, exitH / 2, -exLeafW + 0.03,  alumMat, false, exNPivot);
+  box('sf_dulo_exit_top_n',  0.06, 0.06, exLeafW, 0, exitH - 0.06, exLocalZ, alumMat, false, exNPivot);
+  box('sf_dulo_exit_bot_n',  0.06, 0.11, exLeafW, 0, 0.055, exLocalZ,        alumMat, false, exNPivot);
+  box('sf_dulo_exit_bar_n',  0.06, 0.07, exLeafW, 0, 1.04, exLocalZ,         alumMat, false, exNPivot);
   const dtExitPost = new BABYLON.DynamicTexture('dt_sf_dulo_poster', { width: 256, height: 340 }, scene, false);
   {
     const ep = dtExitPost.getContext();
@@ -1488,8 +1527,22 @@ export function buildSecondFloor(scene, parent) {
     ep.fillStyle = '#93c5fd'; ep.fillRect(24, 208, 208, 108);
     dtExitPost.update();
   }
-  plane('sf_dulo_exit_poster', 0.42, 0.56, duloX - 0.025, 1.54, exLeafN, Math.PI / 2, makeUnlitSignMat('dulo_post_2f', dtExitPost));
-  box('sf_dulo_exit_post_bk',  0.004, 0.56, 0.42, duloX - 0.020, 1.54, exLeafN, laminateWht, false);
+  plane('sf_dulo_exit_poster', 0.42, 0.56, -0.025, 1.54, exLocalZ, Math.PI / 2, makeUnlitSignMat('dulo_post_2f', dtExitPost), exNPivot);
+  box('sf_dulo_exit_post_bk',  0.004, 0.56, 0.42, -0.020, 1.54, exLocalZ, laminateWht, false, exNPivot);
+
+  registerPushDoor(scene, {
+    id: 'sf_exit_north_leaf',
+    pivot: exNPivot,
+    floor: 1,
+    centerX: duloX,
+    centerZ: exHingeN - exLeafW / 2,
+    normalX: 1,
+    normalZ: 0,
+    halfSpan: exLeafW / 2,
+    closedAngle: 0,
+    pushPositiveAngle: -1.42, // pushing East (+X) swings local -Z leaf East (+X)
+    pushNegativeAngle:  1.42, // pushing West (-X) swings local -Z leaf West (-X)
+  });
   // Right (South) open aluminum glass leaf swung inward (+X) at Z = 23.00 w/ complete 4-sided aluminum frame!
   const exLeafSX0 = duloX + 0.06;
   const exLeafSX  = exLeafSX0 + exLeafW / 2;

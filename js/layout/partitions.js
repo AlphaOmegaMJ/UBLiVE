@@ -42,6 +42,7 @@ import {
   BD_MAX, X_W_MID, X_E_ENTRY, V1X,
 } from './anchors.js';
 import { C, mkMat, createWall, vWall } from './walls.js';
+import { registerPushDoor } from '../systems/doorSystem.js?v=12.43';
 
 export function buildGlassPartition(scene, parent) {
   const root = new BABYLON.TransformNode('lobby_partition_root', scene);
@@ -1041,25 +1042,29 @@ export function buildGlassPartition(scene, parent) {
   box('hall_alum_jamb_s', 0.09, dH, 0.06, px, dH / 2, dSouthZ + 0.03, alumMat, true);
   box('hall_alum_hdr',    0.09, 0.06, dSpan, px, dH - 0.03, dMidZ, alumMat, false);
 
-  // Right (North) Closed Aluminum Glass Door Leaf (00:00–00:02: Z = 16.17 -> 17.14)
+  // Right (North) Push-Open Aluminum Glass Door Leaf (hinged at North jamb Z = 17.14, swings smoothly when pushed!)
   const leafW = (dSpan - 0.12) / 2; // 0.97 m
-  const nLeafZ = dNorthZ - 0.06 - leafW / 2; // 16.655
-  box('hall_leaf_n_glass',   0.03, dH - 0.16, leafW - 0.10, px, dH / 2 + 0.02, nLeafZ, glassMat, false);
-  box('hall_leaf_n_stile_l', 0.06, dH, 0.055, px, dH / 2, dNorthZ - 0.09, alumMat, false);
-  box('hall_leaf_n_stile_r', 0.06, dH, 0.055, px, dH / 2, dMidZ + 0.03,   alumMat, false);
-  box('hall_leaf_n_rail_t',  0.06, 0.06, leafW, px, dH - 0.03, nLeafZ,    alumMat, false);
-  box('hall_leaf_n_rail_b',  0.06, 0.11, leafW, px, 0.055,     nLeafZ,    alumMat, false);
+  const nHingeZ = dNorthZ - 0.06;   // 17.14
+  const nDoorPivot = new BABYLON.TransformNode('push_door_lobby_n', scene);
+  nDoorPivot.parent = root;
+  nDoorPivot.position = new BABYLON.Vector3(px, 0, nHingeZ);
+  const nLeafLocalZ = -leafW / 2;
+  box('hall_leaf_n_glass',   0.03, dH - 0.16, leafW - 0.10, 0, dH / 2 + 0.02, nLeafLocalZ, glassMat, false, nDoorPivot);
+  box('hall_leaf_n_stile_l', 0.06, dH, 0.055, 0, dH / 2, -0.03,            alumMat, false, nDoorPivot);
+  box('hall_leaf_n_stile_r', 0.06, dH, 0.055, 0, dH / 2, -leafW + 0.03,    alumMat, false, nDoorPivot);
+  box('hall_leaf_n_rail_t',  0.06, 0.06, leafW, 0, dH - 0.03, nLeafLocalZ, alumMat, false, nDoorPivot);
+  box('hall_leaf_n_rail_b',  0.06, 0.11, leafW, 0, 0.055,     nLeafLocalZ, alumMat, false, nDoorPivot);
 
-  // Curved semicircular stainless-steel C-pull handle on North leaf (00:00–00:01)
+  // Curved semicircular stainless-steel C-pull handle on North leaf
   const hTorus = BABYLON.MeshBuilder.CreateTorus('lp_hall_door_handle', {
     diameter: 0.22, thickness: 0.018, tessellation: 24,
   }, scene);
-  hTorus.parent = root;
-  hTorus.position = new BABYLON.Vector3(px, 1.08, dMidZ + 0.09);
+  hTorus.parent = nDoorPivot;
+  hTorus.position = new BABYLON.Vector3(0, 1.08, -leafW + 0.09);
   hTorus.rotation.z = Math.PI / 2;
   hTorus.material = chromeMat;
 
-  // "SCAN ME" QR Code Poster on the North Aluminum Glass Door Leaf (front facing lobby, white backing facing inside as in 00:00-00:01)
+  // "SCAN ME" QR Code Poster on the North Aluminum Glass Door Leaf (moves cleanly with door!)
   const dtScanDoor = new BABYLON.DynamicTexture('dt_lp_scan_door', { width: 256, height: 340 }, scene, false);
   const sdCtx = dtScanDoor.getContext();
   sdCtx.fillStyle = '#ffffff';
@@ -1083,8 +1088,22 @@ export function buildGlassPartition(scene, parent) {
   sdCtx.fillText('Library Attendance', 128, 224);
   sdCtx.fillText('& Digital Logbook', 128, 248);
   dtScanDoor.update();
-  plane('hall_door_scan_poster', 0.24, 0.32, px - 0.022, 1.38, nLeafZ, Math.PI / 2, makeUnlitSignMat('scan_door', dtScanDoor));
-  box('hall_door_scan_back', 0.004, 0.32, 0.24, px + 0.018, 1.38, nLeafZ, wallWhite, false);
+  plane('hall_door_scan_poster', 0.24, 0.32, -0.022, 1.38, nLeafLocalZ, Math.PI / 2, makeUnlitSignMat('scan_door', dtScanDoor), nDoorPivot);
+  box('hall_door_scan_back', 0.004, 0.32, 0.24, 0.018, 1.38, nLeafLocalZ, wallWhite, false, nDoorPivot);
+
+  registerPushDoor(scene, {
+    id: 'lobby_hall_north_leaf',
+    pivot: nDoorPivot,
+    floor: 0,
+    centerX: px,
+    centerZ: nHingeZ - leafW / 2,
+    normalX: 1,
+    normalZ: 0,
+    halfSpan: leafW / 2,
+    closedAngle: 0,
+    pushPositiveAngle: -1.42, // pushing East (+X) swings local -Z leaf East (+X)
+    pushNegativeAngle:  1.42, // pushing West (-X) swings local -Z leaf West (-X)
+  });
 
   // Left (South) Aluminum Glass Door Leaf swung open inward (+X) at Z = 15.20 (00:00–00:01)
   const sLeafX = px + 0.06 + leafW / 2;

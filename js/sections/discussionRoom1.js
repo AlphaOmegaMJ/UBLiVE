@@ -12,6 +12,7 @@
 
 import { CH, X_W_WALL, X_E_ENTRY } from '../layout/anchors.js';
 import { createWall } from '../layout/walls.js';
+import { registerPushDoor } from '../systems/doorSystem.js?v=12.43';
 
 export function buildDiscussionRoom1(scene, parent) {
   const root = new BABYLON.TransformNode('discussion_room_1_root', scene);
@@ -215,11 +216,11 @@ export function buildDiscussionRoom1(scene, parent) {
   const paneH      = doorH - botRailH - topRailH;
   const paneW      = doorW - stileW * 2;
 
-  // Pivot door leaf open 82° inward against the North glass wall so the entrance looks & walks 100% open!
-  const doorPivot = new BABYLON.TransformNode('dr1_door_open_pivot', scene);
+  // Push-open wooden glass-panel door hinged at North jamb — starts closed & swings smoothly open when pushed through!
+  const doorPivot = new BABYLON.TransformNode('push_door_dr1', scene);
   doorPivot.parent = root;
-  doorPivot.position = new BABYLON.Vector3(x_e - 0.03, 0, doorZEnd - 0.02);
-  doorPivot.rotation.y = 1.44; // ~82.5° swung cleanly inward along North glass partition (Z ~ 14.15)
+  doorPivot.position = new BABYLON.Vector3(x_e, 0, doorZEnd - 0.02);
+  doorPivot.rotation.y = 0;
 
   const leafCenterZ = -doorW / 2;
   box('door_stile_n', 0.05, doorH, stileW, 0, doorH / 2, -stileW / 2,            woodDoor, false, doorPivot);
@@ -228,7 +229,7 @@ export function buildDiscussionRoom1(scene, parent) {
   box('door_rail_t',  0.05, topRailH, paneW, 0, doorH - topRailH / 2, leafCenterZ, woodDoor, false, doorPivot);
   box('door_glass',   0.02, paneH,    paneW, 0, botRailH + paneH / 2, leafCenterZ, glassMat, false, doorPivot);
 
-  // Silver cylindrical doorknob on swung-open door stile
+  // Silver cylindrical doorknob on push-open door stile
   const knobZLocal = -doorW + stileW * 0.62;
   const knobStem = BABYLON.MeshBuilder.CreateCylinder('dr1_knob_stem', { diameter: 0.028, height: 0.11 }, scene);
   knobStem.parent = doorPivot;
@@ -241,6 +242,20 @@ export function buildDiscussionRoom1(scene, parent) {
     k.position = new BABYLON.Vector3(kx, 0.98, knobZLocal);
     k.material = chromeMat;
   }
+
+  registerPushDoor(scene, {
+    id: 'discussion_room_1_door',
+    pivot: doorPivot,
+    floor: 0,
+    centerX: x_e,
+    centerZ: doorMidZ,
+    normalX: -1,
+    normalZ: 0,
+    halfSpan: doorW / 2,
+    closedAngle: 0,
+    pushPositiveAngle:  1.44, // entering West (-X) swings local -Z leaf inward West (-X)
+    pushNegativeAngle: -1.44, // exiting East (+X) swings local -Z leaf outward East (+X)
+  });
 
   // Prominent Red & White "DISCUSSION ROOM 1" Transom Header Sign directly above the open doorway
   const dtDoorSign = new BABYLON.DynamicTexture('dt_dr1_door_sign', { width: 640, height: 180 }, scene, false);

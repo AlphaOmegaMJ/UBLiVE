@@ -563,8 +563,8 @@ export const AREA_NPCS = [
     palette: 'ub_female_student',
     appearance: { hairColor: 'espresso', skinTone: 'fair_peach', headgear: 'ponytail', accColor: 'ub_gold', glasses: 'gold', neck: 'ub_female_uniform', lanyardColor: 'ub_gold', backpack: false, scaleY: 0.99, scaleXZ: 0.98 },
     floor: 1,
-    x: -2.85,
-    z: 26.85,
+    x: -3.02,
+    z: 27.05,
     lookAt: [-3.02, 25.45],
     greeting: [
       'Hey, welcome inside <strong>Discussion Room 3</strong>! Our capstone team just reserved this room to practice our final defense slides and map out our system architecture on the whiteboard.',

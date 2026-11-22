@@ -13,7 +13,7 @@
  *     when the player is far away behind solid walls.
  */
 
-const ANIMATED_NAME_RE = /^lf_|lf_root_|lf_hit_|sf_stray_|opacBeacon_|quest_marker|rotor|fan_blades|fan_hw_bl|fan_hw_hub|sf_fan_hd_|_bl_|npc_|stairTrigger|trigger_|beacon|arrow|guard_item|opac_kiosk|book_display|return_cart|cyber_led|dulo_exit_trigger/i;
+const ANIMATED_NAME_RE = /^lf_|lf_root_|lf_hit_|sf_stray_|opacBeacon_|quest_marker|rotor|fan_blades|fan_hw_bl|fan_hw_hub|sf_fan_hd_|_bl_|npc_|stairTrigger|trigger_|beacon|arrow|guard_item|opac_kiosk|book_display|return_cart|cyber_led|dulo_exit_trigger|push_door/i;
 
 const INTERACTIVE_META_TYPES = new Set([
   'opac_kiosk',

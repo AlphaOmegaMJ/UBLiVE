@@ -27,6 +27,7 @@
 
 import { CH, X_W_MID, Z_PART_S, INTERNET_ROOM_DEPTH } from '../layout/anchors.js';
 import { mkMat, buildGlassPanel } from '../layout/walls.js';
+import { registerPushDoor } from '../systems/doorSystem.js?v=12.43';
 
 const X_W   = -5.33;                          // West wall flush behind corridor lounge sofa
 const X_E   = X_W_MID + 11.8;                 //  0.47 east end
@@ -376,25 +377,31 @@ export function buildEastRooms(scene, parent) {
   box('er_r2_door_hdr',  r2DoorW, 0.07, 0.11, r2DoorMidX, nDoorH, Z_N, woodTrimMat, false);
   box('er_r2_trans_gls', r2DoorW, nTopY - nDoorH - 0.06, 0.04, r2DoorMidX, nDoorH + (nTopY - nDoorH) / 2, Z_N, glassClear, false);
 
-  // Closed Warm-Brown Wooden Stile-and-Rail Glass-Panel Door (non-colliding so players can walk inside!)
-  box('er_r2_stile_w',  0.14, dLeafH, 0.045, r2DoorX1 + 0.07, dLeafH / 2, Z_N, woodDoorMat, false);
-  box('er_r2_stile_e',  0.14, dLeafH, 0.045, r2DoorX2 - 0.07, dLeafH / 2, Z_N, woodDoorMat, false);
-  box('er_r2_rail_b',   0.73, 0.42,   0.045, r2DoorMidX, 0.21, Z_N, woodDoorMat, false);
-  box('er_r2_rail_pnl', 0.56, 0.24,   0.055, r2DoorMidX, 0.21, Z_N, woodTrimMat, false);
-  box('er_r2_rail_t',   0.73, 0.18,   0.045, r2DoorMidX, dLeafH - 0.09, Z_N, woodDoorMat, false);
-  box('er_r2_door_gls', 0.73, dLeafH - 0.60, 0.018, r2DoorMidX, 0.42 + (dLeafH - 0.60) / 2, Z_N, glassClear, false);
+  // Push-Open Warm-Brown Wooden Stile-and-Rail Glass-Panel Door (hinged at West jamb X = -2.43, swings smoothly when pushed!)
+  const avDoorPivot = new BABYLON.TransformNode('push_door_av_room', scene);
+  avDoorPivot.parent = root;
+  avDoorPivot.position = new BABYLON.Vector3(r2DoorX1 + 0.02, 0, Z_N);
+  const avLeafW = r2DoorW - 0.04; // 0.97 m
+  const avMidLX = avLeafW / 2;
+  const avPaneW = avLeafW - 0.28;
+  box('er_r2_stile_w',  0.14, dLeafH, 0.045, 0.07,            dLeafH / 2, 0, woodDoorMat, false, avDoorPivot);
+  box('er_r2_stile_e',  0.14, dLeafH, 0.045, avLeafW - 0.07,  dLeafH / 2, 0, woodDoorMat, false, avDoorPivot);
+  box('er_r2_rail_b',   avPaneW, 0.42, 0.045, avMidLX, 0.21,          0, woodDoorMat, false, avDoorPivot);
+  box('er_r2_rail_pnl', avPaneW - 0.14, 0.24, 0.055, avMidLX, 0.21,   0, woodTrimMat, false, avDoorPivot);
+  box('er_r2_rail_t',   avPaneW, 0.18, 0.045, avMidLX, dLeafH - 0.09, 0, woodDoorMat, false, avDoorPivot);
+  box('er_r2_door_gls', avPaneW, dLeafH - 0.60, 0.018, avMidLX, 0.42 + (dLeafH - 0.60) / 2, 0, glassClear, false, avDoorPivot);
 
-  // Silver cylindrical doorknob on left (East) stile of Audio-Visual Room door (media_1794980138640_81fe982e.png!)
+  // Silver cylindrical doorknob on left (East) stile of Audio-Visual Room door (swings with leaf!)
   const r2KnobOut = BABYLON.MeshBuilder.CreateSphere('er_r2_knob_out', { diameter: 0.052 }, scene);
-  r2KnobOut.parent = root;
-  r2KnobOut.position = new BABYLON.Vector3(r2DoorX2 - 0.09, 0.96, Z_N + 0.048);
+  r2KnobOut.parent = avDoorPivot;
+  r2KnobOut.position = new BABYLON.Vector3(avLeafW - 0.07, 0.96, 0.048);
   r2KnobOut.material = chromeMat;
   const r2KnobIn = BABYLON.MeshBuilder.CreateSphere('er_r2_knob_in', { diameter: 0.052 }, scene);
-  r2KnobIn.parent = root;
-  r2KnobIn.position = new BABYLON.Vector3(r2DoorX2 - 0.09, 0.96, Z_N - 0.048);
+  r2KnobIn.parent = avDoorPivot;
+  r2KnobIn.position = new BABYLON.Vector3(avLeafW - 0.07, 0.96, -0.048);
   r2KnobIn.material = chromeMat;
 
-  // Red & White "AUDIO-VISUAL ROOM" Sign on upper door glass (media_1794980138640_81fe982e.png!)
+  // Red & White "AUDIO-VISUAL ROOM" Sign on upper door glass (moves smoothly with door leaf!)
   const dtAvSign = new BABYLON.DynamicTexture('dt_er_av_sign', { width: 320, height: 140 }, scene, false);
   const avCtx = dtAvSign.getContext();
   avCtx.fillStyle = '#ffffff';
@@ -410,7 +417,21 @@ export function buildEastRooms(scene, parent) {
   avCtx.fillText('AUDIO-VISUAL', 160, 56);
   avCtx.fillText('ROOM', 160, 98);
   dtAvSign.update();
-  plane('er_r2_sign', 0.28, 0.13, r2DoorMidX, 1.76, Z_N + 0.025, Math.PI, makeUnlitSignMat('av_sign', dtAvSign));
+  plane('er_r2_sign', 0.28, 0.13, avMidLX, 1.76, 0.025, Math.PI, makeUnlitSignMat('av_sign', dtAvSign), avDoorPivot);
+
+  registerPushDoor(scene, {
+    id: 'audio_visual_room_door',
+    pivot: avDoorPivot,
+    floor: 0,
+    centerX: r2DoorMidX,
+    centerZ: Z_N,
+    normalX: 0,
+    normalZ: -1,
+    halfSpan: r2DoorW / 2,
+    closedAngle: 0,
+    pushPositiveAngle:  1.42, // entering South (-Z) swings local +X leaf inward South (-Z)
+    pushNegativeAngle: -1.42, // exiting North (+Z) swings local +X leaf outward North (+Z)
+  });
 
   // Wide Left Glass Bay (X = -1.42 -> 0.20) with low 0.36m dark-brown wainscot & recessed panel
   box('er_r2_wainscot',   r2GlassW, nSillH, 0.10, r2GlassMidX, nSillH / 2, Z_N, woodTrimMat, true);
@@ -419,7 +440,7 @@ export function buildEastRooms(scene, parent) {
   box('er_r2_glass_bays', r2GlassW, nTopY - nSillH, 0.04, r2GlassMidX, nSillH + (nTopY - nSillH) / 2, Z_N, glassClear, true);
 
   for (const mx of [r2DoorX2, r2GlassX2]) {
-    box(`er_r2_mull_${mx.toFixed(2)}`, 0.085, nTopY, 0.11, mx, nTopY / 2, Z_N, woodTrimMat, true);
+    box(`er_r2_mull_${mx.toFixed(2)}`, 0.085, nTopY, 0.11, mx, nTopY / 2, Z_N, woodTrimMat, mx !== r2DoorX2);
   }
 
   // (b) North-East White Structural Corner Pilaster (X = 0.38, Z = 15.65), Beige Wall Switches & Ceiling CCTV (media_1794980146804_20eef396.png right!)

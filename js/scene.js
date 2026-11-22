@@ -9,17 +9,17 @@ import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=12.4
 import { buildOutdoorArea }                from './layout/outdoor.js';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js?v=12.41';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js?v=12.41';
-import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.23';
-import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=12.42';
-import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=11.71';
+import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.43';
+import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=12.43';
+import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=12.43';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=12.18';
-import { buildInternetHallway }            from './sections/internetHallway.js?v=11.78';
+import { buildInternetHallway }            from './sections/internetHallway.js?v=12.43';
 import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=12.40';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
-import { buildEastRooms }                from './sections/eastRooms.js?v=12.40';
+import { buildEastRooms }                from './sections/eastRooms.js?v=12.43';
 import { buildReferenceSection }         from './sections/referenceSection.js?v=12.40';
-import { buildSecondFloor }              from './sections/secondFloor.js?v=12.42';
+import { buildSecondFloor }              from './sections/secondFloor.js?v=12.43';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
 
