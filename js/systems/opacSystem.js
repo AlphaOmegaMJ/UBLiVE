@@ -64,7 +64,6 @@ export class OPACSystem {
               </div>
             </div>
             <div class="opac-header-controls">
-              <span class="opac-status-badge">● TERMINAL ONLINE</span>
               <button class="opac-close-btn" id="opac-close-btn" type="button" title="Close OPAC [ESC]">✕</button>
             </div>
           </div>
