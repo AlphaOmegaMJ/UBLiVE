@@ -14,10 +14,10 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.44';
+import { createScene }           from './scene.js?v=12.49';
 import { setupPlayerController } from './player/playerController.js?v=12.46';
 import { QuestSystem }           from './systems/questSystem.js?v=12.46';
-import { InteractionManager }    from './interactionManager.js?v=12.46';
+import { InteractionManager }    from './interactionManager.js?v=12.49';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
@@ -40,7 +40,7 @@ import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.46';
 import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.46';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
 import { optimizeStaticSubtree, attachRuntimeOptimizer } from './systems/sceneOptimizer.js?v=12.43';
-import { attachPushDoorSystem }  from './systems/doorSystem.js?v=12.43';
+import { attachPushDoorSystem }  from './systems/doorSystem.js?v=12.49';
 import {
   setupMobileControls,
   isTouchJoystickEnabled,
@@ -636,6 +636,7 @@ async function init() {
     // Initialize unified quest system
     const quest = new QuestSystem();
     currentPlayer.questSystem = quest;
+    scene._questSystem = quest;
 
     setProgress(76, 'Initializing UB OPAC catalog & circulation systems...');
     const opacSystem = new OPACSystem(scene, player, quest);

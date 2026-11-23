@@ -43,6 +43,9 @@ export function registerPushDoor(scene, spec) {
     baseOffset:        mode === 'slide' ? (spec.pivot.position?.[spec.axis || 'x'] ?? 0) : 0,
     closedOffset:      spec.closedOffset ?? 0,
     openOffset:        spec.openOffset ?? 0.72,
+    // Optional secret lock gate (e.g. 2F University Museum stays silently solid until 100% completion)
+    isLocked:          typeof spec.isLocked === 'function' ? spec.isLocked : null,
+    lockCollider:      spec.lockCollider || null,
     // Runtime state
     activeDir:         0,     // 0 = idle, +1 = pushed toward +normal, -1 = pushed toward -normal
     maxPush:           0,     // monotonic peak push [0..1] while crossing threshold
@@ -85,8 +88,13 @@ export function attachPushDoorSystem(scene, player) {
       const d = doors[i];
       if (!d.pivot || d.pivot.isDisposed?.()) continue;
 
-      // Gently reset doors on inactive floors to closed
-      if (d.floor !== activeFloor) {
+      const locked = Boolean(d.isLocked && d.isLocked(scene, player));
+      if (d.lockCollider && !d.lockCollider.isDisposed?.()) {
+        d.lockCollider.checkCollisions = locked;
+      }
+
+      // Gently reset doors on inactive floors — or silently keep locked doors shut with zero spoiler prompts!
+      if (d.floor !== activeFloor || locked) {
         d.activeDir = 0;
         d.maxPush = 0;
         d.holdTimer = 0;

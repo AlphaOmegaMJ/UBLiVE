@@ -30,7 +30,7 @@ import {
   Z_PART_S, Z_N_WALL, BD_MAX,
   X_W_WALL, X_W_MID, X_E_WALL,
 } from '../layout/anchors.js';
-import { registerPushDoor } from '../systems/doorSystem.js?v=12.43';
+import { registerPushDoor } from '../systems/doorSystem.js?v=12.49';
 
 export function buildSecondFloor(scene, parent) {
   const root = new BABYLON.TransformNode('second_floor_interior', scene);
@@ -1688,6 +1688,30 @@ export function buildSecondFloor(scene, parent) {
   box('sf_s_mus_jamb_e', 0.06, musDoorH, 0.18, musDoorX2, musDoorH / 2, sWallZ, darkWoodTrim, false);
   box('sf_s_mus_lintel', musDoorW + 0.14, 0.08, 0.20, musDoorMid, musDoorH + 0.04, sWallZ, darkWoodTrim, false);
 
+  // Solid invisible collider sealing the West gap (X = 0.50..1.50) so the mahogany double doors are the sole entry
+  const musWestGapCol = BABYLON.MeshBuilder.CreateBox('sf_s_mahog_wall_gap_col', { width: 1.04, height: CH, depth: 0.18 }, scene);
+  musWestGapCol.parent = root;
+  musWestGapCol.position = new BABYLON.Vector3(1.00, CH / 2, sWallZ);
+  musWestGapCol.isVisible = false;
+  musWestGapCol.isPickable = false;
+  musWestGapCol.checkCollisions = true;
+
+  // Secret 100%-completion lock collider across the museum double doors (silently blocks passage until 21/21 explored,
+  // with zero "locked" hint; prefixed push_door_ so sceneOptimizer keeps it dynamic!)
+  const musLockCollider = BABYLON.MeshBuilder.CreateBox('push_door_2f_museum_lock', { width: musDoorW + 0.08, height: musDoorH, depth: 0.20 }, scene);
+  musLockCollider.parent = root;
+  musLockCollider.position = new BABYLON.Vector3(musDoorMid, musDoorH / 2, sWallZ);
+  musLockCollider.isVisible = false;
+  musLockCollider.isPickable = false;
+  musLockCollider.checkCollisions = true;
+
+  const isMuseumLocked = (sc, pl) => {
+    const qs = sc?._questSystem || pl?.questSystem;
+    if (!qs || typeof qs.getProgress !== 'function') return true;
+    const prog = qs.getProgress();
+    return !(prog.totalSections > 0 && prog.visited >= prog.totalSections);
+  };
+
   registerPushDoor(scene, {
     id: 'sf_museum_door_west',
     pivot: musDoorPivotW,
@@ -1700,6 +1724,8 @@ export function buildSecondFloor(scene, parent) {
     closedAngle: 0,
     pushPositiveAngle:  1.42, // entering South (-Z) swings local +X West leaf inward South (-Z)
     pushNegativeAngle: -1.42, // exiting North (+Z) swings local +X West leaf outward North (+Z)
+    isLocked: isMuseumLocked,
+    lockCollider: musLockCollider,
   });
   registerPushDoor(scene, {
     id: 'sf_museum_door_east',
@@ -1713,6 +1739,8 @@ export function buildSecondFloor(scene, parent) {
     closedAngle: 0,
     pushPositiveAngle: -1.42, // entering South (-Z) swings local -X East leaf inward South (-Z)
     pushNegativeAngle:  1.42, // exiting North (+Z) swings local -X East leaf outward North (+Z)
+    isLocked: isMuseumLocked,
+    lockCollider: musLockCollider,
   });
 
   // Regal UB Maroon & Gold "UNIVERSITY MUSEUM" Header Plaque centered above the double doors (replaces incorrect EXIT sign!)

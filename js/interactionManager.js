@@ -67,7 +67,7 @@ const SF_WALL_SEGMENTS = [
   [-2.44, 25.55, -1.64, 25.55],
   [-1.64, 25.55, -1.64, 28.95],
   // 2F University Museum South Mahogany Wall (Z = 5.30); push-open double doors at X = 8.55..10.15
-  [ 1.50,  5.30,  8.55,  5.30],
+  [ 0.50,  5.30,  8.55,  5.30],
   [10.15,  5.30, 17.28,  5.30],
 ];
 
@@ -95,16 +95,24 @@ function _isBlockedByWall(px, pz, tx, tz, floor) {
   return false;
 }
 
+function _isPointInBox(pp, b) {
+  return (
+    pp.x >= b.minX && pp.x <= b.maxX &&
+    pp.z >= b.minZ && pp.z <= b.maxZ &&
+    pp.y >= (b.minY ?? -1) && pp.y <= (b.maxY ?? 4.0)
+  );
+}
+
 function _isPointInSection(pp, section) {
   if (!pp || !section) return false;
   const b = section.bounds || section.root?.metadata?.bounds;
-  if (b) {
-    return (
-      pp.x >= b.minX && pp.x <= b.maxX &&
-      pp.z >= b.minZ && pp.z <= b.maxZ &&
-      pp.y >= (b.minY ?? -1) && pp.y <= (b.maxY ?? 4.0)
-    );
+  if (b && _isPointInBox(pp, b)) return true;
+  if (Array.isArray(section.extraBounds)) {
+    for (const eb of section.extraBounds) {
+      if (eb && _isPointInBox(pp, eb)) return true;
+    }
   }
+  if (b) return false;
   // Fallback to mesh world bounding box when available
   const bb = section.root?.getBoundingInfo?.()?.boundingBox;
   if (bb?.minimumWorld && bb?.maximumWorld) {
