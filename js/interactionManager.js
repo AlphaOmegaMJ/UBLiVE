@@ -4,7 +4,7 @@
  * across NPCs, OPAC terminals, Bookshelves, Return Carts, and Circulation Desks.
  */
 
-import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.45';
+import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.46';
 import { MiniGame } from './miniGame.js?v=11.49';
 import {
   isNpcMissionCompleted,
@@ -138,6 +138,7 @@ export class InteractionManager {
     this._dialogueOpen = false;
     this._dialogueOpening = false;
     this._lastCloseTime = -1000;
+    this._lastTouchTapTime = -1000;
     this._miniGame = new MiniGame(quest, null);
 
     this.opacSystem = null;
@@ -187,9 +188,122 @@ export class InteractionManager {
     return true;
   }
 
+  _tryInteractPick(hit, { isTouch = false, silentTooFar = false } = {}) {
+    if (!hit?.hit || !hit.pickedMesh) return { status: 'none' };
+
+    const mesh = hit.pickedMesh;
+    const pp = this.player.position;
+    const npcReachBonus = isTouch ? 0.65 : 0.10;
+    const objReachBonus = isTouch ? 0.45 : 0.08;
+
+    // 1. Check NPC click/tap (strictly on active floor only)
+    const targetNPC = this.npcs.find(n =>
+      this._isNPCOnActiveFloor(n) && (
+        n.root === mesh ||
+        (mesh.isDescendantOf && mesh.isDescendantOf(n.root)) ||
+        (n.collider && (mesh === n.collider || (mesh.isDescendantOf && mesh.isDescendantOf(n.collider))))
+      )
+    );
+
+    if (targetNPC) {
+      const np = targetNPC.getWorldPosition ? targetNPC.getWorldPosition() : (targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition());
+      if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, this._getActiveFloor())) return { status: 'none' };
+      const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
+      if (dist > NPC_RADIUS + npcReachBonus) {
+        const msg = `Step closer to talk to ${targetNPC.name}.`;
+        if (!silentTooFar) showFeedback(msg, 'info', 1800);
+        return { status: 'too_far', message: msg };
+      }
+      this._nearNPC = targetNPC;
+      this._npcNear = true;
+      this._onNPCInteract();
+      return { status: 'interacted' };
+    }
+
+    // 2. Check metadata on clicked/tapped mesh or ancestors (active floor only)
+    let cur = mesh;
+    let meta = null;
+    while (cur && !meta) {
+      if (cur.metadata) meta = cur.metadata;
+      cur = cur.parent;
+    }
+
+    if (meta) {
+      const mp = meta.position || mesh.getAbsolutePosition();
+      if (Math.abs(pp.y - mp.y) > 2.8) return { status: 'none' };
+      const { dist: edgeDist, cx, cz, hasFootprint } = _distanceToObject(pp, mp, meta);
+      const refPt = hit.pickedPoint || { x: cx, z: cz };
+      if (_isBlockedByWall(pp.x, pp.z, refPt.x, refPt.z, this._getActiveFloor())) return { status: 'none' };
+      const pickDist = Math.hypot(pp.x - refPt.x, pp.z - refPt.z);
+      const dist = hasFootprint ? edgeDist : Math.min(edgeDist, pickDist);
+      const baseRadius = hasFootprint
+        ? (meta.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : OBJECT_EDGE_RADIUS)
+        : (meta.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS);
+      const clickReach = baseRadius + objReachBonus;
+      if (dist > clickReach) {
+        const msg = 'Step closer to interact with this station.';
+        if (!silentTooFar) showFeedback(msg, 'info', 1800);
+        return { status: 'too_far', message: msg };
+      }
+      this._handleObjectInteraction(meta);
+      return { status: 'interacted' };
+    }
+
+    return { status: 'none' };
+  }
+
+  /**
+   * Handle a mobile screen tap:
+   * 1. Forgiving 3D pick at the tapped point (with small finger-radius fallback) to interact with an NPC or station.
+   * 2. If already standing right next to an NPC or station, tapping anywhere on the 3D screen triggers that interaction.
+   */
+  handleScreenTap(clientX, clientY) {
+    if (performance.now() - this._lastCloseTime < 250) return false;
+    if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen) {
+      return false;
+    }
+
+    this._lastTouchTapTime = performance.now();
+
+    const engine = this.scene?.getEngine?.();
+    const canvas = engine?.getRenderingCanvas?.() || document.getElementById('renderCanvas');
+    const rect = canvas?.getBoundingClientRect?.();
+    let tooFarMsg = null;
+
+    if (rect && typeof this.scene?.pick === 'function') {
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top;
+      const sampleOffsets = [
+        [0, 0],
+        [-16, 0],
+        [16, 0],
+        [0, -16],
+        [0, 16],
+      ];
+      for (const [ox, oy] of sampleOffsets) {
+        const hit = this.scene.pick(localX + ox, localY + oy);
+        const res = this._tryInteractPick(hit, { isTouch: true, silentTooFar: true });
+        if (res.status === 'interacted') return true;
+        if (res.status === 'too_far' && !tooFarMsg) tooFarMsg = res.message;
+      }
+    }
+
+    // Walking right up to someone / something and tapping the screen anywhere triggers the active prompt!
+    if (this._nearNPC || this._nearObject) {
+      this._triggerActiveInteraction();
+      return true;
+    }
+
+    if (tooFarMsg) {
+      showFeedback(tooFarMsg, 'info', 1800);
+    }
+    return false;
+  }
+
   _setupClickPicking() {
     this.scene.onPointerObservable.add(info => {
       if (info.type !== BABYLON.PointerEventTypes.POINTERPICK) return;
+      if (info.event?.pointerType === 'touch' || (performance.now() - this._lastTouchTapTime < 260)) return;
       if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen) {
         return;
       }
@@ -204,60 +318,11 @@ export class InteractionManager {
         }
       }
       if (!hit?.hit || !hit.pickedMesh) return;
+      const res = this._tryInteractPick(hit, { isTouch: false });
+      if (res.status !== 'none') return;
 
       const mesh = hit.pickedMesh;
       const pp = this.player.position;
-
-      // 1. Check NPC click (strictly on active floor only)
-      const targetNPC = this.npcs.find(n =>
-        this._isNPCOnActiveFloor(n) && (
-          n.root === mesh ||
-          (mesh.isDescendantOf && mesh.isDescendantOf(n.root)) ||
-          (n.collider && (mesh === n.collider || (mesh.isDescendantOf && mesh.isDescendantOf(n.collider))))
-        )
-      );
-
-      if (targetNPC) {
-        const np = targetNPC.getWorldPosition ? targetNPC.getWorldPosition() : (targetNPC.collider ? targetNPC.collider.position : targetNPC.root.getAbsolutePosition());
-        if (_isBlockedByWall(pp.x, pp.z, np.x, np.z, this._getActiveFloor())) return;
-        const dist = Math.hypot(pp.x - np.x, pp.z - np.z);
-        if (dist > NPC_RADIUS + 0.10) {
-          showFeedback(`Step closer to talk to ${targetNPC.name}.`, 'info', 1800);
-          return;
-        }
-        this._nearNPC = targetNPC;
-        this._npcNear = true;
-        this._onNPCInteract();
-        return;
-      }
-
-      // 2. Check metadata on clicked mesh or ancestors (active floor only)
-      let cur = mesh;
-      let meta = null;
-      while (cur && !meta) {
-        if (cur.metadata) meta = cur.metadata;
-        cur = cur.parent;
-      }
-
-      if (meta) {
-        const mp = meta.position || mesh.getAbsolutePosition();
-        if (Math.abs(pp.y - mp.y) > 2.8) return;
-        const { dist: edgeDist, cx, cz, hasFootprint } = _distanceToObject(pp, mp, meta);
-        const refPt = hit.pickedPoint || { x: cx, z: cz };
-        if (_isBlockedByWall(pp.x, pp.z, refPt.x, refPt.z, this._getActiveFloor())) return;
-        const pickDist = Math.hypot(pp.x - refPt.x, pp.z - refPt.z);
-        const dist = hasFootprint ? edgeDist : Math.min(edgeDist, pickDist);
-        const baseRadius = hasFootprint
-          ? (meta.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : OBJECT_EDGE_RADIUS)
-          : (meta.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS);
-        const clickReach = baseRadius + 0.08;
-        if (dist > clickReach) {
-          showFeedback('Step closer to interact with this station.', 'info', 1800);
-          return;
-        }
-        this._handleObjectInteraction(meta);
-        return;
-      }
 
       // 3. If standing directly in front of an NPC on the same floor and clicking their counter/monitor
       if (this._nearNPC && this._isNPCOnActiveFloor(this._nearNPC) && !this._dialogueOpen) {
@@ -987,7 +1052,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       showGameBtn ? async () => {
         scene._vrManager.ui.hideDialogue();
         await miniGame.start(linkedGame, result => {
-          import('./ui.js?v=12.45').then(({ showFeedback }) => {
+          import('./ui.js?v=12.46').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
@@ -1300,7 +1365,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     document.getElementById('dialogue-minigame-btn')?.addEventListener('click', async () => {
       cleanupAndClose(async () => {
         await miniGame.start(linkedGame, result => {
-          import('./ui.js?v=12.45').then(({ showFeedback }) => {
+          import('./ui.js?v=12.46').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;

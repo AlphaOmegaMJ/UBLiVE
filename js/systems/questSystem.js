@@ -5,7 +5,7 @@
  */
 
 import { getCurrentUser, loadQuestProgress, saveQuestProgress } from '../firebaseConfig.js?v=12.08';
-import { updateQuestUI } from '../ui.js?v=12.45';
+import { updateQuestUI } from '../ui.js?v=12.46';
 
 const ALL_SECTIONS = [
   // Ground floor (14)
@@ -162,7 +162,7 @@ export class QuestSystem {
       this._state.completed = true;
       this._save();
       setTimeout(() => {
-        import('../ui.js?v=12.45').then(({ showFeedback }) =>
+        import('../ui.js?v=12.46').then(({ showFeedback }) =>
           showFeedback('🏆 100% Game Completed! Certified UBLiVE Library Explorer!', 'success', 6000));
       }, 1200);
     }
@@ -199,7 +199,7 @@ export class QuestSystem {
     this._syncToCloud();
     updateQuestUI(this._state);
     if (reason) {
-      import('../ui.js?v=12.45').then(({ showFeedback }) =>
+      import('../ui.js?v=12.46').then(({ showFeedback }) =>
         showFeedback(`✅ ${reason}`, 'success', 3200));
     }
   }
@@ -250,7 +250,7 @@ export class QuestSystem {
   }
 
   _showQuestNotification(message) {
-    import('../ui.js?v=12.45').then(({ showFeedback }) => {
+    import('../ui.js?v=12.46').then(({ showFeedback }) => {
       showFeedback(message, 'success', 4500);
     }).catch(() => {});
   }

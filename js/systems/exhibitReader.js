@@ -6,7 +6,7 @@
  */
 
 import { playPageTurn, playScannerBeep } from './libraryAudio.js';
-import { showFeedback } from '../ui.js?v=12.45';
+import { showFeedback } from '../ui.js?v=12.46';
 
 const STORAGE_KEY = 'ublive_exhibits_v1';
 

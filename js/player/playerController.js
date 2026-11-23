@@ -3,7 +3,7 @@
  * Spawns on the outdoor plane west of the building, facing the west entrance door.
  */
 
-import { settingsManager } from '../systems/settingsManager.js?v=11.0';
+import { settingsManager } from '../systems/settingsManager.js?v=12.46';
 
 export function setupPlayerController(scene, canvas) {
   const prev = scene.getCameraByName('previewCam');
@@ -32,6 +32,15 @@ export function setupPlayerController(scene, canvas) {
   settingsManager.applyToCamera(camera);
 
   camera.attachControl(canvas, true);
+  // Desktop mouse drag remains handled by Babylon's FreeCameraMouseInput,
+  // while multi-touch look + tap-to-interact are handled cleanly by mobileControls.js
+  // so simultaneous left-thumb joystick walking + right-thumb looking never conflict.
+  if (camera.inputs?.attached?.mouse) {
+    camera.inputs.attached.mouse.touchEnabled = false;
+  }
+  if (camera.inputs?.attached?.touch) {
+    camera.inputs.remove(camera.inputs.attached.touch);
+  }
   scene.activeCamera = camera;
 
   // Keep the OS mouse cursor visible at all times (never hide/trap it with Pointer Lock).
@@ -39,26 +48,12 @@ export function setupPlayerController(scene, canvas) {
   // click booths, books, librarians, or HUD buttons directly at any time.
   canvas.style.cursor = 'default';
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button === 0) canvas.style.cursor = 'grabbing';
+    if (e.pointerType === 'mouse' && e.button === 0) canvas.style.cursor = 'grabbing';
   });
   const resetCursor = () => { canvas.style.cursor = 'default'; };
   window.addEventListener('pointerup', resetCursor);
   window.addEventListener('pointercancel', resetCursor);
   window.addEventListener('blur', resetCursor);
-
-  let lastX = 0, lastY = 0, touching = false;
-  canvas.addEventListener('touchstart', e => {
-    if (e.touches.length === 1) { lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; touching = true; }
-  }, { passive: true });
-  canvas.addEventListener('touchmove', e => {
-    if (!touching || e.touches.length !== 1) return;
-    const dx = e.touches[0].clientX - lastX, dy = e.touches[0].clientY - lastY;
-    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
-    const ySign = camera._invertY ? -1 : 1;
-    camera.rotation.y += dx * 0.003;
-    camera.rotation.x = Math.max(-1.3, Math.min(1.3, camera.rotation.x + (dy * 0.003 * ySign)));
-  }, { passive: true });
-  canvas.addEventListener('touchend', () => { touching = false; }, { passive: true });
 
   return camera;
 }

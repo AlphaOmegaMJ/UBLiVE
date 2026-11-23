@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS = {
   walkSpeed: 0.12,       // 0.06 - 0.20
   showMinimap: true,
   showControlsHint: true,
+  touchJoystick: 'auto', // 'auto' | true | false
 
   // ── VR / WebXR ──
   vrLocomotion: 'teleport', // 'teleport' | 'smooth'
@@ -192,10 +193,11 @@ export class SettingsManager {
   }
 
   applyToHUD() {
-    // 1. Controls hint overlay
+    // 1. Controls hint overlay (hidden in mobile touch mode so WASD chips never cover the joystick)
     const controlsHint = document.getElementById('controls-hint');
     if (controlsHint) {
-      controlsHint.style.display = this.settings.showControlsHint ? 'flex' : 'none';
+      const isTouchMode = Boolean(document.body?.classList?.contains('mobile-touch-mode'));
+      controlsHint.style.display = (this.settings.showControlsHint && !isTouchMode) ? 'flex' : 'none';
     }
 
     // 2. Minimap

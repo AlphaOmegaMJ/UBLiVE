@@ -15,9 +15,9 @@ import {
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
 import { createScene }           from './scene.js?v=12.44';
-import { setupPlayerController } from './player/playerController.js?v=12.20';
-import { QuestSystem }           from './systems/questSystem.js?v=12.45';
-import { InteractionManager }    from './interactionManager.js?v=12.45';
+import { setupPlayerController } from './player/playerController.js?v=12.46';
+import { QuestSystem }           from './systems/questSystem.js?v=12.46';
+import { InteractionManager }    from './interactionManager.js?v=12.46';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
@@ -28,19 +28,20 @@ import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=12.18';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
-import { settingsManager }       from './systems/settingsManager.js?v=12.30';
+import { settingsManager }       from './systems/settingsManager.js?v=12.46';
 import { libraryMusic }          from './systems/libraryMusic.js?v=12.30';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=12.36';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.36';
-import { ExhibitReader }         from './systems/exhibitReader.js?v=12.45';
-import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.45';
-import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.45';
+import { ExhibitReader }         from './systems/exhibitReader.js?v=12.46';
+import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.46';
+import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.46';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
 import { optimizeStaticSubtree, attachRuntimeOptimizer } from './systems/sceneOptimizer.js?v=12.43';
 import { attachPushDoorSystem }  from './systems/doorSystem.js?v=12.43';
+import { setupMobileControls, isTouchJoystickEnabled } from './systems/mobileControls.js?v=12.46';
 
 
 const canvas     = document.getElementById('renderCanvas');
@@ -473,7 +474,7 @@ async function populateMiniGamesList() {
 
       const mg = new MiniGame(currentPlayer?.questSystem ?? null, null);
       await mg.start(game, result => {
-        import('./ui.js?v=12.45').then(({ showFeedback }) => {
+        import('./ui.js?v=12.46').then(({ showFeedback }) => {
           if (result.forced) return;
           if (result.passed) {
             showFeedback(`✅ ${game.title} — passed!`, 'success', 4000);
@@ -523,7 +524,7 @@ function populateQuestsList() {
         const questId = item.getAttribute('data-quest-id');
         if (questSystem.setActiveQuest(questId)) {
           populateQuestsList(); // Refresh the list
-          import('./ui.js?v=12.45').then(({ showFeedback }) => {
+          import('./ui.js?v=12.46').then(({ showFeedback }) => {
             const quest = questSystem.getQuestById(questId);
             if (quest) showFeedback(`📜 Active guide task: ${quest.title}`, 'info', 2500);
           });
@@ -650,6 +651,15 @@ async function init() {
     manager.setGuardTask(guardTask);
     manager.registerSections(sections);
     scene._interactionManager = manager;
+
+    // Multi-touch mobile virtual walking joystick, touch-look & screen-tap interaction
+    scene._mobileControls = setupMobileControls({
+      scene,
+      canvas,
+      camera: player,
+      interactionManager: manager,
+      settingsManager,
+    });
 
     // Load librarian NPCs (1F Chief & Technical Librarians + 2F Stacks Supervisor) & area population
     initLibrarian(scene, scene._groundFloor, scene._secondFloorInterior).then(npcs => {
@@ -1207,7 +1217,7 @@ function startQuestWithMiniGame(questId) {
         questSystem.completeCurrentQuest(quest.xpReward);
       } else {
         // Optionally show retry or feedback
-        import('./ui.js?v=12.45').then(({ showFeedback }) => {
+        import('./ui.js?v=12.46').then(({ showFeedback }) => {
           showFeedback('Try again to complete the quest!', 'warning', 3000);
         });
       }
@@ -1406,7 +1416,7 @@ function setupSettingsUI() {
   trackSelect?.addEventListener('change', e => {
     const chosen = libraryMusic.selectTrack(e.target.value);
     if (!libraryMusic.getState().isPlaying) libraryMusic.start(true);
-    import('./ui.js?v=12.45').then(({ showFeedback }) => {
+    import('./ui.js?v=12.46').then(({ showFeedback }) => {
       showFeedback(`🎵 Now playing: ${chosen.title} — ${chosen.subtitle}`, 'info', 2600);
     }).catch(() => {});
   });
@@ -1442,7 +1452,7 @@ function setupSettingsUI() {
       return;
     }
     const nowPlaying = libraryMusic.toggle();
-    import('./ui.js?v=12.45').then(({ showFeedback }) => {
+    import('./ui.js?v=12.46').then(({ showFeedback }) => {
       const tr = libraryMusic.getCurrentTrack();
       showFeedback(nowPlaying ? `🎵 Playing: ${tr.title}` : '🔇 Library background music paused', 'info', 2200);
     }).catch(() => {});
@@ -1455,7 +1465,7 @@ function setupSettingsUI() {
       syncSettingsUI();
     }
     const next = libraryMusic.nextTrack();
-    import('./ui.js?v=12.45').then(({ showFeedback }) => {
+    import('./ui.js?v=12.46').then(({ showFeedback }) => {
       showFeedback(`🎵 Track: ${next.title} — ${next.subtitle}`, 'info', 2600);
     }).catch(() => {});
   });
@@ -1525,6 +1535,7 @@ function setupSettingsUI() {
   const walkSpeedVal      = document.getElementById('setting-walk-speed-val');
   const minimapToggle     = document.getElementById('setting-minimap-toggle');
   const controlsHintToggle = document.getElementById('setting-controls-hint-toggle');
+  const touchJoystickToggle = document.getElementById('setting-touch-joystick-toggle');
 
   sensitivitySlider?.addEventListener('input', e => {
     const val = parseInt(e.target.value, 10);
@@ -1552,6 +1563,12 @@ function setupSettingsUI() {
 
   controlsHintToggle?.addEventListener('change', e => {
     settingsManager.set('showControlsHint', e.target.checked);
+    settingsManager.applyToHUD();
+  });
+
+  touchJoystickToggle?.addEventListener('change', e => {
+    settingsManager.set('touchJoystick', e.target.checked);
+    currentScene?._mobileControls?.refreshVisibility?.();
     settingsManager.applyToHUD();
   });
 }
@@ -1605,6 +1622,7 @@ function syncSettingsUI() {
   const walkSpeedVal      = document.getElementById('setting-walk-speed-val');
   const minimapToggle     = document.getElementById('setting-minimap-toggle');
   const controlsHintToggle = document.getElementById('setting-controls-hint-toggle');
+  const touchJoystickToggle = document.getElementById('setting-touch-joystick-toggle');
 
   if (sensitivitySlider) sensitivitySlider.value = s.lookSensitivity;
   if (sensitivityVal)    sensitivityVal.textContent = `${s.lookSensitivity}`;
@@ -1613,6 +1631,7 @@ function syncSettingsUI() {
   if (walkSpeedVal)      walkSpeedVal.textContent = Number(s.walkSpeed).toFixed(2);
   if (minimapToggle)     minimapToggle.checked = s.showMinimap;
   if (controlsHintToggle) controlsHintToggle.checked = s.showControlsHint;
+  if (touchJoystickToggle) touchJoystickToggle.checked = isTouchJoystickEnabled(s.touchJoystick);
 }
 
 setupLandingPage();

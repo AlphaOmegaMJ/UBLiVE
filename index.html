@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>UBLiVE: Gamification Design in a Virtual Reality Library Environment | University of Batangas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css?v=12.45" />
   <link rel="stylesheet" href="dialogue.css?v=12.36" />
   <link rel="stylesheet" href="miniGame.css" />
-  <link rel="stylesheet" href="bookTheme.css?v=12.45" />
+  <link rel="stylesheet" href="bookTheme.css?v=12.46" />
 
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
   <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
@@ -277,6 +277,23 @@
     <div id="hud-bottom-stack" class="hud-bottom-stack" role="region" aria-label="Library status messages">
       <div id="feedback-toast" role="status" aria-live="polite"></div>
     </div>
+
+    <!-- Mobile Touch Walking Joystick (auto-shown on touch screens or via Settings / ?mobile=1) -->
+    <div id="mobile-joystick-zone" class="mobile-joystick-zone hidden" role="region" aria-label="Mobile movement controls">
+      <div
+        id="mobile-joystick-base"
+        class="mobile-joystick-base"
+        role="application"
+        aria-label="Virtual walking joystick. Drag with thumb to walk in any direction."
+      >
+        <span class="joy-dir joy-up" aria-hidden="true">▲</span>
+        <span class="joy-dir joy-down" aria-hidden="true">▼</span>
+        <span class="joy-dir joy-left" aria-hidden="true">◀</span>
+        <span class="joy-dir joy-right" aria-hidden="true">▶</span>
+        <div id="mobile-joystick-knob" class="mobile-joystick-knob" aria-hidden="true"></div>
+      </div>
+      <div class="mobile-touch-hint" aria-hidden="true">Drag screen to look • Tap to interact</div>
+    </div>
   </div>
 
   <div id="interact-prompt" class="hidden"><kbd>E</kbd> <span id="interact-prompt-text">INTERACT</span></div>
@@ -484,6 +501,17 @@
             </div>
             <label class="settings-switch">
               <input id="setting-controls-hint-toggle" type="checkbox" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">On-Screen Walk Joystick</span>
+              <span class="setting-desc">Virtual touch joystick for mobile walking (auto-enabled on touch screens)</span>
+            </div>
+            <label class="settings-switch">
+              <input id="setting-touch-joystick-toggle" type="checkbox" />
               <span class="switch-slider"></span>
             </label>
           </div>
@@ -789,6 +817,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=12.45"></script>
+  <script type="module" src="js/main.js?v=12.46"></script>
 </body>
 </html>

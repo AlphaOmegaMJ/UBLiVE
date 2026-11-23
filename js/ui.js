@@ -58,6 +58,11 @@ export function showSectionLabel(text, duration=3500) {
 
 export function showInteractPrompt(text='[E] Interact') {
   if (!interactPrompt) return;
+  const promptKeyElem = interactPrompt.querySelector?.('kbd');
+  if (promptKeyElem) {
+    const isTouch = Boolean(document.body?.classList?.contains('mobile-touch-mode'));
+    promptKeyElem.textContent = isTouch ? 'TAP' : 'E';
+  }
   const promptTextElem = document.getElementById('interact-prompt-text');
   if (promptTextElem) {
     let cleanText = text;

@@ -714,15 +714,17 @@
 
 /* Override #hud > * pointer-events: auto so grid/stack gaps never block 3D camera drag */
 #hud > .hud-top-bar,
-#hud > .hud-bottom-stack {
+#hud > .hud-bottom-stack,
+#hud > .mobile-joystick-zone {
   pointer-events: none !important;
 }
 
 /* Top HUD 3-Region CSS Grid (Wide: Left | Center | Right; Medium: Left+Right / Center; Narrow: Stacked) */
 .hud-top-bar {
   position: fixed;
-  inset-block-start: 14px;
-  inset-inline: 16px;
+  inset-block-start: max(14px, env(safe-area-inset-top, 0px));
+  inset-inline-start: max(16px, env(safe-area-inset-left, 0px));
+  inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
   display: grid;
   grid-template-columns: minmax(250px, 305px) minmax(260px, 1fr) auto;
   grid-template-areas: "left center right";
@@ -1339,4 +1341,188 @@
     -4px 0 0 -1px var(--book-paper-edge-1),
     4px 0 0 -1px var(--book-paper-edge-1),
     0 24px 64px rgba(0, 0, 0, 0.72) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mobile Touch Controls — Virtual Walking Joystick, Safe-Area Insets & Targets
+   ═══════════════════════════════════════════════════════════════════════════ */
+body.mobile-touch-mode #controls-hint {
+  display: none !important;
+}
+
+.mobile-joystick-zone {
+  position: fixed;
+  inset-block-end: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  inset-inline-start: max(18px, calc(env(safe-area-inset-left, 0px) + 12px));
+  z-index: 240;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.mobile-joystick-zone.hidden,
+.mobile-joystick-zone.overlay-hidden {
+  opacity: 0;
+  pointer-events: none !important;
+  transform: scale(0.92);
+}
+
+.mobile-joystick-zone.hidden {
+  display: none !important;
+}
+
+.mobile-joystick-base {
+  position: relative;
+  inline-size: 128px;
+  block-size: 128px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(253, 248, 236, 0.42) 0%, rgba(123, 17, 39, 0.32) 100%);
+  border: 2px solid rgba(255, 224, 150, 0.72);
+  box-shadow:
+    0 10px 26px rgba(20, 8, 6, 0.46),
+    inset 0 0 18px rgba(123, 17, 39, 0.25);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto !important;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-joystick-base.dragging {
+  cursor: grabbing;
+  border-color: #ffd700;
+  box-shadow:
+    0 12px 30px rgba(20, 8, 6, 0.56),
+    0 0 20px rgba(234, 179, 8, 0.42),
+    inset 0 0 20px rgba(123, 17, 39, 0.38);
+}
+
+.mobile-joystick-knob {
+  inline-size: 54px;
+  block-size: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #a61c34 0%, #7b1127 65%, #4d0917 100%);
+  border: 2.5px solid #e6be58;
+  box-shadow:
+    0 6px 16px rgba(16, 4, 8, 0.55),
+    inset 0 2px 4px rgba(255, 240, 195, 0.45);
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0px, 0px, 0px);
+}
+
+.mobile-joystick-base .joy-dir {
+  position: absolute;
+  font-size: 0.62rem;
+  color: rgba(255, 246, 214, 0.78);
+  text-shadow: 0 1px 3px rgba(20, 6, 8, 0.7);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.mobile-joystick-base .joy-up    { top: 9px; left: 50%; transform: translateX(-50%); }
+.mobile-joystick-base .joy-down  { bottom: 9px; left: 50%; transform: translateX(-50%); }
+.mobile-joystick-base .joy-left  { left: 10px; top: 50%; transform: translateY(-50%); }
+.mobile-joystick-base .joy-right { right: 10px; top: 50%; transform: translateY(-50%); }
+
+.mobile-touch-hint {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(28, 10, 14, 0.72);
+  border: 1px solid rgba(255, 224, 150, 0.35);
+  color: #fff6dc;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Touch-friendly target sizing (WCAG 2.5.5: >= 44x44 CSS px on touch screens) & safe-area clearance */
+#interact-prompt {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  #controls-hint {
+    display: none !important;
+  }
+
+  .hud-top-actions button,
+  .hud-top-actions .hud-music-toggle,
+  .hud-top-actions .hud-music-next,
+  .modal-close-btn,
+  .dialogue-top-close,
+  .dialogue-option-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  #interact-prompt {
+    min-block-size: 46px;
+    padding: 10px 22px;
+    font-size: 0.82rem;
+    max-inline-size: min(360px, calc(100vw - 32px));
+    text-align: center;
+  }
+
+  #minimap-wrap {
+    inset-block-end: max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+    inset-inline-end: max(16px, calc(env(safe-area-inset-right, 0px) + 10px));
+  }
+}
+
+/* Portrait Phones: lift #interact-prompt cleanly above the bottom-left joystick */
+body.mobile-touch-mode #interact-prompt {
+  bottom: max(164px, calc(env(safe-area-inset-bottom, 0px) + 158px));
+  min-block-size: 46px;
+  padding: 10px 20px;
+  max-inline-size: min(360px, calc(100vw - 28px));
+}
+
+body.mobile-touch-mode #hud-bottom-stack {
+  inset-block-end: max(164px, calc(env(safe-area-inset-bottom, 0px) + 158px));
+}
+
+/* Short Landscape Phones: keep center interact pill cleanly between left joystick & right minimap */
+@media (max-height: 520px) and (pointer: coarse) {
+  .mobile-joystick-base {
+    inline-size: 112px;
+    block-size: 112px;
+  }
+  .mobile-joystick-knob {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+  .mobile-touch-hint {
+    display: none;
+  }
+  body.mobile-touch-mode #interact-prompt {
+    bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+    max-inline-size: min(320px, calc(100vw - 280px));
+  }
+  body.mobile-touch-mode #hud-bottom-stack {
+    inset-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 68px));
+  }
+}
+
+@media (max-width: 680px) {
+  .hud-top-bar {
+    inset-block-start: max(10px, env(safe-area-inset-top, 0px));
+    inset-inline-start: max(10px, env(safe-area-inset-left, 0px));
+    inset-inline-end: max(10px, env(safe-area-inset-right, 0px));
+  }
+  #minimap-wrap {
+    transform: scale(0.82);
+    transform-origin: bottom right;
+  }
 }

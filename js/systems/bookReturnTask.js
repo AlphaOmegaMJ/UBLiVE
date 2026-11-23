@@ -8,7 +8,7 @@
  */
 
 import { FLOOR_HEIGHT } from '../layout/anchors.js';
-import { showFeedback } from '../ui.js?v=12.45';
+import { showFeedback } from '../ui.js?v=12.46';
 
 const STORAGE_KEY = 'ublive_2f_book_return_v1';
 
