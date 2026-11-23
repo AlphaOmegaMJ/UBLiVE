@@ -129,7 +129,7 @@ export function initCyberCafeSection(scene, groundFloor) {
     const floorNode = new BABYLON.TransformNode('ir_floor_node', scene);
     floorNode.parent = root;
 
-    const res = 1024;
+    const res = 256;
     const dtFloor = new BABYLON.DynamicTexture('dt_ir_floor', { width: res, height: res }, scene, false);
     const fCtx = dtFloor.getContext();
 
@@ -139,23 +139,28 @@ export function initCyberCafeSection(scene, groundFloor) {
 
     // Subtle ceramic inner bevel
     fCtx.fillStyle = '#fafbfc';
-    fCtx.fillRect(6, 6, res - 12, res - 12);
+    fCtx.fillRect(3, 3, res - 6, res - 6);
 
     // Clean distinct gray grout seams (3mm authentic joint)
     fCtx.fillStyle = '#b2b5bb';
-    fCtx.fillRect(0, 0, res, 6);
-    fCtx.fillRect(0, 0, 6, res);
-    fCtx.fillRect(res - 6, 0, 6, res);
-    fCtx.fillRect(0, res - 6, res, 6);
+    fCtx.fillRect(0, 0, res, 3);
+    fCtx.fillRect(0, 0, 3, res);
+    fCtx.fillRect(res - 3, 0, 3, res);
+    fCtx.fillRect(0, res - 3, res, 3);
     dtFloor.update();
 
+    dtFloor.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+    dtFloor.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
     dtFloor.uScale = ROOM_WIDTH / 0.60;
     dtFloor.vScale = ROOM_DEPTH / 0.60;
 
     const floorMat = new BABYLON.StandardMaterial('mat_ir_floor_tiles', scene);
     floorMat.diffuseTexture  = dtFloor;
-    floorMat.specularColor   = new BABYLON.Color3(0.55, 0.55, 0.58);
-    floorMat.specularPower   = 48;
+    floorMat.diffuseColor    = new BABYLON.Color3(0.95, 0.95, 0.96);
+    floorMat.emissiveColor   = new BABYLON.Color3(0.28, 0.28, 0.27);
+    floorMat.specularColor   = new BABYLON.Color3(0.16, 0.16, 0.18);
+    floorMat.specularPower   = 24;
+    floorMat.maxSimultaneousLights = 4;
 
     const floor = BABYLON.MeshBuilder.CreateGround('ir_tile_floor', {
       width: ROOM_WIDTH, height: ROOM_DEPTH, subdivisions: 2

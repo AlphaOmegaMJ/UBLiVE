@@ -290,13 +290,17 @@ export function buildTechnicalRoom(scene, parent) {
     ctx.fillRect(0, 0, 3, 128);
     tileDT.update();
   }
+  tileDT.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+  tileDT.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
   tileDT.uScale = floorW / 0.40;
   tileDT.vScale = floorD / 0.40;
   const tileMat = new BABYLON.StandardMaterial('mat_tr_tile', scene);
   tileMat.diffuseTexture = tileDT;
-  tileMat.specularColor  = new BABYLON.Color3(0.35, 0.35, 0.35);
-  tileMat.specularPower  = 64;
-  tileMat.emissiveColor  = new BABYLON.Color3(0.12, 0.12, 0.12);
+  tileMat.diffuseColor   = new BABYLON.Color3(0.95, 0.95, 0.94);
+  tileMat.specularColor  = new BABYLON.Color3(0.16, 0.16, 0.16);
+  tileMat.specularPower  = 24;
+  tileMat.emissiveColor  = new BABYLON.Color3(0.26, 0.26, 0.25);
+  tileMat.maxSimultaneousLights = 4;
   const tileFloor = BABYLON.MeshBuilder.CreateGround('tr_tile_floor', { width: floorW, height: floorD }, scene);
   tileFloor.parent   = root;
   tileFloor.position = new BABYLON.Vector3((xInW + X_E_IN) / 2, 0.004, (zInS + Z_N) / 2);

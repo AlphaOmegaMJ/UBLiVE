@@ -7,7 +7,7 @@
  * with lightweight per-palette wardrobe materials for high FPS and visual variety.
  */
 
-import { NPCController } from './librarian.js?v=12.37';
+import { NPCController } from './librarian.js?v=12.52';
 
 const STORAGE_KEY = 'ublive_npc_missions_v1';
 
@@ -1080,8 +1080,40 @@ function getAccessoryMat(scene, matCache, key, rgb, spec = 0.14) {
 }
 
 // ─── Strip Specific-Bone Prop Triangles (Removes Welded Hand Books/Clipboard) ─
+const _strippedGeometryCache = new WeakMap();
+
 function stripBoneTriangles(mesh, skeleton, boneName, posPredicate = null) {
   if (!mesh || !skeleton || !Array.isArray(skeleton.bones)) return false;
+
+  const origGeom = mesh.geometry || null;
+  const cacheKey = `${boneName}:${posPredicate ? 'pred' : 'all'}`;
+  if (origGeom) {
+    const geomMap = _strippedGeometryCache.get(origGeom);
+    if (geomMap && geomMap.has(cacheKey)) {
+      const cached = geomMap.get(cacheKey);
+      if (cached === 'empty') {
+        mesh.isVisible = false;
+        if (typeof mesh.setEnabled === 'function') mesh.setEnabled(false);
+        return true;
+      }
+      if (cached === 'none') return false;
+      if (cached && typeof cached.applyToMesh === 'function') {
+        cached.applyToMesh(mesh);
+        return true;
+      }
+    }
+  }
+
+  const rememberCached = (val) => {
+    if (!origGeom) return;
+    let geomMap = _strippedGeometryCache.get(origGeom);
+    if (!geomMap) {
+      geomMap = new Map();
+      _strippedGeometryCache.set(origGeom, geomMap);
+    }
+    geomMap.set(cacheKey, val);
+  };
+
   const targetBone = skeleton.bones.find(b => b?.name === boneName || b?.name?.endsWith(`_${boneName}`));
   if (!targetBone) return false;
   const rawIdx = typeof targetBone.getIndex === 'function' ? targetBone.getIndex() : -1;
@@ -1127,19 +1159,26 @@ function stripBoneTriangles(mesh, skeleton, boneName, posPredicate = null) {
     }
   }
 
-  if (removed === 0) return false;
+  if (removed === 0) {
+    rememberCached('none');
+    return false;
+  }
   if (kept.length === 0) {
+    rememberCached('empty');
     mesh.isVisible = false;
     if (typeof mesh.setEnabled === 'function') mesh.setEnabled(false);
     return true;
   }
 
-  // Clone geometry before mutating indices so AssetContainer / keepHeldProp instances stay untouched
+  // Clone geometry once per unique GLB submesh and share the stripped Geometry across all NPCs
   if (typeof mesh.makeGeometryUnique === 'function') {
     mesh.makeGeometryUnique();
   }
   if (typeof mesh.setIndices === 'function') {
     mesh.setIndices(kept, null, false);
+  }
+  if (mesh.geometry) {
+    rememberCached(mesh.geometry);
   }
   return true;
 }
@@ -1870,8 +1909,14 @@ async function instantiateCharacter(scene, file, id, containerCache) {
 }
 
 // ─── Main Initializer ─────────────────────────────────────────────────────────
-export async function initLibraryPopulation(scene, groundFloor, secondFloorInterior, { mobileLite = false } = {}) {
-  const containerCache = new Map();
+const _populationContainerCache = new WeakMap();
+
+export async function initLibraryPopulation(scene, groundFloor, secondFloorInterior, { mobileLite = false, targetFloor = null } = {}) {
+  let containerCache = _populationContainerCache.get(scene);
+  if (!containerCache) {
+    containerCache = new Map();
+    _populationContainerCache.set(scene, containerCache);
+  }
   const matCache = new Map();
   const interactiveControllers = [];
   const animatedReaders = [];
@@ -1883,22 +1928,26 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
     ? AMBIENT_READERS.filter((_, idx) => idx % 4 === 0).slice(0, 12)
     : AMBIENT_READERS;
 
+  const matchesFloor = (f) => (targetFloor === 0 || targetFloor === 1) ? ((f ?? 0) === targetFloor) : true;
+
   try {
-    // Pre-fetch the 3 unique GLB asset containers in parallel (only 3 HTTP requests total!)
+    // Pre-fetch the 3 unique GLB asset containers in parallel (cached per scene!)
     const uniqueFiles = [...new Set([
-      ...AREA_NPCS.map(n => n.file),
-      ...activeReaders.map(r => r.file),
+      ...AREA_NPCS.filter(n => matchesFloor(n.floor)).map(n => n.file),
+      ...activeReaders.filter(r => matchesFloor(r.floor)).map(r => r.file),
     ])];
     if (typeof BABYLON.SceneLoader?.LoadAssetContainerAsync === 'function') {
       await Promise.all(uniqueFiles.map(async file => {
+        if (containerCache.has(file)) return;
         const c = await BABYLON.SceneLoader.LoadAssetContainerAsync('./assets/models/', file, scene);
         containerCache.set(file, c);
       }));
     }
 
-    // 1. Spawn all 13 Interactive Area NPCs (each with a hand-crafted unique campus look!)
+    // 1. Spawn Interactive Area NPCs (each with a hand-crafted unique campus look!)
     for (let aIdx = 0; aIdx < AREA_NPCS.length; aIdx++) {
       const cfg = AREA_NPCS[aIdx];
+      if (!matchesFloor(cfg.floor)) continue;
       const parentNode = cfg.floor === 1 ? secondFloorInterior : groundFloor;
       if (!parentNode) continue;
 
@@ -1986,6 +2035,7 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
     // 2. Spawn Ambient Seated Readers & Computer Users (Zero [E] prompt clutter!)
     for (let idx = 0; idx < activeReaders.length; idx++) {
       const rCfg = activeReaders[idx];
+      if (!matchesFloor(rCfg.floor)) continue;
       const parentNode = rCfg.floor === 1 ? secondFloorInterior : groundFloor;
       if (!parentNode) continue;
 

@@ -20,7 +20,7 @@
 
 import { BW, CH, V1X, Z_N_WALL, Z_NWR_S } from '../layout/anchors.js';
 import { C, mkMat, hWall, vWall, buildGlassPanel } from '../layout/walls.js';
-import { buildTechnicalRoom } from './technicalRoom.js?v=12.40';
+import { buildTechnicalRoom } from './technicalRoom.js?v=12.52';
 
 const X_E_WALL = BW / 2;            //  17.33
 const X_NE_W   = V1X;               //   7.57  west edge of NE zone

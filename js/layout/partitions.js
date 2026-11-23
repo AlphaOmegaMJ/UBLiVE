@@ -127,32 +127,38 @@ export function buildGlassPartition(scene, parent) {
   // Covers the entire Entrance Foyer & Discussion Room 1 (X = -17.33 -> -11.33, Z = 5.15 -> 24.21)
   // plus the Reading Room Entry Promenade (X = -11.33 -> -4.50, Z = 15.65 -> 22.00)
   const buildLobbyTileFloor = () => {
-    const res = 512;
-    const dtTile = new BABYLON.DynamicTexture('dt_lp_white_tile', { width: res, height: res }, scene, false);
-    const tCtx = dtTile.getContext();
-    tCtx.fillStyle = '#f2f3f5';
-    tCtx.fillRect(0, 0, res, res);
-    tCtx.fillStyle = '#f9fafb';
-    tCtx.fillRect(5, 5, res - 10, res - 10);
-    tCtx.fillStyle = '#b4b8bf';
-    tCtx.fillRect(0, 0, res, 5);
-    tCtx.fillRect(0, 0, 5, res);
-    tCtx.fillRect(res - 5, 0, 5, res);
-    tCtx.fillRect(0, res - 5, res, 5);
-    dtTile.update();
-    dtTile.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
-    dtTile.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+    const res = 256;
+    const makeLobbyTileTexture = (texName, uScale, vScale) => {
+      const tex = new BABYLON.DynamicTexture(texName, { width: res, height: res }, scene, false);
+      const tCtx = tex.getContext();
+      tCtx.fillStyle = '#f2f3f5';
+      tCtx.fillRect(0, 0, res, res);
+      tCtx.fillStyle = '#f9fafb';
+      tCtx.fillRect(3, 3, res - 6, res - 6);
+      tCtx.fillStyle = '#b4b8bf';
+      tCtx.fillRect(0, 0, res, 3);
+      tCtx.fillRect(0, 0, 3, res);
+      tCtx.fillRect(res - 3, 0, 3, res);
+      tCtx.fillRect(0, res - 3, res, 3);
+      tex.update();
+      tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+      tex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+      tex.uScale = uScale;
+      tex.vScale = vScale;
+      return tex;
+    };
 
     const addTilePatch = (name, x1, x2, z1, z2, y = 0.003) => {
       const w = Math.abs(x2 - x1);
       const d = Math.abs(z2 - z1);
-      const cloneTex = dtTile.clone();
-      cloneTex.uScale = w / 0.45;
-      cloneTex.vScale = d / 0.45;
+      const tileTex = makeLobbyTileTexture('dt_lp_white_tile_' + name, w / 0.45, d / 0.45);
       const fMat = new BABYLON.StandardMaterial('mat_lp_floor_' + name, scene);
-      fMat.diffuseTexture = cloneTex;
-      fMat.specularColor  = new BABYLON.Color3(0.55, 0.55, 0.58);
-      fMat.specularPower  = 64;
+      fMat.diffuseTexture = tileTex;
+      fMat.diffuseColor   = new BABYLON.Color3(0.95, 0.95, 0.96);
+      fMat.emissiveColor  = new BABYLON.Color3(0.28, 0.28, 0.27);
+      fMat.specularColor  = new BABYLON.Color3(0.16, 0.16, 0.18);
+      fMat.specularPower  = 24;
+      fMat.maxSimultaneousLights = 4;
       const g = BABYLON.MeshBuilder.CreateGround('lp_floor_' + name, { width: w, height: d }, scene);
       g.parent = root;
       g.position = new BABYLON.Vector3((x1 + x2) / 2, y, (z1 + z2) / 2);

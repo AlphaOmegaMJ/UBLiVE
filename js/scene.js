@@ -9,12 +9,12 @@ import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=12.4
 import { buildOutdoorArea }                from './layout/outdoor.js?v=12.51';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js?v=12.41';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js?v=12.41';
-import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.43';
+import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.52';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=12.43';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=12.43';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=12.18';
 import { buildInternetHallway }            from './sections/internetHallway.js?v=12.51';
-import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=12.51';
+import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=12.52';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js?v=12.43';

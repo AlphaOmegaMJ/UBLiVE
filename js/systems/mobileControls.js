@@ -157,7 +157,7 @@ export async function requestLandscapeFullscreen() {
  * - Automatically dismisses & triggers Babylon engine.resize() once rotated to landscape
  * - Wires the "Switch to Landscape" button to requestLandscapeFullscreen() inside a tap gesture
  */
-export function setupLandscapeEnforcement({ getEngine } = {}) {
+export function setupLandscapeEnforcement({ getEngine, onLandscapeReady } = {}) {
   const overlayEl = typeof document !== 'undefined' ? document.getElementById('mobile-rotate-overlay') : null;
   const lockBtn   = typeof document !== 'undefined' ? document.getElementById('mobile-landscape-btn') : null;
   const tipEl     = typeof document !== 'undefined' ? document.getElementById('mobile-rotate-tip') : null;
@@ -174,7 +174,8 @@ export function setupLandscapeEnforcement({ getEngine } = {}) {
   const sync = () => {
     const touch = isTouchDevice();
     const portrait = isPortraitViewport();
-    const shouldBlock = touch && portrait && isInGameplay();
+    const inGame = isInGameplay();
+    const shouldBlock = touch && portrait && inGame;
     const wasBlocking = isBlockingPortrait;
     isBlockingPortrait = shouldBlock;
 
@@ -206,6 +207,10 @@ export function setupLandscapeEnforcement({ getEngine } = {}) {
       settleTimer = setTimeout(() => {
         try { (typeof getEngine === 'function' ? getEngine() : null)?.resize?.(); } catch (_) {}
       }, 180);
+    }
+
+    if (inGame && !shouldBlock && typeof onLandscapeReady === 'function') {
+      try { onLandscapeReady(); } catch (_) {}
     }
 
     return shouldBlock;

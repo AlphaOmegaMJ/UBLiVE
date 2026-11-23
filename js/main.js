@@ -14,19 +14,19 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.51';
+import { createScene }           from './scene.js?v=12.52';
 import { setupPlayerController } from './player/playerController.js?v=12.51';
 import { QuestSystem }           from './systems/questSystem.js?v=12.50';
 import { InteractionManager }    from './interactionManager.js?v=12.50';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=12.37';
-import { initLibraryPopulation, isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.51';
-import { placeBookshelf }        from './furniture/bookshelf.js?v=12.38';
+import { initLibrarian }         from './npc/librarian.js?v=12.52';
+import { initLibraryPopulation, isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.52';
+import { placeBookshelf }        from './furniture/bookshelf.js?v=12.52';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
-import { initCyberCafeSection }    from './furniture/cyberStation.js?v=12.18';
+import { initCyberCafeSection }    from './furniture/cyberStation.js?v=12.52';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
 import { settingsManager }       from './systems/settingsManager.js?v=12.51';
 import { libraryMusic }          from './systems/libraryMusic.js?v=12.30';
@@ -45,10 +45,11 @@ import {
   setupMobileControls,
   isTouchJoystickEnabled,
   isTouchDevice,
+  isPortraitViewport,
   requestLandscapeFullscreen,
   setupLandscapeEnforcement,
   installMobileDynamicTextureScaler,
-} from './systems/mobileControls.js?v=12.51';
+} from './systems/mobileControls.js?v=12.52';
 
 
 const canvas     = document.getElementById('renderCanvas');
@@ -543,6 +544,8 @@ function populateQuestsList() {
   }
 }
 
+let pendingInitOnLandscape = false;
+
 function proceedToEnvironment() {
   if (isInitializing || currentEngine) return;
   landingPage?.classList.add('hidden');
@@ -551,7 +554,15 @@ function proceedToEnvironment() {
   libraryMusic.start();
   if (isTouchDevice()) {
     requestLandscapeFullscreen().finally(() => landscapeGuard?.sync?.());
+    // If mobile viewport is still in portrait, wait until rotated to landscape BEFORE
+    // creating the WebGL context & loading 3D assets (prevents mid-load orientation resize OOM crash!).
+    if (isPortraitViewport()) {
+      pendingInitOnLandscape = true;
+      landscapeGuard?.sync?.();
+      return;
+    }
   }
+  pendingInitOnLandscape = false;
   landscapeGuard?.sync?.();
   init();
 }
@@ -694,38 +705,43 @@ async function init() {
       settingsManager,
     });
 
-    // Load librarian NPCs (1F Chief & Technical Librarians + 2F Stacks Supervisor) & area population
-    initLibrarian(scene, scene._groundFloor, scene._secondFloorInterior).then(npcs => {
-      if (npcs.length) manager.addNPCs(npcs);
-    });
-    initLibraryPopulation(scene, scene._groundFloor, scene._secondFloorInterior, { mobileLite }).then(areaNpcs => {
-      if (areaNpcs.length) {
-        manager.addNPCs(areaNpcs);
-        const sfBookLib = areaNpcs.find(n => n.npcData?.taskType === 'book_return_2f');
-        if (sfBookLib) {
-          sfBookLib.refreshMissionVisual?.(bookReturnTask.getStatus().returnedCount > 0);
-          bookReturnTask.setProgressListener(st => sfBookLib.refreshMissionVisual?.(st.returnedCount > 0));
-        }
-      }
-    });
-
     // (Authentic Video 2 Green-Glass Scanner Desk & Blue-Edged PC Desk at X = -4.42..-3.35, Z = 27.15 in partitions.js carry the circulation_desk interactive trigger cleanly without overlapping!)
 
     // Place Wheeled Book Return Cart (Demco Style with book stacks) tucked cleanly against the North perimeter wall East of Graduate Studies stacks (leaves the -2.45 entrance aisle wide open)
     buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(5.45, 0, 28.38), 0, 'book_return_cart');
 
-    // Bookshelf array matching the official UB blueprint (groundfloor.png):
-    // 1. East Wing / Graduate Collection Stacks (X: 14.5 vs 16.0, Z: 5.5, 8.2, 10.8)
-    const zEast = [5.5, 8.2, 10.8];
-    const shelfIdsEast = ['shelf_3_4', 'shelf_3_8', 'shelf_3_12'];
-    zEast.forEach((z, i) => {
-      placeBookshelf(scene, scene._groundFloor, 14.5, 0, z, `bs_3_${i}_a`,  Math.PI / 2, shelfIdsEast[i]);
-      placeBookshelf(scene, scene._groundFloor, 16.0, 0, z, `bs_3_${i}_b`, -Math.PI / 2, shelfIdsEast[i]);
+    // Rectangular wooden study tables (1.42m x 2.56m) with 6 rounded black padded chairs (central reading bay ONLY — keeping South/East promenade & Technical Room doorway wide open!)
+    const studyTables = [
+      { x: -1.20, z: 21.40 },
+      { x:  1.65, z: 21.40 },
+      { x:  4.50, z: 21.40 },
+    ];
+    studyTables.forEach(({ x, z }) => {
+      initTable(scene, scene._groundFloor, new BABYLON.Vector3(x, 0, z), 0);
     });
-    // (General References stacks with shelf_1_* and shelf_2_* are authentically constructed
-    // in referenceSection.js matching Photo 2, leaving the North promenade clear)
 
-    // Register all interactive props immediately (plus re-scan after 600ms for async GLB props)
+    // (Authentic two-tone yellow/brown lounge area and Internet Room corridor constructed in internetHallway.js)
+
+    // Philippine Cyber Nook / Computer Shop (8 Station PCs in South-West Room)
+    initCyberCafeSection(scene, scene._groundFloor);
+
+    // High-impact static geometry batching & matrix freezing BEFORE async GLB decoding
+    // (disposes ~5,000 intermediate procedural meshes so peak RAM stays well below mobile browser limits!)
+    optimizeStaticSubtree(scene, scene._groundFloor, { label: '1F', cellSize: 10 });
+    if (scene._secondFloorInterior && !mobileLite) {
+      optimizeStaticSubtree(scene, scene._secondFloorInterior, { label: '2F', cellSize: 10 });
+    }
+    // Freeze top-level static exterior & floor shell meshes that are outside _groundFloor
+    for (const m of scene.meshes) {
+      if (!m || m.parent || m.skeleton || m.billboardMode) continue;
+      if (typeof m.freezeWorldMatrix === 'function') {
+        m.computeWorldMatrix?.(true);
+        m.freezeWorldMatrix();
+        m.doNotSyncBoundingInfo = true;
+      }
+    }
+
+    // Register all interactive props immediately (plus re-scan as async GLB props finish)
     const syncInteractiveObjects = () => {
       const interactiveObjs = [];
       const seenExhibits = new Set();
@@ -755,38 +771,51 @@ async function init() {
     };
     scene._syncInteractiveObjects = syncInteractiveObjects;
     syncInteractiveObjects();
+
+    // Bookshelf array matching the official UB blueprint (groundfloor.png):
+    // 1. East Wing / Graduate Collection Stacks (X: 14.5 vs 16.0, Z: 5.5, 8.2, 10.8)
+    const zEast = [5.5, 8.2, 10.8];
+    const shelfIdsEast = ['shelf_3_4', 'shelf_3_8', 'shelf_3_12'];
+    zEast.forEach((z, i) => {
+      placeBookshelf(scene, scene._groundFloor, 14.5, 0, z, `bs_3_${i}_a`,  Math.PI / 2, shelfIdsEast[i]);
+      placeBookshelf(scene, scene._groundFloor, 16.0, 0, z, `bs_3_${i}_b`, -Math.PI / 2, shelfIdsEast[i]);
+    });
+    // (General References stacks with shelf_1_* and shelf_2_* are authentically constructed
+    // in referenceSection.js matching Photo 2, leaving the North promenade clear)
     setTimeout(syncInteractiveObjects, 600);
 
-
-    // Rectangular wooden study tables (1.42m x 2.56m) with 6 rounded black padded chairs (central reading bay ONLY — keeping South/East promenade & Technical Room doorway wide open!)
-    const studyTables = [
-      { x: -1.20, z: 21.40 },
-      { x:  1.65, z: 21.40 },
-      { x:  4.50, z: 21.40 },
-    ];
-    studyTables.forEach(({ x, z }) => {
-      initTable(scene, scene._groundFloor, new BABYLON.Vector3(x, 0, z), 0);
+    // Load librarian NPCs & area population (on mobile, defer 2F NPCs until ascending stairs!)
+    const initialNpcFloor = mobileLite ? 0 : null;
+    initLibrarian(scene, scene._groundFloor, scene._secondFloorInterior, { targetFloor: initialNpcFloor }).then(npcs => {
+      if (npcs.length) manager.addNPCs(npcs);
     });
-
-    // (Authentic two-tone yellow/brown lounge area and Internet Room corridor constructed in internetHallway.js)
-
-    // Philippine Cyber Nook / Computer Shop (8 Station PCs in South-West Room)
-    initCyberCafeSection(scene, scene._groundFloor);
-
-    // High-impact static geometry batching & matrix freezing (cuts ~5,500+ 1F draw calls by ~10x-20x!)
-    optimizeStaticSubtree(scene, scene._groundFloor, { label: '1F', cellSize: 10 });
-    if (scene._secondFloorInterior && !mobileLite) {
-      optimizeStaticSubtree(scene, scene._secondFloorInterior, { label: '2F', cellSize: 10 });
-    }
-    // Freeze top-level static exterior & floor shell meshes that are outside _groundFloor
-    for (const m of scene.meshes) {
-      if (!m || m.parent || m.skeleton || m.billboardMode) continue;
-      if (typeof m.freezeWorldMatrix === 'function') {
-        m.computeWorldMatrix?.(true);
-        m.freezeWorldMatrix();
-        m.doNotSyncBoundingInfo = true;
+    const wire2FBookLibrarian = (areaNpcs) => {
+      const sfBookLib = areaNpcs.find(n => n.npcData?.taskType === 'book_return_2f');
+      if (sfBookLib) {
+        sfBookLib.refreshMissionVisual?.(bookReturnTask.getStatus().returnedCount > 0);
+        bookReturnTask.setProgressListener(st => sfBookLib.refreshMissionVisual?.(st.returnedCount > 0));
       }
-    }
+    };
+    initLibraryPopulation(scene, scene._groundFloor, scene._secondFloorInterior, { mobileLite, targetFloor: initialNpcFloor }).then(areaNpcs => {
+      if (areaNpcs.length) {
+        manager.addNPCs(areaNpcs);
+        wire2FBookLibrarian(areaNpcs);
+      }
+    });
+    let secondFloorNpcsSpawned = !mobileLite;
+    scene._spawnSecondFloorNPCs = () => {
+      if (secondFloorNpcsSpawned) return;
+      secondFloorNpcsSpawned = true;
+      initLibrarian(scene, scene._groundFloor, scene._secondFloorInterior, { targetFloor: 1 }).then(npcs => {
+        if (npcs.length) manager.addNPCs(npcs);
+      });
+      initLibraryPopulation(scene, scene._groundFloor, scene._secondFloorInterior, { mobileLite: true, targetFloor: 1 }).then(areaNpcs => {
+        if (areaNpcs.length) {
+          manager.addNPCs(areaNpcs);
+          wire2FBookLibrarian(areaNpcs);
+        }
+      });
+    };
 
     const minimapCanvas = document.getElementById('minimap-canvas');
     if (minimapCanvas) new Minimap(minimapCanvas, player, [], scene);
@@ -845,8 +874,12 @@ async function init() {
     syncFloorLights(scene, 0);
 
     setProgress(92, 'Settling Ground Floor environment & textures...');
-    await warmFloorMaterials(scene, [scene._groundFloor], mobileLite ? 2200 : 4000);
-    await waitSceneReady(scene, mobileLite ? 2000 : 3500);
+    // On desktop, pre-warm all floor materials ahead of reveal; on mobile, let Babylon compile
+    // visible frustum shaders lazily across render frames to prevent GPU watchdog OOM tab reloads!
+    if (!mobileLite) {
+      await warmFloorMaterials(scene, [scene._groundFloor], 4000);
+    }
+    await waitSceneReady(scene, mobileLite ? 1800 : 3500);
 
     let lastFpsUpdate = 0;
     let lastAudioPoll = 0;
@@ -964,6 +997,7 @@ function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
           scene._buildSecondFloorInterior?.();
           scene._bookReturnTask?.spawn2FTableBooks?.(scene._secondFloorInterior);
           optimizeStaticSubtree(scene, scene._secondFloorInterior, { label: '2F', cellSize: 10 });
+          scene._spawnSecondFloorNPCs?.();
           scene._syncInteractiveObjects?.();
         }
         second.setEnabled(true);
@@ -984,8 +1018,10 @@ function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
       }
 
       // Explicitly ensure every material on the target floor is compiled & rendered for several frames
-      // before fading out the floor transition veil
-      await warmFloorMaterials(scene, [onSecondFloor ? second : ground], 4000);
+      // before fading out the floor transition veil (skip forceCompilation storm on mobile)
+      if (!scene.getEngine()?._mobileLite) {
+        await warmFloorMaterials(scene, [onSecondFloor ? second : ground], 4000);
+      }
       await waitSceneReady(scene, 2500);
       await waitFrames(6);
       await sleep(550);
@@ -1682,7 +1718,15 @@ function syncSettingsUI() {
 
 setupLandingPage();
 setupSettingsUI();
-landscapeGuard = setupLandscapeEnforcement({ getEngine: () => currentEngine });
+landscapeGuard = setupLandscapeEnforcement({
+  getEngine: () => currentEngine,
+  onLandscapeReady: () => {
+    if (pendingInitOnLandscape && !isInitializing && !currentEngine) {
+      pendingInitOnLandscape = false;
+      init();
+    }
+  },
+});
 
 document.getElementById('quest-toggle')?.addEventListener('click', () => {
   document.getElementById('quest-panel')?.classList.toggle('collapsed');

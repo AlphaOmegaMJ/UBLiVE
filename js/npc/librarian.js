@@ -372,10 +372,13 @@ async function loadNPC(scene, parentNode, cfg) {
   return controller;
 }
 
-export async function initLibrarian(scene, groundFloor, secondFloorInterior = null) {
+export async function initLibrarian(scene, groundFloor, secondFloorInterior = null, { targetFloor = null } = {}) {
   try {
+    const list = (targetFloor === 0 || targetFloor === 1)
+      ? NPCS.filter(cfg => (cfg.floor ?? 0) === targetFloor)
+      : NPCS;
     const npcs = await Promise.all(
-      NPCS.map(cfg => {
+      list.map(cfg => {
         const parentNode = (cfg.floor === 1 && secondFloorInterior) ? secondFloorInterior : groundFloor;
         return loadNPC(scene, parentNode, cfg);
       })
