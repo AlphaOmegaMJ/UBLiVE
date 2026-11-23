@@ -41,7 +41,13 @@ import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.46';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
 import { optimizeStaticSubtree, attachRuntimeOptimizer } from './systems/sceneOptimizer.js?v=12.43';
 import { attachPushDoorSystem }  from './systems/doorSystem.js?v=12.43';
-import { setupMobileControls, isTouchJoystickEnabled } from './systems/mobileControls.js?v=12.46';
+import {
+  setupMobileControls,
+  isTouchJoystickEnabled,
+  isTouchDevice,
+  requestLandscapeFullscreen,
+  setupLandscapeEnforcement,
+} from './systems/mobileControls.js?v=12.47';
 
 
 const canvas     = document.getElementById('renderCanvas');
@@ -229,6 +235,7 @@ function hideFloorTransition() {
 let currentEngine = null;
 let currentScene = null;
 let currentPlayer = null;
+let landscapeGuard = null;
 let currentUserProfile = null;
 let isPaused = false;
 let pendingStartAfterAuth = false;
@@ -539,6 +546,10 @@ function proceedToEnvironment() {
   closeAuthModal();
   settingsManager.applyToAudio();
   libraryMusic.start();
+  if (isTouchDevice()) {
+    requestLandscapeFullscreen().finally(() => landscapeGuard?.sync?.());
+  }
+  landscapeGuard?.sync?.();
   init();
 }
 
@@ -1194,6 +1205,7 @@ function returnToMainMenu(engine, scene) {
   currentScene = null;
   currentPlayer = null;
   landingPage?.classList.remove('hidden');
+  landscapeGuard?.sync?.();
   setLandingView('hero');
 }
 
@@ -1636,6 +1648,7 @@ function syncSettingsUI() {
 
 setupLandingPage();
 setupSettingsUI();
+landscapeGuard = setupLandscapeEnforcement({ getEngine: () => currentEngine });
 
 document.getElementById('quest-toggle')?.addEventListener('click', () => {
   document.getElementById('quest-panel')?.classList.toggle('collapsed');

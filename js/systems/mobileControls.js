@@ -46,6 +46,154 @@ export function isTouchJoystickEnabled(settingValue) {
   return isTouchDevice();
 }
 
+export function isPortraitViewport() {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.innerWidth === 'number' && typeof window.innerHeight === 'number' && window.innerWidth > 0 && window.innerHeight > 0) {
+    return window.innerHeight > window.innerWidth;
+  }
+  return Boolean(window.matchMedia?.('(orientation: portrait)')?.matches);
+}
+
+export function canAttemptLandscapeLock() {
+  if (typeof document === 'undefined' || typeof screen === 'undefined') return false;
+  const docEl = document.documentElement;
+  const hasFullscreen = Boolean(docEl?.requestFullscreen || docEl?.webkitRequestFullscreen);
+  const hasOrientationLock = typeof screen?.orientation?.lock === 'function';
+  return hasFullscreen || hasOrientationLock;
+}
+
+/**
+ * Best-effort user-gesture Fullscreen + Screen Orientation lock to landscape
+ * (works on Android Chrome & supported mobile browsers; gracefully no-ops on iOS Safari
+ * where the #mobile-rotate-overlay guides the user to rotate physically).
+ */
+export async function requestLandscapeFullscreen() {
+  if (!isTouchDevice()) return false;
+  const docEl = typeof document !== 'undefined' ? document.documentElement : null;
+  let locked = false;
+
+  try {
+    if (docEl && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (typeof docEl.requestFullscreen === 'function') {
+        await docEl.requestFullscreen({ navigationUI: 'hide' });
+      } else if (typeof docEl.webkitRequestFullscreen === 'function') {
+        await docEl.webkitRequestFullscreen();
+      }
+    }
+  } catch (_) {}
+
+  try {
+    if (typeof screen !== 'undefined' && typeof screen.orientation?.lock === 'function') {
+      await screen.orientation.lock('landscape');
+      locked = true;
+    }
+  } catch (_) {}
+
+  return locked;
+}
+
+/**
+ * Enforces landscape orientation during mobile gameplay:
+ * - Shows #mobile-rotate-overlay whenever a mobile touch user is in portrait inside the 3D library
+ * - Automatically dismisses & triggers Babylon engine.resize() once rotated to landscape
+ * - Wires the "Switch to Landscape" button to requestLandscapeFullscreen() inside a tap gesture
+ */
+export function setupLandscapeEnforcement({ getEngine } = {}) {
+  const overlayEl = typeof document !== 'undefined' ? document.getElementById('mobile-rotate-overlay') : null;
+  const lockBtn   = typeof document !== 'undefined' ? document.getElementById('mobile-landscape-btn') : null;
+  const tipEl     = typeof document !== 'undefined' ? document.getElementById('mobile-rotate-tip') : null;
+
+  let isBlockingPortrait = false;
+  let settleTimer = null;
+
+  const isInGameplay = () => {
+    if (typeof document === 'undefined') return false;
+    const landing = document.getElementById('landing-page');
+    return Boolean(landing && landing.classList.contains('hidden'));
+  };
+
+  const sync = () => {
+    const touch = isTouchDevice();
+    const portrait = isPortraitViewport();
+    const shouldBlock = touch && portrait && isInGameplay();
+    const wasBlocking = isBlockingPortrait;
+    isBlockingPortrait = shouldBlock;
+
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('mobile-portrait-blocked', shouldBlock);
+    }
+
+    if (overlayEl) {
+      overlayEl.classList.toggle('hidden', !shouldBlock);
+      overlayEl.setAttribute('aria-hidden', String(!shouldBlock));
+    }
+
+    if (lockBtn) {
+      const supported = canAttemptLandscapeLock();
+      lockBtn.classList.toggle('hidden', !supported);
+    }
+
+    if (tipEl) {
+      tipEl.textContent = canAttemptLandscapeLock()
+        ? 'Tap below for landscape fullscreen, or rotate your phone sideways.'
+        : 'Turn off Portrait Orientation Lock if the screen does not rotate automatically.';
+    }
+
+    // Re-fit Babylon canvas smoothly when transitioning into landscape
+    if (wasBlocking && !shouldBlock) {
+      const eng = typeof getEngine === 'function' ? getEngine() : null;
+      try { eng?.resize?.(); } catch (_) {}
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        try { (typeof getEngine === 'function' ? getEngine() : null)?.resize?.(); } catch (_) {}
+      }, 180);
+    }
+
+    return shouldBlock;
+  };
+
+  const onOrientationOrResize = () => {
+    sync();
+    const eng = typeof getEngine === 'function' ? getEngine() : null;
+    if (eng && !isBlockingPortrait) {
+      try { eng.resize(); } catch (_) {}
+    }
+  };
+
+  if (lockBtn) {
+    lockBtn.addEventListener('click', async () => {
+      await requestLandscapeFullscreen();
+      sync();
+      setTimeout(sync, 250);
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', onOrientationOrResize);
+    window.addEventListener('orientationchange', onOrientationOrResize);
+  }
+  if (typeof screen !== 'undefined' && screen.orientation?.addEventListener) {
+    screen.orientation.addEventListener('change', onOrientationOrResize);
+  }
+
+  sync();
+
+  return {
+    sync,
+    isPortraitBlocked: () => isBlockingPortrait,
+    dispose: () => {
+      clearTimeout(settleTimer);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('resize', onOrientationOrResize);
+        window.removeEventListener('orientationchange', onOrientationOrResize);
+      }
+      if (typeof screen !== 'undefined' && screen.orientation?.removeEventListener) {
+        screen.orientation.removeEventListener('change', onOrientationOrResize);
+      }
+    },
+  };
+}
+
 export function syncMobileBodyClass(enabled) {
   if (typeof document === 'undefined' || !document.body) return;
   const active = Boolean(enabled);
@@ -107,7 +255,7 @@ export function setupMobileControls({ scene, canvas, camera, interactionManager,
     if (interactionManager?.exhibitReader?.isOpen) return true;
     if (typeof document === 'undefined') return false;
     if (document.getElementById('dialogue-overlay')) return true;
-    const blockingIds = ['landing-page', 'pause-menu', 'settings-modal', 'quests-modal', 'auth-modal', 'minigame-overlay'];
+    const blockingIds = ['mobile-rotate-overlay', 'landing-page', 'pause-menu', 'settings-modal', 'quests-modal', 'auth-modal', 'minigame-overlay'];
     for (const id of blockingIds) {
       const el = document.getElementById(id);
       if (el && !el.classList.contains('hidden')) return true;

@@ -1495,6 +1495,34 @@ body.mobile-touch-mode #hud-bottom-stack {
 
 /* Short Landscape Phones: keep center interact pill cleanly between left joystick & right minimap */
 @media (max-height: 520px) and (pointer: coarse) {
+  .hud-top-bar {
+    inset-block-start: max(8px, env(safe-area-inset-top, 0px));
+    inset-inline-start: max(12px, env(safe-area-inset-left, 0px));
+    inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
+    grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
+    grid-template-areas:
+      "left right"
+      "center center";
+    column-gap: 10px;
+    row-gap: 6px;
+  }
+  .hud-top-left > #quest-panel {
+    max-inline-size: 240px !important;
+  }
+  #quest-panel .quest-header {
+    padding: 7px 10px !important;
+  }
+  #quest-panel .quest-desc {
+    font-size: 0.68rem !important;
+    margin-bottom: 5px !important;
+  }
+  .hud-top-actions button {
+    font-size: 0.66rem !important;
+    padding: 6px 9px !important;
+  }
+  .music-track-name {
+    max-inline-size: 76px;
+  }
   .mobile-joystick-base {
     inline-size: 112px;
     block-size: 112px;
@@ -1507,11 +1535,17 @@ body.mobile-touch-mode #hud-bottom-stack {
     display: none;
   }
   body.mobile-touch-mode #interact-prompt {
-    bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 16px));
-    max-inline-size: min(320px, calc(100vw - 280px));
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    max-inline-size: min(320px, calc(100dvw - 290px));
+    padding: 8px 16px;
+    font-size: 0.76rem;
   }
   body.mobile-touch-mode #hud-bottom-stack {
-    inset-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 68px));
+    inset-block-end: max(72px, calc(env(safe-area-inset-bottom, 0px) + 64px));
+  }
+  #minimap-wrap {
+    transform: scale(0.76);
+    transform-origin: bottom right;
   }
 }
 
@@ -1525,4 +1559,200 @@ body.mobile-touch-mode #hud-bottom-stack {
     transform: scale(0.82);
     transform-origin: bottom right;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mobile Rotate-to-Landscape Enforcement Gate (#mobile-rotate-overlay)
+   Uses dvw/dvh + safe-area insets so mobile browser bars never clip the card.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.mobile-rotate-overlay {
+  position: fixed;
+  inset: 0;
+  inline-size: 100dvw;
+  block-size: 100dvh;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block-start: max(20px, env(safe-area-inset-top, 0px));
+  padding-block-end: max(20px, env(safe-area-inset-bottom, 0px));
+  padding-inline-start: max(20px, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(20px, env(safe-area-inset-right, 0px));
+  background:
+    radial-gradient(circle at 50% 35%, rgba(123, 17, 39, 0.92) 0%, rgba(36, 7, 14, 0.98) 72%),
+    #1c050a;
+  backdrop-filter: blur(14px);
+  color: #fff8e7;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mobile-rotate-overlay.hidden {
+  display: none !important;
+}
+
+.mobile-rotate-card {
+  inline-size: min(360px, 100%);
+  padding: 28px 24px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fdf9ee 0%, #f3e6cc 100%);
+  border: 2px solid #e6be58;
+  border-left: 7px solid #7b1127;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #2c1810;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.rotate-phone-stage {
+  position: relative;
+  inline-size: 96px;
+  block-size: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-block-end: 4px;
+}
+
+.rotate-phone-device {
+  position: relative;
+  inline-size: 46px;
+  block-size: 78px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #5c0b1c 0%, #2b050d 100%);
+  border: 2.5px solid #c89a2c;
+  box-shadow: 0 8px 22px rgba(40, 8, 14, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rotate-phone-device {
+    animation: ubRotateToLandscape 2.4s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-phone-device {
+    transform: rotate(-90deg);
+  }
+}
+
+@keyframes ubRotateToLandscape {
+  0%, 18%   { transform: rotate(0deg); }
+  52%, 78%  { transform: rotate(-90deg); }
+  100%      { transform: rotate(0deg); }
+}
+
+.rotate-phone-screen {
+  inline-size: 36px;
+  block-size: 62px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fdf8ec 0%, #efe1c2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rotate-phone-seal {
+  inline-size: 24px;
+  block-size: 24px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+.rotate-phone-notch {
+  position: absolute;
+  top: 4px;
+  inline-size: 14px;
+  block-size: 3px;
+  border-radius: 999px;
+  background: rgba(230, 190, 88, 0.75);
+}
+
+.rotate-arrow-badge {
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline-end: 2px;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  background: #7b1127;
+  border: 2px solid #e6be58;
+  color: #fff8e0;
+  font-size: 1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(24, 6, 10, 0.35);
+}
+
+.rotate-kicker {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #7b1127;
+  text-transform: uppercase;
+}
+
+.rotate-title {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.18rem, 1rem + 2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: #4d0917;
+  text-wrap: balance;
+}
+
+.rotate-subtitle {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(0.86rem, 0.8rem + 0.6vw, 0.96rem);
+  line-height: 1.5;
+  color: #4a2e1d;
+  text-wrap: pretty;
+}
+
+.rotate-action-btn {
+  inline-size: 100%;
+  min-block-size: 46px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: 1.5px solid #c89a2c;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  color: #fff8e0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 8px 20px rgba(74, 12, 24, 0.32);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.rotate-action-btn:active {
+  transform: scale(0.97);
+}
+
+.rotate-action-btn.hidden {
+  display: none !important;
+}
+
+.rotate-tip {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #6b4c35;
+  text-wrap: pretty;
 }

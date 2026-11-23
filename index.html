@@ -8,10 +8,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/ub_seal.png" />
   <link rel="apple-touch-icon" href="assets/images/ub_seal.png" />
+  <link rel="manifest" href="manifest.json?v=12.47" />
+  <meta name="theme-color" content="#7b1127" />
   <link rel="stylesheet" href="styles.css?v=12.45" />
   <link rel="stylesheet" href="dialogue.css?v=12.36" />
   <link rel="stylesheet" href="miniGame.css" />
-  <link rel="stylesheet" href="bookTheme.css?v=12.46" />
+  <link rel="stylesheet" href="bookTheme.css?v=12.47" />
 
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
   <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
@@ -195,6 +197,39 @@
       <div class="floor-transition-spinner" aria-hidden="true"></div>
       <div class="floor-transition-title" id="floor-transition-title">Entering Second Floor</div>
       <div class="floor-transition-sub" id="floor-transition-sub">Preparing lighting &amp; reading wings…</div>
+    </div>
+  </div>
+
+  <!-- Mobile Landscape Enforcement Overlay (shown whenever mobile gameplay is held in portrait) -->
+  <div
+    id="mobile-rotate-overlay"
+    class="mobile-rotate-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="rotate-overlay-title"
+  >
+    <div class="mobile-rotate-card">
+      <div class="rotate-phone-stage" aria-hidden="true">
+        <div class="rotate-phone-device">
+          <div class="rotate-phone-screen">
+            <img src="assets/images/ub_seal.png" alt="" class="rotate-phone-seal" />
+          </div>
+          <div class="rotate-phone-notch"></div>
+        </div>
+        <div class="rotate-arrow-badge">↻</div>
+      </div>
+      <div class="rotate-kicker">UNIVERSITY OF BATANGAS • UBLiVE</div>
+      <h2 id="rotate-overlay-title" class="rotate-title">Rotate to Landscape to Play</h2>
+      <p class="rotate-subtitle">
+        Turn your phone sideways to explore the UB Virtual Library with the walking joystick and tap-to-interact controls.
+      </p>
+      <button id="mobile-landscape-btn" class="rotate-action-btn" type="button">
+        🔄 Switch to Landscape Fullscreen
+      </button>
+      <p id="mobile-rotate-tip" class="rotate-tip">
+        Turn off Portrait Orientation Lock if the screen does not rotate automatically.
+      </p>
     </div>
   </div>
 
@@ -817,6 +852,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=12.46"></script>
+  <script type="module" src="js/main.js?v=12.47"></script>
 </body>
 </html>
