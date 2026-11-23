@@ -21,7 +21,7 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
   ceilMat.specularColor = new BABYLON.Color3(0.04, 0.04, 0.04);
 
   function mkGridFloorMat(panelId, uTiles, vTiles) {
-    const res = 1024;
+    const res = 256;
     const tex = new BABYLON.DynamicTexture(`gridTex_${suffix}_${panelId}`, { width: res, height: res }, scene, false);
     const ctx = tex.getContext();
     // High-gloss polished porcelain tile surface (Photo 1)
@@ -29,13 +29,13 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
     ctx.fillRect(0, 0, res, res);
     // Subtle ceramic tile inner body
     ctx.fillStyle = '#fbfbfe';
-    ctx.fillRect(6, 6, res - 12, res - 12);
+    ctx.fillRect(2, 2, res - 4, res - 4);
     // Authentic ceramic tile grout lines (clean distinct gray seams)
     ctx.fillStyle = '#a4a7ae';
-    ctx.fillRect(0, 0, res, 6);         // top edge line
-    ctx.fillRect(0, 0, 6, res);         // left edge line
-    ctx.fillRect(res - 6, 0, 6, res);   // right edge line
-    ctx.fillRect(0, res - 6, res, 6);   // bottom edge line
+    ctx.fillRect(0, 0, res, 2);         // top edge line
+    ctx.fillRect(0, 0, 2, res);         // left edge line
+    ctx.fillRect(res - 2, 0, 2, res);   // right edge line
+    ctx.fillRect(0, res - 2, res, 2);   // bottom edge line
     tex.update();
     // Realistic 0.6m x 0.6m ceramic tile scale
     tex.uScale = uTiles * 1.6;
@@ -44,9 +44,11 @@ export function buildFloorShell(scene, parent, suffix, hasDoor = true, wallParen
     tex.wrapV  = BABYLON.Texture.WRAP_ADDRESSMODE;
     const mat = new BABYLON.StandardMaterial(`gridFloorMat_${suffix}_${panelId}`, scene);
     mat.diffuseTexture = tex;
-    mat.specularColor  = new BABYLON.Color3(0.65, 0.65, 0.68);
-    mat.specularPower  = 64;
-    mat.maxSimultaneousLights = (suffix === 'sf') ? 4 : 8;
+    mat.diffuseColor   = new BABYLON.Color3(0.95, 0.95, 0.96);
+    mat.emissiveColor  = new BABYLON.Color3(0.28, 0.28, 0.27);
+    mat.specularColor  = new BABYLON.Color3(0.16, 0.16, 0.18);
+    mat.specularPower  = 24;
+    mat.maxSimultaneousLights = 4;
     return mat;
   }
 

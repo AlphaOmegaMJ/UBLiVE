@@ -32,9 +32,9 @@ import {
 } from '../layout/anchors.js';
 import { registerPushDoor } from '../systems/doorSystem.js?v=12.49';
 
-export function buildSecondFloor(scene, parent) {
-  const root = new BABYLON.TransformNode('second_floor_interior', scene);
-  root.parent = parent;
+export function buildSecondFloor(scene, parent, existingRoot = null) {
+  const root = existingRoot || new BABYLON.TransformNode('second_floor_interior', scene);
+  if (parent && root.parent !== parent) root.parent = parent;
   root.metadata = { type: 'section', id: 'second_floor_hall', label: '2F Reading Hall & General Circulation' };
 
   // ── Material Palette ────────────────────────────────────────────────────────
@@ -390,9 +390,10 @@ export function buildSecondFloor(scene, parent) {
 
       const fMat = new BABYLON.StandardMaterial('mat_sf_fl_' + name, scene);
       fMat.diffuseTexture = tex;
-      fMat.specularColor  = new BABYLON.Color3(0.55, 0.58, 0.55);
-      fMat.specularPower  = 96;
-      fMat.emissiveColor  = new BABYLON.Color3(0.14, 0.15, 0.14);
+      fMat.diffuseColor   = new BABYLON.Color3(0.94, 0.95, 0.94);
+      fMat.specularColor  = new BABYLON.Color3(0.16, 0.18, 0.16);
+      fMat.specularPower  = 24;
+      fMat.emissiveColor  = new BABYLON.Color3(0.24, 0.25, 0.24);
       fMat.maxSimultaneousLights = 4;
       const g = BABYLON.MeshBuilder.CreateGround('sf_epoxy_' + name, { width: w, height: d }, scene);
       g.parent = root;

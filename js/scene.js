@@ -4,22 +4,22 @@
  */
 
 import { WEST_DOOR_Z, FLOOR_HEIGHT } from './layout/anchors.js';
-import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=12.09';
+import { buildFloorShell, buildSlabBand } from './layout/floors.js?v=12.51';
 import { buildStaircase, buildLibraryStairs } from './layout/staircase.js?v=12.41';
-import { buildOutdoorArea }                from './layout/outdoor.js';
+import { buildOutdoorArea }                from './layout/outdoor.js?v=12.51';
 import { buildOutdoorStudyArea }           from './layout/outdoorStudyArea.js?v=12.41';
 import { buildExteriorFacade }             from './layout/exteriorFacade.js?v=12.41';
 import { buildGlassPartition, buildGlassDoor, buildInteriorWalls, buildYellowPartition } from './layout/partitions.js?v=12.43';
 import { buildDiscussionRoom1 }            from './sections/discussionRoom1.js?v=12.43';
 import { buildNorthEntryRoom }             from './sections/northEntryRoom.js?v=12.43';
 import { buildInternetRoom }               from './sections/internetRoom.js?v=12.18';
-import { buildInternetHallway }            from './sections/internetHallway.js?v=12.43';
-import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=12.40';
+import { buildInternetHallway }            from './sections/internetHallway.js?v=12.51';
+import { buildNorthEastRooms }             from './sections/northEastRooms.js?v=12.51';
 import { buildNorthWestRoom }              from './sections/northWestRoom.js';
 import { buildSouthWestRoom }             from './sections/southWestRoom.js';
 import { buildEastRooms }                from './sections/eastRooms.js?v=12.43';
-import { buildReferenceSection }         from './sections/referenceSection.js?v=12.40';
-import { buildSecondFloor }              from './sections/secondFloor.js?v=12.49';
+import { buildReferenceSection }         from './sections/referenceSection.js?v=12.51';
+import { buildSecondFloor }              from './sections/secondFloor.js?v=12.51';
 import { buildAnchorLabels }              from './debug/anchorLabels.js';
 import { initWallLabels }                 from './layout/walls.js?v=11.34';
 
@@ -33,6 +33,15 @@ export function sanitizeMaterial(mat) {
     mat.imageProcessingConfiguration.ditheringEnabled = false;
     mat.imageProcessingConfiguration.ditheringIntensity = 0;
   }
+  // Keep fragment shader light uniforms <= 4 and specularPower <= 32 so mobile GPUs
+  // (Snapdragon 480 Adreno 619 / MediaTek Helio G99 Mali-G57 / iOS Safari mediump FP16)
+  // never hit uniform limits or pow(NdotH, 64..96) NaN black-floor rendering artifacts!
+  if ('maxSimultaneousLights' in mat && mat.maxSimultaneousLights > 4) {
+    mat.maxSimultaneousLights = 4;
+  }
+  if (typeof mat.specularPower === 'number' && mat.specularPower > 32) {
+    mat.specularPower = 32;
+  }
   if (mat.getClassName && (mat.getClassName() === 'PBRMaterial' || mat.getClassName() === 'PBRBaseMaterial')) {
     if (mat.transparencyMode !== undefined && (mat.alpha === undefined || mat.alpha >= 0.99)) {
       mat.transparencyMode = BABYLON.PBRMaterial.PBRMATERIAL_OPAQUE;
@@ -41,7 +50,7 @@ export function sanitizeMaterial(mat) {
   }
 }
 
-export async function createScene(engine, canvas) {
+export async function createScene(engine, canvas, { deferSecondFloor = false } = {}) {
   const scene = new BABYLON.Scene(engine);
   scene.clearColor     = new BABYLON.Color4(0.52, 0.60, 0.72, 1);
   scene.fogMode        = BABYLON.Scene.FOGMODE_EXP;
@@ -102,9 +111,27 @@ export async function createScene(engine, canvas) {
   buildYellowPartition(scene, groundFloor);
   buildAnchorLabels(scene, groundFloor);
 
-  // Build authentic Second Floor interior (toggled active when player ascends stairs so 1F stays fast)
-  const secondFloorInterior = buildSecondFloor(scene, secondFloor);
-  secondFloorInterior.setEnabled(false);
+  // Build authentic Second Floor interior (eager on desktop; lazily built on mobile when
+  // ascending stairs so initial mobile RAM/VRAM stays well below iOS Safari & Android limits!)
+  let secondFloorInterior;
+  let secondFloorBuilt = false;
+  if (deferSecondFloor) {
+    secondFloorInterior = new BABYLON.TransformNode('second_floor_interior', scene);
+    secondFloorInterior.parent = secondFloor;
+    secondFloorInterior.setEnabled(false);
+    scene._buildSecondFloorInterior = () => {
+      if (secondFloorBuilt) return secondFloorInterior;
+      secondFloorBuilt = true;
+      buildSecondFloor(scene, secondFloor, secondFloorInterior);
+      return secondFloorInterior;
+    };
+  } else {
+    secondFloorBuilt = true;
+    secondFloorInterior = buildSecondFloor(scene, secondFloor);
+    secondFloorInterior.setEnabled(false);
+    scene._buildSecondFloorInterior = () => secondFloorInterior;
+  }
+  scene._isSecondFloorBuilt = () => secondFloorBuilt;
   scene._secondFloorInterior = secondFloorInterior;
 
   scene._groundFloor = groundFloor;

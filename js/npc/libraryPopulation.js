@@ -1870,18 +1870,24 @@ async function instantiateCharacter(scene, file, id, containerCache) {
 }
 
 // ─── Main Initializer ─────────────────────────────────────────────────────────
-export async function initLibraryPopulation(scene, groundFloor, secondFloorInterior) {
+export async function initLibraryPopulation(scene, groundFloor, secondFloorInterior, { mobileLite = false } = {}) {
   const containerCache = new Map();
   const matCache = new Map();
   const interactiveControllers = [];
   const animatedReaders = [];
   const animatedMarkers = [];
 
+  // Keep ALL 16 interactive mission NPCs on mobile, while capping decorative ambient readers
+  // (50 -> 12) so mobile browsers avoid OOM tab reloads from dozens of extra skeletal GLB rigs.
+  const activeReaders = mobileLite
+    ? AMBIENT_READERS.filter((_, idx) => idx % 4 === 0).slice(0, 12)
+    : AMBIENT_READERS;
+
   try {
     // Pre-fetch the 3 unique GLB asset containers in parallel (only 3 HTTP requests total!)
     const uniqueFiles = [...new Set([
       ...AREA_NPCS.map(n => n.file),
-      ...AMBIENT_READERS.map(r => r.file),
+      ...activeReaders.map(r => r.file),
     ])];
     if (typeof BABYLON.SceneLoader?.LoadAssetContainerAsync === 'function') {
       await Promise.all(uniqueFiles.map(async file => {
@@ -1977,9 +1983,9 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       interactiveControllers.push(controller);
     }
 
-    // 2. Spawn all Ambient Seated Readers & Computer Users (Zero [E] prompt clutter!)
-    for (let idx = 0; idx < AMBIENT_READERS.length; idx++) {
-      const rCfg = AMBIENT_READERS[idx];
+    // 2. Spawn Ambient Seated Readers & Computer Users (Zero [E] prompt clutter!)
+    for (let idx = 0; idx < activeReaders.length; idx++) {
+      const rCfg = activeReaders[idx];
       const parentNode = rCfg.floor === 1 ? secondFloorInterior : groundFloor;
       if (!parentNode) continue;
 

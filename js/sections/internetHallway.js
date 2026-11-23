@@ -110,7 +110,7 @@ export function buildInternetHallway(scene, parent) {
     const floorX = -8.33;
     const floorZ = 13.15;
 
-    const res = 1024;
+    const res = 256;
     const dtFloor = new BABYLON.DynamicTexture('dt_ih_floor', { width: res, height: res }, scene, false);
     const fCtx = dtFloor.getContext();
 
@@ -120,14 +120,14 @@ export function buildInternetHallway(scene, parent) {
 
     // Subtle ceramic inner bevel
     fCtx.fillStyle = '#fafbfc';
-    fCtx.fillRect(6, 6, res - 12, res - 12);
+    fCtx.fillRect(2, 2, res - 4, res - 4);
 
     // Clean distinct gray grout seams (3mm authentic joint)
     fCtx.fillStyle = '#b0b3b9';
-    fCtx.fillRect(0, 0, res, 6);
-    fCtx.fillRect(0, 0, 6, res);
-    fCtx.fillRect(res - 6, 0, 6, res);
-    fCtx.fillRect(0, res - 6, res, 6);
+    fCtx.fillRect(0, 0, res, 2);
+    fCtx.fillRect(0, 0, 2, res);
+    fCtx.fillRect(res - 2, 0, 2, res);
+    fCtx.fillRect(0, res - 2, res, 2);
     dtFloor.update();
 
     // Authentic 0.60m x 0.60m ceramic tile scale (10.0 tiles wide)
@@ -138,9 +138,11 @@ export function buildInternetHallway(scene, parent) {
 
     const floorMat = new BABYLON.StandardMaterial('mat_ih_tile_floor', scene);
     floorMat.diffuseTexture = dtFloor;
-    floorMat.specularColor  = new BABYLON.Color3(0.65, 0.65, 0.68);
-    floorMat.specularPower  = 64;
-    floorMat.maxSimultaneousLights = 8;
+    floorMat.diffuseColor   = new BABYLON.Color3(0.95, 0.95, 0.96);
+    floorMat.emissiveColor  = new BABYLON.Color3(0.28, 0.28, 0.27);
+    floorMat.specularColor  = new BABYLON.Color3(0.16, 0.16, 0.18);
+    floorMat.specularPower  = 24;
+    floorMat.maxSimultaneousLights = 4;
 
     const flMesh = BABYLON.MeshBuilder.CreateGround('ih_tile_floor_overlay', { width: floorW, height: floorD }, scene);
     flMesh.parent = root;

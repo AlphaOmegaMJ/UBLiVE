@@ -156,10 +156,12 @@ export class SettingsManager {
 
   applyToEngine(engine) {
     if (!engine) return;
-    const scale = this.settings.renderScale || 1.0;
+    const baseScale = this.settings.renderScale || 1.0;
+    const isMobileLite = Boolean(engine._mobileLite);
+    const scale = isMobileLite ? Math.min(baseScale, 0.85) : baseScale;
     engine.setHardwareScalingLevel(1.0 / scale);
     if (engine.postProcessesEnabled !== undefined) {
-      engine.postProcessesEnabled = this.settings.antialiasing;
+      engine.postProcessesEnabled = isMobileLite ? false : this.settings.antialiasing;
     }
   }
 

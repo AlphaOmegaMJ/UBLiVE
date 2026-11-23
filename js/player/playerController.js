@@ -3,7 +3,7 @@
  * Spawns on the outdoor plane west of the building, facing the west entrance door.
  */
 
-import { settingsManager } from '../systems/settingsManager.js?v=12.46';
+import { settingsManager } from '../systems/settingsManager.js?v=12.51';
 
 export function setupPlayerController(scene, canvas) {
   const prev = scene.getCameraByName('previewCam');

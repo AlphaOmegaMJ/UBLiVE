@@ -14,21 +14,21 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.49';
-import { setupPlayerController } from './player/playerController.js?v=12.46';
+import { createScene }           from './scene.js?v=12.51';
+import { setupPlayerController } from './player/playerController.js?v=12.51';
 import { QuestSystem }           from './systems/questSystem.js?v=12.50';
 import { InteractionManager }    from './interactionManager.js?v=12.50';
 import { Minimap }               from './minimap.js?v=11.85';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=12.37';
-import { initLibraryPopulation, isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.50';
+import { initLibraryPopulation, isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.51';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=12.38';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
 import { initCyberCafeSection }    from './furniture/cyberStation.js?v=12.18';
 import { addWorldGridOverlay }   from './debug/worldGridOverlay.js?v=11.62';
-import { settingsManager }       from './systems/settingsManager.js?v=12.46';
+import { settingsManager }       from './systems/settingsManager.js?v=12.51';
 import { libraryMusic }          from './systems/libraryMusic.js?v=12.30';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
@@ -47,7 +47,8 @@ import {
   isTouchDevice,
   requestLandscapeFullscreen,
   setupLandscapeEnforcement,
-} from './systems/mobileControls.js?v=12.47';
+  installMobileDynamicTextureScaler,
+} from './systems/mobileControls.js?v=12.51';
 
 
 const canvas     = document.getElementById('renderCanvas');
@@ -236,6 +237,7 @@ let currentEngine = null;
 let currentScene = null;
 let currentPlayer = null;
 let landscapeGuard = null;
+let isInitializing = false;
 let currentUserProfile = null;
 let isPaused = false;
 let pendingStartAfterAuth = false;
@@ -542,6 +544,7 @@ function populateQuestsList() {
 }
 
 function proceedToEnvironment() {
+  if (isInitializing || currentEngine) return;
   landingPage?.classList.add('hidden');
   closeAuthModal();
   settingsManager.applyToAudio();
@@ -570,10 +573,18 @@ async function refreshAuthState() {
 }
 
 async function init() {
+  if (isInitializing || currentEngine) return;
+  isInitializing = true;
   const loadStartMs = performance.now();
+  const mobileLite = isTouchDevice();
   try {
     showLoader();
     setProgress(8, 'Initializing UBLiVE session & graphics context...');
+
+    if (mobileLite) {
+      // Half-res POT DynamicTexture scaling cuts Canvas2D + GPU texture RAM by 75% on 4GB mobile devices
+      installMobileDynamicTextureScaler(0.5);
+    }
 
     if (isFirebaseEnabled()) {
       try {
@@ -590,12 +601,19 @@ async function init() {
     }
 
     setProgress(15, 'Starting UB 3D graphics engine...');
-    const engine = new BABYLON.Engine(canvas, true, {
+    canvas?.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      console.warn('[UBLiVE] WebGL context lost — awaiting automatic browser recovery.');
+    }, { once: false });
+
+    const engine = new BABYLON.Engine(canvas, !mobileLite, {
       preserveDrawingBuffer: false,
-      stencil: true,
-      antialias: true,
-      powerPreference: 'high-performance'
-    });
+      stencil: !mobileLite,
+      antialias: !mobileLite,
+      powerPreference: mobileLite ? 'default' : 'high-performance',
+      doNotHandleContextLost: false,
+    }, false);
+    engine._mobileLite = mobileLite;
     currentEngine = engine;
     engine.resize();
     window.addEventListener('resize', () => engine.resize());
@@ -614,7 +632,7 @@ async function init() {
 
     setProgress(38, 'Constructing UB Learning Resource Center digital twin...');
     const { scene, stairTriggerUp, stairTriggerDown, libStairs, floorMeshes, sections } =
-      await createScene(engine, canvas);
+      await createScene(engine, canvas, { deferSecondFloor: mobileLite });
     currentScene = scene;
 
     setProgress(62, 'Spawning Ubian explorer controller...');
@@ -645,7 +663,9 @@ async function init() {
     const shelfBrowser = new ShelfBrowser(scene, player, quest, circulationSystem);
     const exhibitReader = new ExhibitReader(scene, player, quest);
     const bookReturnTask = new BookReturnTaskSystem(scene, quest);
-    bookReturnTask.spawn2FTableBooks(scene._secondFloorInterior);
+    if (!mobileLite) {
+      bookReturnTask.spawn2FTableBooks(scene._secondFloorInterior);
+    }
     const guardTask = new GuardLostFoundSystem(scene, quest);
     guardTask.spawnGroundFloorItems(scene._groundFloor);
     scene._opacSystem = opacSystem;
@@ -678,7 +698,7 @@ async function init() {
     initLibrarian(scene, scene._groundFloor, scene._secondFloorInterior).then(npcs => {
       if (npcs.length) manager.addNPCs(npcs);
     });
-    initLibraryPopulation(scene, scene._groundFloor, scene._secondFloorInterior).then(areaNpcs => {
+    initLibraryPopulation(scene, scene._groundFloor, scene._secondFloorInterior, { mobileLite }).then(areaNpcs => {
       if (areaNpcs.length) {
         manager.addNPCs(areaNpcs);
         const sfBookLib = areaNpcs.find(n => n.npcData?.taskType === 'book_return_2f');
@@ -733,6 +753,7 @@ async function init() {
       });
       manager.registerInteractiveObjects(interactiveObjs);
     };
+    scene._syncInteractiveObjects = syncInteractiveObjects;
     syncInteractiveObjects();
     setTimeout(syncInteractiveObjects, 600);
 
@@ -754,7 +775,7 @@ async function init() {
 
     // High-impact static geometry batching & matrix freezing (cuts ~5,500+ 1F draw calls by ~10x-20x!)
     optimizeStaticSubtree(scene, scene._groundFloor, { label: '1F', cellSize: 10 });
-    if (scene._secondFloorInterior) {
+    if (scene._secondFloorInterior && !mobileLite) {
       optimizeStaticSubtree(scene, scene._secondFloorInterior, { label: '2F', cellSize: 10 });
     }
     // Freeze top-level static exterior & floor shell meshes that are outside _groundFloor
@@ -779,52 +800,53 @@ async function init() {
     // Apply all active settings to Engine, Scene, Camera, and HUD
     settingsManager.applyAll(engine, scene, player);
 
-    // Load the open-book GLB for mini-game display (non-blocking)
-    initBookDisplay(scene, canvas).catch(e => console.warn('Book display init:', e));
-
-    // Pre-warm Second Floor 4-light shaders & DynamicTextures behind the loading screen
-    // with the camera inside 2F so frustum-culled meshes & ANGLE/D3D11 shaders fully compile
-    // BEFORE the user ever walks upstairs!
-    setProgress(82, 'Pre-compiling Second Floor shaders & lighting...');
-    if (scene._secondFloorInterior) {
-      const prevGravity = player.applyGravity;
-      player.applyGravity = false;
-      scene._isPrewarming = true;
-      try {
-        scene._groundFloor?.setEnabled(false);
-        scene._secondFloor?.setEnabled(true);
-        scene._secondFloorInterior.setEnabled(true);
-        syncFloorLights(scene, 1);
-
-        // Temporarily place camera inside 2F looking straight down Entrance -> Exit corridor
-        player.position.set(-10.88, 5.55, 23.52);
-        player.setTarget(new BABYLON.Vector3(13.0, 5.4, 23.52));
-        await warmFloorMaterials(scene, [scene._secondFloor], 5000);
-        await waitSceneReady(scene, 3000);
-        if (scene.activeCamera) {
-          scene.render();
-          await waitFrames(2);
-          player.setTarget(new BABYLON.Vector3(-14.5, 5.2, 14.0));
-          scene.render();
-          await waitFrames(2);
-        }
-      } finally {
-        // Restore clean Ground Floor state & player spawn pose
-        scene._isPrewarming = false;
-        scene._secondFloorInterior.setEnabled(false);
-        scene._secondFloor?.setEnabled(true);
-        scene._groundFloor?.setEnabled(true);
-        player.position.copyFrom(SPAWN_POSITION);
-        player.setTarget(SPAWN_TARGET);
-        player.applyGravity = prevGravity;
-      }
-    }
-    syncFloorLights(scene, 0);
+    // Attach runtime light/zone optimizer FIRST so active lights stay <= 4 before shader compilation!
     attachRuntimeOptimizer(scene, player, { groundFloor: scene._groundFloor });
 
+    if (!mobileLite) {
+      // Load the open-book GLB for mini-game display (non-blocking, desktop only)
+      initBookDisplay(scene, canvas).catch(e => console.warn('Book display init:', e));
+
+      // Pre-warm Second Floor 4-light shaders & DynamicTextures behind the loading screen on desktop
+      setProgress(82, 'Pre-compiling Second Floor shaders & lighting...');
+      if (scene._secondFloorInterior) {
+        const prevGravity = player.applyGravity;
+        player.applyGravity = false;
+        scene._isPrewarming = true;
+        try {
+          scene._groundFloor?.setEnabled(false);
+          scene._secondFloor?.setEnabled(true);
+          scene._secondFloorInterior.setEnabled(true);
+          syncFloorLights(scene, 1);
+
+          player.position.set(-10.88, 5.55, 23.52);
+          player.setTarget(new BABYLON.Vector3(13.0, 5.4, 23.52));
+          await warmFloorMaterials(scene, [scene._secondFloor], 5000);
+          await waitSceneReady(scene, 3000);
+          if (scene.activeCamera) {
+            scene.render();
+            await waitFrames(2);
+            player.setTarget(new BABYLON.Vector3(-14.5, 5.2, 14.0));
+            scene.render();
+            await waitFrames(2);
+          }
+        } finally {
+          scene._isPrewarming = false;
+          scene._secondFloorInterior.setEnabled(false);
+          scene._secondFloor?.setEnabled(true);
+          scene._groundFloor?.setEnabled(true);
+          player.position.copyFrom(SPAWN_POSITION);
+          player.setTarget(SPAWN_TARGET);
+          player.applyGravity = prevGravity;
+        }
+      }
+    }
+
+    syncFloorLights(scene, 0);
+
     setProgress(92, 'Settling Ground Floor environment & textures...');
-    await warmFloorMaterials(scene, [scene._groundFloor, scene._secondFloor], 4000);
-    await waitSceneReady(scene, 3500);
+    await warmFloorMaterials(scene, [scene._groundFloor], mobileLite ? 2200 : 4000);
+    await waitSceneReady(scene, mobileLite ? 2000 : 3500);
 
     let lastFpsUpdate = 0;
     let lastAudioPoll = 0;
@@ -853,20 +875,22 @@ async function init() {
     });
 
     // Give the GPU several live rendered frames + a calm, unhurried load window so slower devices keep up
-    await waitFrames(8);
+    await waitFrames(mobileLite ? 4 : 8);
     const elapsed = performance.now() - loadStartMs;
-    const minLoadMs = 3200;
+    const minLoadMs = mobileLite ? 1400 : 3200;
     if (elapsed < minLoadMs) {
       await sleep(minLoadMs - elapsed);
     }
 
     hud?.classList.remove('hidden');
     setProgress(100, 'Welcome to UBLiVE, Ubian!');
-    await sleep(700);
+    await sleep(mobileLite ? 350 : 700);
     hideLoader();
   } catch (err) {
     console.error('Init error:', err);
     if (loaderText) loaderText.textContent = 'Error: ' + (err?.message || err);
+  } finally {
+    isInitializing = false;
   }
 }
 
@@ -934,6 +958,14 @@ function setupStairLogic(scene, player, triggerUp, triggerDown, libStairs) {
 
       if (onSecondFloor) {
         ground.setEnabled(false);
+        // Lazy-build Second Floor on mobile the first time the visitor walks upstairs!
+        if (typeof scene._isSecondFloorBuilt === 'function' && !scene._isSecondFloorBuilt()) {
+          await waitFrames(1);
+          scene._buildSecondFloorInterior?.();
+          scene._bookReturnTask?.spawn2FTableBooks?.(scene._secondFloorInterior);
+          optimizeStaticSubtree(scene, scene._secondFloorInterior, { label: '2F', cellSize: 10 });
+          scene._syncInteractiveObjects?.();
+        }
         second.setEnabled(true);
         scene._secondFloorInterior?.setEnabled(true);
       } else {

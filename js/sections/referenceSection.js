@@ -187,8 +187,11 @@ export function buildReferenceSection(scene, parent) {
     dtCreamTile.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
     const creamTileMat = new BABYLON.StandardMaterial('mat_rs_cream_tile', scene);
     creamTileMat.diffuseTexture = dtCreamTile;
-    creamTileMat.specularColor  = new BABYLON.Color3(0.45, 0.42, 0.38);
-    creamTileMat.specularPower  = 48;
+    creamTileMat.diffuseColor   = new BABYLON.Color3(0.95, 0.94, 0.92);
+    creamTileMat.emissiveColor  = new BABYLON.Color3(0.26, 0.25, 0.23);
+    creamTileMat.specularColor  = new BABYLON.Color3(0.16, 0.15, 0.14);
+    creamTileMat.specularPower  = 24;
+    creamTileMat.maxSimultaneousLights = 4;
     const creamStrip = BABYLON.MeshBuilder.CreateGround('rs_law_cream_threshold', { width: 5.24, height: 0.95 }, scene);
     creamStrip.parent = lawNode;
     creamStrip.position = new BABYLON.Vector3((0.42 + 5.66) / 2, 0.004, 15.575);

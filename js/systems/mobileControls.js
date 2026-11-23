@@ -16,6 +16,65 @@ const DEADZONE = 0.12;
 const LOOK_DRAG_THRESHOLD_PX = 5;
 const TAP_MAX_TRAVEL_PX = 14;
 const TAP_MAX_DURATION_MS = 380;
+const LIVE_DYNAMIC_TEX_RE = /marker|sleep|vr_|gui|minimap/i;
+const SKIP_SCALE_TEX_RE   = /^dt_pleat_|marker|sleep|vr_|gui|minimap/i;
+
+function toPowerOfTwo(n, minVal = 64, maxVal = 512) {
+  const clamped = Math.max(minVal, Math.min(maxVal, Math.round(n)));
+  return Math.pow(2, Math.round(Math.log2(clamped)));
+}
+
+/**
+ * Downscales static DynamicTexture backing canvases on mobile (e.g. 0.5x = 75% less
+ * Canvas2D RAM and GPU VRAM) while applying ctx.scale(sx, sy) so all existing draw calls
+ * keep identical layout & proportions. Rounding to powers of two prevents WebGL1/mobile
+ * WRAP_ADDRESSMODE (REPEAT) NPOT textures from sampling as solid black!
+ */
+export function installMobileDynamicTextureScaler(scale = 0.5) {
+  if (typeof BABYLON === 'undefined' || !BABYLON.DynamicTexture || BABYLON.DynamicTexture._mobilePatched) {
+    return false;
+  }
+  const OrigDT = BABYLON.DynamicTexture;
+  const ScaledDT = function MobileScaledDynamicTexture(name, options, scene, generateMipMaps, samplingMode, format, invertY) {
+    const texName = String(name || '');
+    let scaledOptions = options;
+    let sx = 1;
+    let sy = 1;
+
+    if (!SKIP_SCALE_TEX_RE.test(texName)) {
+      if (options && typeof options === 'object' && options.width && options.height) {
+        if (Math.max(options.width, options.height) >= 256) {
+          const nw = toPowerOfTwo(options.width * scale, 64, 512);
+          const nh = toPowerOfTwo(options.height * scale, 64, 512);
+          scaledOptions = { ...options, width: nw, height: nh };
+          sx = nw / options.width;
+          sy = nh / options.height;
+        }
+      } else if (typeof options === 'number' && options >= 256) {
+        const ns = toPowerOfTwo(options * scale, 64, 512);
+        scaledOptions = ns;
+        sx = ns / options;
+        sy = ns / options;
+      }
+    }
+
+    const inst = new OrigDT(name, scaledOptions, scene, generateMipMaps, samplingMode, format, invertY);
+    if (sx !== 1 || sy !== 1) {
+      try {
+        const ctx = inst.getContext?.();
+        if (ctx && typeof ctx.scale === 'function') {
+          ctx.scale(sx, sy);
+        }
+      } catch (_) {}
+    }
+    return inst;
+  };
+  ScaledDT.prototype = OrigDT.prototype;
+  Object.setPrototypeOf(ScaledDT, OrigDT);
+  ScaledDT._mobilePatched = true;
+  BABYLON.DynamicTexture = ScaledDT;
+  return true;
+}
 
 export function getMobileQueryOverride() {
   try {

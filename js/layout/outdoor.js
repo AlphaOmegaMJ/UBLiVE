@@ -22,7 +22,10 @@ export function buildOutdoorArea(scene) {
   // Concrete pavement material
   const pavementMat = new BABYLON.StandardMaterial('mat_courtyard_pavement', scene);
   pavementMat.diffuseColor  = new BABYLON.Color3(0.72, 0.70, 0.66); // Warm asphalt / concrete
-  pavementMat.specularColor = new BABYLON.Color3(0.12, 0.12, 0.12);
+  pavementMat.emissiveColor = new BABYLON.Color3(0.22, 0.21, 0.20);
+  pavementMat.specularColor = new BABYLON.Color3(0.10, 0.10, 0.10);
+  pavementMat.specularPower = 24;
+  pavementMat.maxSimultaneousLights = 4;
   ground.material           = pavementMat;
   ground.checkCollisions    = true;
   ground.receiveShadows     = true;

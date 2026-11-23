@@ -105,8 +105,11 @@ export function buildNorthEastRooms(scene, parent) {
 
   const tileMat = new BABYLON.StandardMaterial('mat_nec_cream_tile', scene);
   tileMat.diffuseTexture = dtTile;
-  tileMat.specularColor  = new BABYLON.Color3(0.18, 0.17, 0.15);
-  tileMat.specularPower  = 32;
+  tileMat.diffuseColor   = new BABYLON.Color3(0.95, 0.94, 0.92);
+  tileMat.emissiveColor  = new BABYLON.Color3(0.26, 0.25, 0.23);
+  tileMat.specularColor  = new BABYLON.Color3(0.16, 0.15, 0.14);
+  tileMat.specularPower  = 24;
+  tileMat.maxSimultaneousLights = 4;
 
   const tileRunner = BABYLON.MeshBuilder.CreateBox('nec_cream_floor', {
     width: tileW, height: 0.004, depth: tileD,
