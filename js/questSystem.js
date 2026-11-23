@@ -4,7 +4,7 @@
  */
 
 import { getCurrentUser, loadQuestProgress, saveQuestProgress } from './firebaseConfig.js';
-import { updateQuestUI } from './ui.js?v=12.46';
+import { updateQuestUI } from './ui.js?v=12.50';
 
 const ALL_SECTIONS = [
   // Ground floor

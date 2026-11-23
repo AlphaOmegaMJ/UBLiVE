@@ -5,7 +5,7 @@
  */
 
 import { getCurrentUser, loadQuestProgress, saveQuestProgress } from '../firebaseConfig.js?v=12.08';
-import { updateQuestUI } from '../ui.js?v=12.46';
+import { updateQuestUI } from '../ui.js?v=12.50';
 
 const ALL_SECTIONS = [
   // Ground floor (14)
@@ -17,6 +17,23 @@ const ALL_SECTIONS = [
   'gen_circulation', 'filipiniana', 'new_acquisition', 'museum',
   'faculty_reading', 'discussion_room', 'storage',
 ];
+
+// Sections that require completing their resident NPC's (!) -> (✓) mission before unlocking toward 100%.
+// (2F University Museum intentionally remains doorway-discoverable so 100% can unlock its secret doors!)
+export const MISSION_GATED_SECTIONS = {
+  staff_office:        { missionId: 'npc_mission_office',    npcName: 'Engr. Mateo Salazar' },
+  discussion_room_1:   { missionId: 'npc_mission_dr1',       npcName: 'Carlo Villanueva' },
+  internet_room:       { missionId: 'npc_mission_internet',  npcName: 'Marco Bautista' },
+  reading_area:        { missionId: 'npc_mission_reading',   npcName: 'Alyssa De Guzman' },
+  gen_references:      { missionId: 'npc_mission_reference', npcName: 'Rafael Soriano' },
+  undergrad_theses:    { missionId: 'npc_mission_theses',    npcName: 'Bianca Ramos' },
+  graduate_collection: { missionId: 'npc_mission_graduate',  npcName: 'Prof. Enrique Mercado' },
+  heritage_center:     { missionId: 'npc_mission_heritage',  npcName: 'Clara Magbanua' },
+  outdoor_study_area:  { missionId: 'npc_mission_outdoor',   npcName: 'Jessa Alvarez' },
+  gen_circulation:     { missionId: 'npc_mission_2f_dewey',  npcName: 'Ms. Camille Navarro' },
+  filipiniana:         { missionId: 'npc_mission_2f_wing',   npcName: 'Gabriel Cruz' },
+  discussion_room:     { missionId: 'npc_mission_dr3',       npcName: 'Bianca Soriano' },
+};
 
 const DEFAULT_DB2 = {
   version: 1,
@@ -56,9 +73,36 @@ export class QuestSystem {
     this._db2 = DEFAULT_DB2;
     this._activeQuestId = DEFAULT_DB2.activeQuestId;
     this._allQuests = [];
+    this._missionDoneCheck = null;
     this._loadDB2();
     updateQuestUI(this._state);
     this._syncFromCloud();
+  }
+
+  /**
+   * Enforce mission-gated section unlocks against completed NPC missions:
+   * - Removes any mission-gated section whose NPC mission is NOT yet finished
+   * - Automatically credits any mission-gated section whose NPC mission IS finished (✓)
+   */
+  reconcileMissionGates(isMissionDoneFn) {
+    if (typeof isMissionDoneFn !== 'function') return;
+    this._missionDoneCheck = isMissionDoneFn;
+    const rawVisited = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
+    const filtered = rawVisited.filter((id) => {
+      if (!ALL_SECTIONS.includes(id)) return false;
+      const gate = MISSION_GATED_SECTIONS[id];
+      return !gate || Boolean(isMissionDoneFn(gate.missionId));
+    });
+    const nextVisited = new Set(filtered);
+    for (const [secId, gate] of Object.entries(MISSION_GATED_SECTIONS)) {
+      if (isMissionDoneFn(gate.missionId)) {
+        nextVisited.add(secId);
+      }
+    }
+    this._state.visitedSections = [...nextVisited];
+    this._state.completed = this._state.visitedSections.length >= ALL_SECTIONS.length;
+    this._save();
+    updateQuestUI(this._state);
   }
 
   async _loadDB2() {
@@ -162,7 +206,7 @@ export class QuestSystem {
       this._state.completed = true;
       this._save();
       setTimeout(() => {
-        import('../ui.js?v=12.46').then(({ showFeedback }) =>
+        import('../ui.js?v=12.50').then(({ showFeedback }) =>
           showFeedback('🏆 100% Game Completed! Certified UBLiVE Library Explorer!', 'success', 6000));
       }, 1200);
     }
@@ -199,7 +243,7 @@ export class QuestSystem {
     this._syncToCloud();
     updateQuestUI(this._state);
     if (reason) {
-      import('../ui.js?v=12.46').then(({ showFeedback }) =>
+      import('../ui.js?v=12.50').then(({ showFeedback }) =>
         showFeedback(`✅ ${reason}`, 'success', 3200));
     }
   }
@@ -250,7 +294,7 @@ export class QuestSystem {
   }
 
   _showQuestNotification(message) {
-    import('../ui.js?v=12.46').then(({ showFeedback }) => {
+    import('../ui.js?v=12.50').then(({ showFeedback }) => {
       showFeedback(message, 'success', 4500);
     }).catch(() => {});
   }
@@ -264,13 +308,25 @@ export class QuestSystem {
 
       const rawRemote = Array.isArray(remoteState.visitedSections) ? remoteState.visitedSections : [];
       const rawLocal  = Array.isArray(this._state.visitedSections) ? this._state.visitedSections : [];
-      const mergedVisited = [...new Set([...rawLocal, ...rawRemote].filter(id => ALL_SECTIONS.includes(id)))];
+      let mergedVisited = [...new Set([...rawLocal, ...rawRemote].filter(id => ALL_SECTIONS.includes(id)))];
+      if (typeof this._missionDoneCheck === 'function') {
+        mergedVisited = mergedVisited.filter((id) => {
+          const gate = MISSION_GATED_SECTIONS[id];
+          return !gate || Boolean(this._missionDoneCheck(gate.missionId));
+        });
+        for (const [secId, gate] of Object.entries(MISSION_GATED_SECTIONS)) {
+          if (this._missionDoneCheck(gate.missionId) && !mergedVisited.includes(secId)) {
+            mergedVisited.push(secId);
+          }
+        }
+      }
 
       this._state = {
         ...this._fresh(),
         ...this._state,
         ...remoteState,
         visitedSections: mergedVisited,
+        completed: mergedVisited.length >= ALL_SECTIONS.length,
         completedQuests: Array.isArray(remoteState.completedQuests)
           ? remoteState.completedQuests
           : (Array.isArray(this._state.completedQuests) ? this._state.completedQuests : []),

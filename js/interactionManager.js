@@ -4,14 +4,15 @@
  * across NPCs, OPAC terminals, Bookshelves, Return Carts, and Circulation Desks.
  */
 
-import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.46';
+import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.50';
 import { MiniGame } from './miniGame.js?v=11.49';
 import {
   isNpcMissionCompleted,
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.44';
+} from './npc/libraryPopulation.js?v=12.50';
+import { MISSION_GATED_SECTIONS } from './systems/questSystem.js?v=12.50';
 
 const SECTION_RADIUS      = 2.4;
 const NPC_RADIUS          = 1.55;
@@ -147,6 +148,7 @@ export class InteractionManager {
     this._dialogueOpening = false;
     this._lastCloseTime = -1000;
     this._lastTouchTapTime = -1000;
+    this._notifiedGatedSections = new Set();
     this._miniGame = new MiniGame(quest, null);
 
     this.opacSystem = null;
@@ -738,8 +740,18 @@ export class InteractionManager {
   }
 
   _visitSection(section) {
-    section.visited = true;
     this.scene._currentSectionName = section.label;
+    const gate = MISSION_GATED_SECTIONS[section.id];
+    if (gate && !isNpcMissionCompleted(gate.missionId)) {
+      if (!this._notifiedGatedSections.has(section.id)) {
+        this._notifiedGatedSections.add(section.id);
+        showSectionLabel(section.label);
+        showFeedback(`❗ Finish ${gate.npcName}'s mission to unlock ${section.label}`, 'info', 4200);
+      }
+      return;
+    }
+
+    section.visited = true;
     showSectionLabel(section.label);
     const newlyVisited = this.quest.markSectionVisited(section.id);
     if (newlyVisited !== false) {
@@ -756,13 +768,15 @@ export class InteractionManager {
     let ids = Array.isArray(npc.npcData?.sectionIds) ? npc.npcData.sectionIds : null;
     if (!ids) {
       const nm = npc.name || '';
-      if (nm.includes('Javier')) ids = ['lobby', 'periodicals', 'staff_office'];
+      if (nm.includes('Javier')) ids = ['lobby', 'periodicals'];
       else if (nm.includes('Magpantay')) ids = ['technical_room'];
-      else if (nm.includes('Ebreo')) ids = ['gen_references'];
+      else if (nm.includes('Ebreo')) ids = [];
       else ids = [];
     }
     let unlockedLabel = null;
     for (const id of ids) {
+      const gate = MISSION_GATED_SECTIONS[id];
+      if (gate && !isNpcMissionCompleted(gate.missionId)) continue;
       const newlyVisited = this.quest.markSectionVisited(id);
       const sec = this.sections.find(s => s.id === id);
       if (sec) sec.visited = true;
@@ -1060,7 +1074,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       showGameBtn ? async () => {
         scene._vrManager.ui.hideDialogue();
         await miniGame.start(linkedGame, result => {
-          import('./ui.js?v=12.46').then(({ showFeedback }) => {
+          import('./ui.js?v=12.50').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
@@ -1301,9 +1315,31 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
             quest?.awardXP?.(areaMission.xp, '');
           }
           activeNPC?.refreshMissionVisual?.(true);
+
+          // Unlock every progress section gated by this NPC's mission!
+          const unlockedLabels = [];
+          const gatedSecIds = Object.entries(MISSION_GATED_SECTIONS)
+            .filter(([, g]) => g.missionId === areaMission.id)
+            .map(([secId]) => secId);
+          for (const secId of gatedSecIds) {
+            const newlySec = quest?.markSectionVisited?.(secId);
+            const sec = scene?._interactionManager?.sections?.find?.(s => s.id === secId);
+            if (sec) sec.visited = true;
+            if (newlySec !== false) {
+              miniGame?.notifySectionVisit?.(secId);
+              unlockedLabels.push(sec?.label || activeNPC?.npcData?.area || secId);
+            }
+          }
+          if (unlockedLabels.length > 0) {
+            showSectionUnlock(unlockedLabels[0]);
+          }
+          const unlockSuffix = unlockedLabels.length > 0
+            ? ` 🔓 <strong>Unlocked:</strong> ${unlockedLabels.join(', ')}!`
+            : '';
+
           if (feedbackEl) {
             feedbackEl.className = 'dialogue-mission-feedback is-success';
-            feedbackEl.innerHTML = `✅ <strong>Mission Complete!</strong> ${areaMission.successReply}`;
+            feedbackEl.innerHTML = `✅ <strong>Mission Complete!</strong> ${areaMission.successReply}${unlockSuffix}`;
           }
           if (sideCountEl) {
             sideCountEl.textContent = `${getCompletedNpcMissionCount()} / ${sideTotal}`;
@@ -1373,7 +1409,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     document.getElementById('dialogue-minigame-btn')?.addEventListener('click', async () => {
       cleanupAndClose(async () => {
         await miniGame.start(linkedGame, result => {
-          import('./ui.js?v=12.46').then(({ showFeedback }) => {
+          import('./ui.js?v=12.50').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;

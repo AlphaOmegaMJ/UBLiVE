@@ -882,6 +882,20 @@
   font-weight: 700 !important;
 }
 
+#quest-panel .quest-mission-tag {
+  margin-inline-start: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(180, 83, 9, 0.36);
+  color: #7b1127;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
 #quest-panel .quest-floor-header {
   color: #7b1127 !important;
   border-bottom: 1px dashed rgba(123, 17, 39, 0.25) !important;

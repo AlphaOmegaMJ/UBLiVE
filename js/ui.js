@@ -107,6 +107,21 @@ const SECOND_SECTIONS = {
 
 const ALL_LABELS = { ...GROUND_SECTIONS, ...SECOND_SECTIONS };
 
+const MISSION_GATED_IDS = new Set([
+  'staff_office',
+  'discussion_room_1',
+  'internet_room',
+  'reading_area',
+  'gen_references',
+  'undergrad_theses',
+  'graduate_collection',
+  'heritage_center',
+  'outdoor_study_area',
+  'gen_circulation',
+  'filipiniana',
+  'discussion_room',
+]);
+
 export function showSectionInfo(label, desc, onClose) {
   const overlay = document.createElement('div');
   overlay.id = 'dialogue-overlay';
@@ -173,12 +188,16 @@ export function updateQuestUI(questState) {
   if (legacyFill?.style) legacyFill.style.width = pct + '%';
 
   const renderItems = (sections) =>
-    Object.entries(sections).map(([id, label]) =>
-      `<div class="quest-area-item ${visitedSections.includes(id) ? 'visited' : ''}">
+    Object.entries(sections).map(([id, label]) => {
+      const isDone = visitedSections.includes(id);
+      const missionBadge = !isDone && MISSION_GATED_IDS.has(id)
+        ? `<span class="quest-mission-tag">! Mission</span>`
+        : '';
+      return `<div class="quest-area-item ${isDone ? 'visited' : ''}">
         <span class="check-dot"></span>
-        <span>${label}</span>
-      </div>`
-    ).join('');
+        <span>${label}</span>${missionBadge}
+      </div>`;
+    }).join('');
 
   const completeBanner = isComplete
     ? `<div class="quest-complete-banner">🏆 100% Complete — Certified UBLiVE Explorer!</div>`
