@@ -1641,7 +1641,11 @@ function setupSettingsUI() {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     if (landingPage && !landingPage.classList.contains('hidden')) return;
     if (e.code === 'KeyM') {
-      musicToggleBtn?.click();
+      if (currentMinimap?.isFullMapOpen?.()) {
+        currentMinimap.closeFullMap();
+      } else if (!isAnyModalOpen()) {
+        currentMinimap?.openFullMap?.();
+      }
     } else if (e.code === 'KeyN') {
       musicNextBtn?.click();
     }

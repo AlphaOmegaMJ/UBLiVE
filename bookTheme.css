@@ -1024,7 +1024,15 @@
   outline-offset: 3px !important;
 }
 
-/* Interactive Hardcover Bookmark Music Player Pill (#hud-music-player) */
+/* Interactive Hardcover Bookmark Music Player Pill (#hud-music-player inside Settings) */
+.settings-music-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .hud-music-pill {
   display: inline-flex;
   align-items: stretch;
@@ -1033,32 +1041,46 @@
   gap: 0;
 }
 
-.hud-top-actions .hud-music-toggle {
+.hud-music-toggle,
+.hud-music-next {
+  background: linear-gradient(180deg, #fffdf4 0%, #f5ebd4 100%) !important;
+  color: #5c0b1c !important;
+  border: 1.5px solid #8a152c !important;
+  font-family: 'Cinzel', serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(24, 10, 6, 0.16) !important;
+}
+
+.hud-music-toggle {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-block-size: 34px;
+  min-block-size: 36px;
   min-inline-size: 36px;
-  padding: 6px 10px !important;
+  padding: 6px 11px !important;
   border-radius: 8px 0 0 8px !important;
   border-right: 1px solid rgba(123, 17, 39, 0.25) !important;
   transition: background-color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out !important;
 }
 
-.hud-top-actions .hud-music-next {
+.hud-music-next {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 34px;
-  min-inline-size: 32px;
-  padding: 6px 8px !important;
+  min-block-size: 36px;
+  min-inline-size: 34px;
+  padding: 6px 9px !important;
   border-radius: 0 8px 8px 0 !important;
   border-left: none !important;
   font-size: 0.82rem !important;
   transition: background-color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out !important;
 }
 
-.hud-top-actions .hud-music-toggle[aria-pressed="true"] {
+.hud-music-toggle:hover,
+.hud-music-next:hover,
+.hud-music-toggle[aria-pressed="true"] {
   background: linear-gradient(135deg, #7b1127, #520a18) !important;
   color: #fff8e0 !important;
   border-color: #c89a2c !important;
