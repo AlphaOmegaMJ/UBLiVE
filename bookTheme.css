@@ -1772,7 +1772,8 @@ body.mobile-touch-mode #hud-bottom-stack {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   THE UBLiVE GAZETTE — Post-Boot Welcome, Orientation, QR Code & Socials Modal
+   THE UBLiVE GAZETTE — Unified UB-LRC Hardcover Open Book Parchment Edition
+   Matches #opac-modal, #quests-modal & #settings-modal (Maroon, Gold & Parchment)
    ═══════════════════════════════════════════════════════════════════════════ */
 
 #gazette-btn {
@@ -1781,9 +1782,9 @@ body.mobile-touch-mode #hud-bottom-stack {
   gap: 6px;
   padding: 7px 13px;
   border-radius: 10px;
-  border: 1.5px solid #d4a438;
+  border: 1.5px solid #c89a2c;
   background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
-  color: #fff6db;
+  color: #fff8e0;
   font-family: 'Cinzel', serif;
   font-size: 0.78rem;
   font-weight: 800;
@@ -1808,13 +1809,13 @@ dialog::backdrop {
 }
 
 dialog.ublive-gazette-dialog {
-  padding: 0;
+  padding: 10px;
   border: none;
   background: transparent;
-  color: #f8fafc;
+  color: var(--book-ink);
   max-inline-size: min(940px, 94vw);
   inline-size: min(940px, 94vw);
-  max-block-size: min(86vh, 720px);
+  max-block-size: min(88dvh, 760px);
   margin: auto;
   overflow: visible;
 }
@@ -1825,33 +1826,58 @@ dialog.ublive-gazette-dialog[open] {
 }
 
 dialog.ublive-gazette-dialog::backdrop {
-  background: rgba(6, 12, 22, 0.72);
+  background: rgba(18, 8, 11, 0.72);
   backdrop-filter: blur(4px);
 }
 
+/* Hardcover Book Frame + Stacked Paper Edges + Crimson Silk Ribbon Bookmark */
 .gazette-shell {
+  position: relative;
   display: flex;
   flex-direction: column;
   inline-size: 100%;
-  max-block-size: min(86vh, 720px);
-  background: linear-gradient(180deg, rgba(24, 72, 104, 0.96) 0%, rgba(15, 48, 73, 0.97) 100%);
-  border: 3px solid #7dd3fc;
-  border-radius: 16px;
+  max-block-size: min(86dvh, 740px);
+  background: linear-gradient(180deg, #fdf9ee 0%, #f5ecd7 100%);
+  color: var(--book-ink);
+  border: 9px solid #5c0b1c;
+  outline: 1.5px solid rgba(255, 224, 150, 0.55);
+  outline-offset: -9px;
+  border-radius: 14px;
   box-shadow:
-    0 22px 60px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    inset 0 0 0 1.5px rgba(168, 122, 42, 0.42),
+    -4px 0 0 -1px var(--book-paper-edge-1),
+    -7px 0 0 -2px var(--book-paper-edge-2),
+    4px 0 0 -1px var(--book-paper-edge-1),
+    7px 0 0 -2px var(--book-paper-edge-2),
+    0 26px 70px rgba(0, 0, 0, 0.72);
   overflow: hidden;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
+.gazette-shell::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 30px;
+  background: linear-gradient(180deg, #a61c34 0%, #7b1127 72%, #520919 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  z-index: 12;
+}
+
 .gazette-topbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px;
-  background: linear-gradient(90deg, rgba(12, 42, 64, 0.95) 0%, rgba(22, 66, 96, 0.95) 100%);
-  border-block-end: 2px solid rgba(125, 211, 252, 0.42);
+  padding: 12px 18px;
+  background: linear-gradient(180deg, #f8f0dc 0%, #f1e4c8 100%);
+  border-block-end: 1.5px solid rgba(123, 17, 39, 0.25);
 }
 
 .gazette-topbar-title-wrap {
@@ -1862,27 +1888,27 @@ dialog.ublive-gazette-dialog::backdrop {
 }
 
 .gazette-topbar-icon {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
 }
 
 .gazette-topbar-title {
   margin: 0;
-  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.12rem, 1rem + 0.6vw, 1.45rem);
-  font-weight: 900;
-  color: #ffffff;
-  letter-spacing: 0.02em;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  font-size: clamp(1.12rem, 1rem + 0.55vw, 1.42rem);
+  font-weight: 800;
+  color: #4d0917;
+  letter-spacing: 0.03em;
 }
 
 .gazette-topbar-badge {
   padding: 3px 10px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #7b1127 0%, #580b1b 100%);
-  border: 1.5px solid #f5c542;
-  color: #fef08a;
-  font-size: 0.72rem;
-  font-weight: 800;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border: 1.5px solid #c89a2c;
+  color: #fff8e0;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -1895,59 +1921,71 @@ dialog.ublive-gazette-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 38px;
-  block-size: 38px;
-  border-radius: 10px;
-  border: 2.5px solid #e0f2fe;
-  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
-  color: #ffffff;
-  font-size: 1.15rem;
-  font-weight: 900;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  border: 1.5px solid #c89a2c;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  color: #fff8e0;
+  font-size: 1rem;
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 8px rgba(74, 12, 24, 0.32);
   transition: transform 0.12s ease, filter 0.12s ease;
 }
 
 .gazette-close-x:hover {
   filter: brightness(1.12);
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
 .gazette-scroll-body {
-  padding: 14px 18px 18px;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: 16px 20px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  --scrollbar-thumb: var(--book-scrollbar);
+  --scrollbar-track: var(--book-track);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
+.gazette-scroll-body > * {
+  flex-shrink: 0;
+}
+
 .gazette-scroll-body::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 
 .gazette-scroll-body::-webkit-scrollbar-track {
-  background: rgba(8, 28, 44, 0.55);
-  border-radius: 8px;
+  background: var(--book-track);
+  border-radius: 999px;
 }
 
 .gazette-scroll-body::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #38bdf8, #0284c7);
-  border-radius: 8px;
-  border: 2px solid rgba(8, 28, 44, 0.55);
+  background: var(--book-scrollbar);
+  border-radius: 999px;
 }
 
-/* Hero Banner */
+/* Hero Banner — UB Maroon & Antique Gold Crest */
 .gazette-hero-banner {
   position: relative;
-  border-radius: 14px;
-  border: 2.5px solid #f5c542;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 2px solid #c89a2c;
   background:
-    radial-gradient(circle at 82% 22%, rgba(245, 197, 66, 0.28), transparent 48%),
-    linear-gradient(135deg, #580a19 0%, #7b1127 52%, #3a0711 100%);
+    radial-gradient(circle at 85% 20%, rgba(234, 179, 8, 0.25), transparent 50%),
+    linear-gradient(135deg, #5c0b1c 0%, #7b1127 52%, #3b0611 100%);
   padding: 16px 20px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
-  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 236, 179, 0.28),
+    0 8px 20px rgba(74, 9, 23, 0.24);
 }
 
 .gazette-hero-inner {
@@ -1961,14 +1999,14 @@ dialog.ublive-gazette-dialog::backdrop {
 }
 
 .gazette-hero-seal {
-  inline-size: 76px;
-  block-size: 76px;
+  inline-size: 74px;
+  block-size: 74px;
   object-fit: contain;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
+  background: #fffdf8;
   padding: 4px;
-  border: 2.5px solid #f5c542;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+  border: 2px solid #c89a2c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   flex-shrink: 0;
 }
 
@@ -1978,30 +2016,30 @@ dialog.ublive-gazette-dialog::backdrop {
 
 .gazette-hero-kicker {
   margin: 0 0 4px;
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: #fde047;
+  color: #fde68a;
   text-transform: uppercase;
 }
 
 .gazette-hero-heading {
   margin: 0;
-  font-family: 'Cinzel', 'Outfit', serif;
-  font-size: clamp(1.45rem, 1.15rem + 1.4vw, 2.2rem);
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  font-size: clamp(1.4rem, 1.15rem + 1.2vw, 2.05rem);
   font-weight: 900;
   letter-spacing: 0.04em;
-  color: #fffbeb;
-  text-shadow:
-    0 3px 0 #3f0610,
-    0 6px 14px rgba(0, 0, 0, 0.55);
+  color: #fff8e0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 .gazette-hero-sub {
   margin: 4px 0 0;
-  font-size: clamp(0.82rem, 0.78rem + 0.3vw, 0.96rem);
-  font-weight: 600;
-  color: #fde68a;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(0.92rem, 0.86rem + 0.3vw, 1.06rem);
+  font-weight: 500;
+  color: #fef3c7;
 }
 
 .gazette-hero-crest-pills {
@@ -2013,23 +2051,26 @@ dialog.ublive-gazette-dialog::backdrop {
 .gazette-hero-tag {
   padding: 4px 11px;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.55);
-  border: 1px solid rgba(253, 224, 71, 0.55);
-  color: #fef9c3;
-  font-size: 0.75rem;
-  font-weight: 800;
+  background: rgba(38, 5, 12, 0.55);
+  border: 1px solid rgba(200, 154, 44, 0.65);
+  color: #fff8e0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .gazette-date-strip {
-  font-size: 0.96rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.88rem;
   font-weight: 800;
-  color: #fde047;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-  padding-inline: 2px;
+  color: #7b1127;
+  letter-spacing: 0.03em;
+  padding: 4px 2px 8px;
+  border-block-end: 1.5px dashed rgba(138, 95, 52, 0.35);
 }
 
-/* 3 Feature Cards Row (Growtopia Gazette style) */
+/* 3 Feature Cards Row — Parchment & UB Academic Accents */
 .gazette-feature-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2039,33 +2080,36 @@ dialog.ublive-gazette-dialog::backdrop {
 .gazette-feature-card {
   display: flex;
   align-items: stretch;
-  padding: 6px;
-  border-radius: 12px;
-  border: 2.5px solid #ffffff;
-  color: #ffffff;
+  padding: 7px;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1.5px solid rgba(148, 106, 56, 0.38);
+  border-inline-start: 5px solid #7b1127;
+  color: var(--book-ink);
   text-decoration: none;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
-  transition: transform 0.14s ease, filter 0.14s ease;
+  box-shadow: 0 4px 12px rgba(74, 46, 29, 0.1);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
   font-family: inherit;
 }
 
 .gazette-feature-card:hover {
   transform: translateY(-2px);
-  filter: brightness(1.07);
+  background: #fef8e6;
+  border-color: #c89a2c;
 }
 
 .gazette-card-amber {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-inline-start-color: #7b1127;
 }
 
 .gazette-card-blue {
-  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  border-inline-start-color: #b45309;
 }
 
 .gazette-card-green {
-  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+  border-inline-start-color: #15803d;
 }
 
 .gazette-feat-visual {
@@ -2073,48 +2117,62 @@ dialog.ublive-gazette-dialog::backdrop {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-inline-size: 86px;
+  min-inline-size: 82px;
   padding: 8px 6px;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.34);
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
   margin-inline-end: 10px;
+  flex-shrink: 0;
+}
+
+.gazette-card-amber .gazette-feat-visual {
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border: 1px solid #c89a2c;
+}
+
+.gazette-card-blue .gazette-feat-visual {
+  background: linear-gradient(135deg, #9a5b13 0%, #74420a 100%);
+  border: 1px solid #e5b84b;
+}
+
+.gazette-card-green .gazette-feat-visual {
+  background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+  border: 1px solid #86efac;
 }
 
 .gazette-feat-emoji {
-  font-size: 1.65rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
 .gazette-feat-tag {
   margin-block-start: 5px;
-  font-size: 0.63rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: #fef08a;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fff8e0;
   text-align: center;
 }
 
 .gazette-feat-label {
   display: flex;
   align-items: center;
-  font-size: 0.88rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
   font-weight: 800;
-  line-height: 1.25;
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  line-height: 1.3;
+  color: #3b190d;
   padding-inline-end: 4px;
 }
 
-/* Body Prose & Bullets */
+/* Body Prose & Bullets on Parchment */
 .gazette-prose {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 0.93rem;
-  line-height: 1.55;
-  color: #f1f5f9;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--book-ink);
 }
 
 .gazette-prose p {
@@ -2122,43 +2180,45 @@ dialog.ublive-gazette-dialog::backdrop {
 }
 
 .gazette-hl-gold {
-  color: #fde047;
+  color: #7b1127;
   font-weight: 800;
 }
 
 .gazette-hl-cyan {
-  color: #67e8f9;
+  color: #8a5609;
   font-weight: 800;
 }
 
 .gazette-hl-pink {
-  color: #f9a8d4;
+  color: #15803d;
   font-weight: 800;
 }
 
 .gazette-bullet-list {
   list-style: none;
   margin: 4px 0 0;
-  padding: 10px 14px;
+  padding: 12px 15px;
   border-radius: 10px;
-  background: rgba(12, 37, 56, 0.65);
-  border: 1.5px solid rgba(125, 211, 252, 0.3);
+  background: #fffdf8;
+  border: 1.5px solid rgba(148, 106, 56, 0.34);
+  border-inline-start: 5px solid #7b1127;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .gazette-bullet-list li {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
+  color: #3b190d;
 }
 
 .gazette-diamond {
-  color: #f59e0b;
-  font-size: 0.95rem;
-  line-height: 1.3;
+  color: #7b1127;
+  font-size: 0.92rem;
+  line-height: 1.35;
 }
 
 /* Callout Divider & 3 Official Hub Cards (QR + UB.EDU.PH + YouTube) */
@@ -2167,29 +2227,33 @@ dialog.ublive-gazette-dialog::backdrop {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  margin-block-start: 2px;
+  margin-block-start: 4px;
+  padding-block-start: 10px;
+  border-block-start: 1.5px solid rgba(138, 95, 52, 0.25);
 }
 
 .gazette-callout-pill {
   display: inline-block;
   padding: 5px 14px;
-  border-radius: 6px;
-  background: rgba(56, 189, 248, 0.25);
-  border: 1.5px solid rgba(125, 211, 252, 0.55);
-  color: #e0f2fe;
-  font-size: 0.9rem;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border: 1.5px solid #c89a2c;
+  color: #fff8e0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
   font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 .gazette-sub-note {
   margin: 0;
   font-size: 0.88rem;
-  color: #e2e8f0;
+  color: var(--book-ink-muted);
 }
 
 .gazette-hub-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-template-columns: 1.3fr 1fr 1fr;
   gap: 12px;
 }
 
@@ -2197,40 +2261,40 @@ dialog.ublive-gazette-dialog::backdrop {
   display: flex;
   flex-direction: column;
   border-radius: 12px;
-  border: 2.5px solid #ffffff;
+  background: #fffdf8;
+  border: 1.5px solid rgba(148, 106, 56, 0.42);
   overflow: hidden;
   text-decoration: none;
-  color: #ffffff;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
-  transition: transform 0.14s ease, filter 0.14s ease;
+  color: var(--book-ink);
+  box-shadow: 0 5px 14px rgba(74, 46, 29, 0.12);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .gazette-hub-card:hover {
   transform: translateY(-2px);
-  filter: brightness(1.06);
+  border-color: #7b1127;
+  box-shadow: 0 8px 20px rgba(123, 17, 39, 0.18);
 }
 
 .gazette-hub-header {
   padding: 7px 10px;
-  font-size: 0.74rem;
-  font-weight: 900;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  font-weight: 800;
   letter-spacing: 0.05em;
   text-align: center;
   text-transform: uppercase;
-  background: rgba(15, 23, 42, 0.55);
-  border-block-end: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: #fff8e0;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border-block-end: 1.5px solid #c89a2c;
 }
 
-.gazette-hub-qr-card {
-  background: linear-gradient(145deg, #7b1127 0%, #4c0917 100%);
+.gazette-hub-ub-card .gazette-hub-header {
+  background: linear-gradient(135deg, #6b3e12 0%, #4a2808 100%);
 }
 
-.gazette-hub-ub-card {
-  background: linear-gradient(145deg, #0284c7 0%, #0369a1 100%);
-}
-
-.gazette-hub-yt-card {
-  background: linear-gradient(145deg, #b91c1c 0%, #7f1d1d 100%);
+.gazette-hub-yt-card .gazette-hub-header {
+  background: linear-gradient(135deg, #991b1b 0%, #6b1111 100%);
 }
 
 .gazette-qr-showcase {
@@ -2239,15 +2303,17 @@ dialog.ublive-gazette-dialog::backdrop {
   gap: 12px;
   padding: 12px;
   flex: 1;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8efe0 100%);
 }
 
 .gazette-qr-img {
-  inline-size: 124px;
-  block-size: 124px;
+  inline-size: 118px;
+  block-size: 118px;
   border-radius: 10px;
   background: #ffffff;
-  padding: 4px;
-  border: 2.5px solid #f5c542;
+  padding: 5px;
+  border: 2px solid #7b1127;
+  box-shadow: 0 3px 10px rgba(74, 12, 24, 0.16);
   flex-shrink: 0;
   image-rendering: pixelated;
 }
@@ -2257,6 +2323,7 @@ dialog.ublive-gazette-dialog::backdrop {
   flex-direction: column;
   gap: 5px;
   font-size: 0.82rem;
+  color: #3b190d;
 }
 
 .gazette-qr-tag {
@@ -2264,15 +2331,18 @@ dialog.ublive-gazette-dialog::backdrop {
   align-self: flex-start;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #f5c542;
-  color: #3f0610;
-  font-size: 0.66rem;
-  font-weight: 900;
+  background: #fef3c7;
+  border: 1px solid #c89a2c;
+  color: #7b1127;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
 }
 
 .gazette-qr-url {
-  font-size: 0.72rem;
-  color: #fde68a;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  color: #6b4c35;
   word-break: break-all;
 }
 
@@ -2285,50 +2355,53 @@ dialog.ublive-gazette-dialog::backdrop {
   padding: 14px 12px;
   gap: 6px;
   flex: 1;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8efe0 100%);
 }
 
 .gazette-hub-seal {
-  inline-size: 58px;
-  block-size: 58px;
+  inline-size: 56px;
+  block-size: 56px;
   border-radius: 50%;
   background: #ffffff;
   padding: 3px;
-  border: 2px solid #fde047;
+  border: 2px solid #c89a2c;
 }
 
 .gazette-hub-yt-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 58px;
-  block-size: 42px;
-  border-radius: 12px;
-  background: #ff0000;
-  border: 2px solid #ffffff;
-  color: #ffffff;
-  font-size: 1.45rem;
+  inline-size: 56px;
+  block-size: 40px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border: 1.5px solid #c89a2c;
+  color: #fff8e0;
+  font-size: 1.35rem;
   font-weight: 900;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 8px rgba(123, 17, 39, 0.25);
 }
 
 .gazette-hub-title {
-  font-size: 0.9rem;
-  font-weight: 900;
-  color: #ffffff;
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #4d0917;
 }
 
 .gazette-hub-sub {
   font-size: 0.74rem;
-  color: #e0f2fe;
-  line-height: 1.3;
+  color: var(--book-ink-muted);
+  line-height: 1.35;
 }
 
-/* Social Media Square Icon Tiles & Pill Buttons (00:05 of reference video) */
+/* Social Media Square Icon Tiles & Pill Buttons on Parchment */
 .gazette-socials-heading {
   margin: 4px 0 0;
-  font-size: 0.9rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.84rem;
   font-weight: 800;
-  color: #e0f2fe;
+  color: #5c0b1c;
 }
 
 .gazette-social-tiles {
@@ -2344,41 +2417,42 @@ dialog.ublive-gazette-dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  inline-size: 92px;
+  inline-size: 94px;
   block-size: 84px;
   border-radius: 12px;
-  border: 2.5px solid #ffffff;
-  color: #ffffff;
+  border: 2px solid #c89a2c;
+  color: #fff8e0;
   text-decoration: none;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 5px 12px rgba(74, 12, 24, 0.22);
   transition: transform 0.14s ease, filter 0.14s ease;
 }
 
 .gazette-social-tile:hover {
   transform: translateY(-2px) scale(1.03);
-  filter: brightness(1.1);
+  filter: brightness(1.08);
 }
 
 .tile-facebook {
-  background: linear-gradient(180deg, #1877f2 0%, #0d5bd9 100%);
+  background: linear-gradient(145deg, #1e40af 0%, #1e3a8a 100%);
 }
 
 .tile-youtube {
-  background: linear-gradient(180deg, #ff0000 0%, #c80000 100%);
+  background: linear-gradient(145deg, #b91c1c 0%, #7f1d1d 100%);
 }
 
 .tile-lrc {
-  background: linear-gradient(180deg, #8b152c 0%, #5b0c1c 100%);
+  background: linear-gradient(145deg, #7b1127 0%, #520a18 100%);
 }
 
 .tile-ubweb {
-  background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+  background: linear-gradient(145deg, #9a5b13 0%, #713f09 100%);
 }
 
 .tile-label {
-  font-size: 0.72rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
 }
 
 .gazette-pill-links {
@@ -2391,23 +2465,26 @@ dialog.ublive-gazette-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 42px;
+  min-block-size: 40px;
   padding: 8px 14px;
-  border-radius: 10px;
-  border: 2.5px solid #ffffff;
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 900;
+  border-radius: 9px;
+  border: 1.5px solid rgba(138, 95, 52, 0.42);
+  background: #fffdf7;
+  color: #4d0917;
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  font-weight: 800;
   letter-spacing: 0.03em;
   text-decoration: none;
   text-align: center;
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3);
-  transition: transform 0.12s ease, filter 0.12s ease;
+  box-shadow: 0 2px 6px rgba(74, 46, 29, 0.08);
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
 }
 
 .gazette-pill-btn:hover {
-  filter: brightness(1.1);
+  background: #fef3d6;
+  border-color: #7b1127;
+  color: #7b1127;
   transform: translateY(-1px);
 }
 
@@ -2419,16 +2496,17 @@ dialog.ublive-gazette-dialog::backdrop {
 }
 
 .gazette-info-strip {
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: rgba(56, 189, 248, 0.22);
-  border-inline-start: 4px solid #fde047;
-  font-size: 0.86rem;
-  color: #f8fafc;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #f5ebd6;
+  border: 1px solid rgba(148, 106, 56, 0.32);
+  border-inline-start: 4px solid #7b1127;
+  font-size: 0.84rem;
+  color: var(--book-ink);
 }
 
 .gazette-info-strip a {
-  color: #fde047;
+  color: #7b1127;
   font-weight: 800;
   text-decoration: underline;
 }
@@ -2441,18 +2519,19 @@ dialog.ublive-gazette-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 96px;
+  min-inline-size: 110px;
   min-block-size: 42px;
-  padding: 8px 22px;
-  border-radius: 8px;
-  border: 2px solid #e0f2fe;
-  background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 900;
+  padding: 9px 26px;
+  border-radius: 10px;
+  border: 1.5px solid #c89a2c;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  color: #fff8e0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 16px rgba(74, 12, 24, 0.32);
   transition: transform 0.12s ease, filter 0.12s ease;
 }
 
@@ -2476,7 +2555,7 @@ dialog.ublive-gazette-dialog::backdrop {
 @media (max-height: 520px) and (orientation: landscape) {
   dialog.ublive-gazette-dialog,
   .gazette-shell {
-    max-block-size: 92vh;
+    max-block-size: 92dvh;
   }
 
   .gazette-topbar {
