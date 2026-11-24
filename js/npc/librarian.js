@@ -22,14 +22,14 @@ const NPCS = [
   {
     file: 'librarian_female2_v2.glb',
     name: 'Ms. Honey Grace D. Magpantay', // Technical Services Librarian
-    x: 10.50,
-    z: 22.55,
+    x: 11.40,
+    z: 23.50,
     speed: 1.15,
     waypoints: [
-      { x: 10.50, z: 22.55, pause: 1.8 }, // Front aisle inside Technical Room
-      { x: 12.20, z: 22.55, pause: 1.8 }, // East aisle north of archive shelf
-      { x: 12.20, z: 24.10, pause: 1.8 }, // Rear corridor south of archive stacks
-      { x: 10.50, z: 24.10, pause: 1.8 }, // Clear walkway east of Reception L-wing
+      { x: 11.40, z: 23.50, pause: 1.8 }, // Open interior aisle east of Reception L-wing
+      { x: 12.40, z: 23.50, pause: 1.8 }, // East aisle north of archive shelf
+      { x: 12.40, z: 24.45, pause: 1.8 }, // Rear corridor south of archive stacks
+      { x: 11.40, z: 24.45, pause: 1.8 }, // Clear interior walkway away from entry door
     ],
   },
   {
@@ -343,7 +343,7 @@ async function loadNPC(scene, parentNode, cfg) {
   collider.parent = parentNode;
   collider.position = new BABYLON.Vector3(cfg.x, 0.90, cfg.z);
   collider.isVisible = false;
-  collider.checkCollisions = true;
+  collider.checkCollisions = false; // NPCs collide against walls via ellipsoid, without blocking player passage
   collider.ellipsoid = new BABYLON.Vector3(0.30, 0.84, 0.30);
   collider.ellipsoidOffset = new BABYLON.Vector3(0, 0, 0);
 

@@ -7,7 +7,7 @@
  * with lightweight per-palette wardrobe materials for high FPS and visual variety.
  */
 
-import { NPCController } from './librarian.js?v=12.52';
+import { NPCController } from './librarian.js?v=12.59';
 
 const STORAGE_KEY = 'ublive_npc_missions_v1';
 
@@ -168,9 +168,9 @@ export const AREA_NPCS = [
     palette: 'ub_male_student',
     appearance: { hairColor: 'jet_black', skinTone: 'light_tan', headgear: 'spiky_quiff', headphones: 'charcoal', glasses: 'black', neck: 'ub_male_uniform', lanyardColor: 'navy', scaleY: 1.02, scaleXZ: 1.01 },
     floor: 0,
-    x: -15.35,
-    z: 13.38,
-    lookAt: [-14.40, 13.70],
+    x: -16.55,
+    z: 13.68,
+    lookAt: [-14.85, 13.68],
     greeting: [
       'Oh, hi! Come on in! We are rehearsing our software engineering capstone presentation here in <strong>Discussion Room 1</strong>.',
       'Feel free to check out our smart presentation screen and whiteboard — this glass-enclosed room lets UB study groups brainstorm together without disturbing quiet readers outside.',
@@ -202,9 +202,9 @@ export const AREA_NPCS = [
     palette: 'ub_male_student',
     appearance: { hairColor: 'espresso', skinTone: 'kayumanggi', headgear: 'backwards_cap', accColor: 'navy', glasses: 'black', neck: 'ub_male_uniform', lanyardColor: 'teal', backpack: false, scaleY: 1.01, scaleXZ: 0.98 },
     floor: 0,
-    x: -7.25,
-    z: 9.35,
-    lookAt: [-8.30, 10.65],
+    x: -4.00,
+    z: 9.75,
+    lookAt: [-7.60, 9.75],
     greeting: [
       'Welcome to the <strong>Internet Room</strong>! Students use these workstations for Gale eBooks, open-access research databases, and the Online Public Access Catalog.',
       'Just step up to any active workstation monitor and press <strong>[E]</strong> to launch OPAC search.',
@@ -372,9 +372,9 @@ export const AREA_NPCS = [
     palette: 'coral_blouse',
     appearance: { hairColor: 'espresso', skinTone: 'kayumanggi', headgear: 'beret', accColor: 'ub_maroon', neck: 'scarf', scarfColor: 'cream', backpack: false, scaleY: 0.97, scaleXZ: 0.97 },
     floor: 0,
-    x: -1.65,
-    z: 14.60,
-    lookAt: [-1.85, 16.00],
+    x: -0.72,
+    z: 14.92,
+    lookAt: [-1.85, 14.92],
     greeting: [
       'Welcome to the <strong>Audio-Visual Room &amp; Batangas Heritage</strong> area!',
       'Here we preserve documentary media, cultural archives, and historical materials celebrating Batangas heritage and University of Batangas milestones.',
@@ -406,9 +406,9 @@ export const AREA_NPCS = [
     palette: 'ochre_sweater',
     appearance: { hairColor: 'ash_brown', skinTone: 'golden_bronze', headgear: 'baseball_cap', accColor: 'forest', glasses: 'none', neck: 'none', backpack: true, backpackColor: 'charcoal', scaleY: 1.06, scaleXZ: 1.04 },
     floor: 0,
-    x: -4.55,
-    z: 14.45,
-    lookAt: [-4.65, 16.00],
+    x: -3.42,
+    z: 13.65,
+    lookAt: [-4.50, 14.80],
     greeting: [
       'Hello! I just finished submitting new textbook recommendations here at the <strong>Consultation &amp; Office Room</strong>.',
       'Faculty and student leaders regularly drop by to coordinate library orientations and book acquisitions.',
@@ -563,9 +563,9 @@ export const AREA_NPCS = [
     palette: 'ub_female_student',
     appearance: { hairColor: 'espresso', skinTone: 'fair_peach', headgear: 'ponytail', accColor: 'ub_gold', glasses: 'gold', neck: 'ub_female_uniform', lanyardColor: 'ub_gold', backpack: false, scaleY: 0.99, scaleXZ: 0.98 },
     floor: 1,
-    x: -3.02,
-    z: 27.05,
-    lookAt: [-3.02, 25.45],
+    x: -2.15,
+    z: 27.15,
+    lookAt: [-3.50, 26.80],
     greeting: [
       'Hey, welcome inside <strong>Discussion Room 3</strong>! Our capstone team just reserved this room to practice our final defense slides and map out our system architecture on the whiteboard.',
       'Any UB student group of 3 to 8 members can book Discussion Room 3 at the <strong>2F Circulation Desk</strong> for brainstorming, thesis reviews, or group study.',
@@ -597,9 +597,9 @@ export const AREA_NPCS = [
     palette: 'plum_blazer',
     appearance: { hairColor: 'ash_brown', skinTone: 'light_tan', headgear: 'beret', accColor: 'ub_gold', glasses: 'gold', neck: 'scarf', scarfColor: 'cream', backpack: false, scaleY: 0.99, scaleXZ: 0.98 },
     floor: 1,
-    x: 6.10,
-    z: 3.90,
-    lookAt: [9.00, 4.10],
+    x: 6.45,
+    z: 1.40,
+    lookAt: [7.80, 3.60],
     greeting: [
       'Welcome to the <strong>University of Batangas Museum</strong>! You just walked right through our grand mahogany double doors from the Second Floor Reading Hall.',
       'Here we preserve eight decades of Batangueño heritage — from our <strong>1946 founding as Western Philippine Colleges</strong> to cultural pottery, founding charters, and Brahman championship trophies.',
@@ -1962,7 +1962,7 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       collider.position = new BABYLON.Vector3(cfg.x, cfg.isSeated ? 0.70 : 0.90, cfg.z);
       collider.rotation.y = homeYaw;
       collider.isVisible = false;
-      collider.checkCollisions = !cfg.isSeated; // Seated NPCs sit on chairs without blocking aisles
+      collider.checkCollisions = false; // Never physically block doorways or room exploration
       collider.ellipsoid = new BABYLON.Vector3(0.30, 0.84, 0.30);
       collider.metadata = { type: 'npc', npcId: cfg.id };
       collider.isPickable = true;
