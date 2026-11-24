@@ -14,7 +14,7 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.52';
+import { createScene }           from './scene.js?v=12.53';
 import { setupPlayerController } from './player/playerController.js?v=12.51';
 import { QuestSystem }           from './systems/questSystem.js?v=12.50';
 import { InteractionManager }    from './interactionManager.js?v=12.50';

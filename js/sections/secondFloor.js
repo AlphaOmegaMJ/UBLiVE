@@ -975,13 +975,13 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
 
     // Sleek Low 2-Tier Dark-Mahogany Outward Display Bookcase (open-front shelving flush against glassWallZ = 25.55!)
     box('sf_na_low_bc',  4.00, 0.80, 0.04, 2.66, 0.40, naZ - 0.07, mahoganyWood, true);
-    box('sf_na_low_top', 4.06, 0.032, 0.36, 2.66, 0.815, naZ - 0.21, darkWoodTrim, false);
-    box('sf_na_low_bot', 4.00, 0.04, 0.32, 2.66, 0.02, naZ - 0.21, darkWoodTrim, false);
+    box('sf_na_low_top', 4.06, 0.032, 0.36, 2.66, 0.815, naZ - 0.21, darkWoodTrim, true);
+    box('sf_na_low_bot', 4.00, 0.04, 0.32, 2.66, 0.02, naZ - 0.21, darkWoodTrim, true);
     for (let s = 0; s < 2; s++) {
-      box(`sf_na_low_sh_${s}`, 3.94, 0.022, 0.28, 2.66, 0.12 + s * 0.34, naZ - 0.22, mahoganyWood, false);
+      box(`sf_na_low_sh_${s}`, 3.94, 0.022, 0.28, 2.66, 0.12 + s * 0.34, naZ - 0.22, mahoganyWood, true);
     }
     for (const dx of [0.66, 2.00, 3.33, 4.66]) {
-      box(`sf_na_low_div_${dx}`, 0.035, 0.80, 0.34, dx, 0.40, naZ - 0.21, darkWoodTrim, false);
+      box(`sf_na_low_div_${dx}`, 0.035, 0.80, 0.34, dx, 0.40, naZ - 0.21, darkWoodTrim, true);
     }
     const naBookColors = [blueTentMat, maroonChair, oakWood, laminateWht, blueLamMat, amberWood];
     for (let tier = 0; tier < 2; tier++) {
@@ -995,12 +995,12 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
     // Inside NEW ACQUISITIONS (Authentic 2 PARALLEL long East-West steel stacks w/ wide 1.36 m center aisle & 1.05 m front aisle!)
     // West open-front 2-tier wooden bookcase against Discussion Room 3 East wall (Z = 26.45..28.25)
     box('sf_na_west_bc',  0.04, 0.88, 1.80, -1.58, 0.44, 27.35, mahoganyWood, true);
-    box('sf_na_west_top', 0.32, 0.035, 1.84, -1.44, 0.895, 27.35, darkWoodTrim, false);
-    box('sf_na_west_s1',  0.30, 0.88, 0.035, -1.44, 0.44, 26.46, mahoganyWood, false);
-    box('sf_na_west_s2',  0.30, 0.88, 0.035, -1.44, 0.44, 28.24, mahoganyWood, false);
+    box('sf_na_west_top', 0.32, 0.035, 1.84, -1.44, 0.895, 27.35, darkWoodTrim, true);
+    box('sf_na_west_s1',  0.30, 0.88, 0.035, -1.44, 0.44, 26.46, mahoganyWood, true);
+    box('sf_na_west_s2',  0.30, 0.88, 0.035, -1.44, 0.44, 28.24, mahoganyWood, true);
     for (let t = 0; t < 2; t++) {
       const by = 0.25 + t * 0.36;
-      box(`sf_na_wbc_sh_${t}`, 0.28, 0.024, 1.74, -1.44, by - 0.13, 27.35, darkWoodTrim, false);
+      box(`sf_na_wbc_sh_${t}`, 0.28, 0.024, 1.74, -1.44, by - 0.13, 27.35, darkWoodTrim, true);
       for (let b = 0; b < 11; b++) {
         box(`sf_na_wbc_${t}_${b}`, 0.20, 0.24, 0.12, -1.42, by, 26.60 + b * 0.15, naBookColors[(b + t * 2) % naBookColors.length], false);
       }
@@ -1008,12 +1008,12 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
     // North open-front 5-tier dark wooden bookcase tucked cleanly at X = -0.15 (zero z-fighting! leaves 0.46 m entry reveal to stacks!)
     const nbcX = -0.15;
     box('sf_na_north_bc',  1.18, 2.18, 0.04, nbcX, 1.09, 28.88, mahoganyWood, true);
-    box('sf_na_north_top', 1.22, 0.04, 0.34, nbcX, 2.18, 28.73, darkWoodTrim, false);
-    box('sf_na_north_sL',  0.04, 2.18, 0.32, nbcX - 0.57, 1.09, 28.74, mahoganyWood, false);
-    box('sf_na_north_sR',  0.04, 2.18, 0.32, nbcX + 0.57, 1.09, 28.74, mahoganyWood, false);
+    box('sf_na_north_top', 1.22, 0.04, 0.34, nbcX, 2.18, 28.73, darkWoodTrim, true);
+    box('sf_na_north_sL',  0.04, 2.18, 0.32, nbcX - 0.57, 1.09, 28.74, mahoganyWood, true);
+    box('sf_na_north_sR',  0.04, 2.18, 0.32, nbcX + 0.57, 1.09, 28.74, mahoganyWood, true);
     for (let t = 0; t < 5; t++) {
       const sy = 0.28 + t * 0.39;
-      box(`sf_na_nbc_sh_${t}`, 1.10, 0.025, 0.30, nbcX, sy - 0.14, 28.73, darkWoodTrim, false);
+      box(`sf_na_nbc_sh_${t}`, 1.10, 0.025, 0.30, nbcX, sy - 0.14, 28.73, darkWoodTrim, true);
       for (let b = 0; b < 7; b++) {
         box(`sf_na_nbc_${t}_${b}`, 0.12, 0.25, 0.20, nbcX - 0.465 + b * 0.155, sy, 28.73, naBookColors[(b + t) % naBookColors.length], false);
       }
@@ -1101,8 +1101,8 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
 
     // Low dark-mahogany back bookcase snugged flush against the South face of the aligned glass partition (Z = 25.55!)
     box('sf_circ_low_bc',  3.80, 0.78, 0.04, 8.15, 0.39, staffBackZ - 0.06, mahoganyWood, true);
-    box('sf_circ_low_top', 3.84, 0.03, 0.26, 8.15, 0.79, staffBackZ - 0.17, darkWoodTrim, false);
-    box('sf_circ_low_sh',  3.76, 0.025, 0.22, 8.15, 0.42, staffBackZ - 0.17, darkWoodTrim, false);
+    box('sf_circ_low_top', 3.84, 0.03, 0.26, 8.15, 0.79, staffBackZ - 0.17, darkWoodTrim, true);
+    box('sf_circ_low_sh',  3.76, 0.025, 0.22, 8.15, 0.42, staffBackZ - 0.17, darkWoodTrim, true);
     for (let b = 0; b < 20; b++) {
       box(`sf_circ_lbc_b_${b}`, 0.13, 0.22, 0.16, 6.45 + b * 0.175, 0.54, staffBackZ - 0.17, (b % 3 === 0) ? warmWhite : naBookColors[b % naBookColors.length], false);
     }
@@ -1220,6 +1220,18 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
     rack.rotation.y = rotY;
 
     const stH = 2.18;
+    // Full-volume solid collision hull across the entire book rack so players cannot walk between vertical posts!
+    const rackCol = BABYLON.MeshBuilder.CreateBox(`sf_${name}_col`, {
+      width: stD + 0.04,
+      height: stH,
+      depth: stLen + 0.04,
+    }, scene);
+    rackCol.parent = rack;
+    rackCol.position = new BABYLON.Vector3(0, stH / 2, 0);
+    rackCol.isVisible = false;
+    rackCol.isPickable = false;
+    rackCol.checkCollisions = true;
+
     const bays = Math.max(2, Math.round(stLen / 1.1));
     for (let p = 0; p <= bays; p++) {
       const pz = -stLen / 2 + p * (stLen / bays);
@@ -1265,7 +1277,7 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
     } : null;
 
     [0.18, 0.58, 0.98, 1.38, 1.78, 2.14].forEach((sy, tIdx) => {
-      const sh = box(`${name}_sh_${tIdx}`, stD, 0.024, stLen, 0, sy, 0, steelGrey, false, rack);
+      const sh = box(`${name}_sh_${tIdx}`, stD, 0.024, stLen, 0, sy, 0, steelGrey, true, rack);
       if (shelfMeta && tIdx === 2) sh.metadata = shelfMeta;
       if (tIdx < 5) {
         const clusters = Math.max(2, Math.round(stLen / 0.85));
@@ -1345,7 +1357,7 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
       box(`sf_carrel_div_${i}_hi`, 0.52, 0.58, 0.03, carrelBackX - 0.26, 1.07, dz, mahoganyWood, true);
     }
     // West-facing study booth ONLY (opens right toward the 2 long golden-oak table columns)
-    box(`carrel_w_${i}_desk`,  carrelW - 0.04, 0.032, carrelBayD - 0.04, carrelBackX - carrelW / 2, 0.74, cz, mahoganyWood, false);
+    box(`carrel_w_${i}_desk`,  carrelW - 0.04, 0.032, carrelBayD - 0.04, carrelBackX - carrelW / 2, 0.74, cz, mahoganyWood, true);
     box(`carrel_w_${i}_shelf`, 0.24, 0.024, carrelBayD - 0.04, carrelBackX - 0.14, 1.12, cz, mahoganyWood, false);
     addMaroonMonoblocChair(`carrel_w_${i}_ch`, carrelBackX - 0.66, cz, Math.PI / 2, root);
   }
