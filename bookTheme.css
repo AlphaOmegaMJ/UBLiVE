@@ -2253,7 +2253,7 @@ dialog.ublive-gazette-dialog::backdrop {
 
 .gazette-hub-grid {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -2297,53 +2297,18 @@ dialog.ublive-gazette-dialog::backdrop {
   background: linear-gradient(135deg, #991b1b 0%, #6b1111 100%);
 }
 
-.gazette-qr-showcase {
-  display: flex;
+.gazette-hub-lrc-badge {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  flex: 1;
-  background: linear-gradient(180deg, #fffdf8 0%, #f8efe0 100%);
-}
-
-.gazette-qr-img {
-  inline-size: 118px;
-  block-size: 118px;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 5px;
-  border: 2px solid #7b1127;
-  box-shadow: 0 3px 10px rgba(74, 12, 24, 0.16);
-  flex-shrink: 0;
-  image-rendering: pixelated;
-}
-
-.gazette-qr-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 0.82rem;
-  color: #3b190d;
-}
-
-.gazette-qr-tag {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #fef3c7;
-  border: 1px solid #c89a2c;
-  color: #7b1127;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.64rem;
-  font-weight: 700;
-}
-
-.gazette-qr-url {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.68rem;
-  color: #6b4c35;
-  word-break: break-all;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border: 2px solid #c89a2c;
+  color: #fff8e0;
+  font-size: 1.55rem;
+  box-shadow: 0 3px 8px rgba(123, 17, 39, 0.25);
 }
 
 .gazette-hub-body {
