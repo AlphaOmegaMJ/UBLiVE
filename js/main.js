@@ -18,7 +18,7 @@ import { createScene }           from './scene.js?v=12.53';
 import { setupPlayerController } from './player/playerController.js?v=12.51';
 import { QuestSystem }           from './systems/questSystem.js?v=12.50';
 import { InteractionManager }    from './interactionManager.js?v=12.50';
-import { Minimap }               from './minimap.js?v=11.85';
+import { Minimap }               from './minimap.js?v=12.57';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=12.52';
@@ -820,7 +820,12 @@ async function init() {
     };
 
     const minimapCanvas = document.getElementById('minimap-canvas');
-    if (minimapCanvas) new Minimap(minimapCanvas, player, [], scene);
+    if (minimapCanvas) {
+      scene._minimap = new Minimap(minimapCanvas, player, sections, scene, {
+        questSystem: quest,
+        interactionManager: manager,
+      });
+    }
 
     setProgress(80, 'Wiring UB floor navigation & collegiate lighting...');
     setupStairLogic(scene, player, stairTriggerUp, stairTriggerDown, libStairs);
@@ -1246,14 +1251,17 @@ function setupPauseMenu() {
   window.addEventListener('keydown', event => {
     if (event.code !== 'Escape') return;
 
-    // 0. If native Exhibit Reader or UBLiVE Gazette <dialog> is open (or just dismissed by this Escape press), let <dialog> handle it without opening Pause Menu
+    // 0. If native Exhibit Reader, UBLiVE Gazette, or GTA Map <dialog> is open (or just dismissed by this Escape press), let <dialog> handle it without opening Pause Menu
     const exhibitDialog = document.getElementById('exhibit-dialog');
     const exhibitReader = currentScene?._exhibitReader;
+    const minimapSys = currentScene?._minimap;
     if (
       exhibitDialog?.open ||
       (exhibitReader && performance.now() - exhibitReader.lastCloseTime < 250) ||
       gazetteDialog?.open ||
-      (performance.now() - lastGazetteCloseTime < 250)
+      (performance.now() - lastGazetteCloseTime < 250) ||
+      minimapSys?.isFullMapOpen?.() ||
+      (minimapSys && performance.now() - minimapSys.lastCloseTime < 250)
     ) {
       return;
     }

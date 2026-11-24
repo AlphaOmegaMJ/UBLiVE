@@ -203,6 +203,10 @@ export class SettingsManager {
     }
 
     // 2. Minimap
+    const minimapContainer = document.getElementById('minimap-container');
+    if (minimapContainer) {
+      minimapContainer.style.display = this.settings.showMinimap ? '' : 'none';
+    }
     const minimapCanvas = document.getElementById('minimap-canvas');
     if (minimapCanvas) {
       minimapCanvas.style.display = this.settings.showMinimap ? 'block' : 'none';

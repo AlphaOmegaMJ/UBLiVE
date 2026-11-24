@@ -2541,3 +2541,473 @@ dialog.ublive-gazette-dialog::backdrop {
     block-size: 56px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GTA-STYLE HUD RADAR MINIMAP + FULL-SCREEN INTERACTIVE GPS MAP MODAL
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+#hud-map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1.5px solid #c89a2c;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  color: #fff8e0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(42, 8, 15, 0.36);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+#hud-map-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.gta-radar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: flex-end;
+  gap: 4px;
+  margin-block-start: 6px;
+  padding: 8px 10px 9px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(253, 249, 238, 0.95) 0%, rgba(244, 234, 213, 0.95) 100%);
+  border: 3px solid #5c0b1c;
+  box-shadow:
+    inset 0 0 0 1px rgba(200, 154, 44, 0.55),
+    0 12px 28px rgba(0, 0, 0, 0.52);
+  pointer-events: auto;
+  user-select: none;
+}
+
+.gta-radar-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  gap: 6px;
+}
+
+.gta-radar-floor-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border: 1px solid #c89a2c;
+  color: #fff8e0;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.gta-radar-mode-btn {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 95, 52, 0.45);
+  background: #fffdf8;
+  color: #4d0917;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gta-radar-mode-btn:hover {
+  background: #fef3d6;
+  border-color: #7b1127;
+}
+
+.gta-radar-ring-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 168px;
+  block-size: 168px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gta-radar-ring-btn canvas {
+  display: block;
+  inline-size: 168px;
+  block-size: 168px;
+  border-radius: 50%;
+}
+
+.gta-radar-north-pin {
+  position: absolute;
+  top: 11px;
+  left: 84px;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: #7b1127;
+  border: 1.5px solid #fde047;
+  color: #fff8e0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.66rem;
+  font-weight: 900;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.gta-radar-street-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 100%;
+  gap: 1px;
+  padding-block-start: 2px;
+}
+
+.gta-radar-zone-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #4d0917;
+  text-align: center;
+  max-inline-size: 164px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gta-radar-expand-hint {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #7b1127;
+}
+
+/* Full-Screen Interactive GTA Library Map Modal (<dialog id="gta-map-dialog">) */
+dialog.gta-map-dialog {
+  padding: 10px;
+  border: none;
+  background: transparent;
+  color: var(--book-ink);
+  max-inline-size: min(1080px, 95vw);
+  inline-size: min(1080px, 95vw);
+  max-block-size: min(90dvh, 780px);
+  margin: auto;
+  overflow: visible;
+}
+
+dialog.gta-map-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.gta-map-dialog::backdrop {
+  background: rgba(14, 8, 12, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+.gta-map-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-block-size: min(88dvh, 760px);
+  background: linear-gradient(180deg, #fdf9ee 0%, #f5ecd7 100%);
+  color: var(--book-ink);
+  border: 9px solid #5c0b1c;
+  outline: 1.5px solid rgba(255, 224, 150, 0.55);
+  outline-offset: -9px;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(168, 122, 42, 0.42),
+    -4px 0 0 -1px var(--book-paper-edge-1),
+    -7px 0 0 -2px var(--book-paper-edge-2),
+    4px 0 0 -1px var(--book-paper-edge-1),
+    7px 0 0 -2px var(--book-paper-edge-2),
+    0 26px 70px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.gta-map-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  background: linear-gradient(180deg, #f8f0dc 0%, #f1e4c8 100%);
+  border-block-end: 1.5px solid rgba(123, 17, 39, 0.25);
+}
+
+.gta-map-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gta-map-icon {
+  font-size: 1.45rem;
+}
+
+.gta-map-title {
+  margin: 0;
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+  font-weight: 800;
+  color: #4d0917;
+}
+
+.gta-map-floor-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gta-map-floor-tab {
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(138, 95, 52, 0.36);
+  background: #fffdf7;
+  color: #5c3d26;
+  font-family: 'Cinzel', serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.gta-map-floor-tab.active {
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border-color: #c89a2c;
+  color: #fff8e0;
+}
+
+.gta-map-wp-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  background: #f2e6cc;
+  border-block-end: 1px solid rgba(138, 95, 52, 0.28);
+  font-size: 0.84rem;
+}
+
+.gta-wp-muted {
+  color: #6b4c35;
+  font-weight: 600;
+}
+
+.gta-wp-active {
+  color: #5c0b1c;
+}
+
+.gta-clear-wp-btn {
+  padding: 4px 11px;
+  border-radius: 7px;
+  border: 1px solid #c89a2c;
+  background: #7b1127;
+  color: #fff8e0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gta-map-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 14px;
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gta-map-canvas-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gta-map-canvas-wrap {
+  border-radius: 12px;
+  border: 2.5px solid #5c0b1c;
+  overflow: hidden;
+  background: #0f1724;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+#gta-fullmap-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  cursor: crosshair;
+}
+
+.gta-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #fffdf8;
+  border: 1px solid rgba(148, 106, 56, 0.34);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #3b190d;
+}
+
+.gta-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.leg-dot {
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+}
+
+.leg-you { background: #fde047; border: 1.5px solid #7b1127; }
+.leg-wp { background: #e879f9; }
+.leg-mission { background: #f59e0b; }
+.leg-done { background: #22c55e; }
+.leg-opac { background: #38bdf8; }
+.leg-stairs { background: #4ade80; }
+
+.gta-map-sidebar {
+  display: flex;
+  flex-direction: column;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1.5px solid rgba(148, 106, 56, 0.36);
+  overflow: hidden;
+  max-block-size: 540px;
+}
+
+.gta-sidebar-hdr {
+  padding: 9px 12px;
+  background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
+  border-block-end: 1.5px solid #c89a2c;
+  color: #fff8e0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.gta-map-directory {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gta-dir-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 106, 56, 0.32);
+  border-inline-start: 4px solid #7b1127;
+  background: #fffdf8;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.gta-dir-item:hover {
+  background: #fef8e6;
+  border-color: #c89a2c;
+}
+
+.gta-dir-item.active-wp {
+  background: #faf5ff;
+  border-color: #c084fc;
+  border-inline-start-color: #9333ea;
+}
+
+.gta-dir-item.is-visited {
+  border-inline-start-color: #15803d;
+}
+
+.gta-dir-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gta-dir-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #3b190d;
+}
+
+.gta-dir-sub {
+  font-size: 0.68rem;
+  color: #6b4c35;
+}
+
+.gta-dir-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.gta-dir-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+.badge-done { background: #dcfce7; color: #166534; }
+.badge-mission { background: #fef3c7; color: #92400e; }
+.badge-open { background: #e0f2fe; color: #075985; }
+.badge-locked { background: #fee2e2; color: #991b1b; }
+
+.gta-dir-gps-pill {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #7b1127;
+}
+
+@media (max-width: 860px) {
+  .gta-map-body {
+    grid-template-columns: 1fr;
+  }
+
+  .gta-radar-card {
+    padding: 5px 7px 6px;
+  }
+
+  .gta-radar-ring-btn,
+  .gta-radar-ring-btn canvas {
+    inline-size: 122px;
+    block-size: 122px;
+  }
+}

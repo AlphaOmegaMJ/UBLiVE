@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="styles.css?v=12.45" />
   <link rel="stylesheet" href="dialogue.css?v=12.36" />
   <link rel="stylesheet" href="miniGame.css" />
-  <link rel="stylesheet" href="bookTheme.css?v=12.56" />
+  <link rel="stylesheet" href="bookTheme.css?v=12.57" />
 
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
   <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
@@ -303,10 +303,27 @@
           </div>
           <button id="hud-settings-btn" title="Reading Room Settings">⚙️ Reading Room</button>
           <button id="vr-btn">🥽 Immersive VR</button>
+          <button id="hud-map-btn" type="button" title="Open Full Interactive Library Map">🗺️ Map</button>
           <button id="gazette-btn" type="button" title="Open The UBLiVE Gazette &amp; Official UB Links">📰 Gazette</button>
           <button id="quests-btn" title="View all library quests">📜 Library Guide</button>
         </div>
         <div id="fps-counter" class="hidden">FPS: <span id="fps-val">60</span></div>
+
+        <!-- GTA-Style Live HUD Radar Minimap (click/tap to open Full Interactive Map) -->
+        <div id="minimap-container" class="gta-radar-card" role="region" aria-label="Library Radar Minimap">
+          <div class="gta-radar-top-row">
+            <span id="minimap-floor-badge" class="gta-radar-floor-pill">1F</span>
+            <button id="minimap-mode-btn" class="gta-radar-mode-btn" type="button" title="Rotating GTA Radar (click for North-Up)">🧭 ROT</button>
+          </div>
+          <button id="minimap-radar-click" class="gta-radar-ring-btn" type="button" title="Click or Tap to Open Full Interactive Library Map">
+            <canvas id="minimap-canvas" width="168" height="168"></canvas>
+            <span id="minimap-north-pin" class="gta-radar-north-pin" aria-hidden="true">N</span>
+          </button>
+          <div class="gta-radar-street-bar">
+            <span id="minimap-zone-name" class="gta-radar-zone-name">Outdoor Courtyard</span>
+            <span class="gta-radar-expand-hint">🗺️ Tap for Map</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1102,6 +1119,55 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/main.js?v=12.56"></script>
+  <!-- Full-Screen Interactive GTA Library Map & GPS Waypoint Modal -->
+  <dialog id="gta-map-dialog" class="gta-map-dialog" closedby="any" aria-labelledby="gta-map-title">
+    <div class="gta-map-shell">
+      <header class="gta-map-topbar">
+        <div class="gta-map-title-group">
+          <span class="gta-map-icon" aria-hidden="true">🗺️</span>
+          <div>
+            <p class="pause-menu-kicker">UB Learning Resource Center • GPS Blueprint Radar</p>
+            <h2 id="gta-map-title" class="gta-map-title">Interactive Library Map &amp; GPS Waypoint</h2>
+          </div>
+        </div>
+
+        <div class="gta-map-floor-tabs" role="tablist" aria-label="Select library floor">
+          <button id="gta-map-tab-1f" class="gta-map-floor-tab active" type="button">1F — Ground Floor (14 Areas)</button>
+          <button id="gta-map-tab-2f" class="gta-map-floor-tab" type="button">2F — Second Floor (7 Areas)</button>
+        </div>
+
+        <form method="dialog" class="gazette-close-form">
+          <button type="submit" value="close" class="gazette-close-x" aria-label="Close Interactive Library Map">✕</button>
+        </form>
+      </header>
+
+      <div id="gta-map-waypoint-status" class="gta-map-wp-bar" role="status" aria-live="polite">
+        <span class="gta-wp-muted">🎯 Click any room on the map or directory to set a GPS Waypoint</span>
+      </div>
+
+      <div class="gta-map-body">
+        <div class="gta-map-canvas-panel">
+          <div class="gta-map-canvas-wrap">
+            <canvas id="gta-fullmap-canvas" width="740" height="500"></canvas>
+          </div>
+          <div class="gta-map-legend" aria-label="Map symbols legend">
+            <span class="gta-leg-item"><i class="leg-dot leg-you"></i> You &amp; View Cone</span>
+            <span class="gta-leg-item"><i class="leg-dot leg-wp"></i> 🎯 GPS Waypoint</span>
+            <span class="gta-leg-item"><i class="leg-dot leg-mission"></i> ! NPC Mission</span>
+            <span class="gta-leg-item"><i class="leg-dot leg-done"></i> ✓ Explored / Done</span>
+            <span class="gta-leg-item"><i class="leg-dot leg-opac"></i> OPAC Terminal</span>
+            <span class="gta-leg-item"><i class="leg-dot leg-stairs"></i> Stairs (1F↔2F)</span>
+          </div>
+        </div>
+
+        <aside class="gta-map-sidebar" aria-label="Library sections directory">
+          <div class="gta-sidebar-hdr">📍 Floor Sections Directory (Click to Set GPS)</div>
+          <div id="gta-map-directory" class="gta-map-directory"></div>
+        </aside>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/main.js?v=12.57"></script>
 </body>
 </html>
