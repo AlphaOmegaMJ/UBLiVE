@@ -64,6 +64,8 @@ const loaderQuoteAuthor = document.getElementById('loader-quote-author');
 const loaderQuoteBody   = document.getElementById('loader-quote-body');
 const hud = document.getElementById('hud');
 const vrButton = document.getElementById('vr-btn');
+const gazetteButton = document.getElementById('gazette-btn');
+const gazetteDialog = document.getElementById('ublive-gazette-dialog');
 const questsButton = document.getElementById('quests-btn');
 const questsModal = document.getElementById('quests-modal');
 const closeQuestsButton = document.getElementById('close-quests-btn');
@@ -919,6 +921,7 @@ async function init() {
     setProgress(100, 'Welcome to UBLiVE, Ubian!');
     await sleep(mobileLite ? 350 : 700);
     hideLoader();
+    openUbliveGazette();
   } catch (err) {
     console.error('Init error:', err);
     if (loaderText) loaderText.textContent = 'Error: ' + (err?.message || err);
@@ -1088,8 +1091,10 @@ function setupLandingPage() {
   openAboutButton?.addEventListener('click', () => creditsManager.open('about'));
   backToHomeButton?.addEventListener('click', () => setLandingView('hero'));
   closeAuthButton?.addEventListener('click', closeAuthModal);
+  gazetteButton?.addEventListener('click', openUbliveGazette);
   questsButton?.addEventListener('click', openQuestsModal);
   closeQuestsButton?.addEventListener('click', closeQuestsModal);
+  setupUbliveGazette();
   document.querySelectorAll('.quest-tab').forEach(tab => {
     tab.addEventListener('click', () => _setQuestsTab(tab.getAttribute('data-tab')));
   });
@@ -1169,6 +1174,71 @@ async function handleVisitorCheckinSubmit(event) {
   }
 }
 
+let lastGazetteCloseTime = 0;
+
+function openUbliveGazette() {
+  if (!gazetteDialog || gazetteDialog.open) return;
+  try {
+    currentPlayer?.cameraDirection?.set?.(0, 0, 0);
+    currentPlayer?.cameraRotation?.set?.(0, 0, 0);
+    if (typeof gazetteDialog.showModal === 'function') {
+      gazetteDialog.showModal();
+    } else {
+      gazetteDialog.setAttribute('open', '');
+    }
+    const scrollBody = gazetteDialog.querySelector('.gazette-scroll-body');
+    if (scrollBody) scrollBody.scrollTop = 0;
+  } catch (err) {
+    console.warn('[UBLiVE Gazette] Could not open dialog:', err);
+  }
+}
+
+function closeUbliveGazette() {
+  if (!gazetteDialog || !gazetteDialog.open) return;
+  if (typeof gazetteDialog.close === 'function') {
+    gazetteDialog.close();
+  } else {
+    gazetteDialog.removeAttribute('open');
+  }
+}
+
+function setupUbliveGazette() {
+  if (!gazetteDialog || setupUbliveGazette.initialized) return;
+  setupUbliveGazette.initialized = true;
+
+  gazetteDialog.addEventListener('close', () => {
+    lastGazetteCloseTime = performance.now();
+    // Reset returnValue on close so Esc / light-dismiss never leaks stale button values
+    gazetteDialog.returnValue = '';
+  });
+
+  // Fallback for browsers without native <dialog closedby="any"> support (e.g., Safari)
+  if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+    gazetteDialog.addEventListener('click', (event) => {
+      if (event.target !== gazetteDialog) return;
+      const rect = gazetteDialog.getBoundingClientRect();
+      const isDialogContent = (
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width
+      );
+      if (isDialogContent) return;
+      gazetteDialog.close();
+    });
+  }
+
+  gazetteDialog.querySelectorAll('[data-gazette-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.getAttribute('data-gazette-action');
+      closeUbliveGazette();
+      if (action === 'open-quests') {
+        openQuestsModal();
+      }
+    });
+  });
+}
+
 function setupPauseMenu() {
   if (setupPauseMenu.initialized) return;
   setupPauseMenu.initialized = true;
@@ -1176,10 +1246,15 @@ function setupPauseMenu() {
   window.addEventListener('keydown', event => {
     if (event.code !== 'Escape') return;
 
-    // 0. If native Exhibit Reader <dialog> is open (or just dismissed by this Escape press), let <dialog> handle it without opening Pause Menu
+    // 0. If native Exhibit Reader or UBLiVE Gazette <dialog> is open (or just dismissed by this Escape press), let <dialog> handle it without opening Pause Menu
     const exhibitDialog = document.getElementById('exhibit-dialog');
     const exhibitReader = currentScene?._exhibitReader;
-    if (exhibitDialog?.open || (exhibitReader && performance.now() - exhibitReader.lastCloseTime < 250)) {
+    if (
+      exhibitDialog?.open ||
+      (exhibitReader && performance.now() - exhibitReader.lastCloseTime < 250) ||
+      gazetteDialog?.open ||
+      (performance.now() - lastGazetteCloseTime < 250)
+    ) {
       return;
     }
 
