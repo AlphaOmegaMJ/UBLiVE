@@ -17,7 +17,7 @@ import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v
 import { createScene }           from './scene.js?v=12.53';
 import { setupPlayerController } from './player/playerController.js?v=12.51';
 import { QuestSystem }           from './systems/questSystem.js?v=12.50';
-import { InteractionManager }    from './interactionManager.js?v=12.50';
+import { InteractionManager }    from './interactionManager.js?v=12.58';
 import { Minimap }               from './minimap.js?v=12.57';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
@@ -35,7 +35,7 @@ import { VRManager }             from './vr/vrManager.js?v=11.20';
 import { OPACSystem }            from './systems/opacSystem.js?v=12.48';
 import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.36';
-import { ExhibitReader }         from './systems/exhibitReader.js?v=12.50';
+import { ExhibitReader }         from './systems/exhibitReader.js?v=12.58';
 import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.50';
 import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.50';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';

@@ -96,21 +96,6 @@
     inset 0 1px 0 rgba(255, 238, 196, 0.35);
 }
 
-/* Hanging Crimson Silk Ribbon Bookmark at Center Spine */
-.dialogue-ribbon {
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 20px;
-  height: 36px;
-  background: linear-gradient(180deg, #a61c34 0%, #7b1127 72%, #520919 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38);
-  z-index: 4;
-  pointer-events: none;
-}
-
 /* Two-Page Open Cream Parchment Spread with Stacked Paper Edges */
 .dialogue-box.dialogue-spread {
   position: relative;
@@ -734,8 +719,7 @@
     max-block-size: 80dvh;
     overflow-y: auto;
   }
-  .dialogue-spine,
-  .dialogue-ribbon {
+  .dialogue-spine {
     display: none;
   }
   .dialogue-page {

@@ -798,7 +798,6 @@ export class ExhibitReader {
           </div>
 
           <div class="brochure-book-cover">
-            <div class="brochure-ribbon" aria-hidden="true"></div>
             <div class="brochure-spread" id="brochure-spread">
               <section class="brochure-page brochure-page-left" id="brochure-page-left" aria-label="Left brochure page"></section>
               <div class="brochure-spine" aria-hidden="true"></div>

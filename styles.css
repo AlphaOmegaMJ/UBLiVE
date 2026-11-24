@@ -5268,21 +5268,6 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-/* Silk Ribbon Bookmark Hanging at Center Spine */
-.brochure-ribbon {
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 20px;
-  height: 36px;
-  background: linear-gradient(180deg, #991b1b 0%, #7b1127 75%, #5b0c1c 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38);
-  z-index: 4;
-  pointer-events: none;
-}
-
 /* Two-Page Open Paper Spread */
 .brochure-spread {
   --flip-progress: 0;
@@ -6318,7 +6303,6 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
     overflow-y: auto;
   }
   .brochure-spine,
-  .brochure-ribbon,
   .brochure-corner,
   .brochure-flip-leaf,
   .brochure-flip-shadow {

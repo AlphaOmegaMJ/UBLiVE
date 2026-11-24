@@ -1132,7 +1132,6 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
         <button class="dialogue-top-close" id="dialogue-top-close-btn" type="button">✕ Close Book</button>
       </div>
       <div class="dialogue-book-cover">
-        <div class="dialogue-ribbon" aria-hidden="true"></div>
         <div class="dialogue-box dialogue-spread">
           <!-- Left Page: Conversation & Speaker -->
           <section class="dialogue-page dialogue-page-left">

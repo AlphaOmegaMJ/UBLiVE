@@ -51,28 +51,6 @@
   max-block-size: min(88dvh, 780px) !important;
 }
 
-/* Hanging Crimson Silk Ribbon Bookmark at Top Center of Every Book Modal */
-.opac-shell::after,
-.shelf-shell::after,
-.modal-panel.quests-modal-panel::after,
-.modal-panel.settings-modal-panel::after,
-.modal-panel.auth-modal-panel::after,
-.pause-menu-panel::after,
-.credits-shell::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 18px;
-  height: 30px;
-  background: linear-gradient(180deg, #a61c34 0%, #7b1127 72%, #520919 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28);
-  pointer-events: none;
-  z-index: 12;
-}
-
 /* Standard Parchment Scrollbars + Modern Fallback per modern-web-guidance */
 .opac-results-container,
 .shelf-body,
@@ -1852,21 +1830,6 @@ dialog.ublive-gazette-dialog::backdrop {
     0 26px 70px rgba(0, 0, 0, 0.72);
   overflow: hidden;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-}
-
-.gazette-shell::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 18px;
-  height: 30px;
-  background: linear-gradient(180deg, #a61c34 0%, #7b1127 72%, #520919 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28);
-  pointer-events: none;
-  z-index: 12;
 }
 
 .gazette-topbar {
