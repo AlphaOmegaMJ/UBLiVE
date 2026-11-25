@@ -1186,13 +1186,19 @@ function openUbliveGazette() {
   try {
     currentPlayer?.cameraDirection?.set?.(0, 0, 0);
     currentPlayer?.cameraRotation?.set?.(0, 0, 0);
+    const scrollBody = gazetteDialog.querySelector('.gazette-scroll-body');
+    if (scrollBody) scrollBody.scrollTop = 0;
     if (typeof gazetteDialog.showModal === 'function') {
       gazetteDialog.showModal();
     } else {
       gazetteDialog.setAttribute('open', '');
     }
-    const scrollBody = gazetteDialog.querySelector('.gazette-scroll-body');
-    if (scrollBody) scrollBody.scrollTop = 0;
+    if (scrollBody) {
+      scrollBody.scrollTop = 0;
+      requestAnimationFrame(() => {
+        scrollBody.scrollTop = 0;
+      });
+    }
   } catch (err) {
     console.warn('[UBLiVE Gazette] Could not open dialog:', err);
   }
