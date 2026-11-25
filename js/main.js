@@ -1245,6 +1245,8 @@ function setupUbliveGazette() {
       closeUbliveGazette();
       if (action === 'open-quests') {
         openQuestsModal();
+      } else if (action === 'open-map') {
+        currentMinimap?.openFullMap?.();
       }
     });
   });
