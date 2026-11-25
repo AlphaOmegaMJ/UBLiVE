@@ -67,9 +67,10 @@
   background: rgba(24, 10, 14, 0.88);
   border: 1px solid rgba(255, 224, 145, 0.45);
   color: #fff7e2;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Cinzel', 'EB Garamond', serif;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
 }
@@ -238,9 +239,10 @@
 /* Parchment Dialogue Prose */
 .dialogue-text {
   flex: 1 1 auto;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.9rem;
-  line-height: 1.68;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 500;
+  line-height: 1.62;
   color: #2c1810;
   margin-bottom: 12px;
 }
@@ -314,10 +316,11 @@
 }
 
 .dialogue-mission-prompt {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.85rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 500;
   color: #3a2216;
-  line-height: 1.52;
+  line-height: 1.5;
   margin: 0 0 10px;
 }
 
@@ -337,10 +340,10 @@
   border: 1.5px solid rgba(140, 96, 48, 0.34);
   border-radius: 8px;
   color: #2c1810;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.83rem;
-  font-weight: 500;
-  line-height: 1.38;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.35;
   padding: 8px 11px;
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
@@ -391,8 +394,9 @@
 
 .dialogue-mission-feedback {
   margin-top: 9px;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.82rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 600;
   line-height: 1.45;
 }
 
@@ -465,6 +469,24 @@
   color: #7b1127;
 }
 
+.dialogue-sublist-hdr {
+  margin: 7px 0 4px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #6b0f22;
+  text-transform: uppercase;
+}
+
+.dialogue-sublist-hdr.is-all-clear {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
 .dialogue-book-list {
   list-style: none;
   margin: 0 0 9px;
@@ -472,8 +494,9 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.8rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: #2c1810;
 }
 
@@ -484,17 +507,26 @@
   padding: 5px 9px;
 }
 
+.dialogue-book-list li strong {
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5c0b1c;
+}
+
 .dialogue-book-list li span {
   color: #78563a;
-  font-size: 0.74rem;
+  font-size: 0.88rem;
+  font-style: italic;
 }
 
 .dialogue-book-rule {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.8rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 600;
   color: #6b4118;
-  line-height: 1.45;
+  line-height: 1.42;
 }
 
 /* Book Action Buttons */
@@ -685,8 +717,9 @@
 }
 
 .carry-hud-meta {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.74rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: #4a2e1d;
   line-height: 1.35;
 }

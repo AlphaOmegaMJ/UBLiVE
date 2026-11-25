@@ -1851,7 +1851,7 @@ dialog.ublive-gazette-dialog::backdrop {
     7px 0 0 -2px var(--book-paper-edge-2),
     0 26px 70px rgba(0, 0, 0, 0.72);
   overflow: hidden;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'EB Garamond', 'Cinzel', Georgia, serif;
 }
 
 .gazette-topbar {
@@ -2720,7 +2720,7 @@ dialog.gta-map-dialog::backdrop {
     7px 0 0 -2px var(--book-paper-edge-2),
     0 26px 70px rgba(0, 0, 0, 0.72);
   overflow: hidden;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'EB Garamond', 'Cinzel', Georgia, serif;
 }
 
 .gta-map-topbar {
@@ -3019,7 +3019,7 @@ dialog.gta-map-dialog::backdrop {
     0 0 0 1px rgba(229, 184, 75, 0.35);
   overflow: hidden;
   pointer-events: auto;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'EB Garamond', 'Cinzel', Georgia, serif;
 }
 
 .ublive-tutorial-card.hidden,
@@ -3183,8 +3183,10 @@ dialog.gta-map-dialog::backdrop {
 
 .tut-desc {
   margin: 0;
-  font-size: 0.80rem;
-  line-height: 1.42;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.44;
   color: #3b2316;
 }
 

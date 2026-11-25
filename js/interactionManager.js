@@ -875,6 +875,43 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   const areaMission = npcData?.mission || null;
   const missionDone = areaMission ? isNpcMissionCompleted(areaMission.id) : false;
 
+  const buildGuardTaskChecklistHtml = (st) => {
+    const carriedSection = st.carriedItems.length
+      ? `
+        <div class="dialogue-sublist-hdr">🎒 Carrying in Hand — Ready to Log (${st.carriedCount})</div>
+        <ul class="dialogue-book-list">
+          ${st.carriedItems.map(it => `<li>${it.icon} <strong>${it.name}</strong> <span>(${it.locationHint})</span></li>`).join('')}
+        </ul>
+      `
+      : '';
+    const missingSection = st.remainingItems.length
+      ? `
+        <div class="dialogue-sublist-hdr">📍 Still Missing Around 1F (${st.remainingCount} remaining)</div>
+        <ul class="dialogue-book-list">
+          ${st.remainingItems.map(it => `<li>${it.icon} <strong>${it.name}</strong> <span>— ${it.locationHint}</span></li>`).join('')}
+        </ul>
+      `
+      : `
+        <div class="dialogue-sublist-hdr is-all-clear">✅ All ${st.totalItems} Ground Floor Belongings Safely Logged!</div>
+      `;
+    return carriedSection + missingSection;
+  };
+
+  const buildBookReturnChecklistHtml = (st) => {
+    const carriedHtml = st.carriedBooks.length
+      ? `
+        <div class="dialogue-sublist-hdr">🎒 Carrying in Arms (${st.carriedCount} / ${st.maxCarry})</div>
+        <ul class="dialogue-book-list">
+          ${st.carriedBooks.map(b => `<li>📖 <strong>${b.title}</strong> <span>(${b.tableLabel})</span></li>`).join('')}
+        </ul>
+      `
+      : '';
+    const remainingHtml = st.remainingOnTables > 0
+      ? `<p class="dialogue-mission-prompt" style="margin:6px 0 4px;">📍 <strong>${st.remainingOnTables} book${st.remainingOnTables === 1 ? '' : 's'} still left on 2F tables</strong> — check the <strong>East/West Golden-Oak tables</strong> and <strong>White Faculty tables</strong> and press <strong>[E]</strong> to pick them up.</p>`
+      : `<div class="dialogue-sublist-hdr is-all-clear">🏆 Every Second Floor Reading Table Is Spotless!</div>`;
+    return carriedHtml + remainingHtml;
+  };
+
   if (isGuardTaskNPC && guardStatus) {
     const lines = Array.isArray(npcData.greeting) ? npcData.greeting : [String(npcData.greeting || '')];
     dialogue = guardStatus.returnedCount > 0 && guardStatus.carriedCount === 0
@@ -891,9 +928,6 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
         </div>
       `;
     } else {
-      const itemListHtml = guardStatus.carriedItems.length
-        ? `<ul class="dialogue-book-list">${guardStatus.carriedItems.map(it => `<li>${it.icon} <strong>${it.name}</strong> <span>(${it.locationHint})</span></li>`).join('')}</ul>`
-        : `<ul class="dialogue-book-list">${guardStatus.remainingItems.slice(0, 4).map(it => `<li>${it.icon} <strong>${it.name}</strong> <span>— ${it.locationHint}</span></li>`).join('')}</ul>`;
       missionBlockHtml = `
         <div class="dialogue-mission-card" id="dialogue-guard-task-card">
           <div class="dialogue-mission-head">
@@ -903,10 +937,10 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
           <div class="dialogue-book-stats" id="dialogue-guard-stats">
             <span>Carrying: <strong>${guardStatus.carriedCount}</strong></span>
             <span>Logged: <strong>${guardStatus.returnedCount} / ${guardStatus.totalItems}</strong></span>
-            <span>Around 1F: <strong>${guardStatus.remainingCount}</strong></span>
+            <span>Missing: <strong>${guardStatus.remainingCount}</strong></span>
           </div>
-          ${itemListHtml}
-          <p class="dialogue-book-rule">💡 Walk up to any forgotten item on a Ground Floor table and press <strong>[E]</strong> to pick it up — returning even <strong>1 item</strong> helps out right away!</p>
+          <div id="dialogue-guard-list-wrap">${buildGuardTaskChecklistHtml(guardStatus)}</div>
+          <p class="dialogue-book-rule">💡 Walk up to any forgotten item on a Ground Floor table and press <strong>[E]</strong> to pick it up — returning even <strong>1 item</strong> completes your first quest!</p>
           <div class="dialogue-mission-feedback" id="dialogue-guard-feedback" role="status"></div>
         </div>
       `;
@@ -942,9 +976,6 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
         </div>
       `;
     } else {
-      const carriedListHtml = returnStatus.carriedBooks.length
-        ? `<ul class="dialogue-book-list">${returnStatus.carriedBooks.map(b => `<li>📖 <strong>${b.title}</strong> <span>(${b.tableLabel})</span></li>`).join('')}</ul>`
-        : `<p class="dialogue-mission-prompt" style="margin-bottom:6px;">Walk up to any book left on the <strong>East/West Golden-Oak tables</strong> or <strong>White Faculty tables</strong> and press <strong>[E]</strong> or click to pick it up.</p>`;
       missionBlockHtml = `
         <div class="dialogue-mission-card" id="dialogue-book-return-card">
           <div class="dialogue-mission-head">
@@ -956,7 +987,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
             <span>Returned: <strong>${returnStatus.returnedCount} / ${returnStatus.totalBooks}</strong></span>
             <span>Left on Tables: <strong>${returnStatus.remainingOnTables}</strong></span>
           </div>
-          ${carriedListHtml}
+          <div id="dialogue-book-list-wrap">${buildBookReturnChecklistHtml(returnStatus)}</div>
           <p class="dialogue-book-rule">💡 Max <strong>${returnStatus.maxCarry} books</strong> per roaming trip — you can return even just <strong>1 book</strong> anytime to help clear the tables!</p>
           <div class="dialogue-mission-feedback" id="dialogue-return-feedback" role="status"></div>
         </div>
@@ -1228,6 +1259,8 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     const acceptBtn = overlay.querySelector?.('#dialogue-guard-accept-btn') || document.getElementById('dialogue-guard-accept-btn');
     const gFbEl     = overlay.querySelector?.('#dialogue-guard-feedback') || document.getElementById('dialogue-guard-feedback');
     const gStatsEl  = overlay.querySelector?.('#dialogue-guard-stats') || document.getElementById('dialogue-guard-stats');
+    const gListEl   = overlay.querySelector?.('#dialogue-guard-list-wrap') || document.getElementById('dialogue-guard-list-wrap');
+    const leftTextEl = overlay.querySelector?.('.dialogue-text');
 
     if (turnInBtn) {
       turnInBtn.addEventListener('click', () => {
@@ -1240,13 +1273,23 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
           gStatsEl.innerHTML = `
             <span>Carrying: <strong>${updated.carriedCount}</strong></span>
             <span>Logged: <strong>${updated.returnedCount} / ${updated.totalItems}</strong></span>
-            <span>Around 1F: <strong>${updated.remainingCount}</strong></span>
+            <span>Missing: <strong>${updated.remainingCount}</strong></span>
+          `;
+        }
+        // Immediately refresh the missing-items checklist inside the open dialogue without needing to close/reopen!
+        if (gListEl) {
+          gListEl.innerHTML = buildGuardTaskChecklistHtml(updated);
+        }
+        if (leftTextEl) {
+          leftTextEl.innerHTML = `
+            <p><strong>Maraming salamat</strong> for helping out at the Entrance Depository Desk!</p>
+            <p>You completed your first quest — <strong>now it's time for you to unlock all 21 areas in the library!</strong> Walk through every room across the 1st and 2nd Floors, press <strong>[M]</strong> anytime to open your GPS Map, and talk to all 16 library guides (<strong>! → ✓</strong>) to unlock the <strong>2F University of Batangas Museum</strong>!</p>
           `;
         }
         if (gFbEl) {
           gFbEl.className = 'dialogue-mission-feedback is-success';
-          const allNote = updated.allReturned ? ' Every lost item on the Ground Floor is now safely logged!' : '';
-          gFbEl.innerHTML = `🛡️ <strong>Maraming salamat!</strong> Safely logged ${res.count} item${res.count === 1 ? '' : 's'} at the Depository Desk.${allNote} <strong>Now it's time for you to unlock all 21 areas in the library!</strong> Walk through every room on the 1st and 2nd Floors, press <strong>[M]</strong> to use your GPS Map, and complete all 16 guide missions!`;
+          const allNote = updated.allReturned ? ' Every lost item on the Ground Floor is now safely logged!' : ` (${updated.remainingCount} optional lost item${updated.remainingCount === 1 ? '' : 's'} still listed above if you want to collect them all!)`;
+          gFbEl.innerHTML = `🛡️ <strong>Maraming salamat!</strong> Safely logged ${res.count} item${res.count === 1 ? '' : 's'} at the Depository Desk.${allNote} <strong>Now it's time for you to unlock all 21 areas in the library!</strong>`;
         }
         if (updated.returnedCount > 0) {
           activeNPC?.refreshMissionVisual?.(true);
@@ -1269,6 +1312,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     const acceptBtn = overlay.querySelector?.('#dialogue-accept-return-btn') || document.getElementById('dialogue-accept-return-btn');
     const retFbEl   = overlay.querySelector?.('#dialogue-return-feedback') || document.getElementById('dialogue-return-feedback');
     const statsEl   = overlay.querySelector?.('#dialogue-book-stats') || document.getElementById('dialogue-book-stats');
+    const bListEl   = overlay.querySelector?.('#dialogue-book-list-wrap') || document.getElementById('dialogue-book-list-wrap');
 
     if (returnBtn) {
       returnBtn.addEventListener('click', () => {
@@ -1283,6 +1327,9 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
             <span>Returned: <strong>${updated.returnedCount} / ${updated.totalBooks}</strong></span>
             <span>Left on Tables: <strong>${updated.remainingOnTables}</strong></span>
           `;
+        }
+        if (bListEl) {
+          bListEl.innerHTML = buildBookReturnChecklistHtml(updated);
         }
         if (retFbEl) {
           retFbEl.className = 'dialogue-mission-feedback is-success';
