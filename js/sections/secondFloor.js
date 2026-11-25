@@ -1265,10 +1265,30 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
       }
     }
 
+    const stackShelfMap = {
+      1:  { shelfId: 'shelf_1_4',  category: '000 Computer Science & Information',   dewey: '000–099' },
+      7:  { shelfId: 'shelf_1_8',  category: '100 Philosophy, Ethics & Logic',       dewey: '100–199' },
+      2:  { shelfId: 'shelf_1_12', category: '300 Social Sciences & Law',            dewey: '200–399' },
+      8:  { shelfId: 'shelf_1_12', category: '300 Social Sciences & Law',            dewey: '200–399' },
+      3:  { shelfId: 'shelf_2_4',  category: '500 Pure Sciences & Mathematics',      dewey: '400–599' },
+      9:  { shelfId: 'shelf_2_4',  category: '500 Pure Sciences & Mathematics',      dewey: '400–599' },
+      4:  { shelfId: 'shelf_2_8',  category: '600 Engineering, Technology & Health', dewey: '600–699' },
+      10: { shelfId: 'shelf_2_8',  category: '600 Engineering, Technology & Health', dewey: '600–699' },
+      5:  { shelfId: 'shelf_2_12', category: '800 Literature & World Classics',      dewey: '700–899' },
+      11: { shelfId: 'shelf_2_12', category: '800 Literature & World Classics',      dewey: '700–899' },
+      6:  { shelfId: 'shelf_3_4',  category: '900 History, Geography & Asian Studies', dewey: '900–999' },
+      12: { shelfId: 'shelf_3_4',  category: '900 History, Geography & Asian Studies', dewey: '900–999' },
+    };
+    const mappedShelf = (stackNum && stackShelfMap[stackNum])
+      || { shelfId: 'all_available', category: classLabel || 'General Circulation Books', dewey: classLabel || '000–999' };
+
     const isRotatedRack = Math.abs(Math.sin(rotY)) > 0.5;
     const shelfMeta = interactive ? {
       type: 'bookshelf',
-      shelfId: (stackNum && stackNum % 2 === 0) ? 'shelf_2_8' : 'shelf_2_4',
+      shelfId: mappedShelf.shelfId,
+      label: shelfLabel,
+      category: mappedShelf.category,
+      dewey: mappedShelf.dewey,
       name: shelfLabel,
       prompt: `[E] Browse ${shelfLabel}`,
       position: new BABYLON.Vector3(sx, FLOOR_HEIGHT + 1.0, sz),
@@ -1307,8 +1327,8 @@ export function buildSecondFloor(scene, parent, existingRoot = null) {
     const numNorth = idx + 1;       // 1..6 visible in Photo 2 & Video 00:02–00:04 (all 6 interactive!)
     const numSouth = idx + 7;       // 7..12 visible in Photo 1 (also labeled on North end so #6 -> #12 line up in perspective!)
     const band     = deweyBands[idx];
-    buildSteelBookRack(`gc_stack_n_${numNorth}`, sx, 16.00, 4.00, numNorth, true,  `2F General Circulation Stack ${numNorth} (${band})`, null, band, '#991b1b');
-    buildSteelBookRack(`gc_stack_s_${numSouth}`, sx, 11.40, 4.00, numSouth, false, `2F General Circulation Stack ${numSouth} (${band})`, numSouth, band, '#991b1b');
+    buildSteelBookRack(`gc_stack_n_${numNorth}`, sx, 16.00, 4.00, numNorth, true, `2F General Circulation Stack ${numNorth} (${band})`, null, band, '#991b1b');
+    buildSteelBookRack(`gc_stack_s_${numSouth}`, sx, 11.40, 4.00, numSouth, true, `2F General Circulation Stack ${numSouth} (${band})`, numSouth, band, '#991b1b');
   });
 
   // Low tilted warm-brown wooden atlas stand + open reference atlas centered at Stack 5 North endcap (keeps Stack 5-6 aisle 100% open!)

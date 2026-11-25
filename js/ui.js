@@ -108,6 +108,7 @@ const SECOND_SECTIONS = {
 const ALL_LABELS = { ...GROUND_SECTIONS, ...SECOND_SECTIONS };
 
 const MISSION_GATED_IDS = new Set([
+  'lobby',
   'staff_office',
   'discussion_room_1',
   'internet_room',
@@ -190,8 +191,9 @@ export function updateQuestUI(questState) {
   const renderItems = (sections) =>
     Object.entries(sections).map(([id, label]) => {
       const isDone = visitedSections.includes(id);
+      const badgeLabel = id === 'lobby' ? '📖 Borrow Book' : '! Mission';
       const missionBadge = !isDone && MISSION_GATED_IDS.has(id)
-        ? `<span class="quest-mission-tag">! Mission</span>`
+        ? `<span class="quest-mission-tag">${badgeLabel}</span>`
         : '';
       return `<div class="quest-area-item ${isDone ? 'visited' : ''}">
         <span class="check-dot"></span>

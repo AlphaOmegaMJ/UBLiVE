@@ -14,15 +14,15 @@ import {
   onUserChange,
 } from './firebaseConfig.js?v=12.08';
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
-import { createScene }           from './scene.js?v=12.53';
+import { createScene }           from './scene.js?v=12.67';
 import { setupPlayerController } from './player/playerController.js?v=12.63';
-import { QuestSystem }           from './systems/questSystem.js?v=12.50';
-import { InteractionManager }    from './interactionManager.js?v=12.66';
-import { Minimap }               from './minimap.js?v=12.65';
+import { QuestSystem }           from './systems/questSystem.js?v=12.67';
+import { InteractionManager }    from './interactionManager.js?v=12.67';
+import { Minimap }               from './minimap.js?v=12.67';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
-import { initLibrarian }         from './npc/librarian.js?v=12.59';
-import { initLibraryPopulation, isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.65';
+import { initLibrarian }         from './npc/librarian.js?v=12.67';
+import { initLibraryPopulation, isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.67';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=12.52';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
@@ -32,9 +32,9 @@ import { settingsManager }       from './systems/settingsManager.js?v=12.51';
 import { libraryMusic }          from './systems/libraryMusic.js?v=12.30';
 import { creditsManager }        from './systems/creditsManager.js?v=11.20';
 import { VRManager }             from './vr/vrManager.js?v=11.20';
-import { OPACSystem }            from './systems/opacSystem.js?v=12.48';
-import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
-import { CirculationSystem }     from './systems/circulationSystem.js?v=12.36';
+import { OPACSystem }            from './systems/opacSystem.js?v=12.67';
+import { ShelfBrowser }          from './systems/shelfBrowser.js?v=12.67';
+import { CirculationSystem }     from './systems/circulationSystem.js?v=12.67';
 import { ExhibitReader }         from './systems/exhibitReader.js?v=12.58';
 import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.50';
 import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.65';
@@ -256,7 +256,8 @@ function isAnyModalOpen() {
     (document.getElementById('quests-modal') && !document.getElementById('quests-modal').classList.contains('hidden')) ||
     (document.getElementById('credits-modal') && !document.getElementById('credits-modal').classList.contains('hidden')) ||
     (document.getElementById('opac-modal') && !document.getElementById('opac-modal').classList.contains('hidden')) ||
-    (document.getElementById('shelf-modal') && !document.getElementById('shelf-modal').classList.contains('hidden'))
+    (document.getElementById('shelf-modal') && !document.getElementById('shelf-modal').classList.contains('hidden')) ||
+    (document.getElementById('circulation-slip-modal') && !document.getElementById('circulation-slip-modal').classList.contains('hidden'))
   );
 }
 let pendingStartAfterAuth = false;
@@ -502,7 +503,7 @@ async function populateMiniGamesList() {
 
       const mg = new MiniGame(currentPlayer?.questSystem ?? null, null);
       await mg.start(game, result => {
-        import('./ui.js?v=12.50').then(({ showFeedback }) => {
+        import('./ui.js?v=12.67').then(({ showFeedback }) => {
           if (result.forced) return;
           if (result.passed) {
             showFeedback(`✅ ${game.title} — passed!`, 'success', 4000);
@@ -552,7 +553,7 @@ function populateQuestsList() {
         const questId = item.getAttribute('data-quest-id');
         if (questSystem.setActiveQuest(questId)) {
           populateQuestsList(); // Refresh the list
-          import('./ui.js?v=12.50').then(({ showFeedback }) => {
+          import('./ui.js?v=12.67').then(({ showFeedback }) => {
             const quest = questSystem.getQuestById(questId);
             if (quest) showFeedback(`📜 Active guide task: ${quest.title}`, 'info', 2500);
           });
@@ -687,8 +688,8 @@ async function init() {
     scene._questSystem = quest;
 
     setProgress(76, 'Initializing UB OPAC catalog & circulation systems...');
-    const opacSystem = new OPACSystem(scene, player, quest);
     const circulationSystem = new CirculationSystem(scene, player, quest);
+    const opacSystem = new OPACSystem(scene, player, quest, circulationSystem);
     const shelfBrowser = new ShelfBrowser(scene, player, quest, circulationSystem);
     const exhibitReader = new ExhibitReader(scene, player, quest);
     const bookReturnTask = new BookReturnTaskSystem(scene, quest);
@@ -1418,7 +1419,7 @@ function startQuestWithMiniGame(questId) {
         questSystem.completeCurrentQuest(quest.xpReward);
       } else {
         // Optionally show retry or feedback
-        import('./ui.js?v=12.50').then(({ showFeedback }) => {
+        import('./ui.js?v=12.67').then(({ showFeedback }) => {
           showFeedback('Try again to complete the quest!', 'warning', 3000);
         });
       }
@@ -1617,7 +1618,7 @@ function setupSettingsUI() {
   trackSelect?.addEventListener('change', e => {
     const chosen = libraryMusic.selectTrack(e.target.value);
     if (!libraryMusic.getState().isPlaying) libraryMusic.start(true);
-    import('./ui.js?v=12.50').then(({ showFeedback }) => {
+    import('./ui.js?v=12.67').then(({ showFeedback }) => {
       showFeedback(`🎵 Now playing: ${chosen.title} — ${chosen.subtitle}`, 'info', 2600);
     }).catch(() => {});
   });
@@ -1653,7 +1654,7 @@ function setupSettingsUI() {
       return;
     }
     const nowPlaying = libraryMusic.toggle();
-    import('./ui.js?v=12.50').then(({ showFeedback }) => {
+    import('./ui.js?v=12.67').then(({ showFeedback }) => {
       const tr = libraryMusic.getCurrentTrack();
       showFeedback(nowPlaying ? `🎵 Playing: ${tr.title}` : '🔇 Library background music paused', 'info', 2200);
     }).catch(() => {});
@@ -1666,7 +1667,7 @@ function setupSettingsUI() {
       syncSettingsUI();
     }
     const next = libraryMusic.nextTrack();
-    import('./ui.js?v=12.50').then(({ showFeedback }) => {
+    import('./ui.js?v=12.67').then(({ showFeedback }) => {
       showFeedback(`🎵 Track: ${next.title} — ${next.subtitle}`, 'info', 2600);
     }).catch(() => {});
   });

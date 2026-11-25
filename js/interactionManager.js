@@ -4,22 +4,23 @@
  * across NPCs, OPAC terminals, Bookshelves, Return Carts, and Circulation Desks.
  */
 
-import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.50';
+import { showFeedback, showInteractPrompt, hideInteractPrompt, showSectionLabel, showSectionUnlock } from './ui.js?v=12.67';
 import { MiniGame } from './miniGame.js?v=11.49';
 import {
   isNpcMissionCompleted,
   markNpcMissionCompleted,
   getCompletedNpcMissionCount,
   getTotalNpcMissionCount,
-} from './npc/libraryPopulation.js?v=12.50';
-import { MISSION_GATED_SECTIONS } from './systems/questSystem.js?v=12.50';
+} from './npc/libraryPopulation.js?v=12.67';
+import { MISSION_GATED_SECTIONS } from './systems/questSystem.js?v=12.67';
 
-const SECTION_RADIUS      = 2.4;
-const NPC_RADIUS          = 1.55;
-const OBJECT_RADIUS       = 1.15;
-const EXHIBIT_RADIUS      = 1.25;
-const OBJECT_EDGE_RADIUS  = 0.92;
-const EXHIBIT_EDGE_RADIUS = 1.00;
+const SECTION_RADIUS         = 2.4;
+const NPC_RADIUS             = 1.65;
+const OBJECT_RADIUS          = 1.50;
+const EXHIBIT_RADIUS         = 1.25;
+const OBJECT_EDGE_RADIUS     = 0.96;
+const SHELF_DESK_EDGE_RADIUS = 1.45;
+const EXHIBIT_EDGE_RADIUS    = 1.00;
 
 function _distanceToObject(pp, op, obj) {
   const hw = Number(obj?.halfW) || 0;
@@ -269,7 +270,7 @@ export class InteractionManager {
    */
   handleScreenTap(clientX, clientY) {
     if (performance.now() - this._lastCloseTime < 250) return false;
-    if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen) {
+    if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen || this.circulationSystem?.isSlipOpen) {
       return false;
     }
 
@@ -314,7 +315,7 @@ export class InteractionManager {
     this.scene.onPointerObservable.add(info => {
       if (info.type !== BABYLON.PointerEventTypes.POINTERPICK) return;
       if (info.event?.pointerType === 'touch' || (performance.now() - this._lastTouchTapTime < 260)) return;
-      if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen) {
+      if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen || this.circulationSystem?.isSlipOpen) {
         return;
       }
 
@@ -424,8 +425,9 @@ export class InteractionManager {
         if (inSouthCorridor && (op.z >= 19.35 || op.x > -5.2)) continue;
         const { dx, dz, dist, cx, cz, hasFootprint } = _distanceToObject(pp, op, obj);
         if (_isBlockedByWall(pp.x, pp.z, cx, cz, activeFloor)) continue;
+        const isShelfOrDesk = obj.type === 'bookshelf' || obj.type === 'circulation_desk' || obj.type === 'opac_kiosk' || obj.type === 'return_cart';
         const maxRadius = hasFootprint
-          ? (obj.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : OBJECT_EDGE_RADIUS)
+          ? (obj.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : (isShelfOrDesk ? SHELF_DESK_EDGE_RADIUS : OBJECT_EDGE_RADIUS))
           : (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS);
         if (dist >= maxRadius) continue;
 
@@ -460,7 +462,7 @@ export class InteractionManager {
       }
 
       // Update active targets and prompts
-      if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen) {
+      if (this._dialogueOpen || this._dialogueOpening || this.opacSystem?.isOpen || this.shelfBrowser?.isOpen || this.exhibitReader?.isOpen || this.circulationSystem?.isSlipOpen) {
         hideInteractPrompt();
         return;
       }
@@ -498,6 +500,8 @@ export class InteractionManager {
           showInteractPrompt(`[E] Greet ${nearestNPC.name}`);
         } else if (heldBook && isStaffBorrow) {
           showInteractPrompt(`[E] Borrow "${heldBook.title}" with ${nearestNPC.name}`);
+        } else if (nearestNPC.borrowMissionId && !isNpcMissionCompleted(nearestNPC.borrowMissionId)) {
+          showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Borrow a Book Mission`);
         } else if (areaMission && !isNpcMissionCompleted(areaMission.id)) {
           showInteractPrompt(`[E] Talk to ${nearestNPC.name} • Mission`);
         } else {
@@ -509,9 +513,11 @@ export class InteractionManager {
         this._nearObject = nearestObj;
 
         if (nearestObj.type === 'opac_kiosk') {
-          showInteractPrompt('[E] Search OPAC Catalog');
+          showInteractPrompt('[E] Search OPAC Catalog & Request Books');
         } else if (nearestObj.type === 'bookshelf') {
-          showInteractPrompt(`[E] Browse Bookshelf: ${nearestObj.label} (${nearestObj.category})`);
+          const shelfLbl = nearestObj.label || nearestObj.name || 'Bookshelf';
+          const shelfCat = nearestObj.category ? ` (${nearestObj.category})` : '';
+          showInteractPrompt(`[E] Browse ${shelfLbl}${shelfCat}`);
         } else if (nearestObj.type === 'stray_book_2f') {
           if (returnStatus && returnStatus.carriedCount >= returnStatus.maxCarry) {
             showInteractPrompt(`[E] Hands Full (${returnStatus.carriedCount}/${returnStatus.maxCarry}) — Return Books to 2F Circulation Desk`);
@@ -522,7 +528,12 @@ export class InteractionManager {
         } else if (nearestObj.type === 'guard_lost_item') {
           showInteractPrompt(`[E] Pick Up ${nearestObj.name}`);
         } else if (nearestObj.type === 'return_cart') {
-          showInteractPrompt('[E] Sort Returned Books (Dewey Decimal Challenge)');
+          const borrowedCount = this.circulationSystem?.getBorrowedBooks?.()?.length || 0;
+          if (borrowedCount > 0) {
+            showInteractPrompt(`[E] Return ${borrowedCount} Borrowed Book${borrowedCount === 1 ? '' : 's'} at Book Return Cart`);
+          } else {
+            showInteractPrompt('[E] Sort Returned Books (Dewey Decimal Challenge)');
+          }
         } else if (nearestObj.type === 'circulation_desk') {
           if (activeFloor === 1 && returnStatus && returnStatus.carriedCount > 0) {
             showInteractPrompt(`[E] Return ${returnStatus.carriedCount} Book${returnStatus.carriedCount === 1 ? '' : 's'} at 2F Circulation Desk`);
@@ -569,6 +580,11 @@ export class InteractionManager {
 
     if (this.exhibitReader?.isOpen) {
       this.exhibitReader.close();
+      return;
+    }
+
+    if (this.circulationSystem?.isSlipOpen) {
+      this.circulationSystem.closeSlipModal();
       return;
     }
 
@@ -634,8 +650,9 @@ export class InteractionManager {
         if (objFloor !== activeFloor || Math.abs(pp.y - op.y) > 3.2) continue;
         const { dx, dz, dist: d, cx, cz, hasFootprint } = _distanceToObject(pp, op, obj);
         if (_isBlockedByWall(pp.x, pp.z, cx, cz, activeFloor)) continue;
+        const isShelfOrDesk = obj.type === 'bookshelf' || obj.type === 'circulation_desk' || obj.type === 'opac_kiosk' || obj.type === 'return_cart';
         const baseRadius = hasFootprint
-          ? (obj.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : OBJECT_EDGE_RADIUS)
+          ? (obj.type === 'exhibit_popup' ? EXHIBIT_EDGE_RADIUS : (isShelfOrDesk ? SHELF_DESK_EDGE_RADIUS : OBJECT_EDGE_RADIUS))
           : (obj.type === 'exhibit_popup' ? EXHIBIT_RADIUS : OBJECT_RADIUS);
         const limit = baseRadius + 0.04;
         if (d >= limit) continue;
@@ -694,11 +711,16 @@ export class InteractionManager {
         this.guardTask.pickupItem(meta);
       }
     } else if (meta.type === 'return_cart') {
-      this._miniGame.start('dewey_sort_game', result => {
-        if (result.passed) {
-          this.quest?.awardXP?.(80, 'Dewey Decimal Sorter Master');
-        }
-      });
+      const borrowedCount = this.circulationSystem?.getBorrowedBooks?.()?.length || 0;
+      if (borrowedCount > 0) {
+        this.circulationSystem.returnAllBorrowedBooks();
+      } else {
+        this._miniGame.start('dewey_sort_game', result => {
+          if (result.passed) {
+            this.quest?.awardXP?.(80, 'Dewey Decimal Sorter Master');
+          }
+        });
+      }
     } else if (meta.type === 'circulation_desk') {
       const heldBook = this.circulationSystem?.getHeldBook?.();
       const activeFloor = this._getActiveFloor();
@@ -868,7 +890,32 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
   const returnStatus    = isBookReturnNPC ? bookReturnTask.getStatus() : null;
   const isIntroQuest    = !npcData && activeQuest?.type === 'main_quest_intro';
   const showGameBtn     = !npcData && Boolean(linkedGame) && !isIntroQuest;
-  const canBorrowHere   = !isWelcomeOnly && Boolean(heldBook) && (!npcData || speakerName.includes('Navarro') || isBookReturnNPC);
+  const isChiefLibrarian = !npcData && speakerName.includes('Javier');
+  const circStatus       = circulationSystem?.getStatus?.() || {
+    heldBook: null,
+    borrowedBooks: [],
+    borrowedCount: 0,
+    maxBorrow: 2,
+    missionCompleted: false,
+  };
+  const canBorrowHere    = !isWelcomeOnly && Boolean(heldBook) && (!npcData || speakerName.includes('Navarro') || isBookReturnNPC);
+
+  const buildBorrowedListHtml = (st) => {
+    if (!st.borrowedBooks.length) {
+      return `<p class="dialogue-mission-prompt" style="margin:6px 0 4px;">No active books checked out yet. Pick up any available book from a 1F/2F bookshelf, request one at OPAC, or use <strong>Pick a Book to Borrow</strong> below!</p>`;
+    }
+    return `
+      <div class="dialogue-sublist-hdr">📚 Your Active Library Loans (${st.borrowedCount} / ${st.maxBorrow})</div>
+      <ul class="dialogue-book-list">
+        ${st.borrowedBooks.map(b => `
+          <li style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span>📖 <strong>${b.title}</strong> <span>(Due ${b.dueDate})</span></span>
+            <button type="button" class="dialogue-close dialogue-return-loan-btn" data-return-loan-id="${b.id}" style="padding:3px 10px;font-size:0.74rem;min-height:auto;">↩ Return</button>
+          </li>
+        `).join('')}
+      </ul>
+    `;
+  };
 
   let dialogue = '';
   let missionBlockHtml = '';
@@ -1061,31 +1108,43 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       </ul>
     `;
   } else {
-    // Mrs. Paulita A. Javier — Chief Librarian
+    // Mrs. Paulita A. Javier — Chief Librarian (1F Chief Circulation Desk & Book Borrowing Mission)
     if (progress.completed) {
       dialogue = `
-        <p>Congratulations! 🎉 You have completed all library quests!</p>
-        <p>You are now a <strong>Certified UBLiVE Library Explorer</strong>. Well done!</p>
+        <p>Congratulations! 🎉 You have completed all 21 UB Library areas!</p>
+        <p>You are now a <strong>Certified UBLiVE Library Explorer</strong>. Feel free to keep borrowing or returning books at the Chief Circulation Desk anytime!</p>
       `;
     } else {
-      const remaining  = progress.totalSections - progress.visited;
-      const questTitle = activeQuest?.title
-        ? `<p><strong>Active Quest:</strong> ${activeQuest.title}</p>` : '';
+      const remaining = progress.totalSections - progress.visited;
       dialogue = `
-        <p>Welcome to the <strong>University of Batangas Learning Resource Center!</strong></p>
-        <p>I am <strong>Mrs. Paulita A. Javier</strong>, your Chief Librarian.</p>
-        ${questTitle}
-        <p>You have explored <strong>${progress.visited}</strong> of
-        <strong>${progress.totalSections}</strong> sections —
-        <strong>${remaining}</strong> more to go!</p>
-        <p><strong>🕐 Library Hours:</strong><br>
-        Mon–Fri: 7:00 AM – 7:00 PM &nbsp;|&nbsp; Sat–Sun: 8:00 AM – 5:00 PM</p>
+        <p>Welcome to the <strong>University of Batangas Learning Resource Center!</strong> I am <strong>Mrs. Paulita A. Javier</strong>, your Chief Librarian at the <strong>Chief Circulation Desk</strong>.</p>
+        <p>${circStatus.missionCompleted
+          ? `✅ Great job borrowing a library book! You have unlocked <strong>Lobby / Circulation</strong> (${progress.visited} of ${progress.totalSections} areas explored — <strong>${remaining}</strong> more to go).`
+          : `📖 <strong>Circulation Mission:</strong> Pick up any available book from a 1F/2F bookshelf, request one at OPAC, or browse our counter catalog below — then stamp your borrower card here to unlock <strong>Lobby / Circulation</strong>!`}</p>
+        <p><strong>🕐 Library Hours:</strong> Mon–Fri 7:00 AM–7:00 PM &nbsp;|&nbsp; Sat–Sun 8:00 AM–5:00 PM</p>
         <p><strong>📞 Contact:</strong> (043) 723-1446 loc. 703 &nbsp;|&nbsp; Librahman_02@ub.edu.ph</p>
-        <p style="margin-top:8px; color:#ffd97d; font-size:0.82rem;">
-          💡 Walk into each section area to mark it visited. Talk to our other staff for guidelines and collections info!
-        </p>
       `;
     }
+
+    missionBlockHtml = `
+      <div class="dialogue-mission-card" id="dialogue-circulation-card">
+        <div class="dialogue-mission-head">
+          <span class="dialogue-mission-kicker">📖 BOOK BORROWING &amp; CIRCULATION</span>
+          <span class="dialogue-mission-xp">${circStatus.missionCompleted ? 'UNLOCKED ✓' : 'MISSION'}</span>
+        </div>
+        <div class="dialogue-mission-title">
+          ${circStatus.missionCompleted ? '✅ Lobby / Circulation Unlocked!' : '❗ Mission: Borrow a UB Library Book'}
+        </div>
+        <div class="dialogue-book-stats" id="dialogue-circ-stats">
+          <span>In Hand: <strong>${heldBook ? '1 Book Ready' : 'None'}</strong></span>
+          <span>Borrowed: <strong>${circStatus.borrowedCount} / ${circStatus.maxBorrow}</strong></span>
+          <span>Status: <strong>${circStatus.missionCompleted ? 'Complete' : 'Pending'}</strong></span>
+        </div>
+        <div id="dialogue-circ-loans-wrap">${buildBorrowedListHtml(circStatus)}</div>
+        <p class="dialogue-book-rule">💡 Borrowing rule: Max <strong>2 books</strong> per patron (return by 9:00 AM next school day; overdue fine ₱5.00/day). Return books here or at the <strong>Book Return Cart</strong>!</p>
+        <div class="dialogue-mission-feedback" id="dialogue-circ-feedback" role="status"></div>
+      </div>
+    `;
   }
 
   const speakerRole = npcData?.role || (
@@ -1110,7 +1169,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
       showGameBtn ? async () => {
         scene._vrManager.ui.hideDialogue();
         await miniGame.start(linkedGame, result => {
-          import('./ui.js?v=12.50').then(({ showFeedback }) => {
+          import('./ui.js?v=12.67').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;
@@ -1232,7 +1291,15 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
               ` : ''}
               ${canBorrowHere ? `
                 <button class="dialogue-close dialogue-btn-gold" id="dialogue-borrow-btn" type="button">
-                  📖 Borrow "${heldBook.title}" (Present ID)
+                  📖 Borrow "${heldBook.title}" (Stamp Card)
+                </button>
+              ` : ''}
+              ${!heldBook && (isChiefLibrarian || isBookReturnNPC) ? `
+                <button class="dialogue-close dialogue-btn-emerald" id="dialogue-pick-book-btn" type="button">
+                  📚 Pick a Book to Borrow
+                </button>
+                <button class="dialogue-close" id="dialogue-guide-shelf-btn" type="button">
+                  📍 Guide to Bookshelf
                 </button>
               ` : ''}
               ${showGameBtn ? `
@@ -1461,11 +1528,72 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
     });
   }
 
+  // Wire "Pick a Book to Borrow" & "Guide to Bookshelf" buttons at Circulation Desk NPCs
+  document.getElementById('dialogue-pick-book-btn')?.addEventListener('click', () => {
+    cleanupAndClose(() => {
+      scene?._shelfBrowser?.open?.({
+        shelfId: 'all_available',
+        label: isBookReturnNPC ? '2F Circulation Catalog' : 'UB-LRC Circulation Catalog',
+        category: 'Available Books Ready to Borrow',
+        dewey: 'Dewey 000–999 • General Circulation',
+      });
+    });
+  });
+
+  document.getElementById('dialogue-guide-shelf-btn')?.addEventListener('click', () => {
+    cleanupAndClose(() => {
+      const onSecondFloor = (scene?._interactionManager?._getActiveFloor?.() ?? 0) === 1;
+      scene?._minimap?.setWaypoint?.(
+        onSecondFloor
+          ? { id: 'shelf_2f_guide', label: '2F General Circulation Stacks', floor: 1, x: -0.40, z: 16.00 }
+          : { id: 'shelf_1f_guide', label: '1F Bookshelves (General References & East Stacks)', floor: 0, x: 6.89, z: 13.65 }
+      );
+      showFeedback(
+        onSecondFloor
+          ? '📍 GPS Route set to 2F General Circulation Stacks! Walk up to any stack and press [E] to pick a book.'
+          : '📍 GPS Route set to 1F Bookshelves! Walk up to any shelf and press [E] to pick a book, then bring it back to borrow.',
+        'info',
+        4500
+      );
+    });
+  });
+
+  // Wire live in-dialogue "Return Borrowed Book" buttons inside Chief Librarian's Consultation Book
+  const wireLoanReturnBtns = () => {
+    const loansWrap = overlay.querySelector?.('#dialogue-circ-loans-wrap');
+    const statsEl   = overlay.querySelector?.('#dialogue-circ-stats');
+    const fbEl      = overlay.querySelector?.('#dialogue-circ-feedback');
+    if (!loansWrap) return;
+    loansWrap.querySelectorAll('.dialogue-return-loan-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const loanId = btn.getAttribute('data-return-loan-id');
+        const returned = circulationSystem?.returnBorrowedBook?.(loanId);
+        if (returned) {
+          const updated = circulationSystem.getStatus();
+          loansWrap.innerHTML = buildBorrowedListHtml(updated);
+          if (statsEl) {
+            statsEl.innerHTML = `
+              <span>In Hand: <strong>${updated.heldBook ? '1 Book Ready' : 'None'}</strong></span>
+              <span>Borrowed: <strong>${updated.borrowedCount} / ${updated.maxBorrow}</strong></span>
+              <span>Status: <strong>${updated.missionCompleted ? 'Complete' : 'Pending'}</strong></span>
+            `;
+          }
+          if (fbEl) {
+            fbEl.className = 'dialogue-mission-feedback is-success';
+            fbEl.innerHTML = `✅ Returned <strong>"${returned.title}"</strong>! You can borrow up to ${updated.maxBorrow} books at a time.`;
+          }
+          wireLoanReturnBtns();
+        }
+      });
+    });
+  };
+  wireLoanReturnBtns();
+
   if (showGameBtn) {
     document.getElementById('dialogue-minigame-btn')?.addEventListener('click', async () => {
       cleanupAndClose(async () => {
         await miniGame.start(linkedGame, result => {
-          import('./ui.js?v=12.50').then(({ showFeedback }) => {
+          import('./ui.js?v=12.67').then(({ showFeedback }) => {
             if (result.forced) return;
             if (result.passed) {
               const xp = linkedGame.baseXP ?? activeQuest?.xpReward ?? 0;

@@ -19,8 +19,8 @@
  */
 
 import { BW, WD, ED, BD_MAX, V1X, V3X, WEST_DOOR_Z, WEST_DOOR_W } from './layout/anchors.js';
-import { MISSION_GATED_SECTIONS } from './systems/questSystem.js?v=12.50';
-import { isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.65';
+import { MISSION_GATED_SECTIONS } from './systems/questSystem.js?v=12.67';
+import { isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.67';
 
 const DOOR_H_HALF = WEST_DOOR_W / 2;
 
@@ -587,7 +587,7 @@ export class Minimap {
       const dist = Math.hypot(sx - cx0, sy - cy0);
       if (dist > RADAR_RADIUS - 5) continue;
 
-      const missionId = npc.npcData?.mission?.id;
+      const missionId = npc.npcData?.mission?.id || npc.borrowMissionId || null;
       const isWelcomeOnly = Boolean(npc.npcData?.welcomeOnly);
       const done = missionId ? isNpcMissionCompleted(missionId) : false;
 
@@ -805,7 +805,7 @@ export class Minimap {
       const pos = npc.getWorldPosition?.();
       if (!pos) continue;
       const { cx, cy } = this._toFullCanvas(pos.x, pos.z);
-      const missionId = npc.npcData?.mission?.id;
+      const missionId = npc.npcData?.mission?.id || npc.borrowMissionId || null;
       const done = missionId ? isNpcMissionCompleted(missionId) : false;
 
       ctx.beginPath();

@@ -6,7 +6,7 @@
  */
 
 import { playScannerBeep, playBeaconChime, playPageTurn } from './libraryAudio.js';
-import { showFeedback } from '../ui.js';
+import { showFeedback } from '../ui.js?v=12.67';
 import { showBook, hideBook } from '../bookDisplay.js';
 
 let _catalogCache = null;
@@ -15,10 +15,11 @@ let _activeWaypoint = null;
 let _waypointObserver = null;
 
 export class OPACSystem {
-  constructor(scene, player, questSystem) {
+  constructor(scene, player, questSystem, circulationSystem = null) {
     this.scene = scene;
     this.player = player;
     this.questSystem = questSystem;
+    this.circulationSystem = circulationSystem;
     this.books = [];
     this.isOpen = false;
     this._activeFilter = 'all';
@@ -224,8 +225,12 @@ export class OPACSystem {
 
     grid.innerHTML = filtered.map(b => {
       const isRefOnly = b.status === 'Library Use Only';
+      const circ = this.circulationSystem || this.scene?._circulationSystem;
+      const isBorrowed = circ?.isBookBorrowed?.(b.id);
+      const isHeld = circ?.getHeldBook?.()?.id === b.id;
       const statusClass = isRefOnly ? 'status-ref' : 'status-available';
-      const statusIcon = isRefOnly ? '🔒' : '✓';
+      const statusIcon = isRefOnly ? '🔒' : (isBorrowed ? '✅' : '✓');
+      const statusLabel = isBorrowed ? 'Borrowed by You' : (isHeld ? 'Carrying to Desk' : b.status);
 
       return `
         <div class="opac-book-card" data-book-id="${b.id}">
@@ -234,7 +239,7 @@ export class OPACSystem {
               <span class="call-ribbon-tag">CALL NO.</span>
               <span class="call-ribbon-num">${b.callNumber}</span>
             </div>
-            <span class="opac-status-pill ${statusClass}">${statusIcon} ${b.status}</span>
+            <span class="opac-status-pill ${statusClass}">${statusIcon} ${statusLabel}</span>
           </div>
 
           <div class="opac-card-body">
@@ -248,6 +253,12 @@ export class OPACSystem {
           </div>
 
           <div class="opac-card-actions">
+            ${!isRefOnly && !isBorrowed && !isHeld ? `
+              <button class="opac-btn-locate" data-pickup-id="${b.id}" type="button">
+                <span class="btn-icon">🎒</span>
+                <span>Request &amp; Borrow</span>
+              </button>
+            ` : ''}
             <button class="opac-btn-locate" data-locate-id="${b.id}" type="button">
               <span class="btn-icon">📍</span>
               <span>Locate in Stacks</span>
@@ -260,6 +271,21 @@ export class OPACSystem {
         </div>
       `;
     }).join('');
+
+    // Attach Request & Borrow listeners (pick up book directly & guide to Circulation Desk!)
+    grid.querySelectorAll('[data-pickup-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bookId = btn.getAttribute('data-pickup-id');
+        const book = this.books.find(b => b.id === bookId);
+        const circ = this.circulationSystem || this.scene?._circulationSystem;
+        if (book && circ) {
+          const ok = circ.takeBook(book);
+          if (ok) {
+            this.close();
+          }
+        }
+      });
+    });
 
     // Attach Locate listeners
     grid.querySelectorAll('[data-locate-id]').forEach(btn => {
@@ -434,9 +460,9 @@ export class OPACSystem {
         distEl.textContent = `${dist.toFixed(1)}m away`;
       }
 
-      // If player arrives within 2.2m of the shelf, celebrate arrival!
-      if (dist < 2.2) {
-        showFeedback(`📖 Arrived at ${book.shelfLabel}! Press [E] to browse shelf books.`, 'info', 3000);
+      // If player arrives right beside the shelf (1.25m), announce arrival & clear beacon
+      if (dist < 1.25) {
+        showFeedback(`📖 Arrived at ${book.shelfLabel}! Press [E] to browse shelf and pick up "${book.title}".`, 'info', 4000);
         this.clearBeacon();
       }
     });
@@ -510,7 +536,10 @@ export class OPACSystem {
         </div>
 
         <div class="inspect-footer-actions">
-          <button id="inspect-locate-btn" class="inspect-action-btn primary" type="button">📍 Locate on Shelf</button>
+          ${book.status !== 'Library Use Only' ? `
+            <button id="inspect-borrow-btn" class="inspect-action-btn primary" type="button">🎒 Request &amp; Carry to Desk</button>
+          ` : ''}
+          <button id="inspect-locate-btn" class="inspect-action-btn secondary" type="button">📍 Locate on Shelf</button>
           <button id="inspect-done-btn" class="inspect-action-btn secondary" type="button">Close Book</button>
         </div>
       </div>
@@ -525,6 +554,11 @@ export class OPACSystem {
 
     overlay.querySelector('#inspect-close-btn')?.addEventListener('click', closeOverlay);
     overlay.querySelector('#inspect-done-btn')?.addEventListener('click', closeOverlay);
+    overlay.querySelector('#inspect-borrow-btn')?.addEventListener('click', () => {
+      closeOverlay();
+      const circ = this.circulationSystem || this.scene?._circulationSystem;
+      circ?.takeBook?.(book);
+    });
     overlay.querySelector('#inspect-locate-btn')?.addEventListener('click', () => {
       closeOverlay();
       this.locateInStacks(book.id);

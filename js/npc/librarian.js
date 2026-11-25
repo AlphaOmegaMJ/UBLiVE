@@ -332,6 +332,73 @@ export class NPCController {
   }
 }
 
+function createLibrarianMissionMarker(scene, collider, id, completed) {
+  const tex = new BABYLON.DynamicTexture(`dt_lib_mk_${id}`, { width: 128, height: 128 }, scene, true);
+  tex.hasAlpha = true;
+
+  const drawBadge = (done) => {
+    const ctx = tex.getContext();
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.beginPath();
+    ctx.arc(64, 64, 52, 0, Math.PI * 2);
+    ctx.fillStyle = done ? '#15803d' : '#7b1127';
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = done ? '#bbf7d0' : '#f4cf67';
+    ctx.stroke();
+
+    ctx.fillStyle = done ? '#ffffff' : '#fef3c7';
+    ctx.font = 'bold 74px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(done ? '✓' : '!', 64, 68);
+    tex.update();
+  };
+  drawBadge(completed);
+
+  const mat = new BABYLON.StandardMaterial(`mat_lib_mk_${id}`, scene);
+  mat.diffuseTexture = tex;
+  mat.emissiveTexture = tex;
+  mat.opacityTexture = tex;
+  mat.disableLighting = true;
+  mat.backFaceCulling = false;
+
+  const disc = BABYLON.MeshBuilder.CreatePlane(`quest_marker_lib_${id}`, { size: 0.42 }, scene);
+  disc.parent = collider;
+  disc.position = new BABYLON.Vector3(0, 1.32, 0);
+  disc.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
+  disc.material = mat;
+  disc.isPickable = false;
+  disc.checkCollisions = false;
+
+  let phase = 0;
+  scene.onBeforeRenderObservable.add(() => {
+    if (!disc || disc.isDisposed?.()) return;
+    phase += 0.04;
+    disc.position.y = 1.32 + Math.sin(phase) * 0.06;
+  });
+
+  return {
+    setCompleted: (done) => drawBadge(Boolean(done)),
+  };
+}
+
+function isBorrowMissionDone() {
+  try {
+    const raw = localStorage.getItem('ublive_npc_missions_v1');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.includes('npc_mission_circulation_borrow')) return true;
+    }
+    const booksRaw = localStorage.getItem('ublive_borrowed_books_v1');
+    if (booksRaw) {
+      const books = JSON.parse(booksRaw);
+      if (Array.isArray(books) && books.length > 0) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
 async function loadNPC(scene, parentNode, cfg) {
   // 1. Invisible Physics Capsule Collider (1.76m height x 0.30m radius, ellipsoid bottom 6cm above y=0 floor)
   const collider = BABYLON.MeshBuilder.CreateCapsule(`npc_collider_${cfg.name}`, {
@@ -367,7 +434,19 @@ async function loadNPC(scene, parentNode, cfg) {
   collider.metadata = { type: 'npc' };
   collider.isPickable = true;
 
-  const controller = new NPCController(collider, root, cfg.name, cfg, result.animationGroups, scene);
+  // Give Chief Librarian Mrs. Paulita A. Javier the floating (! -> ✓) Book Borrowing Mission marker!
+  let marker = null;
+  const enrichedCfg = { ...cfg };
+  if (cfg.name && cfg.name.includes('Javier')) {
+    marker = createLibrarianMissionMarker(scene, collider, 'chief_borrow', isBorrowMissionDone());
+    enrichedCfg.onMissionCompleteVisual = (done) => marker.setCompleted(done);
+    enrichedCfg.borrowMissionId = 'npc_mission_circulation_borrow';
+  }
+
+  const controller = new NPCController(collider, root, cfg.name, enrichedCfg, result.animationGroups, scene);
+  if (enrichedCfg.borrowMissionId) {
+    controller.borrowMissionId = enrichedCfg.borrowMissionId;
+  }
   console.log(`[Librarian] ${cfg.name} loaded with physics collider at (${cfg.x}, ${cfg.z})`);
   return controller;
 }

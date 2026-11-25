@@ -5,7 +5,7 @@
  */
 
 import { getCurrentUser, loadQuestProgress, saveQuestProgress } from '../firebaseConfig.js?v=12.08';
-import { updateQuestUI } from '../ui.js?v=12.50';
+import { updateQuestUI } from '../ui.js?v=12.67';
 
 const ALL_SECTIONS = [
   // Ground floor (14)
@@ -21,6 +21,7 @@ const ALL_SECTIONS = [
 // Sections that require completing their resident NPC's (!) -> (✓) mission before unlocking toward 100%.
 // (2F University Museum intentionally remains doorway-discoverable so 100% can unlock its secret doors!)
 export const MISSION_GATED_SECTIONS = {
+  lobby:               { missionId: 'npc_mission_circulation_borrow', npcName: 'Mrs. Paulita A. Javier (Borrow a Book)' },
   staff_office:        { missionId: 'npc_mission_office',    npcName: 'Engr. Mateo Salazar' },
   discussion_room_1:   { missionId: 'npc_mission_dr1',       npcName: 'Carlo Villanueva' },
   internet_room:       { missionId: 'npc_mission_internet',  npcName: 'Marco Bautista' },
@@ -206,7 +207,7 @@ export class QuestSystem {
       this._state.completed = true;
       this._save();
       setTimeout(() => {
-        import('../ui.js?v=12.50').then(({ showFeedback }) =>
+        import('../ui.js?v=12.67').then(({ showFeedback }) =>
           showFeedback('🏆 100% Game Completed! Certified UBLiVE Library Explorer!', 'success', 6000));
       }, 1200);
     }
@@ -243,7 +244,7 @@ export class QuestSystem {
     this._syncToCloud();
     updateQuestUI(this._state);
     if (reason) {
-      import('../ui.js?v=12.50').then(({ showFeedback }) =>
+      import('../ui.js?v=12.67').then(({ showFeedback }) =>
         showFeedback(`✅ ${reason}`, 'success', 3200));
     }
   }
@@ -294,7 +295,7 @@ export class QuestSystem {
   }
 
   _showQuestNotification(message) {
-    import('../ui.js?v=12.50').then(({ showFeedback }) => {
+    import('../ui.js?v=12.67').then(({ showFeedback }) => {
       showFeedback(message, 'success', 4500);
     }).catch(() => {});
   }
