@@ -2013,8 +2013,10 @@ export async function initLibraryPopulation(scene, groundFloor, secondFloorInter
       }
 
       let marker = null;
-      if (!cfg.welcomeOnly) {
-        const missionDone = isNpcMissionCompleted(cfg.mission?.id);
+      if (!cfg.welcomeOnly || cfg.taskType === 'guard_lost_found') {
+        const missionDone = cfg.taskType === 'guard_lost_found'
+          ? false
+          : isNpcMissionCompleted(cfg.mission?.id);
         marker = createMissionMarker(scene, collider, cfg.id, cfg.isSeated, missionDone);
         animatedMarkers.push({ marker, collider, phase: animatedMarkers.length * 0.9 });
       }

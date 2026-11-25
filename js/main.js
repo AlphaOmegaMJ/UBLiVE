@@ -17,12 +17,12 @@ import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v
 import { createScene }           from './scene.js?v=12.53';
 import { setupPlayerController } from './player/playerController.js?v=12.63';
 import { QuestSystem }           from './systems/questSystem.js?v=12.50';
-import { InteractionManager }    from './interactionManager.js?v=12.58';
-import { Minimap }               from './minimap.js?v=12.59';
+import { InteractionManager }    from './interactionManager.js?v=12.65';
+import { Minimap }               from './minimap.js?v=12.65';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
 import { initLibrarian }         from './npc/librarian.js?v=12.59';
-import { initLibraryPopulation, isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.59';
+import { initLibraryPopulation, isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.65';
 import { placeBookshelf }        from './furniture/bookshelf.js?v=12.52';
 import { initTable }             from './furniture/table.js?v=11.83';
 import { buildLoungeSet, buildCouch } from './furniture/couch.js?v=11.20';
@@ -37,7 +37,8 @@ import { ShelfBrowser }          from './systems/shelfBrowser.js?v=11.20';
 import { CirculationSystem }     from './systems/circulationSystem.js?v=12.36';
 import { ExhibitReader }         from './systems/exhibitReader.js?v=12.58';
 import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.50';
-import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.50';
+import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.65';
+import { TutorialSystem }        from './systems/tutorialSystem.js?v=12.65';
 import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
 import { optimizeStaticSubtree, attachRuntimeOptimizer } from './systems/sceneOptimizer.js?v=12.43';
 import { attachPushDoorSystem }  from './systems/doorSystem.js?v=12.49';
@@ -239,10 +240,25 @@ function hideFloorTransition() {
 let currentEngine = null;
 let currentScene = null;
 let currentPlayer = null;
+let currentMinimap = null;
 let landscapeGuard = null;
 let isInitializing = false;
 let currentUserProfile = null;
 let isPaused = false;
+
+function isAnyModalOpen() {
+  return Boolean(
+    document.getElementById('dialogue-overlay') ||
+    document.getElementById('minigame-overlay') ||
+    document.querySelector('dialog[open]') ||
+    (pauseMenu && !pauseMenu.classList.contains('hidden')) ||
+    (document.getElementById('settings-modal') && !document.getElementById('settings-modal').classList.contains('hidden')) ||
+    (document.getElementById('quests-modal') && !document.getElementById('quests-modal').classList.contains('hidden')) ||
+    (document.getElementById('credits-modal') && !document.getElementById('credits-modal').classList.contains('hidden')) ||
+    (document.getElementById('opac-modal') && !document.getElementById('opac-modal').classList.contains('hidden')) ||
+    (document.getElementById('shelf-modal') && !document.getElementById('shelf-modal').classList.contains('hidden'))
+  );
+}
 let pendingStartAfterAuth = false;
 
 function endSession() {
@@ -825,7 +841,16 @@ async function init() {
         questSystem: quest,
         interactionManager: manager,
       });
+      currentMinimap = scene._minimap;
     }
+
+    scene._tutorialSystem = new TutorialSystem({
+      scene,
+      player,
+      guardTask,
+      minimap: scene._minimap,
+      npcs: manager.npcs,
+    });
 
     setProgress(80, 'Wiring UB floor navigation & collegiate lighting...');
     setupStairLogic(scene, player, stairTriggerUp, stairTriggerDown, libStairs);
@@ -1221,6 +1246,7 @@ function setupUbliveGazette() {
     lastGazetteCloseTime = performance.now();
     // Reset returnValue on close so Esc / light-dismiss never leaks stale button values
     gazetteDialog.returnValue = '';
+    currentScene?._tutorialSystem?.startAfterGazette?.();
   });
 
   // Fallback for browsers without native <dialog closedby="any"> support (e.g., Safari)
@@ -1247,6 +1273,8 @@ function setupUbliveGazette() {
         openQuestsModal();
       } else if (action === 'open-map') {
         currentMinimap?.openFullMap?.();
+      } else if (action === 'start-exploring') {
+        currentScene?._tutorialSystem?.startTutorial?.();
       }
     });
   });

@@ -158,7 +158,21 @@ export class GuardLostFoundSystem {
     this._state.accepted = true;
     this._save();
     this.updateHUD();
-    showFeedback('🛡️ Helping Guard Ramon! Look around the Ground Floor for forgotten belongings and bring them to the Entrance Desk.', 'info', 4200);
+    showFeedback('🛡️ Helping Guard Ramon! Follow the 📍 Pinpoint to pick up a forgotten item and bring it back to the Entrance Desk.', 'info', 4200);
+  }
+
+  ensureTutorialItemAvailable() {
+    // Guarantees at least the Lobby Lounge Umbrella ('lf_umbrella') is available on the table
+    // when the post-Gazette First Quest Tutorial runs, even if all 5 items were returned in a past session.
+    const st = this.getStatus();
+    if (st.remainingCount === 0 && st.carriedCount === 0) {
+      this._state.returnedIds = this._state.returnedIds.filter(id => id !== 'lf_umbrella');
+      this._state.accepted = false;
+      this._save();
+      const entry = this._itemNodes.get('lf_umbrella');
+      if (entry?.root) entry.root.setEnabled(true);
+      this.updateHUD();
+    }
   }
 
   _getMat(key, rgb, spec = 0.22, emi = null) {

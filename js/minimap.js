@@ -20,7 +20,7 @@
 
 import { BW, WD, ED, BD_MAX, V1X, V3X, WEST_DOOR_Z, WEST_DOOR_W } from './layout/anchors.js';
 import { MISSION_GATED_SECTIONS } from './systems/questSystem.js?v=12.50';
-import { isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.59';
+import { isNpcMissionCompleted } from './npc/libraryPopulation.js?v=12.65';
 
 const DOOR_H_HALF = WEST_DOOR_W / 2;
 

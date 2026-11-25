@@ -877,12 +877,17 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
 
   if (isGuardTaskNPC && guardStatus) {
     const lines = Array.isArray(npcData.greeting) ? npcData.greeting : [String(npcData.greeting || '')];
-    dialogue = lines.map(line => `<p>${line}</p>`).join('');
+    dialogue = guardStatus.returnedCount > 0 && guardStatus.carriedCount === 0
+      ? `
+        <p><strong>Maraming salamat</strong> for helping out at the Entrance Depository Desk!</p>
+        <p>You completed your first quest — <strong>now it's time for you to unlock all 21 areas in the library!</strong> Walk through every room across the 1st and 2nd Floors, press <strong>[M]</strong> anytime to open your GPS Map, and talk to all 16 library guides (<strong>! → ✓</strong>) to unlock the <strong>2F University of Batangas Museum</strong>!</p>
+      `
+      : lines.map(line => `<p>${line}</p>`).join('');
     if (guardStatus.allReturned && guardStatus.carriedCount === 0) {
       missionBlockHtml = `
         <div class="dialogue-mission-done">
-          <div class="dialogue-mission-badge">🛡️ All ${guardStatus.totalItems} Lost Belongings Safely Logged!</div>
-          <p class="dialogue-mission-after">Maraming salamat! Every forgotten item on the Ground Floor is safe behind the Depository Desk for our students to claim. Enjoy your stay!</p>
+          <div class="dialogue-mission-badge">🛡️ First Quest Complete — Time to Unlock All 21 Library Areas!</div>
+          <p class="dialogue-mission-after">Maraming salamat! Every forgotten item on the Ground Floor is safe at the Depository Desk. Now go explore and unlock all 21 areas across the 1st and 2nd Floors!</p>
         </div>
       `;
     } else {
@@ -1218,6 +1223,7 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
 
   // Wire Entrance Guard Lost & Found buttons (Guard Ramon D. Castillo)
   if (isGuardTaskNPC && guardStatus) {
+    scene?._tutorialSystem?.notifyGuardDialogueOpened?.();
     const turnInBtn = overlay.querySelector?.('#dialogue-guard-turnin-btn') || document.getElementById('dialogue-guard-turnin-btn');
     const acceptBtn = overlay.querySelector?.('#dialogue-guard-accept-btn') || document.getElementById('dialogue-guard-accept-btn');
     const gFbEl     = overlay.querySelector?.('#dialogue-guard-feedback') || document.getElementById('dialogue-guard-feedback');
@@ -1240,8 +1246,12 @@ async function showLibrarianDialogue(activeNPCOrName, quest, miniGame, scene, ci
         if (gFbEl) {
           gFbEl.className = 'dialogue-mission-feedback is-success';
           const allNote = updated.allReturned ? ' Every lost item on the Ground Floor is now safely logged!' : '';
-          gFbEl.innerHTML = `🛡️ <strong>Maraming salamat!</strong> Safely logged ${res.count} item${res.count === 1 ? '' : 's'} at the Depository Desk.${allNote} Enjoy your visit!`;
+          gFbEl.innerHTML = `🛡️ <strong>Maraming salamat!</strong> Safely logged ${res.count} item${res.count === 1 ? '' : 's'} at the Depository Desk.${allNote} <strong>Now it's time for you to unlock all 21 areas in the library!</strong> Walk through every room on the 1st and 2nd Floors, press <strong>[M]</strong> to use your GPS Map, and complete all 16 guide missions!`;
         }
+        if (updated.returnedCount > 0) {
+          activeNPC?.refreshMissionVisual?.(true);
+        }
+        scene?._tutorialSystem?.notifyGuardItemsTurnedIn?.();
       });
     }
 
