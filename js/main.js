@@ -39,7 +39,7 @@ import { ExhibitReader }         from './systems/exhibitReader.js?v=12.58';
 import { BookReturnTaskSystem }  from './systems/bookReturnTask.js?v=12.50';
 import { GuardLostFoundSystem }  from './systems/guardTask.js?v=12.65';
 import { TutorialSystem }        from './systems/tutorialSystem.js?v=12.65';
-import { buildReturnCart }       from './furniture/returnCart.js?v=12.23';
+import { buildReturnCart }       from './furniture/returnCart.js?v=12.68';
 import { optimizeStaticSubtree, attachRuntimeOptimizer } from './systems/sceneOptimizer.js?v=12.43';
 import { attachPushDoorSystem }  from './systems/doorSystem.js?v=12.49';
 import {
@@ -726,8 +726,8 @@ async function init() {
 
     // (Authentic Video 2 Green-Glass Scanner Desk & Blue-Edged PC Desk at X = -4.42..-3.35, Z = 27.15 in partitions.js carry the circulation_desk interactive trigger cleanly without overlapping!)
 
-    // Place Wheeled Book Return Cart (Demco Style with book stacks) tucked cleanly against the North perimeter wall East of Graduate Studies stacks (leaves the -2.45 entrance aisle wide open)
-    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(5.45, 0, 28.38), 0, 'book_return_cart');
+    // Place Wheeled Book Return Cart (Demco Style with book stacks) right beside the 1F Circulation/Periodicals glass partition
+    buildReturnCart(scene, scene._groundFloor, new BABYLON.Vector3(-4.95, 0, 22.80), Math.PI / 2, 'book_return_cart');
 
     // Rectangular wooden study tables (1.42m x 2.56m) with 6 rounded black padded chairs (central reading bay ONLY — keeping South/East promenade & Technical Room doorway wide open!)
     const studyTables = [

@@ -176,13 +176,14 @@ export function buildReturnCart(scene, parent, position, rotationY = 0, name = '
   trigger.isPickable = true;
   trigger.checkCollisions = false;
 
+  const isRotated = Math.abs(Math.sin(rotationY)) > 0.5;
   root.metadata = {
     type: 'return_cart',
     name: 'Book Return Cart',
     prompt: '[E] Sort Returned Books (Dewey Decimal Challenge)',
     position: position,
-    halfW: 0.48,
-    halfD: 0.30,
+    halfW: isRotated ? 0.30 : 0.48,
+    halfD: isRotated ? 0.48 : 0.30,
   };
   trigger.metadata = root.metadata;
   signMesh.metadata = root.metadata;
