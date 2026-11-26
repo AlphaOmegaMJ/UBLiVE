@@ -118,7 +118,7 @@
 .opac-system-kicker,
 .shelf-header-kicker {
   color: var(--book-maroon) !important;
-  font-family: 'Space Mono', monospace !important;
+  font-family: 'Cinzel', Georgia, serif !important;
   font-weight: 700 !important;
 }
 
@@ -179,7 +179,7 @@
   background: #fffdf7 !important;
   color: #4a2e1d !important;
   border: 1px solid rgba(138, 95, 52, 0.36) !important;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-family: 'EB Garamond', Georgia, serif !important;
 }
 
 .opac-filter-chip:hover {
@@ -867,7 +867,7 @@
   background: rgba(245, 158, 11, 0.16);
   border: 1px solid rgba(180, 83, 9, 0.36);
   color: #7b1127;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -1452,7 +1452,7 @@ body.mobile-touch-mode #controls-hint {
   background: rgba(28, 10, 14, 0.72);
   border: 1px solid rgba(255, 224, 150, 0.35);
   color: #fff6dc;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'EB Garamond', Georgia, serif;
   font-size: 0.64rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1709,7 +1709,7 @@ body.mobile-touch-mode #hud-bottom-stack {
 }
 
 .rotate-kicker {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -1729,7 +1729,7 @@ body.mobile-touch-mode #hud-bottom-stack {
 
 .rotate-subtitle {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'EB Garamond', Georgia, serif;
   font-size: clamp(0.86rem, 0.8rem + 0.6vw, 0.96rem);
   line-height: 1.5;
   color: #4a2e1d;
@@ -1764,7 +1764,7 @@ body.mobile-touch-mode #hud-bottom-stack {
 
 .rotate-tip {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'EB Garamond', Georgia, serif;
   font-size: 0.74rem;
   line-height: 1.4;
   color: #6b4c35;
@@ -1891,7 +1891,7 @@ dialog.ublive-gazette-dialog::backdrop {
   background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
   border: 1.5px solid #c89a2c;
   color: #fff8e0;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2001,7 +2001,7 @@ dialog.ublive-gazette-dialog::backdrop {
 
 .gazette-hero-kicker {
   margin: 0 0 4px;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -2131,7 +2131,7 @@ dialog.ublive-gazette-dialog::backdrop {
 
 .gazette-feat-tag {
   margin-block-start: 5px;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -2586,7 +2586,7 @@ dialog.ublive-gazette-dialog::backdrop {
   background: linear-gradient(135deg, #7b1127 0%, #520a18 100%);
   border: 1px solid #c89a2c;
   color: #fff8e0;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   font-weight: 700;
 }
@@ -2597,7 +2597,7 @@ dialog.ublive-gazette-dialog::backdrop {
   border: 1px solid rgba(138, 95, 52, 0.45);
   background: #fffdf8;
   color: #4d0917;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.64rem;
   font-weight: 700;
   cursor: pointer;
@@ -2671,7 +2671,7 @@ dialog.ublive-gazette-dialog::backdrop {
 }
 
 .gta-radar-expand-hint {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'EB Garamond', Georgia, serif;
   font-size: 0.64rem;
   font-weight: 700;
   color: #7b1127;
@@ -2975,7 +2975,7 @@ dialog.gta-map-dialog::backdrop {
 .badge-locked { background: #fee2e2; color: #991b1b; }
 
 .gta-dir-gps-pill {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.62rem;
   font-weight: 700;
   color: #7b1127;
@@ -3128,7 +3128,7 @@ dialog.gta-map-dialog::backdrop {
   border: 1.5px solid #6b0f22;
   box-shadow: 0 2px 0 #480816;
   color: #480816;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.74rem;
   font-weight: 800;
 }
@@ -3284,7 +3284,7 @@ dialog.gta-map-dialog::backdrop {
 }
 
 .tut-pin-kicker {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.58rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -3304,7 +3304,7 @@ dialog.gta-map-dialog::backdrop {
   border-radius: 999px;
   background: #facc15;
   color: #3b0a14;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   font-weight: 900;
 }

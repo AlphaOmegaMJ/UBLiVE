@@ -162,7 +162,7 @@
   padding-bottom: 8px;
   margin-bottom: 14px;
   border-bottom: 1px solid rgba(138, 95, 52, 0.28);
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -224,7 +224,7 @@
 .dialogue-area-pill {
   display: inline-flex;
   align-items: center;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -289,7 +289,7 @@
 }
 
 .dialogue-mission-kicker {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -297,7 +297,7 @@
 }
 
 .dialogue-mission-xp {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.7rem;
   font-weight: 700;
   color: #fff9e6;
@@ -365,7 +365,7 @@
   border-radius: 6px;
   background: #7b1127;
   color: #fff5d6;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -424,7 +424,7 @@
 }
 
 .dialogue-mission-badge {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.74rem;
   font-weight: 700;
   color: #14532d;
@@ -455,7 +455,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.75rem;
   color: #4a2e1d;
   background: #f5ebd6;
@@ -595,7 +595,7 @@
 }
 
 .dialogue-progress {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   color: #6b4c35;
 }
@@ -689,7 +689,7 @@
 }
 
 .carry-hud-count {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.78rem;
   font-weight: 700;
   color: #7b1127;

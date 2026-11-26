@@ -57,8 +57,8 @@
   --font-display:     'Cinzel', 'Cinzel Decorative', 'EB Garamond', Georgia, serif;
   --font-serif:       'Cinzel', 'EB Garamond', Georgia, serif;
   --font-body-serif:  'EB Garamond', Georgia, serif;
-  --font-ui:          'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-mono:        'Space Mono', monospace;
+  --font-ui:          'EB Garamond', Georgia, serif;
+  --font-mono:        'Cinzel', Georgia, serif;
 
   --radius-sm:        8px;
   --radius-md:        14px;
@@ -309,7 +309,7 @@ body {
   right: -34px;
   bottom: -6px;
   transform-origin: center center;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: clamp(0.74rem, 1.4vw, 0.94rem);
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -904,7 +904,7 @@ body {
 }
 
 .loader-title {
-  font-family: var(--font-title, 'Outfit'), sans-serif;
+  font-family: 'Cinzel', 'EB Garamond', Georgia, serif;
   font-size: clamp(2.2rem, 4.5vw, 3.2rem);
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -926,7 +926,7 @@ body {
 }
 
 .loader-subtitle {
-  font-family: var(--font-sans, 'Plus Jakarta Sans'), sans-serif;
+  font-family: 'EB Garamond', Georgia, serif;
   font-size: clamp(0.78rem, 1.6vw, 0.88rem);
   font-weight: 600;
   color: #a5b4d4;
@@ -978,7 +978,7 @@ body {
 }
 
 .loader-quote-badge {
-  font-family: var(--font-title, 'Outfit'), sans-serif;
+  font-family: 'Cinzel', 'EB Garamond', Georgia, serif;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -992,7 +992,7 @@ body {
 }
 
 .loader-quote-hint {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   font-weight: 700;
   color: #7b8ea8;
@@ -1013,7 +1013,7 @@ body {
 }
 
 .loader-quote-text {
-  font-family: var(--font-sans, 'Plus Jakarta Sans'), sans-serif;
+  font-family: 'EB Garamond', Georgia, serif;
   font-size: clamp(0.88rem, 1.8vw, 0.98rem);
   line-height: 1.6;
   color: #e6edfa;
@@ -1026,7 +1026,7 @@ body {
 }
 
 .loader-quote-author {
-  font-family: var(--font-title, 'Outfit'), sans-serif;
+  font-family: 'Cinzel', 'EB Garamond', Georgia, serif;
   font-size: 0.78rem;
   font-weight: 600;
   color: #9cb1d4;
@@ -1081,7 +1081,7 @@ body {
 }
 
 .loader-pct {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.82rem;
   font-weight: 700;
   color: #ffd97d;
@@ -1091,7 +1091,7 @@ body {
 }
 
 .loader-text {
-  font-family: var(--font-sans, 'Plus Jakarta Sans'), sans-serif;
+  font-family: 'EB Garamond', Georgia, serif;
   color: #8c9cb8;
   font-size: 0.82rem;
   font-weight: 500;
@@ -1194,7 +1194,7 @@ body {
   border: 1px solid rgba(255, 217, 125, 0.4);
   border-radius: 4px;
   color: #ffe8a3;
-  font-family: var(--font-mono, monospace);
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   font-weight: 700;
   padding: 2px 8px;
@@ -1210,7 +1210,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: 'Space Mono', var(--font-mono, monospace);
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.76rem;
 }
 .coord-item {
@@ -1516,7 +1516,7 @@ body {
   right: 24px;
   font-size: 0.78rem;
   font-weight: 700;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: 'Cinzel', Georgia, serif;
   color: #56d98a;
   background: rgba(8, 12, 24, 0.82);
   border: 1px solid rgba(86, 217, 138, 0.35);
@@ -3149,7 +3149,7 @@ kbd {
 .setting-slider-val {
   font-size: 0.82rem;
   font-weight: 700;
-  font-family: monospace;
+  font-family: 'Cinzel', Georgia, serif;
   color: var(--accent2);
   min-width: 48px;
   text-align: right;
@@ -4101,7 +4101,7 @@ body.in-webxr-session #dialogue-overlay {
 }
 
 .opac-status-badge {
-  font-family: monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.72rem;
   font-weight: 700;
   color: #56d98a;
@@ -4165,7 +4165,7 @@ body.in-webxr-session #dialogue-overlay {
   background: transparent;
   border: none;
   outline: none;
-  font-family: 'Space Mono', monospace, sans-serif;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.92rem;
   color: #f0f4ff;
   padding: 14px 0;
@@ -4296,7 +4296,7 @@ body.in-webxr-session #dialogue-overlay {
 }
 
 .call-ribbon-num {
-  font-family: monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.76rem;
   font-weight: 700;
   color: #ffffff;
@@ -4593,7 +4593,7 @@ body.in-webxr-session #dialogue-overlay {
 }
 
 .shelf-call-badge {
-  font-family: monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.75rem;
   font-weight: 700;
   background: #090c14;
@@ -4795,7 +4795,7 @@ body.in-webxr-session #dialogue-overlay {
 }
 
 .slip-barcode {
-  font-family: monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -4837,7 +4837,7 @@ body.in-webxr-session #dialogue-overlay {
 }
 
 .slip-value.highlight-call {
-  font-family: monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-weight: 800;
   color: #6b1426;
 }
@@ -4918,7 +4918,7 @@ body.in-webxr-session #dialogue-overlay {
 }
 
 .stamp-date {
-  font-family: monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.65rem;
   font-weight: 700;
 }
@@ -5139,7 +5139,7 @@ dialog.exhibit-dialog.brochure-dialog {
   border: none;
   background: transparent;
   color: var(--ink-dark);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'EB Garamond', Georgia, serif;
   overflow: visible;
   outline: none;
 }
@@ -5220,7 +5220,7 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
 }
 
 .bookmark-pp {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   padding: 2px 6px;
   border-radius: 4px;
@@ -5956,7 +5956,7 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
 }
 
 .exhibit-book-call {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.68rem;
   font-weight: 700;
   color: #7b1127;
@@ -6008,7 +6008,7 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
 }
 
 .shelf-stamp-kicker {
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -6205,7 +6205,7 @@ dialog.exhibit-dialog.brochure-dialog::backdrop {
 
 .passport-stamp-status {
   margin-top: 6px;
-  font-family: 'Space Mono', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.06em;
