@@ -13,6 +13,7 @@ import {
   getTotalNpcMissionCount,
 } from './npc/libraryPopulation.js?v=12.67';
 import { MISSION_GATED_SECTIONS } from './systems/questSystem.js?v=12.67';
+import { showEndingCelebration, hasShownEndingCelebration } from './systems/endingCelebration.js?v=12.69';
 
 const SECTION_RADIUS         = 2.4;
 const NPC_RADIUS             = 1.65;
@@ -369,6 +370,14 @@ export class InteractionManager {
         this.scene._currentSectionName = _isInsideGroundBuilding(pp.x, pp.z) ? 'Main Lobby & Reading Hall' : 'UB-LRC Courtyard';
       } else {
         this.scene._currentSectionName = 'Second Floor Reading Hall';
+      }
+
+      // Grand Finale Ending: trigger celebratory certificate + confetti when walking through the unlocked 2F Museum doors at 100%!
+      if (activeFloor === 1 && pp.z < 4.95 && pp.x >= 0.50 && pp.x <= 17.25 && !hasShownEndingCelebration()) {
+        const prog = this.quest?.getProgress?.();
+        if (prog && prog.totalSections > 0 && prog.visited >= prog.totalSections) {
+          showEndingCelebration(this.scene);
+        }
       }
 
       // Find nearest NPC (strictly active floor & unobstructed by walls)

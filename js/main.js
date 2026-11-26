@@ -16,8 +16,8 @@ import {
 import { attachFormValidation, isValidEmailAddress } from './formValidation.js?v=12.08';
 import { createScene }           from './scene.js?v=12.67';
 import { setupPlayerController } from './player/playerController.js?v=12.63';
-import { QuestSystem }           from './systems/questSystem.js?v=12.67';
-import { InteractionManager }    from './interactionManager.js?v=12.67';
+import { QuestSystem }           from './systems/questSystem.js?v=12.69';
+import { InteractionManager }    from './interactionManager.js?v=12.69';
 import { Minimap }               from './minimap.js?v=12.67';
 import { MiniGame }              from './miniGame.js?v=12.08';
 import { initBookDisplay }       from './bookDisplay.js?v=11.20';
@@ -706,6 +706,7 @@ async function init() {
     scene._guardTask = guardTask;
 
     const manager = new InteractionManager(scene, player, quest);
+    window._ubliveScene = scene;
     manager.setOPACSystem(opacSystem);
     manager.setCirculationSystem(circulationSystem);
     manager.setShelfBrowser(shelfBrowser);

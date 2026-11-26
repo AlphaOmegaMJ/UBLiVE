@@ -3331,3 +3331,211 @@ dialog.gta-map-dialog::backdrop {
     padding: 6px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   100% GRAND FINALE CELEBRATION & CONFETTI (.ending-finale-modal)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ending-finale-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 25000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.ending-finale-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 5, 8, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+.ending-confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.finale-confetti-piece {
+  position: absolute;
+  top: -20px;
+  border-radius: 2px;
+  opacity: 0.92;
+  animation: finaleConfettiFall linear infinite;
+}
+
+@keyframes finaleConfettiFall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  85%  { opacity: 0.95; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+
+.ending-finale-card {
+  position: relative;
+  z-index: 2;
+  width: min(640px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(160deg, #fcf6e8 0%, #f5ebd4 100%);
+  border: 3px solid #7b1127;
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.78), 0 0 40px rgba(229, 184, 75, 0.35);
+  color: #2b1810;
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+.ending-finale-border {
+  border: 2px solid #d4a438;
+  border-radius: 11px;
+  padding: 22px 24px;
+  text-align: center;
+}
+
+.ending-finale-seal {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+
+.ending-finale-kicker {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #7b1127;
+}
+
+.ending-finale-title {
+  margin: 6px 0 4px;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.15rem, 2.6vw, 1.52rem);
+  font-weight: 900;
+  color: #5e0c1d;
+}
+
+.ending-finale-subtitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #926213;
+}
+
+.ending-finale-recipient {
+  margin: 14px auto;
+  padding: 12px 16px;
+  background: rgba(123, 17, 39, 0.06);
+  border: 1px dashed rgba(123, 17, 39, 0.35);
+  border-radius: 10px;
+}
+
+.ending-awarded-to {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #7c5832;
+}
+
+.ending-recipient-name {
+  font-family: 'Cinzel', serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #7b1127;
+  margin: 3px 0;
+}
+
+.ending-recipient-role {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #15803d;
+}
+
+.ending-finale-message {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #362216;
+  margin: 10px 0 16px;
+}
+
+.ending-finale-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.ending-stat-box {
+  background: #fffdf8;
+  border: 1px solid rgba(168, 128, 60, 0.4);
+  border-radius: 9px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ending-stat-val {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #7b1127;
+}
+
+.ending-stat-lbl {
+  font-size: 0.7rem;
+  color: #6b4e32;
+  font-weight: 600;
+}
+
+.ending-finale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ending-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 10px 18px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ending-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.ending-btn-gold {
+  background: linear-gradient(135deg, #e5b84b, #c79325);
+  color: #2b1408;
+}
+
+.ending-btn-maroon {
+  background: linear-gradient(135deg, #7b1127, #560919);
+  color: #fff8ea;
+}
+
+.quest-replay-finale-btn {
+  margin-left: 6px;
+  background: #7b1127;
+  color: #fde68a;
+  border: 1px solid #d4a438;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: 'EB Garamond', serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}

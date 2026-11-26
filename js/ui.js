@@ -202,7 +202,7 @@ export function updateQuestUI(questState) {
     }).join('');
 
   const completeBanner = isComplete
-    ? `<div class="quest-complete-banner">🏆 100% Complete — Certified UBLiVE Explorer!</div>`
+    ? `<div class="quest-complete-banner">🏆 100% Complete — Certified UBLiVE Explorer! <button type="button" id="quest-replay-finale-btn" class="quest-replay-finale-btn">🎉 View Finale</button></div>`
     : '';
 
   areasEl.innerHTML =
@@ -212,6 +212,13 @@ export function updateQuestUI(questState) {
     renderItems(GROUND_SECTIONS) +
     `<div class="quest-floor-header second">2nd Floor</div>` +
     renderItems(SECOND_SECTIONS);
+
+  areasEl.querySelector('#quest-replay-finale-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    import('./systems/endingCelebration.js?v=12.69').then(({ showEndingCelebration }) => {
+      showEndingCelebration(window._ubliveScene || null, { force: true });
+    });
+  });
 }
 
 /**

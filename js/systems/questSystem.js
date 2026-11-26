@@ -5,7 +5,7 @@
  */
 
 import { getCurrentUser, loadQuestProgress, saveQuestProgress } from '../firebaseConfig.js?v=12.08';
-import { updateQuestUI } from '../ui.js?v=12.67';
+import { updateQuestUI } from '../ui.js?v=12.69';
 
 const ALL_SECTIONS = [
   // Ground floor (14)
@@ -207,9 +207,9 @@ export class QuestSystem {
       this._state.completed = true;
       this._save();
       setTimeout(() => {
-        import('../ui.js?v=12.67').then(({ showFeedback }) =>
-          showFeedback('🏆 100% Game Completed! Certified UBLiVE Library Explorer!', 'success', 6000));
-      }, 1200);
+        import('../ui.js?v=12.69').then(({ showFeedback }) =>
+          showFeedback('🏆 100% Complete! Walk through the 2F University Museum doors for your Grand Finale!', 'success', 6500));
+      }, 900);
     }
   }
 
