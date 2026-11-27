@@ -2630,8 +2630,8 @@ dialog.ublive-gazette-dialog::backdrop {
 
 .gta-radar-north-pin {
   position: absolute;
-  top: 11px;
-  left: 84px;
+  top: 7%;
+  left: 50%;
   transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
@@ -3168,6 +3168,33 @@ dialog.gta-map-dialog::backdrop {
   line-height: 1;
 }
 
+.tut-touch-glyph {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.tut-glyph-swipe {
+  animation: tutSwipeHint 1.4s ease-in-out infinite;
+}
+
+.tut-glyph-stick {
+  animation: tutStickHint 1.4s ease-in-out infinite;
+}
+
+@keyframes tutSwipeHint {
+  0%, 100% { transform: translateX(-6px) rotate(-8deg); }
+  50% { transform: translateX(6px) rotate(8deg); }
+}
+
+@keyframes tutStickHint {
+  0%, 100% { transform: translate(0, 2px) scale(1); }
+  50% { transform: translate(0, -4px) scale(1.06); }
+}
+
+.tut-touch-tag {
+  white-space: nowrap;
+}
+
 .tut-copy {
   flex: 1;
   min-inline-size: 0;
@@ -3320,15 +3347,252 @@ dialog.gta-map-dialog::backdrop {
 @media (max-width: 720px) {
   .ublive-tutorial-card {
     top: 56px;
-    inline-size: min(460px, 95vw);
+    inline-size: min(440px, 94vw);
   }
   .tut-card-body {
     padding: 9px 11px;
     gap: 10px;
   }
   .tut-visual-box {
-    min-inline-size: 86px;
+    min-inline-size: 82px;
     padding: 6px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mobile Landscape Zero-Overlap HUD & Compact Tutorial Layout (<= 520px tall)
+   Keeps Top-Left Progress, Single-Row Top-Right Actions, Compact Right Radar,
+   Bottom-Left Touch Joystick, and Top-Center Tutorial 100% non-overlapping!
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-height: 520px) {
+  /* Hide disabled "VR Unavailable" button on short phone screens so actions fit 1 slim row */
+  .hud-top-actions > #vr-btn:disabled {
+    display: none !important;
+  }
+
+  .hud-top-bar {
+    inset-block-start: max(6px, env(safe-area-inset-top, 0px));
+    inset-inline-start: max(10px, env(safe-area-inset-left, 0px));
+    inset-inline-end: max(10px, env(safe-area-inset-right, 0px));
+    grid-template-columns: minmax(156px, 182px) minmax(0, 1fr);
+    grid-template-areas:
+      "left right"
+      "center center";
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+
+  .hud-top-left > #quest-panel {
+    max-inline-size: 182px !important;
+    min-inline-size: 0 !important;
+  }
+
+  #quest-panel .quest-header {
+    padding: 5px 8px !important;
+  }
+
+  #quest-panel .quest-title {
+    font-size: 0.62rem !important;
+  }
+
+  #quest-panel .quest-pct {
+    font-size: 0.6rem !important;
+    padding: 1px 5px !important;
+  }
+
+  #quest-panel .quest-desc {
+    font-size: 0.58rem !important;
+    line-height: 1.2 !important;
+    margin-bottom: 4px !important;
+  }
+
+  .hud-top-right {
+    gap: 4px;
+  }
+
+  .hud-top-right > .hud-top-actions {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+
+  .hud-top-actions button,
+  .hud-top-actions .hud-music-toggle,
+  .hud-top-actions .hud-music-next {
+    min-block-size: 30px !important;
+    min-inline-size: 30px !important;
+    padding: 4px 8px !important;
+    font-size: 0.6rem !important;
+    border-bottom-width: 2px !important;
+  }
+
+  /* Compact Right Radar Card (uses actual #minimap-container / .gta-radar-card!) */
+  .gta-radar-card {
+    margin-block-start: 2px;
+    padding: 4px 5px 5px;
+    gap: 2px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+
+  .gta-radar-floor-pill,
+  .gta-radar-mode-btn {
+    padding: 1px 6px;
+    font-size: 0.54rem;
+  }
+
+  .gta-radar-ring-btn,
+  .gta-radar-ring-btn canvas {
+    inline-size: 86px;
+    block-size: 86px;
+  }
+
+  .gta-radar-north-pin {
+    inline-size: 16px;
+    block-size: 16px;
+    font-size: 0.54rem;
+  }
+
+  .gta-radar-zone-name {
+    font-size: 0.56rem;
+    max-inline-size: 92px;
+  }
+
+  .gta-radar-expand-hint {
+    font-size: 0.52rem;
+  }
+
+  /* Compact Mobile Joystick so it never touches center tutorial or bottom interact pill */
+  .mobile-joystick-zone {
+    inset-block-end: max(10px, env(safe-area-inset-bottom, 0px));
+    inset-inline-start: max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .mobile-joystick-base {
+    inline-size: 98px;
+    block-size: 98px;
+  }
+
+  .mobile-joystick-knob {
+    inline-size: 42px;
+    block-size: 42px;
+  }
+
+  .mobile-touch-hint {
+    display: none;
+  }
+
+  /* Compact Zero-Overlap Tutorial Coach Card sitting cleanly in the open top-center lane */
+  .ublive-tutorial-card {
+    top: max(42px, calc(env(safe-area-inset-top, 0px) + 38px));
+    left: 50%;
+    transform: translateX(-50%);
+    inline-size: clamp(270px, calc(100dvw - 380px), 420px);
+    max-inline-size: calc(100dvw - 24px);
+    border-width: 2.5px;
+    outline-offset: -4px;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(15, 5, 3, 0.48);
+  }
+
+  .tut-card-top {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .tut-step-pill {
+    font-size: 0.58rem;
+    letter-spacing: 0.03em;
+  }
+
+  .tut-btn-next {
+    padding: 3px 8px;
+    font-size: 0.58rem;
+    min-block-size: 24px;
+  }
+
+  .tut-btn-skip {
+    inline-size: 22px;
+    block-size: 22px;
+    min-inline-size: 22px;
+    min-block-size: 22px;
+    font-size: 0.66rem;
+  }
+
+  .tut-card-body {
+    padding: 7px 10px;
+    gap: 9px;
+  }
+
+  .tut-visual-box {
+    min-inline-size: 68px;
+    padding: 5px 6px;
+    gap: 3px;
+    border-radius: 8px;
+  }
+
+  .tut-touch-glyph {
+    font-size: 1.3rem;
+  }
+
+  .tut-quest-icon-badge {
+    font-size: 1.35rem;
+  }
+
+  .tut-mouse-chip {
+    padding: 2px 6px;
+    font-size: 0.56rem;
+  }
+
+  .tut-title {
+    margin: 0 0 2px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .tut-desc {
+    font-size: 0.74rem;
+    line-height: 1.28;
+  }
+
+  .tut-progress-wrap {
+    margin-top: 5px;
+    gap: 6px;
+  }
+
+  .tut-progress-bar {
+    block-size: 5px;
+  }
+
+  .tut-progress-lbl {
+    font-size: 0.58rem;
+  }
+
+  .tut-complete-actions {
+    margin-top: 5px;
+    gap: 6px;
+  }
+
+  .tut-action-btn {
+    padding: 4px 8px;
+    font-size: 0.6rem;
+  }
+
+  .tut-pin-bubble {
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .tut-pin-kicker {
+    font-size: 0.5rem;
+  }
+
+  .tut-pin-title {
+    font-size: 0.62rem;
+  }
+
+  .tut-pin-dist {
+    font-size: 0.58rem;
+    padding: 1px 5px;
   }
 }
 

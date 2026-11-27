@@ -42,10 +42,41 @@ export class TutorialSystem {
     this._beaconRing = null;
     this._beaconDiamond = null;
     this._beaconBeam = null;
+    this._lastTouchMode = this._isTouchMode();
 
     this._buildDOM();
     this._build3DBeacon();
     this._attachLoop();
+
+    if (typeof window !== 'undefined') {
+      this._onViewportChange = () => {
+        const nowTouch = this._isTouchMode();
+        if (nowTouch !== this._lastTouchMode) {
+          this._lastTouchMode = nowTouch;
+          if (this.step >= 1 && this.step <= 5) {
+            this._rerenderCurrentStep();
+          }
+        }
+      };
+      window.addEventListener('resize', this._onViewportChange, { passive: true });
+      window.addEventListener('orientationchange', this._onViewportChange, { passive: true });
+    }
+  }
+
+  _isTouchMode() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+    if (document.body?.classList?.contains('mobile-touch-mode')) return true;
+    const coarse = window.matchMedia?.('(pointer: coarse)')?.matches;
+    const hasTouch = (navigator.maxTouchPoints || 0) > 0;
+    return Boolean(coarse || (hasTouch && Math.min(window.innerWidth, window.innerHeight) <= 620));
+  }
+
+  _rerenderCurrentStep() {
+    if (this.step === 1) this._renderStep1();
+    else if (this.step === 2) this._renderStep2();
+    else if (this.step === 3) this._renderStep3();
+    else if (this.step === 4) this._updateStep4Target(true);
+    else if (this.step === 5) this._renderStep5();
   }
 
   _getGuardNpc() {
@@ -293,6 +324,7 @@ export class TutorialSystem {
     if (!forceRender && isCarrying === this._carryingSubState) return;
     this._carryingSubState = isCarrying;
 
+    const isTouch = this._isTouchMode();
     if (!isCarrying) {
       const targetItem = this._getNearestTutorialLostItem();
       if (targetItem) {
@@ -301,7 +333,7 @@ export class TutorialSystem {
           (targetItem.y || 0.5) + 0.65,
           targetItem.z,
           0,
-          'PICK UP LOST ITEM [E]',
+          isTouch ? 'TAP TO PICK UP LOST ITEM' : 'PICK UP LOST ITEM [E]',
           `${targetItem.icon} ${targetItem.name} (${targetItem.locationHint})`
         );
         this.minimap?.setWaypoint?.({
@@ -321,7 +353,7 @@ export class TutorialSystem {
         GUARD_POS.y,
         GUARD_POS.z,
         0,
-        'RETURN TO GUARD RAMON [E]',
+        isTouch ? 'TAP GUARD RAMON TO RETURN' : 'RETURN TO GUARD RAMON [E]',
         '🛡️ Guard Ramon D. Castillo (Entrance Desk)'
       );
       this.minimap?.setWaypoint?.({
@@ -341,7 +373,39 @@ export class TutorialSystem {
 
   _renderStep1() {
     if (!this._cardEl) return;
+    const isTouch = this._isTouchMode();
+    this._lastTouchMode = isTouch;
     this._cardEl.classList.remove('hidden');
+    this._cardEl.classList.toggle('tut-touch-mode', isTouch);
+
+    const visualHtml = isTouch
+      ? `
+        <div class="tut-visual-box tut-visual-touch" aria-hidden="true">
+          <div class="tut-touch-glyph tut-glyph-swipe">👆</div>
+          <div class="tut-mouse-chip tut-touch-tag">Swipe Screen</div>
+        </div>
+      `
+      : `
+        <div class="tut-visual-box" aria-hidden="true">
+          <div class="tut-key-cluster">
+            <div class="tut-key-row"><kbd class="tut-kbd">↑</kbd></div>
+            <div class="tut-key-row"><kbd class="tut-kbd">←</kbd><kbd class="tut-kbd">↓</kbd><kbd class="tut-kbd">→</kbd></div>
+          </div>
+          <span class="tut-or-badge">OR</span>
+          <div class="tut-mouse-chip">🖱️ Drag Mouse</div>
+        </div>
+      `;
+
+    const titleHtml = isTouch
+      ? 'Look Around (Swipe Screen)'
+      : 'How to Look Around (Turn Your View)';
+
+    const descHtml = isTouch
+      ? 'Slide <strong>one finger anywhere on the open screen</strong> to look left, right, up, and down around the library.'
+      : 'New to 3D controls? Press the <strong>Arrow Keys (<kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>)</strong> on your keyboard to look left, right, up, and down — or <strong>hold Left-Click and drag your mouse</strong> (on mobile, drag the screen).';
+
+    const pctText = isTouch ? 'Swipe open screen (0%)' : 'Try looking around now (0%)';
+
     this._cardEl.innerHTML = `
       <div class="tut-card-top">
         <span class="tut-step-pill">🎓 BEGINNER GUIDE • STEP 1 OF 4</span>
@@ -351,22 +415,13 @@ export class TutorialSystem {
         </div>
       </div>
       <div class="tut-card-body">
-        <div class="tut-visual-box" aria-hidden="true">
-          <div class="tut-key-cluster">
-            <div class="tut-key-row"><kbd class="tut-kbd">↑</kbd></div>
-            <div class="tut-key-row"><kbd class="tut-kbd">←</kbd><kbd class="tut-kbd">↓</kbd><kbd class="tut-kbd">→</kbd></div>
-          </div>
-          <span class="tut-or-badge">OR</span>
-          <div class="tut-mouse-chip">🖱️ Drag Mouse</div>
-        </div>
+        ${visualHtml}
         <div class="tut-copy">
-          <h3 class="tut-title">How to Look Around (Turn Your View)</h3>
-          <p class="tut-desc">
-            New to 3D controls? Press the <strong>Arrow Keys (<kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>)</strong> on your keyboard to look left, right, up, and down — or <strong>hold Left-Click and drag your mouse</strong> (on mobile, drag the screen).
-          </p>
+          <h3 class="tut-title">${titleHtml}</h3>
+          <p class="tut-desc">${descHtml}</p>
           <div class="tut-progress-wrap">
             <div class="tut-progress-bar"><div class="tut-progress-fill" id="tut-step-fill" style="width: 0%"></div></div>
-            <span class="tut-progress-lbl" id="tut-step-pct">Try looking around now (0%)</span>
+            <span class="tut-progress-lbl" id="tut-step-pct">${pctText}</span>
           </div>
         </div>
       </div>
@@ -376,16 +431,19 @@ export class TutorialSystem {
 
   _renderStep2() {
     if (!this._cardEl) return;
+    const isTouch = this._isTouchMode();
+    this._lastTouchMode = isTouch;
     this._cardEl.classList.remove('hidden');
-    this._cardEl.innerHTML = `
-      <div class="tut-card-top">
-        <span class="tut-step-pill">🎓 BEGINNER GUIDE • STEP 2 OF 4</span>
-        <div class="tut-top-btns">
-          <button type="button" class="tut-btn-next" id="tut-next-btn">Next Step →</button>
-          <button type="button" class="tut-btn-skip" id="tut-skip-btn" title="Close tutorial">✕</button>
+    this._cardEl.classList.toggle('tut-touch-mode', isTouch);
+
+    const visualHtml = isTouch
+      ? `
+        <div class="tut-visual-box tut-visual-touch" aria-hidden="true">
+          <div class="tut-touch-glyph tut-glyph-stick">🕹️</div>
+          <div class="tut-mouse-chip tut-touch-tag">Left Joystick</div>
         </div>
-      </div>
-      <div class="tut-card-body">
+      `
+      : `
         <div class="tut-visual-box" aria-hidden="true">
           <div class="tut-key-cluster">
             <div class="tut-key-row"><kbd class="tut-kbd tut-kbd-hi">W</kbd></div>
@@ -397,14 +455,34 @@ export class TutorialSystem {
             <span><strong>A/D</strong> Left/Right</span>
           </div>
         </div>
+      `;
+
+    const titleHtml = isTouch
+      ? 'Walk Around (Left Joystick)'
+      : 'How to Walk (<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> Keys)';
+
+    const descHtml = isTouch
+      ? 'Drag the <strong>bottom-left joystick</strong> with your thumb to walk forward toward the library glass entrance doors.'
+      : 'Use the <strong><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></strong> keys on the left side of your keyboard to walk! Hold <strong><kbd>W</kbd></strong> right now to walk forward toward the library glass entrance doors (on mobile, drag the bottom-left joystick).';
+
+    const pctText = isTouch ? 'Drag joystick to walk (0%)' : 'Hold W to walk forward (0%)';
+
+    this._cardEl.innerHTML = `
+      <div class="tut-card-top">
+        <span class="tut-step-pill">🎓 BEGINNER GUIDE • STEP 2 OF 4</span>
+        <div class="tut-top-btns">
+          <button type="button" class="tut-btn-next" id="tut-next-btn">Next Step →</button>
+          <button type="button" class="tut-btn-skip" id="tut-skip-btn" title="Close tutorial">✕</button>
+        </div>
+      </div>
+      <div class="tut-card-body">
+        ${visualHtml}
         <div class="tut-copy">
-          <h3 class="tut-title">How to Walk (<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> Keys)</h3>
-          <p class="tut-desc">
-            Use the <strong><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></strong> keys on the left side of your keyboard to walk! Hold <strong><kbd>W</kbd></strong> right now to walk forward toward the library glass entrance doors (on mobile, drag the bottom-left joystick).
-          </p>
+          <h3 class="tut-title">${titleHtml}</h3>
+          <p class="tut-desc">${descHtml}</p>
           <div class="tut-progress-wrap">
             <div class="tut-progress-bar"><div class="tut-progress-fill" id="tut-step-fill" style="width: 0%"></div></div>
-            <span class="tut-progress-lbl" id="tut-step-pct">Hold W to walk forward (0%)</span>
+            <span class="tut-progress-lbl" id="tut-step-pct">${pctText}</span>
           </div>
         </div>
       </div>
@@ -414,7 +492,19 @@ export class TutorialSystem {
 
   _renderStep3() {
     if (!this._cardEl) return;
+    const isTouch = this._isTouchMode();
+    this._lastTouchMode = isTouch;
     this._cardEl.classList.remove('hidden');
+    this._cardEl.classList.toggle('tut-touch-mode', isTouch);
+
+    const actionBadge = isTouch
+      ? '<div class="tut-mouse-chip tut-touch-tag">👆 Tap</div>'
+      : '<kbd class="tut-kbd tut-kbd-hi">E</kbd>';
+
+    const descHtml = isTouch
+      ? 'Walk through the glass doors to the golden <strong>📍 Pinpoint</strong> (also on your <strong>Radar Map</strong>). Stand near <strong>Guard Ramon</strong> and <strong>tap him or the Interact button</strong>!'
+      : 'Walk through the glass entrance doors toward the glowing golden <strong>📍 First Quest Pinpoint</strong> (also shown on your top-right <strong>Radar Map</strong>). Stand near <strong>Guard Ramon</strong> and press <strong><kbd>E</kbd></strong> (or click him) to talk!';
+
     this._cardEl.innerHTML = `
       <div class="tut-card-top">
         <span class="tut-step-pill">📍 FIRST QUEST • STEP 3 OF 4</span>
@@ -425,13 +515,11 @@ export class TutorialSystem {
       <div class="tut-card-body">
         <div class="tut-visual-box" aria-hidden="true">
           <div class="tut-quest-icon-badge">🛡️</div>
-          <kbd class="tut-kbd tut-kbd-hi">E</kbd>
+          ${actionBadge}
         </div>
         <div class="tut-copy">
-          <h3 class="tut-title">Follow the 📍 Pinpoint to Guard Ramon D. Castillo</h3>
-          <p class="tut-desc">
-            Walk through the glass entrance doors toward the glowing golden <strong>📍 First Quest Pinpoint</strong> (also shown on your top-right <strong>Radar Map</strong>). Stand near <strong>Guard Ramon</strong> and press <strong><kbd>E</kbd></strong> (or click him) to talk!
-          </p>
+          <h3 class="tut-title">Follow the 📍 Pinpoint to Guard Ramon</h3>
+          <p class="tut-desc">${descHtml}</p>
         </div>
       </div>
     `;
@@ -440,9 +528,24 @@ export class TutorialSystem {
 
   _renderStep4(isCarrying, targetItem) {
     if (!this._cardEl) return;
+    const isTouch = this._isTouchMode();
+    this._lastTouchMode = isTouch;
     this._cardEl.classList.remove('hidden');
+    this._cardEl.classList.toggle('tut-touch-mode', isTouch);
     const itemName = targetItem ? `${targetItem.icon} ${targetItem.name}` : '🌂 Folded Maroon Umbrella';
     const itemLoc  = targetItem ? targetItem.locationHint : 'Lobby Lounge Coffee Table';
+
+    const actionBadge = isTouch
+      ? '<div class="tut-mouse-chip tut-touch-tag">👆 Tap</div>'
+      : '<kbd class="tut-kbd tut-kbd-hi">E</kbd>';
+
+    const descHtml = isTouch
+      ? (isCarrying
+          ? 'Awesome! Follow the <strong>📍 Pinpoint</strong> back to <strong>Guard Ramon</strong>, tap him, and choose <strong>🛡️ Hand Over Lost Item</strong>!'
+          : `Follow the <strong>📍 Pinpoint</strong> to the <strong>${itemName}</strong> (${itemLoc}), then <strong>tap it or the Interact button</strong> to pick it up!`)
+      : (isCarrying
+          ? 'Great job picking it up! Now follow the <strong>📍 Pinpoint</strong> back to <strong>Guard Ramon</strong> at the Entrance Depository Desk, press <strong><kbd>E</kbd></strong>, and click <strong>🛡️ Hand Over Lost Item</strong>!'
+          : `Follow the glowing <strong>📍 Pinpoint</strong> through the inner glass doors to the <strong>${itemName}</strong> on the <strong>${itemLoc}</strong>, then press <strong><kbd>E</kbd></strong> (or click it) to pick it up!`);
 
     this._cardEl.innerHTML = `
       <div class="tut-card-top">
@@ -454,16 +557,11 @@ export class TutorialSystem {
       <div class="tut-card-body">
         <div class="tut-visual-box" aria-hidden="true">
           <div class="tut-quest-icon-badge">${isCarrying ? '🛡️' : '🌂'}</div>
-          <kbd class="tut-kbd tut-kbd-hi">E</kbd>
+          ${actionBadge}
         </div>
         <div class="tut-copy">
-          <h3 class="tut-title">${isCarrying ? 'Bring the Item Back to Guard Ramon!' : `Follow the 📍 Pinpoint to the ${itemName}`}</h3>
-          <p class="tut-desc">
-            ${isCarrying
-              ? 'Great job picking it up! Now follow the <strong>📍 Pinpoint</strong> back to <strong>Guard Ramon</strong> at the Entrance Depository Desk, press <strong><kbd>E</kbd></strong>, and click <strong>🛡️ Hand Over Lost Item</strong>!'
-              : `Follow the glowing <strong>📍 Pinpoint</strong> through the inner glass doors to the <strong>${itemName}</strong> on the <strong>${itemLoc}</strong>, then press <strong><kbd>E</kbd></strong> (or click it) to pick it up!`
-            }
-          </p>
+          <h3 class="tut-title">${isCarrying ? 'Bring the Item Back to Guard Ramon!' : `Find the ${itemName}`}</h3>
+          <p class="tut-desc">${descHtml}</p>
         </div>
       </div>
     `;
@@ -472,7 +570,15 @@ export class TutorialSystem {
 
   _renderStep5() {
     if (!this._cardEl) return;
+    const isTouch = this._isTouchMode();
+    this._lastTouchMode = isTouch;
     this._cardEl.classList.remove('hidden');
+    this._cardEl.classList.toggle('tut-touch-mode', isTouch);
+
+    const descHtml = isTouch
+      ? '<em>"Maraming salamat! Tap your <strong>Radar Map</strong> anytime to set a GPS waypoint, explore 1F &amp; 2F, and finish guide quests (<strong>! → ✓</strong>) to unlock the <strong>2F University Museum</strong>!"</em>'
+      : '<em>"Maraming salamat for helping at the Depository Desk! You\'ve mastered the controls — <strong>now it\'s time for you to unlock all 21 areas in the library!</strong> Press <strong><kbd>M</kbd></strong> anytime to open your GPS Map, explore both the 1st and 2nd Floors, and talk to all 16 guides (<strong>! → ✓</strong>) to unlock the <strong>2F University Museum</strong>!"</em>';
+
     this._cardEl.innerHTML = `
       <div class="tut-card-top">
         <span class="tut-step-pill tut-pill-complete">🏆 FIRST QUEST COMPLETE • GUARD RAMON</span>
@@ -485,13 +591,11 @@ export class TutorialSystem {
           <div class="tut-quest-icon-badge">🎉</div>
         </div>
         <div class="tut-copy">
-          <h3 class="tut-title">🛡️ Guard Ramon: "Now It's Time for You to Unlock All in the Library!"</h3>
-          <p class="tut-desc">
-            <em>"Maraming salamat for helping at the Depository Desk! You've mastered the controls — <strong>now it's time for you to unlock all 21 areas in the library!</strong> Press <strong><kbd>M</kbd></strong> anytime to open your GPS Map, explore both the 1st and 2nd Floors, and talk to all 16 guides (<strong>! → ✓</strong>) to unlock the <strong>2F University Museum</strong>!"</em>
-          </p>
+          <h3 class="tut-title">🛡️ Guard Ramon: "Now Unlock All 21 Library Areas!"</h3>
+          <p class="tut-desc">${descHtml}</p>
           <div class="tut-complete-actions">
-            <button type="button" class="tut-action-btn tut-action-map" id="tut-open-map-btn">🗺️ Open GPS Map [M]</button>
-            <button type="button" class="tut-action-btn tut-action-done" id="tut-finish-btn">🚀 Start Exploring the Library!</button>
+            <button type="button" class="tut-action-btn tut-action-map" id="tut-open-map-btn">${isTouch ? '🗺️ Open GPS Map' : '🗺️ Open GPS Map [M]'}</button>
+            <button type="button" class="tut-action-btn tut-action-done" id="tut-finish-btn">🚀 Start Exploring!</button>
           </div>
         </div>
       </div>
@@ -549,8 +653,13 @@ export class TutorialSystem {
         const pct = Math.min(100, Math.round((this._lookAccum / 0.34) * 100));
         const fillEl = document.getElementById('tut-step-fill');
         const lblEl  = document.getElementById('tut-step-pct');
+        const isTouch = this._isTouchMode();
         if (fillEl) fillEl.style.width = `${pct}%`;
-        if (lblEl)  lblEl.textContent = pct >= 100 ? '✓ Great job looking around!' : `Try looking around now (${pct}%)`;
+        if (lblEl) {
+          lblEl.textContent = pct >= 100
+            ? '✓ Great job looking around!'
+            : (isTouch ? `Swipe open screen (${pct}%)` : `Try looking around now (${pct}%)`);
+        }
 
         if (pct >= 100) {
           this._setStep(2);
@@ -572,8 +681,13 @@ export class TutorialSystem {
         const pct = Math.min(100, Math.round((this._walkAccum / 1.8) * 100));
         const fillEl = document.getElementById('tut-step-fill');
         const lblEl  = document.getElementById('tut-step-pct');
+        const isTouch = this._isTouchMode();
         if (fillEl) fillEl.style.width = `${pct}%`;
-        if (lblEl)  lblEl.textContent = pct >= 100 ? '✓ Awesome walking!' : `Hold W to walk forward (${pct}%)`;
+        if (lblEl) {
+          lblEl.textContent = pct >= 100
+            ? '✓ Awesome walking!'
+            : (isTouch ? `Drag joystick to walk (${pct}%)` : `Hold W to walk forward (${pct}%)`);
+        }
 
         if (pct >= 100) {
           this._setStep(3);
@@ -646,8 +760,9 @@ export class TutorialSystem {
       sy = cssH - 84;
     }
 
-    const padX = 140;
-    const padTop = 145;
+    const compact = cssH <= 520;
+    const padX = compact ? 92 : 140;
+    const padTop = compact ? 152 : 145;
     const padBot = 95;
     const clampedX = Math.max(padX, Math.min(cssW - padX, sx));
     const clampedY = Math.max(padTop, Math.min(cssH - padBot, sy));
