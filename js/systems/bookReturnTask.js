@@ -143,6 +143,7 @@ export class BookReturnTaskSystem {
   _fresh() {
     return {
       accepted: false,
+      explicitAccepted: false,
       carriedIds: [],
       returnedIds: [],
       allClearBonusClaimed: false,
@@ -155,14 +156,16 @@ export class BookReturnTaskSystem {
       if (!raw) return this._fresh();
       const parsed = JSON.parse(raw) || {};
       const validIds = new Set(TABLE_BOOK_SPECS.map(b => b.id));
-      const carriedIds = Array.isArray(parsed.carriedIds)
-        ? parsed.carriedIds.filter(id => validIds.has(id)).slice(0, MAX_CARRY_BOOKS)
-        : [];
       const returnedIds = Array.isArray(parsed.returnedIds)
         ? [...new Set(parsed.returnedIds.filter(id => validIds.has(id)))]
         : [];
+      const explicitAccepted = Boolean(parsed.accepted) && Boolean(parsed.explicitAccepted);
+      const carriedIds = explicitAccepted && Array.isArray(parsed.carriedIds)
+        ? parsed.carriedIds.filter(id => validIds.has(id) && !returnedIds.includes(id)).slice(0, MAX_CARRY_BOOKS)
+        : [];
       return {
-        accepted: Boolean(parsed.accepted) && (carriedIds.length > 0 || returnedIds.length === 0),
+        accepted: explicitAccepted,
+        explicitAccepted,
         carriedIds,
         returnedIds,
         allClearBonusClaimed: Boolean(parsed.allClearBonusClaimed),
@@ -204,6 +207,7 @@ export class BookReturnTaskSystem {
 
   acceptTask() {
     this._state.accepted = true;
+    this._state.explicitAccepted = true;
     this._save();
     this.updateHUD();
     showFeedback('📚 Task Active! Pick up stray books from 2F tables (max 5/trip) and return even 1 to Ms. Marisol at the 2F Circulation Desk.', 'info', 4500);
@@ -359,6 +363,15 @@ export class BookReturnTaskSystem {
     const spec = this._bookById.get(id);
     if (!spec) return { ok: false, reason: 'not_found' };
 
+    if (!this._state.accepted) {
+      showFeedback(
+        '📚 Talk to Ms. Marisol D. Villanueva at the 2F Circulation Desk to accept the 2F Book Return task first.',
+        'info',
+        3400
+      );
+      return { ok: false, reason: 'not_accepted' };
+    }
+
     if (this._state.returnedIds.includes(id) || this._state.carriedIds.includes(id)) {
       return { ok: false, reason: 'already_taken' };
     }
@@ -372,7 +385,6 @@ export class BookReturnTaskSystem {
       return { ok: false, reason: 'full', carriedCount: this._state.carriedIds.length };
     }
 
-    this._state.accepted = true;
     this._state.carriedIds.push(id);
     this._save();
 
@@ -417,6 +429,7 @@ export class BookReturnTaskSystem {
     }
     this._state.carriedIds = [];
     this._state.accepted = false;
+    this._state.explicitAccepted = false;
 
     const baseXp = count * XP_PER_BOOK;
     const fullBonus = count >= MAX_CARRY_BOOKS ? FULL_LOAD_BONUS : 0;
@@ -473,9 +486,9 @@ export class BookReturnTaskSystem {
 
     const st = this.getStatus();
     const onSecondFloor = (this.scene?._onFloor ?? 0) === 1;
-    const shouldShow = st.carriedCount > 0 || (onSecondFloor && st.accepted && st.returnedCount === 0);
+    const shouldShow = st.accepted && !st.allReturned && (onSecondFloor || st.carriedCount > 0);
 
-    if (!shouldShow || (st.allReturned && st.carriedCount === 0)) {
+    if (!shouldShow) {
       this._hudEl.classList.add('hidden');
       return;
     }

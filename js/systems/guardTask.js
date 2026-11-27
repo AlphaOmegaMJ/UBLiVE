@@ -94,6 +94,7 @@ export class GuardLostFoundSystem {
   _fresh() {
     return {
       accepted: false,
+      explicitAccepted: false,
       carriedIds: [],
       returnedIds: [],
       allFoundBonusClaimed: false,
@@ -106,15 +107,16 @@ export class GuardLostFoundSystem {
       if (!raw) return this._fresh();
       const parsed = JSON.parse(raw) || {};
       const validIds = new Set(LOST_ITEM_SPECS.map(it => it.id));
-      const carriedIds = Array.isArray(parsed.carriedIds)
-        ? [...new Set(parsed.carriedIds.filter(id => validIds.has(id)))]
-        : [];
       const returnedIds = Array.isArray(parsed.returnedIds)
         ? [...new Set(parsed.returnedIds.filter(id => validIds.has(id)))]
         : [];
+      const explicitAccepted = Boolean(parsed.accepted) && Boolean(parsed.explicitAccepted);
+      const carriedIds = explicitAccepted && Array.isArray(parsed.carriedIds)
+        ? [...new Set(parsed.carriedIds.filter(id => validIds.has(id) && !returnedIds.includes(id)))]
+        : [];
       return {
-        // Hide HUD automatically once >=1 item was turned in and hands are clear
-        accepted: Boolean(parsed.accepted) && (carriedIds.length > 0 || returnedIds.length === 0),
+        accepted: explicitAccepted,
+        explicitAccepted,
         carriedIds,
         returnedIds,
         allFoundBonusClaimed: Boolean(parsed.allFoundBonusClaimed),
@@ -156,6 +158,7 @@ export class GuardLostFoundSystem {
 
   acceptTask() {
     this._state.accepted = true;
+    this._state.explicitAccepted = true;
     this._save();
     this.updateHUD();
     showFeedback('🛡️ Helping Guard Ramon! Follow the 📍 Pinpoint to pick up a forgotten item and bring it back to the Entrance Desk.', 'info', 4200);
@@ -168,6 +171,7 @@ export class GuardLostFoundSystem {
     if (st.remainingCount === 0 && st.carriedCount === 0) {
       this._state.returnedIds = this._state.returnedIds.filter(id => id !== 'lf_umbrella');
       this._state.accepted = false;
+      this._state.explicitAccepted = false;
       this._save();
       const entry = this._itemNodes.get('lf_umbrella');
       if (entry?.root) entry.root.setEnabled(true);
@@ -319,11 +323,19 @@ export class GuardLostFoundSystem {
     const spec = this._itemById.get(id);
     if (!spec) return { ok: false, reason: 'not_found' };
 
+    if (!this._state.accepted) {
+      showFeedback(
+        '🛡️ Talk to Guard Ramon D. Castillo at the Entrance Depository Desk to accept the Lost & Found task first.',
+        'info',
+        3400
+      );
+      return { ok: false, reason: 'not_accepted' };
+    }
+
     if (this._state.returnedIds.includes(id) || this._state.carriedIds.includes(id)) {
       return { ok: false, reason: 'already_taken' };
     }
 
-    this._state.accepted = true;
     this._state.carriedIds.push(id);
     this._save();
 
@@ -356,6 +368,7 @@ export class GuardLostFoundSystem {
     }
     this._state.carriedIds = [];
     this._state.accepted = false; // Immediately hide HUD pill once handed in!
+    this._state.explicitAccepted = false;
 
     const baseXp = count * XP_PER_LOST_ITEM;
     let allBonus = 0;
@@ -413,9 +426,9 @@ export class GuardLostFoundSystem {
 
     const st = this.getStatus();
     const onGroundFloor = (this.scene?._onFloor ?? 0) === 0;
-    const shouldShow = st.carriedCount > 0 || (onGroundFloor && st.accepted && st.returnedCount === 0);
+    const shouldShow = st.accepted && !st.allReturned && (onGroundFloor || st.carriedCount > 0);
 
-    if (!shouldShow || (st.allReturned && st.carriedCount === 0)) {
+    if (!shouldShow) {
       this._hudEl.classList.add('hidden');
       return;
     }

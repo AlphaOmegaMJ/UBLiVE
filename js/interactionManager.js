@@ -241,6 +241,12 @@ export class InteractionManager {
     }
 
     if (meta) {
+      if (meta.type === 'stray_book_2f' && !this.bookReturnTask?.getStatus?.().accepted) {
+        return { status: 'none' };
+      }
+      if (meta.type === 'guard_lost_item' && !this.guardTask?.getStatus?.().accepted) {
+        return { status: 'none' };
+      }
       const mp = meta.position || mesh.getAbsolutePosition();
       if (Math.abs(pp.y - mp.y) > 2.8) return { status: 'none' };
       const { dist: edgeDist, cx, cz, hasFootprint } = _distanceToObject(pp, mp, meta);
@@ -424,8 +430,13 @@ export class InteractionManager {
         fwdZ = Math.cos(this.player.rotation.y);
       }
 
+      const bookReturnAccepted = Boolean(this.bookReturnTask?.getStatus?.().accepted);
+      const guardTaskAccepted = Boolean(this.guardTask?.getStatus?.().accepted);
+
       for (const obj of this.interactiveObjects) {
         if (obj.mesh?.isEnabled && !obj.mesh.isEnabled(true)) continue;
+        if (obj.type === 'stray_book_2f' && !bookReturnAccepted) continue;
+        if (obj.type === 'guard_lost_item' && !guardTaskAccepted) continue;
         if (inSouthCorridor && obj.type === 'circulation_desk') continue; // Never show circulation desk in south corridor
         const op = obj.position || (obj.mesh ? obj.mesh.getAbsolutePosition() : null);
         if (!op) continue;
