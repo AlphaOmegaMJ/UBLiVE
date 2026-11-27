@@ -319,7 +319,7 @@ const UB_PVMGO_QUOTES = [
   },
   {
     badge: '✦ INSTITUTIONAL MOTTO',
-    quote: '“Semper Ad Altiora” — Always towards higher grounds. Nurturing future-ready Ubian leaders and professionals since 1946.',
+    quote: 'Semper Ad Altiora — Always towards higher grounds. Nurturing future-ready Ubian leaders and professionals since 1946.',
     author: 'University of Batangas • Hilltop Site, Batangas City',
   },
   {

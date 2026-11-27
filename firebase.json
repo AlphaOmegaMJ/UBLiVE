@@ -29,6 +29,10 @@
       "Anchor Reference",
       "GF WIRE.png",
       "groundfloor.png",
+      "**/*.pdf",
+      "**/*.docx",
+      "assets/ch4_charts/**",
+      "assets/ch4_screenshots/**",
       "firebase-debug.log*",
       "firestore-debug.log*"
     ],
