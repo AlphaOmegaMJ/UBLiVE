@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBLiVE — Omega Mini Defense Reviewer (Chapters IV &amp; V)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10.5mm 12mm 11mm 12mm;
+    }
+
+    :root {
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --border: #d1d5db;
+      --bg-soft: #f9fafb;
+      --obj1: #1b4332;
+      --obj1-bg: #eef6f1;
+      --obj2: #1e3a5f;
+      --obj2-bg: #eef3f8;
+      --obj3: #92620e;
+      --obj3-bg: #fbf6eb;
+      --obj4: #7f1d1d;
+      --obj4-bg: #fdf2f2;
+      --ch5: #1f2937;
+      --ch5-bg: #f3f4f6;
+      --o6: #0f766e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      font-size: 9pt;
+      line-height: 1.38;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .page-break { page-break-before: always; break-before: page; }
+    .avoid-break { page-break-inside: avoid; break-inside: avoid; }
+
+    .doc-header {
+      border-bottom: 2.5px solid var(--obj1);
+      padding-bottom: 7px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .doc-header h1 { margin: 0; font-size: 15.5pt; letter-spacing: -0.02em; color: var(--obj1); line-height: 1.15; }
+    .doc-header .sub { margin: 3px 0 0 0; font-size: 8.3pt; color: var(--ink-muted); }
+    .doc-header .meta-right { text-align: right; font-size: 7.8pt; color: var(--ink-muted); line-height: 1.35; white-space: nowrap; }
+
+    .run-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 10px; }
+    .run-step { border: 1px solid var(--border); border-top-width: 3px; border-radius: 4px; padding: 5px 6px; background: var(--bg-soft); font-size: 7.4pt; line-height: 1.25; }
+    .run-step strong { display: block; font-size: 7.8pt; margin-bottom: 2px; }
+    .run-step.s1 { border-top-color: var(--obj1); }
+    .run-step.s2 { border-top-color: var(--obj2); }
+    .run-step.s3 { border-top-color: var(--obj3); }
+    .run-step.s4 { border-top-color: var(--obj4); }
+    .run-step.s5 { border-top-color: var(--ch5); }
+    .run-step.s6 { border-top-color: var(--o6); }
+
+    .tree-box { border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; background: #ffffff; margin-bottom: 9px; }
+    .tree-root { background: var(--ink); color: #ffffff; font-weight: 700; font-size: 9.2pt; padding: 5px 9px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .tree-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tree-branch { border: 1px solid var(--border); border-left: 4px solid var(--ink); border-radius: 4px; padding: 6px 8px; background: #ffffff; }
+    .tree-branch.b1 { border-left-color: var(--obj1); background: var(--obj1-bg); }
+    .tree-branch.b2 { border-left-color: var(--obj2); background: var(--obj2-bg); }
+    .tree-branch.b3 { border-left-color: var(--obj3); background: var(--obj3-bg); }
+    .tree-branch.b4 { border-left-color: var(--obj4); background: var(--obj4-bg); }
+    .tree-branch.b5 { border-left-color: var(--ch5); background: var(--ch5-bg); }
+
+    .branch-head { font-weight: 700; font-size: 8.4pt; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 3px; gap: 4px; }
+    .branch-sub { margin: 4px 0 2px 0; font-size: 7.4pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-muted); }
+    .tree-list { list-style: none; margin: 0; padding: 0 0 0 7px; border-left: 1.5px solid rgba(0,0,0,0.18); }
+    .tree-list li { font-size: 7.6pt; padding: 1.5px 0; display: flex; justify-content: space-between; gap: 5px; }
+
+    .pg { font-family: Consolas, "Courier New", monospace; font-size: 7.3pt; font-weight: 700; background: #ffffff; border: 1px solid var(--border); border-radius: 3px; padding: 0 4px; white-space: nowrap; color: var(--ink); align-self: flex-start; }
+    .tag { font-family: Consolas, "Courier New", monospace; font-size: 7.2pt; font-weight: 700; padding: 1px 5px; border-radius: 3px; color: #ffffff; background: var(--ink); white-space: nowrap; }
+    .tag.t1 { background: var(--obj1); }
+    .tag.t2 { background: var(--obj2); }
+    .tag.t3 { background: var(--obj3); }
+    .tag.t4 { background: var(--obj4); }
+    .tag.t5 { background: var(--ch5); }
+    .tag.t6 { background: var(--o6); }
+
+    .sec-head { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; border-radius: 4px; color: #ffffff; margin-bottom: 7px; }
+    .sec-head h2 { margin: 0; font-size: 10.5pt; letter-spacing: -0.01em; }
+    .sec-head .sec-meta { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; opacity: 0.95; }
+    .sec-head.c1 { background: var(--obj1); }
+    .sec-head.c2 { background: var(--obj2); }
+    .sec-head.c3 { background: var(--obj3); }
+    .sec-head.c4 { background: var(--obj4); }
+    .sec-head.c5 { background: var(--ch5); }
+    .sec-head.c6 { background: var(--o6); }
+
+    .obj-quote { font-size: 8.1pt; font-style: italic; background: var(--bg-soft); border-left: 3px solid var(--border); padding: 4px 8px; margin-bottom: 7px; color: #374151; }
+
+    .card { border: 1px solid var(--border); border-left: 4px solid var(--ink); border-radius: 4px; padding: 5px 7.5px; margin-bottom: 5.5px; background: #ffffff; }
+    .card.c1 { border-left-color: var(--obj1); }
+    .card.c2 { border-left-color: var(--obj2); }
+    .card.c3 { border-left-color: var(--obj3); }
+    .card.c4 { border-left-color: var(--obj4); }
+    .card.c5 { border-left-color: var(--ch5); }
+    .card.c6 { border-left-color: var(--o6); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 2.5px; border-bottom: 1px solid #e5e7eb; padding-bottom: 2px; }
+    .card-title { font-weight: 700; font-size: 8.5pt; color: var(--ink); }
+    .card p { margin: 2px 0; font-size: 8pt; }
+    .card ul { margin: 2px 0 1px 0; padding-left: 14px; font-size: 7.9pt; }
+    .card li { margin-bottom: 1.5px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    table.mini { width: 100%; border-collapse: collapse; margin-top: 2.5px; font-size: 7.3pt; }
+    table.mini th, table.mini td { border: 1px solid #d1d5db; padding: 2px 4px; text-align: left; vertical-align: top; }
+    table.mini th { background: #f3f4f6; font-weight: 700; }
+    table.mini tr.hi td { background: #ecfdf5; font-weight: 700; }
+    table.mini tr.lo td { background: #fef2f2; font-weight: 700; }
+
+    .mono { font-family: Consolas, "Courier New", monospace; font-size: 7.6pt; background: #f3f4f6; padding: 0 3px; border-radius: 2px; }
+    .pill-hi { display: inline-block; font-size: 7pt; font-weight: 700; color: #065f46; background: #d1fae5; padding: 0 4px; border-radius: 3px; }
+    .pill-lo { display: inline-block; font-size: 7pt; font-weight: 700; color: #991b1b; background: #fee2e2; padding: 0 4px; border-radius: 3px; }
+
+    .next-flip { margin-top: 5px; padding: 4px 8px; background: #f3f4f6; border: 1px dashed #9ca3af; border-radius: 4px; font-size: 7.7pt; color: #374151; display: flex; justify-content: space-between; }
+
+    .verbatim-box { border: 1.5px solid var(--ch5); border-radius: 5px; padding: 7px 10px; background: #fafafa; margin-bottom: 8px; }
+    .verbatim-box h3 { margin: 0 0 5px 0; font-size: 9.2pt; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #d1d5db; padding-bottom: 3px; }
+    .verbatim-box ol { margin: 0; padding-left: 18px; font-size: 8.5pt; line-height: 1.44; }
+    .verbatim-box li { margin-bottom: 5px; }
+
+    .callout { border: 1px solid #cbd5e1; background: #f8fafc; border-left: 4px solid var(--o6); border-radius: 4px; padding: 5px 8px; font-size: 8pt; margin-bottom: 7px; }
+    .footer-note { margin-top: 6px; font-size: 7.3pt; color: var(--ink-muted); text-align: right; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: COVER + CHAPTER IV VISUAL TREE ==================== -->
+  <div class="doc-header">
+    <div>
+      <h1>UBLiVE — Omega Mini Defense Reviewer</h1>
+      <p class="sub"><strong>UBLiVE: Gamification Design in a Virtual Reality Library Environment of the University of Batangas</strong> &bull; Chapters IV &amp; V Navigation Guide (PDF pp. 54–96)</p>
+    </div>
+    <div class="meta-right">
+      <strong>Team Quidditch</strong> (BSCS, University of Batangas)<br />
+      Ilagan, Michael John M. &bull; Castillo, Peter John G.<br />
+      Aligned to Supplied Manuscript (105 PDF pp., S.Y. 2025–2026)
+    </div>
+  </div>
+
+  <div class="run-strip">
+    <div class="run-step s1"><strong>1. OBJ 1 (O1)</strong>pp. 54–56<br />Gamification &amp; UI Analysis</div>
+    <div class="run-step s2"><strong>2. OBJ 2A (O2)</strong>pp. 56–69<br />Fig. 2–5 &amp; Tables 4–8</div>
+    <div class="run-step s3"><strong>3. OBJ 2B (O3)</strong>pp. 70–87<br />Screenshots 1–17 (1F/2F)</div>
+    <div class="run-step s4"><strong>4. OBJ 3 (O4)</strong>pp. 88–95<br />ISO 9126 (n=24) &bull; 3.27</div>
+    <div class="run-step s5"><strong>5. CH. V (O5)</strong>p. 96<br />3C + 5R Verbatim Lock</div>
+    <div class="run-step s6"><strong>6. DEMO (O6)</strong>Live Web App<br />Specs &amp; Scope Shield</div>
+  </div>
+
+  <div class="tree-box">
+    <div class="tree-root">
+      <span>TREE A: CHAPTER IV — RESULTS AND DISCUSSION (3 Specific Objectives &bull; Strict Top-to-Bottom Dean Flip Order)</span>
+      <span class="pg">PDF pp. 54–95</span>
+    </div>
+
+    <div class="tree-grid-2">
+      <!-- OBJ 1 BRANCH -->
+      <div class="tree-branch b1">
+        <div class="branch-head">
+          <span>OBJ 1: Gamification &amp; Interaction Analysis</span>
+          <span class="tag t1">O1 &bull; pp. 54–56</span>
+        </div>
+        <div class="branch-sub">Conceptual Foundation &amp; User Needs</div>
+        <ul class="tree-list">
+          <li><span><strong>Ch. IV Intro:</strong> 21 sections, 16 NPCs, 0%–100% tracker</span><span class="pg">p. 54</span></li>
+          <li><span><strong>UB LRC Gaps:</strong> Low awareness, 3 roles (Student/Teacher/Guest)</span><span class="pg">pp. 54–55</span></li>
+        </ul>
+        <div class="branch-sub">UI Strategy, 4 Mechanics &amp; Cloud Data</div>
+        <ul class="tree-list">
+          <li><span><strong>From Scratch UI:</strong> Rejected templates; desktop-first responsive</span><span class="pg">p. 55</span></li>
+          <li><span><strong>4 Core Mechanics:</strong> Quests, Minigames, Points, Progress Tracking</span><span class="pg">pp. 55–56</span></li>
+          <li><span><strong>Cloud Backend:</strong> Real-time updates for accounts &amp; activity</span><span class="pg">p. 56</span></li>
+        </ul>
+      </div>
+
+      <!-- OBJ 2A BRANCH -->
+      <div class="tree-branch b2">
+        <div class="branch-head">
+          <span>OBJ 2 (Part A): Diagrams &amp; Database</span>
+          <span class="tag t2">O2 &bull; pp. 56–69</span>
+        </div>
+        <div class="branch-sub">System Design Diagrams (Figures 2–5)</div>
+        <ul class="tree-list">
+          <li><span><strong>Obj 2 Overview:</strong> Tech stack, 21 areas, 12 mission-gated zones</span><span class="pg">pp. 56–58</span></li>
+          <li><span><strong>Figure 2:</strong> Context Diagram (Level 0 — Users &amp; Admin)</span><span class="pg">pp. 58–59</span></li>
+          <li><span><strong>Figure 3:</strong> Data Flow Diagram (Level 1 — 1.0–6.0, DB1–DB4)</span><span class="pg">pp. 59–61</span></li>
+          <li><span><strong>Figure 4:</strong> GVRLS SAD (5 Layers: HW/Proc/Store/User/Out)</span><span class="pg">pp. 61–64</span></li>
+          <li><span><strong>Figure 5:</strong> Entity-Relationship Diagram (5 Entities, 1:N)</span><span class="pg">pp. 64–65</span></li>
+        </ul>
+        <div class="branch-sub">Data Dictionary (Tables 4–8)</div>
+        <ul class="tree-list">
+          <li><span><strong>Table 4:</strong> User (4 listed fields, PK <span class="mono">user_id</span>)</span><span class="pg">p. 66</span></li>
+          <li><span><strong>Tables 5–6:</strong> Quest (5 fields) &amp; MiniGame (5 fields)</span><span class="pg">p. 67</span></li>
+          <li><span><strong>Tables 7–8:</strong> Progress (7 fields) &amp; Activity Report (4 fields)</span><span class="pg">pp. 68–69</span></li>
+        </ul>
+      </div>
+
+      <!-- OBJ 2B BRANCH -->
+      <div class="tree-branch b3">
+        <div class="branch-head">
+          <span>OBJ 2 (Part B): Implemented Screenshots</span>
+          <span class="tag t3">O3 &bull; pp. 70–87</span>
+        </div>
+        <div class="branch-sub">Onboarding, HUD &amp; Navigation (SS 1–5)</div>
+        <ul class="tree-list">
+          <li><span><strong>SS 1–2:</strong> Visitor Check-In &amp; The UBLiVE Gazette</span><span class="pg">p. 72</span></li>
+          <li><span><strong>SS 3–4:</strong> 4-Step Beginner Tutorial &amp; Courtyard HUD</span><span class="pg">p. 73</span></li>
+          <li><span><strong>SS 5:</strong> Full-Screen Interactive GPS Blueprint Map ([M])</span><span class="pg">p. 74</span></li>
+        </ul>
+        <div class="branch-sub">Ground Floor 1F Modules (SS 6–12)</div>
+        <ul class="tree-list">
+          <li><span><strong>SS 6–7:</strong> Entrance Lobby/Exhibits &amp; 4-Bay OPAC Kiosk</span><span class="pg">p. 76</span></li>
+          <li><span><strong>SS 8–9:</strong> Chief Circulation/Return Cart &amp; Periodicals/DR1</span><span class="pg">pp. 77–78</span></li>
+          <li><span><strong>SS 10–12:</strong> E-Library/Office/AV, Law/Theses, Graduate/Heritage</span><span class="pg">pp. 79–81</span></li>
+        </ul>
+        <div class="branch-sub">Second Floor 2F, Finale &amp; Settings (SS 13–17)</div>
+        <ul class="tree-list">
+          <li><span><strong>SS 13–15:</strong> 2F Stacks 1–12, Stray Book Return, Wings/DR3</span><span class="pg">pp. 82–85</span></li>
+          <li><span><strong>SS 16–17:</strong> 100% 2F UB Museum &amp; Settings/Mobile Lite</span><span class="pg">pp. 86–87</span></li>
+        </ul>
+      </div>
+
+      <!-- OBJ 3 BRANCH -->
+      <div class="tree-branch b4">
+        <div class="branch-head">
+          <span>OBJ 3: ISO 9126 Evaluation Results</span>
+          <span class="tag t4">O4 &bull; pp. 88–95</span>
+        </div>
+        <div class="branch-sub">Respondent Profile &amp; Instrument (n = 24)</div>
+        <ul class="tree-list">
+          <li><span><strong>Sample &amp; Privacy:</strong> 15 Students, 5 Staff, 4 Guests (RA 10173)</span><span class="pg">p. 88</span></li>
+          <li><span><strong>Devices &amp; Modes:</strong> 11 Std PC, 5 Hi-Spec, 8 Mobile (14 Imm / 10 Lite)</span><span class="pg">pp. 88–89</span></li>
+        </ul>
+        <div class="branch-sub">Dimension Charts (Figures 6–10 &bull; 17 Indicators)</div>
+        <ul class="tree-list">
+          <li><span><strong>Figure 6:</strong> System Functionality (F1–F3) — <strong>3.25 (Agree)</strong></span><span class="pg">pp. 89–90</span></li>
+          <li><span><strong>Figure 7:</strong> Usability &amp; Navigation (U1–U4) — <strong>3.24 (Agree)</strong> <span class="pill-lo">LOW</span></span><span class="pg">pp. 90–91</span></li>
+          <li><span><strong>Figure 8:</strong> Performance &amp; Access. (P1–P5) — <strong>3.25 (Agree)</strong></span><span class="pg">pp. 92–93</span></li>
+          <li><span><strong>Figure 9:</strong> Engagement &amp; Motiv. (E1–E5) — <strong>3.34 (SA)</strong> <span class="pill-hi">HIGH</span></span><span class="pg">pp. 93–94</span></li>
+          <li><span><strong>Figure 10:</strong> Overall Summary — <strong>3.27 (Strongly Agree)</strong></span><span class="pg">p. 95</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Dean Sequential Rule:</strong> The Dean flips strictly from <strong>PDF p. 54 down to PDF p. 96</strong>. Note that your manuscript has <strong>3 Specific Objectives</strong> (Objective 2 spans both Design Diagrams and Implemented Screenshots, split into O2 and O3 color bands above for fast visual recall). Always lead with the direct answer, cite exact counts, and never say "I don't know."
+  </div>
+
+  <!-- ==================== PAGE 2: OBJECTIVE 1 ==================== -->
+  <div class="page-break"></div>
+  <div class="sec-head c1">
+    <h2>OBJECTIVE 1 — Analyzing Gamification &amp; Virtual Library Interaction</h2>
+    <span class="sec-meta">Archetype O1 &bull; PDF pp. 54–56</span>
+  </div>
+  <div class="obj-quote">
+    <strong>Chapter IV Title (p. 54):</strong> CHAPTER IV — Results and Discussion<br />
+    <strong>Obj 1 Exact Heading (p. 54):</strong> "Analyzing the concept of gamification and virtual library interaction in developing UBLiVE"<br />
+    <strong>Ch. I Specific Obj 1 (p. 14):</strong> "analyze the effects of gamification elements and interactive virtual tour mechanics on student engagement, motivation, and awareness of the University of Batangas Library's facilities and services;"
+  </div>
+
+  <div class="card c1 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Chapter IV Overview &amp; UB Library Problem Context</span>
+      <span class="pg">PDF pp. 54–55</span>
+    </div>
+    <p><strong>Dean-Passing Summary:</strong> Before building 3D scenes, the team analyzed the core problem at the <strong>University of Batangas Learning Resource Center (UB Library)</strong>: <strong>low student awareness</strong> of available sections and <strong>underutilization of library services</strong> (OPAC terminals, specialized reference and thesis collections, discussion rooms, and heritage exhibits).</p>
+    <ul>
+      <li><strong>3 Target User Roles:</strong> <strong>Students</strong>, <strong>Faculty/Teachers</strong>, and <strong>Guests</strong> accessing UBLiVE on desktop computers, tablets, and smartphones.</li>
+      <li><strong>Agile Alignment:</strong> Conducted during the <strong>initial phase of the Agile methodology</strong> to embed <strong>21 modeled 1F/2F library sections</strong>, <strong>16 NPC section orientation missions</strong>, interactive mini-games, reward points, and a <strong>0%–100% progress tracker</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="card c1 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Responsive Design &amp; Building From Scratch vs. Pre-Made Templates</span>
+      <span class="pg">PDF p. 55</span>
+    </div>
+    <p><strong>Dean-Passing Summary:</strong> The team prioritized cross-device adaptability using <strong>flexible layouts, scalable elements, and media queries</strong>. Pre-made templates were tested initially but <strong>rejected</strong> because they were <strong>overly complex, poorly structured, and misaligned</strong> with the intended virtual library UX.</p>
+    <ul>
+      <li><strong>Build Order Trap:</strong> Built the interface <strong>from scratch</strong> for consistent layout, colors, typography, and spacing—<strong>optimizing the desktop version first</strong>, then gradually adapting for tablets and smartphones.</li>
+    </ul>
+  </div>
+
+  <div class="card c1 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Selection of the 4 Core Gamification Mechanisms &amp; Cloud Data Model</span>
+      <span class="pg">PDF pp. 55–56</span>
+    </div>
+    <p><strong>Dean-Passing Summary:</strong> After comparing task-based, reward-based, and progress-driven strategies, the researchers selected <strong>4 integrated gamification mechanisms</strong> backed by a <strong>real-time cloud backend</strong>:</p>
+    <table class="mini">
+      <thead><tr><th>Selected Mechanism</th><th>Primary Role in UBLiVE</th><th>Implemented Example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Quests</strong></td><td>Structured approach guiding users through virtual interactions</td><td>16 NPC orientation missions + First Quest Guard Ramon</td></tr>
+        <tr><td><strong>2. Minigames</strong></td><td>Interactive tasks enhancing active engagement</td><td>Guard Lost &amp; Found, 2F Stray Book Return, library trivia</td></tr>
+        <tr><td><strong>3. Points</strong></td><td>Immediate feedback and rewards encouraging participation</td><td>XP rewards credited upon quest/task completion</td></tr>
+        <tr><td><strong>4. Progress Tracking</strong></td><td>Monitors achievements and interaction over time</td><td>0%–100% Game Progress HUD + 21-area checklist + 2F Museum unlock</td></tr>
+        <tr><td><strong>Cloud Data Backend</strong></td><td>Real-time updates for user accounts, progress, and logs</td><td>Google Firebase (Auth + Cloud Firestore) + LocalStorage</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card c1 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Dean Trap Defense — Objective 1 Claim Alignment</span>
+      <span class="pg">DEFENSE SHIELD</span>
+    </div>
+    <p><strong>If the Dean asks:</strong> <em>"How did Objective 1 prove gamification 'increased' awareness without a pre-test?"</em></p>
+    <p><strong>Winning Answer:</strong> "Dean, Objective 1 established the conceptual gamification framework by analyzing library awareness barriers and mapping quests, NPC missions, points, and progress tracking to UB Library workflows. In Objective 3, we measured <strong>perceived engagement (3.34, Strongly Agree)</strong> and <strong>perceived confidence (E5 = 3.29)</strong> after live hands-on testing, while formally recommending longitudinal physical visit tracking in Chapter V Recommendation #2."</p>
+  </div>
+
+  <div class="next-flip">
+    <span><strong>Finished Objective 1 (PDF pp. 54–56)</strong></span>
+    <span><strong>Next Dean Flip &rarr; p. 56 (Obj 2A: Tech Stack, Figures 2–5 &amp; Data Dictionary)</strong></span>
+  </div>
+
+  <!-- ==================== PAGE 3: OBJECTIVE 2A — DIAGRAMS & ERD ==================== -->
+  <div class="page-break"></div>
+  <div class="sec-head c2">
+    <h2>OBJECTIVE 2 (Part A) — System Design, Diagrams &amp; ERD</h2>
+    <span class="sec-meta">Archetype O2 &bull; PDF pp. 56–65</span>
+  </div>
+  <div class="obj-quote">
+    <strong>Obj 2 Exact Heading (p. 56):</strong> "Designing and implementing the UBLiVE system"<br />
+    <strong>Tech Stack (p. 56):</strong> Babylon.js (WebGL 2.0 / WebXR), HTML5, CSS3, modular ES6 JavaScript, Blender (.glb / glTF 2.0), Google Firebase + LocalStorage.
+  </div>
+
+  <div class="card c2 avoid-break">
+    <div class="card-top">
+      <span class="card-title">21 Modeled UB Library Areas &amp; Mission-Gated Progression</span>
+      <span class="pg">PDF pp. 56–58</span>
+    </div>
+    <p><strong>Dean-Passing Summary:</strong> Models <strong>21 authentic UB Library areas</strong> across two floors. <strong>12 key library zones</strong> (described in prose; 13 mission gates in code including Circulation borrow) are <strong>mission-gated by 16 resident NPCs</strong> with floating <strong>!</strong> markers turning into green <strong>checkmarks</strong> upon completion, advancing Game Progress to <strong>100%</strong> to unlock the <strong>2F University of Batangas Museum</strong>.</p>
+    <p><strong>Floor Breakdown:</strong> <strong>1F (14 tracked areas)</strong> — Outdoor Courtyard, Entrance Lobby/Depository, 4-Bay OPAC, Chief Circulation/Return Cart, Periodicals, Main Reading Area, DR1, Internet Room/E-Library, Chief Librarian's Office, General References &amp; Law, Study Area, Undergrad Theses, Graduate Collection, Technical Services, Heritage Center. <strong>2F (7 tracked areas)</strong> — General Circulation Stacks 1–12 (Dewey 000–900), 2F OPAC/Circulation, New Acquisitions (CBA/CICT/Nursing), DR3, Faculty Area, West/East Reading Wings, and 2F UB Museum.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card c2 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Figure 2: Context Diagram (Level 0)</span>
+        <span class="pg">PDF pp. 58–59</span>
+      </div>
+      <p><strong>Central System:</strong> Gamified Virtual Reality Library System.</p>
+      <p><strong>2 External Entities:</strong></p>
+      <ul>
+        <li><strong>Users (Students, Teachers, Guests):</strong> Send <em>selections, email credentials, gameplay interactions</em> &rarr; receive <em>interactive virtual library experience</em>.</li>
+        <li><strong>Admin (Librarian / SysAdmin):</strong> Manages content &amp; monitors usage &rarr; receives <em>activity logs, engagement reports, system status</em>.</li>
+      </ul>
+    </div>
+
+    <div class="card c2 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Figure 3: Data Flow Diagram (Level 1)</span>
+        <span class="pg">PDF pp. 59–61</span>
+      </div>
+      <p><strong>6 Sequential Processes &amp; 4 Data Stores:</strong></p>
+      <ul>
+        <li><strong>1.0 Login/Signup</strong> &harr; <strong>DB1 User Authentication</strong> (validates identity &amp; role).</li>
+        <li><strong>2.0 VR Environment</strong> (3D exploration, navigation, objects, NPCs).</li>
+        <li><strong>3.0 Quest Interaction</strong> &harr; <strong>DB2 Quest Data</strong> (assigns &amp; guides quests).</li>
+        <li><strong>4.0 Mini-Game</strong> &harr; <strong>DB3 Mini-Game Data</strong> (evaluates inputs &amp; scores).</li>
+        <li><strong>5.0 Progress Tracking</strong> &rarr; <strong>DB4 User Progress</strong> (records completion).</li>
+        <li><strong>6.0 Reports/Analytics</strong> &larr; DB4 &rarr; outputs reports to <strong>Admin</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card c2 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Figure 4: GVRLS System Architecture Diagram (SAD — 5 Operational Layers)</span>
+      <span class="pg">PDF pp. 61–64</span>
+    </div>
+    <table class="mini">
+      <thead><tr><th>Layer</th><th>Core Components</th><th>Defense Function / Split</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Hardware</strong></td><td>VR headsets, smartphones, laptops, PCs</td><td>Cross-device entry points (no headset mandatory).</td></tr>
+        <tr><td><strong>2. Processing</strong></td><td><strong>Babylon.js</strong> (WebGL 2.0/WebXR), <strong>Blender</strong> (.glb/glTF 2.0), VR &amp; Navigation Module, ES6 JS Gamification/Service Engine, Scene Optimizer &amp; UI Manager</td><td>Runs 3D scene, collisions, mobile touch joystick, 21-area tracker, 16 NPCs, OPAC, circulation, Mobile Lite Mode.</td></tr>
+        <tr><td><strong>3. Storage</strong></td><td><strong>Browser LocalStorage</strong> + <strong>Google Firebase</strong> (Auth &amp; Cloud Firestore) + <strong>Data Security</strong> (Firestore Security Rules &amp; HTTPS Hosting)</td><td><strong>LocalStorage</strong> = instant progress, NPC missions, settings. <strong>Firestore</strong> = visitor check-in profiles, roles, session logs.</td></tr>
+        <tr><td><strong>4. User</strong></td><td>Teachers, Guests, and Students</td><td>Interact with virtual library, mini-games, and resources.</td></tr>
+        <tr><td><strong>5. Output</strong></td><td>Virtual Library Display, Mini-Game Interface, Analytics Dashboard</td><td>Presents 3D library, game UI, and admin usage insights.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card c2 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Figure 5: Entity-Relationship Diagram (ERD) — 5 Entities (Logical Model)</span>
+      <span class="pg">PDF pp. 64–65</span>
+    </div>
+    <p><strong>5 Entities:</strong> <span class="mono">User</span>, <span class="mono">Quest</span>, <span class="mono">MiniGame</span>, <span class="mono">Progress</span>, <span class="mono">Activity Report</span>. <em>(Defense Note: Logical relational ERD mapped physically onto NoSQL Cloud Firestore collections + static JSON + LocalStorage.)</em></p>
+    <table class="mini">
+      <thead><tr><th>Relationship (Cardinality)</th><th>PK (1-Side)</th><th>FK (N-Side)</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><strong>User &rarr; Progress (1:N)</strong></td><td><span class="mono">user_id</span></td><td><span class="mono">Progress.user_id</span></td><td>One user holds multiple quest/minigame progress records.</td></tr>
+        <tr><td><strong>User &rarr; Activity Report (1:N)</strong></td><td><span class="mono">user_id</span></td><td><span class="mono">Activity_Report.user_id</span></td><td>One user generates multiple timestamped activity logs.</td></tr>
+        <tr><td><strong>Quest &rarr; MiniGame (1:N)</strong></td><td><span class="mono">quest_id</span></td><td><span class="mono">MiniGame.quest_id</span></td><td>Links interactive mini-games to specific library quests.</td></tr>
+        <tr><td><strong>Quest &rarr; Progress (1:N)</strong></td><td><span class="mono">quest_id</span></td><td><span class="mono">Progress.quest_id</span></td><td>Tracks completion status and scores per quest.</td></tr>
+        <tr><td><strong>MiniGame &rarr; Progress (1:N)</strong></td><td><span class="mono">minigame_id</span></td><td><span class="mono">Progress.minigame_id</span></td><td>Links mini-game attempts and scores to user progress.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="next-flip">
+    <span><strong>Finished Objective 2A — Diagrams &amp; ERD (PDF pp. 56–65)</strong></span>
+    <span><strong>Next Dean Flip &rarr; pp. 66–69 (Data Dictionary: Tables 4–8)</strong></span>
+  </div>
+
+  <!-- ==================== PAGE 4: OBJECTIVE 2A — DATA DICTIONARY ==================== -->
+  <div class="page-break"></div>
+  <div class="sec-head c2">
+    <h2>OBJECTIVE 2 (Part A cont.) — Data Dictionary (Tables 4–8)</h2>
+    <span class="sec-meta">Archetype O2 &bull; PDF pp. 66–69</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card c2 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Table 4: Data Dictionary for User (4 Table Fields + role in prose)</span>
+        <span class="pg">PDF p. 66</span>
+      </div>
+      <p><strong>Purpose:</strong> Stores visitor identity, check-in credentials, role permissions, and creation timestamp.</p>
+      <table class="mini">
+        <thead><tr><th>Field</th><th>Type (Size)</th><th>Null</th><th>Role / Constraint</th></tr></thead>
+        <tbody>
+          <tr><td><strong>user_id</strong></td><td>INTEGER (10)</td><td>No</td><td><strong>Primary Key</strong> (UID in Firestore)</td></tr>
+          <tr><td><strong>Name</strong></td><td>VARCHAR (255)</td><td>No</td><td>Name of the user</td></tr>
+          <tr><td><strong>email</strong></td><td>VARCHAR (255)</td><td>No</td><td>User email</td></tr>
+          <tr><td><strong>created_at</strong></td><td>DATETIME (-)</td><td>No</td><td>Account creation date</td></tr>
+        </tbody>
+      </table>
+      <p><em>Defense Watch-Out:</em> Prose on p. 66 also describes the <strong>role</strong> attribute (Student/Teacher/Guest); note it is stored in Firestore <span class="mono">/users/{uid}</span>.</p>
+    </div>
+
+    <div class="card c2 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Table 5: Data Dictionary for Quest (5 Fields)</span>
+        <span class="pg">PDF pp. 67, 69</span>
+      </div>
+      <p><strong>Purpose:</strong> Defines structured library quests, difficulty tiers, and gamification reward points.</p>
+      <table class="mini">
+        <thead><tr><th>Field</th><th>Type (Size)</th><th>Null</th><th>Role / Constraint</th></tr></thead>
+        <tbody>
+          <tr><td><strong>quest_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Primary Key</strong></td></tr>
+          <tr><td><strong>quest_title</strong></td><td>VARCHAR (255)</td><td>No</td><td>Title of the quest</td></tr>
+          <tr><td><strong>description</strong></td><td>VARCHAR (50)</td><td>No</td><td>Quest description</td></tr>
+          <tr><td><strong>Difficulty</strong></td><td>VARCHAR (50)</td><td>No</td><td>Difficulty level</td></tr>
+          <tr><td><strong>reward_points</strong></td><td>INTEGER (10)</td><td>No</td><td>Points rewarded</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card c2 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Table 6: Data Dictionary for MiniGame (5 Fields)</span>
+        <span class="pg">PDF pp. 67, 69</span>
+      </div>
+      <p><strong>Purpose:</strong> Stores interactive mini-game records linked to parent quests via <span class="mono">quest_id</span>.</p>
+      <table class="mini">
+        <thead><tr><th>Field</th><th>Type (Size)</th><th>Null</th><th>Role / Constraint</th></tr></thead>
+        <tbody>
+          <tr><td><strong>minigame_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Primary Key</strong></td></tr>
+          <tr><td><strong>minigame_title</strong></td><td>VARCHAR (255)</td><td>No</td><td>Title of the minigame</td></tr>
+          <tr><td><strong>description</strong></td><td>VARCHAR (255)</td><td>No</td><td>Minigame description</td></tr>
+          <tr><td><strong>score_value</strong></td><td>INTEGER (10)</td><td>No</td><td>Score equivalent</td></tr>
+          <tr><td><strong>quest_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Foreign Key</strong> &rarr; Quest</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card c2 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Table 8: Data Dictionary for Activity Report (4 Fields)</span>
+        <span class="pg">PDF pp. 68–69</span>
+      </div>
+      <p><strong>Purpose:</strong> Logs timestamped user actions for administrative monitoring and usage reporting.</p>
+      <table class="mini">
+        <thead><tr><th>Field</th><th>Type (Size)</th><th>Null</th><th>Role / Constraint</th></tr></thead>
+        <tbody>
+          <tr><td><strong>report_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Primary Key</strong></td></tr>
+          <tr><td><strong>user_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Foreign Key</strong> &rarr; User</td></tr>
+          <tr><td><strong>activity</strong></td><td>VARCHAR (255)</td><td>No</td><td>User activity description</td></tr>
+          <tr><td><strong>date_time</strong></td><td>DATETIME (-)</td><td>No</td><td>Activity timestamp</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card c2 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Table 7: Data Dictionary for Progress (7 Fields — Junction / Tracking Table)</span>
+      <span class="pg">PDF pp. 68–69</span>
+    </div>
+    <p><strong>Purpose:</strong> Central progress tracker linking User, Quest, and MiniGame with status, score, and nullable completion date.</p>
+    <table class="mini">
+      <thead><tr><th>Field</th><th>Type (Size)</th><th>Null</th><th>Constraint / Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>progress_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Primary Key</strong> — unique progress record ID</td></tr>
+        <tr><td><strong>user_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Foreign Key</strong> &rarr; User</td></tr>
+        <tr><td><strong>quest_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Foreign Key</strong> &rarr; Quest</td></tr>
+        <tr><td><strong>minigame_id</strong></td><td>INTEGER (20)</td><td>No</td><td><strong>Foreign Key</strong> &rarr; MiniGame</td></tr>
+        <tr><td><strong>status</strong></td><td>VARCHAR (50)</td><td>No</td><td>Completion status (e.g., pending / completed)</td></tr>
+        <tr><td><strong>score</strong></td><td>INTEGER (10)</td><td>No</td><td>Score achieved</td></tr>
+        <tr><td><strong>date_completed</strong></td><td>DATETIME (-)</td><td><strong>Yes</strong></td><td>Only nullable field across Tables 4–8 (null until completed)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout" style="border-left-color: var(--obj2); background: var(--obj2-bg);">
+    <strong>Code-to-Schema Defense Bridge (NoSQL vs. SQL Trap):</strong> If asked why Tables 4–8 use SQL types when UBLiVE runs on Cloud Firestore, answer: <em>"Tables 4–8 represent the <strong>logical data dictionary</strong>. Physically, User and Activity Reports map to Firestore <span class="mono">/users/{uid}</span>, <span class="mono">/users/{uid}/sessions</span>, and <span class="mono">/users/{uid}/miniGames</span> (with <span class="mono">/admins/{uid}</span> for admin verification), Quest/MiniGame definitions load from static JSON (<span class="mono">quests.json</span>, <span class="mono">minigames.json</span>, <span class="mono">catalog.json</span>), and instant Progress persists in <span class="mono">localStorage</span> synced to Firestore."</em>
+  </div>
+
+  <div class="next-flip">
+    <span><strong>Finished Objective 2A — Data Dictionary (PDF pp. 66–69)</strong></span>
+    <span><strong>Next Dean Flip &rarr; pp. 70–78 (Obj 2B: Implemented Screenshots 1–9)</strong></span>
+  </div>
+
+  <!-- ==================== PAGE 5: OBJECTIVE 2B — SCREENSHOTS 1 TO 9 ==================== -->
+  <div class="page-break"></div>
+  <div class="sec-head c3">
+    <h2>OBJECTIVE 2 (Part B) — Implemented System Screenshots (SS 1–9)</h2>
+    <span class="sec-meta">Archetype O3 &bull; PDF pp. 70–78</span>
+  </div>
+  <div class="obj-quote">
+    <strong>Implementation Overview (p. 70):</strong> Babylon.js WebGL 2.0/WebXR engine (zero plugins/downloads), Google Firebase (Auth, Cloud Firestore, Hosting) + LocalStorage, HTML5/CSS3/ES6 JS.
+  </div>
+
+  <div class="callout" style="border-left-color: var(--obj3); background: var(--obj3-bg);">
+    <strong>Predominant UI Colors &amp; Typography Rationale (p. 70):</strong> Archival tome aesthetic using <strong>University of Batangas Maroon</strong>, <strong>Antique Gold</strong>, and <strong>Cream Parchment</strong> with unified <strong>Cinzel</strong> (classical serif headings) and <strong>EB Garamond</strong> (high-legibility reading body) typography—reinforcing UB institutional identity and warm academic library immersion.
+  </div>
+
+  <div class="grid-2">
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 1: Landing Page &amp; Visitor Check-In</span>
+        <span class="pg">PDF pp. 70, 72</span>
+      </div>
+      <p><strong>On Screen:</strong> Main entry point collecting <strong>3 fields</strong>: Display Name, UB Email address, and Institutional Role (<strong>Student, Teacher, or Guest</strong>). Authenticates via <strong>Firebase Auth</strong>, logs check-in + timestamp to <strong>Cloud Firestore</strong>, and caches locally in <strong>LocalStorage</strong>.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 2: The UBLiVE Gazette Modal</span>
+        <span class="pg">PDF pp. 70–72</span>
+      </div>
+      <p><strong>On Screen:</strong> Post-boot S.Y. 2025–2026 welcome modal locked at top hero banner. Shows <strong>3 orientation cards</strong> (<em>Explore 21 Sections</em>, <em>Search OPAC &amp; Visit UB LRC</em>, <em>Finish 16 Missions for 2F Museum</em>) + <strong>4 official UB links</strong> (Facebook, YouTube, UB LRC site, ub.edu.ph).</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 3: Beginner Controls &amp; First-Quest Tutorial</span>
+        <span class="pg">PDF pp. 71, 73</span>
+      </div>
+      <p><strong>On Screen:</strong> <strong>4-step guided coach</strong> for non-gamers: <strong>(1)</strong> Look Around (Arrow keys/Mouse/Touch drag, 0%–100% bar), <strong>(2)</strong> Walk (<span class="mono">WASD</span>/mobile joystick), <strong>(3)</strong> Follow 3D beacon + meter pinpoint to <strong>Guard Ramon</strong>, <strong>(4)</strong> Pick up lost item (<em>Folded Maroon Umbrella</em>) with <span class="mono">[E]</span> and return it.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 4: Outdoor Courtyard &amp; 4-Corner HUD</span>
+        <span class="pg">PDF pp. 73–74</span>
+      </div>
+      <p><strong>On Screen:</strong> West entrance facade, fiesta bunting, birch study tables, and <strong>Jessa Alvarez</strong> (BS Psychology). <strong>4 HUD corners:</strong> (1) Top-left 0%–100% Game Progress + 21-area checklist, (2) Top-right Action Bar (Settings/VR/Gazette/Guide), (3) Rotating GTA Radar Minimap (1F/2F, North pin, !/check blips), (4) Bottom-left controls legend.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 5: Full-Screen Interactive GPS Blueprint Map</span>
+        <span class="pg">PDF p. 74</span>
+      </div>
+      <p><strong>On Screen:</strong> Opened via <span class="mono">[M]</span> or clicking the Radar Minimap. Switches between <strong>1F &amp; 2F</strong> blueprints, displays all 21 areas &amp; pending NPC missions, and draws a live turn-by-turn <strong>GPS route line</strong> on both the blueprint and HUD radar when any room is clicked.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 6: 1F Main Lobby, Depository &amp; Pop-Up Exhibits</span>
+        <span class="pg">PDF pp. 75–76</span>
+      </div>
+      <p><strong>On Screen:</strong> Automatic glass doors, <strong>Guard Ramon D. Castillo</strong> (Depository Desk with <strong>live in-place Lost &amp; Found checklist</strong>), <strong>Trisha Mendoza</strong> (Ambassador), and <strong>4 exhibit booths</strong> with brochure readers: <em>UB 80th Anniversary</em>, <em>17 UN SDGs</em>, <em>ASEAN Link</em>, and <em>GAD Corner</em>.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 7: 1F 4-Bay OPAC Kiosk &amp; Shelf Beacon</span>
+        <span class="pg">PDF pp. 75–76</span>
+      </div>
+      <p><strong>On Screen:</strong> 4 flat-screen terminals opening the interactive UB Library OPAC Search. Searches representative holdings by <strong>Title, Author, Subject, Dewey Decimal Call Number, or ISBN</strong>. Clicking <strong>Locate on Shelf</strong> spawns a <strong>3D holographic diamond beacon</strong> guiding to the exact bookcase.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 8: 1F Chief Circulation Desk &amp; Return Cart</span>
+        <span class="pg">PDF p. 77</span>
+      </div>
+      <p><strong>On Screen:</strong> Supervised by <strong>Chief Librarian Mrs. Paulita A. Javier</strong>. Simulates full loan lifecycle: Shelf Browser enforces <strong>holding 1 book at a time</strong> &rarr; green-glass counter verifies <strong>virtual UB Student ID</strong> &amp; issues checkout slip &rarr; <strong>wheeled Book Return Cart</strong> logs return &amp; clears loan.</p>
+    </div>
+  </div>
+
+  <div class="card c3 avoid-break">
+    <div class="card-top">
+      <span class="card-title">SS 9: 1F Periodicals Section, Main Reading Area &amp; Discussion Room 1</span>
+      <span class="pg">PDF pp. 77–78</span>
+    </div>
+    <p><strong>On Screen:</strong> Slotted-steel Periodicals racks (journals, magazines, newspapers), Main Reading Area tables with <strong>Alyssa De Guzman</strong> (BS Education — overnight borrowing policy check), and push-door <strong>Discussion Room 1</strong> (oak-and-steel table, 48-inch smart display, whiteboard) with <strong>Carlo Villanueva</strong> (BSCS 3rd Yr — room reservation &amp; etiquette rules).</p>
+  </div>
+
+  <div class="next-flip">
+    <span><strong>Finished Objective 2B — Screenshots 1–9 (PDF pp. 70–78)</strong></span>
+    <span><strong>Next Dean Flip &rarr; pp. 79–87 (Obj 2B cont.: Screenshots 10–17)</strong></span>
+  </div>
+
+  <!-- ==================== PAGE 6: OBJECTIVE 2B — SCREENSHOTS 10 TO 17 ==================== -->
+  <div class="page-break"></div>
+  <div class="sec-head c3">
+    <h2>OBJECTIVE 2 (Part B cont.) — Implemented System Screenshots (SS 10–17)</h2>
+    <span class="sec-meta">Archetype O3 &bull; PDF pp. 79–87</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 10: 1F Internet Room, Chief Office &amp; AV Room</span>
+        <span class="pg">PDF pp. 78–79</span>
+      </div>
+      <p><strong>On Screen:</strong> Sliding-door E-Library with logbook desk &amp; two 4-station circular PC pods (<strong>Marco Bautista</strong>, IT SA — database/OPAC guide); Chief Librarian's Office (<strong>Engr. Mateo Salazar</strong> — UB Library operating hours check); Audio-Visual Room (<strong>Clara Magbanua</strong> — UB heritage trivia).</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 11: 1F General References, Law &amp; Undergrad Theses</span>
+        <span class="pg">PDF pp. 79–80</span>
+      </div>
+      <p><strong>On Screen:</strong> Reference bookcases (encyclopedias, dictionaries, atlases, Philippine Jurisprudence) with <strong>Rafael Soriano</strong> (Juris Doctor — <strong>room-use-only policy</strong>); adjacent Study Area &amp; Undergraduate Theses section with <strong>Bianca Ramos</strong> (BS Nursing — bound theses &amp; citation practices).</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 12: 1F Graduate Stacks, Tech Services &amp; Heritage</span>
+        <span class="pg">PDF pp. 80–81</span>
+      </div>
+      <p><strong>On Screen:</strong> Graduate Collection (Pure Sciences, Tech, Master's/Doctoral dissertations) with <strong>Prof. Enrique Mercado</strong> (borrowing &amp; overdue fines) + Shelf Browser; Technical Services storefront with <strong>Ms. Honey Grace D. Magpantay</strong> (cataloging/classification); <strong>Batangas Heritage Center</strong> brochure exhibits.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 13: 2F General Circulation Stacks 1–12 &amp; New Acq.</span>
+        <span class="pg">PDF pp. 81–82</span>
+      </div>
+      <p><strong>On Screen:</strong> <strong>12 numbered double-sided steel stacks</strong> organized by <strong>Dewey Decimal (000–900)</strong>, full-volume collision hulls, Shelf Browser, 2F blue OPAC carrel, patrolling supervisor <strong>Mr. Aguido B. Ebreo</strong>, <strong>Ms. Camille Navarro</strong>, and North-wall <strong>New Acquisitions</strong> (<strong>CBA, CICT, Nursing/Allied Health</strong>).</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 14: 2F Circulation Counter &amp; Stray Book Return</span>
+        <span class="pg">PDF pp. 82–84</span>
+      </div>
+      <p><strong>On Screen:</strong> Supervised by <strong>Ms. Marisol D. Villanueva</strong>. Teaches proper book return etiquette: stray books placed across 2F reading tables (manuscript text notes <strong>10 stray books / 12 oak tables</strong>), carry <strong>up to 5 books per trip</strong>, and Consultation Book dialogue updates its checklist <strong>live in place</strong> upon hand-in.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 15: 2F Faculty Area, Study Wings &amp; DR3</span>
+        <span class="pg">PDF pp. 83, 85</span>
+      </div>
+      <p><strong>On Screen:</strong> Second Floor Faculty Reading Area, West Reading Wing with private mahogany carrels where <strong>Gabriel Cruz</strong> (BS Accountancy) runs the <strong>Silent Wing etiquette check</strong>, East Reading Wing, and glazed <strong>Discussion Room 3</strong> where <strong>Bianca Soriano</strong> explains upperclassman room reservation rules.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 16: 2F UB Museum (100% Exploration Reward)</span>
+        <span class="pg">PDF pp. 86–88</span>
+      </div>
+      <p><strong>On Screen:</strong> Culminating gamification reward. Below 100%, mahogany double doors show remaining sections/missions; at <strong>100% Game Progress</strong>, doors unlock into the two-room <strong>East Archives Gallery &amp; Grand Hall vitrines</strong> where Museum Curator <strong>Ms. Elena R. Dimaculangan</strong> delivers the final heritage orientation.</p>
+    </div>
+
+    <div class="card c3 avoid-break">
+      <div class="card-top">
+        <span class="card-title">SS 17: Reading Room Settings &amp; Mobile Lite Mode</span>
+        <span class="pg">PDF pp. 87–88</span>
+      </div>
+      <p><strong>On Screen:</strong> Archival modal (<span class="mono">[ESC]</span>) with <strong>3 tabs</strong>: <strong>Audio</strong> (ambient soundtrack player: <em>Stacks &amp; Rain, Batangas Morning, Courtyard Breeze</em> + sliders), <strong>Graphics</strong> (presets: Low, Balanced/Medium, High, Ultra, Render Scale, FOV, Shadows, AA, FPS), <strong>Controls</strong> (sensitivity, walk speed). Mobile activates <strong>Mobile Lite Mode</strong>, landscape lock, bottom-left joystick &amp; <span class="mono">[TAP]</span>.</p>
+    </div>
+  </div>
+
+  <div class="card c3 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Quick NPC Master Reference (16 Guides Across 1F &amp; 2F)</span>
+      <span class="tag t3">AUTHOR TRAP</span>
+    </div>
+    <p><strong>1F Guides:</strong> Jessa Alvarez (Courtyard) &bull; Guard Ramon D. Castillo (Depository) &bull; Trisha Mendoza (Lobby) &bull; Mrs. Paulita A. Javier (Chief Circulation) &bull; Alyssa De Guzman (Main Reading) &bull; Carlo Villanueva (DR1) &bull; Marco Bautista (E-Library) &bull; Engr. Mateo Salazar (Chief Office) &bull; Clara Magbanua (AV/Heritage) &bull; Rafael Soriano (Law/Ref) &bull; Bianca Ramos (Undergrad Theses) &bull; Prof. Enrique Mercado (Graduate) &bull; Ms. Honey Grace D. Magpantay (Tech Services).<br />
+    <strong>2F Guides:</strong> Mr. Aguido B. Ebreo &amp; Ms. Camille Navarro (2F Stacks) &bull; Ms. Marisol D. Villanueva (2F Circulation) &bull; Gabriel Cruz (West Wing) &bull; Bianca Soriano (DR3) &bull; Ms. Elena R. Dimaculangan (2F UB Museum).</p>
+  </div>
+
+  <div class="next-flip">
+    <span><strong>Finished Objective 2B — Screenshots 10–17 (PDF pp. 79–87)</strong></span>
+    <span><strong>Next Dean Flip &rarr; pp. 88–95 (Obj 3: ISO 9126 Evaluation &amp; Figures 6–10)</strong></span>
+  </div>
+
+  <!-- ==================== PAGE 7: OBJECTIVE 3 — ISO 9126 EVALUATION ==================== -->
+  <div class="page-break"></div>
+  <div class="sec-head c4">
+    <h2>OBJECTIVE 3 — ISO 9126 Evaluation Results &amp; Figures 6–10</h2>
+    <span class="sec-meta">Archetype O4 &bull; PDF pp. 88–95</span>
+  </div>
+  <div class="obj-quote">
+    <strong>Obj 3 Exact Heading (p. 88):</strong> "Evaluating UBLiVE on implementing a gamified virtual reality library environment based on ISO 9126"<br />
+    <strong>Instrument &amp; Ethics (p. 88):</strong> Google Forms 4-point Likert survey under <strong>Republic Act No. 10173 (Data Privacy Act of 2012)</strong> after live hands-on testing of <span class="mono">https://ublive-lrc-app.web.app/</span>. Scale: <strong>4 (SA) = 3.26–4.00</strong> | <strong>3 (A) = 2.51–3.25</strong> | <strong>2 (D) = 1.76–2.50</strong> | <strong>1 (SD) = 1.00–1.75</strong>.
+  </div>
+
+  <div class="callout" style="border-left-color: var(--obj4); background: var(--obj4-bg);">
+    <strong>Instant High/Low Trap Numbers (Memorize Cold):</strong>
+    Overall Grand Mean = <strong>3.27 (Strongly Agree)</strong> across <strong>17 indicators</strong> &bull;
+    Highest Category = <strong>Engagement &amp; Motivation (3.34, SA)</strong> &bull;
+    Lowest Category = <strong>Usability &amp; Navigation Clarity (3.24, Agree)</strong> &bull;
+    Highest Single Item = <strong>E1 = 3.54</strong> (Quests motivated exploring more sections; 15 SA) &bull;
+    Tied Lowest Items = <strong>F3 = 3.13</strong> (Auth/role/saved progress) &amp; <strong>U3 = 3.13</strong> (Mini-game clarity).
+  </div>
+
+  <div class="card c4 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Respondent Profile, Device Matrix &amp; Operational Mode Split (n = 24)</span>
+      <span class="pg">PDF pp. 88–89</span>
+    </div>
+    <table class="mini">
+      <thead><tr><th>Respondent Role (n = 24)</th><th>Device Tested (n = 24)</th><th>Operational Mode (n = 24)</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>15</strong> UB Students (<strong>62.50%</strong>)<br /><strong>5</strong> Librarians / Staff (<strong>20.83%</strong>)<br /><strong>4</strong> Guests (<strong>16.67%</strong>)</td>
+          <td><strong>11</strong> Std Laptop/Desktop w/ Integrated GPU (<strong>45.83%</strong>)<br /><strong>5</strong> High-Spec Desktop / Gaming Laptop (<strong>20.83%</strong>)<br /><strong>5</strong> Smartphone Touch / No Gyro (<strong>20.83%</strong>)<br /><strong>3</strong> Smartphone w/ Gyroscope (<strong>12.50%</strong>)</td>
+          <td><strong>14</strong> Immersive Mode — High/Ultra (<strong>58.33%</strong>)<br /><strong>10</strong> Lite Mode — Low/Medium (<strong>41.67%</strong>)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card c4 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Figure 6: System Functionality (F1–F3) — 3.25</span>
+        <span class="pg">PDF pp. 89–90</span>
+      </div>
+      <table class="mini">
+        <thead><tr><th>Code &amp; Indicator</th><th>Freq (SA/A/D/SD)</th><th>Mean (SD)</th><th>Interp.</th></tr></thead>
+        <tbody>
+          <tr><td><strong>F1</strong> Simulates sections, OPAC &amp; browsing</td><td>13/9/0/2</td><td>3.38 (0.88)</td><td>SA</td></tr>
+          <tr><td><strong>F2</strong> Quests, mini-games, XP, badges, progress</td><td>10/12/0/2</td><td>3.25 (0.85)</td><td>Agree</td></tr>
+          <tr class="lo"><td><strong>F3</strong> Auth, role selection &amp; saved progress <span class="pill-lo">TIED LOW</span></td><td>8/13/1/2</td><td>3.13 (0.85)</td><td>Agree</td></tr>
+          <tr><td><strong>Category Composite Mean</strong></td><td>3 items</td><td><strong>3.25</strong></td><td><strong>Agree</strong></td></tr>
+        </tbody>
+      </table>
+      <p><strong>Citation:</strong> Haimovitch &amp; Bryant (2020) — clear behavior &amp; docs support reliable task completion.</p>
+    </div>
+
+    <div class="card c4 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Figure 7: Usability &amp; Navigation (U1–U4) — 3.24 <span class="pill-lo">LOW CAT</span></span>
+        <span class="pg">PDF pp. 90–91</span>
+      </div>
+      <table class="mini">
+        <thead><tr><th>Code &amp; Indicator</th><th>Freq (SA/A/D/SD)</th><th>Mean (SD)</th><th>Interp.</th></tr></thead>
+        <tbody>
+          <tr><td><strong>U1</strong> 1F/2F navigation, minimap &amp; beacons</td><td>11/11/0/2</td><td>3.29 (0.86)</td><td>SA</td></tr>
+          <tr><td><strong>U2</strong> Easy object, shelf, OPAC &amp; NPC interaction</td><td>11/11/0/2</td><td>3.29 (0.86)</td><td>SA</td></tr>
+          <tr class="lo"><td><strong>U3</strong> Mini-game instructions, rules &amp; feedback <span class="pill-lo">TIED LOW</span></td><td>8/13/1/2</td><td>3.13 (0.85)</td><td>Agree</td></tr>
+          <tr><td><strong>U4</strong> Clean layout, typography &amp; visual cues</td><td>10/12/0/2</td><td>3.25 (0.85)</td><td>Agree</td></tr>
+          <tr class="lo"><td><strong>Category Composite Mean</strong></td><td>4 items</td><td><strong>3.24</strong></td><td><strong>Agree</strong></td></tr>
+        </tbody>
+      </table>
+      <p><strong>Feedback Action (Jamsheer, 2022):</strong> User asked to <em>"improve the instructions that can be easily understood"</em> &rarr; built 4-step Tutorial &amp; live checklists.</p>
+    </div>
+
+    <div class="card c4 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Figure 8: Performance &amp; Accessibility (P1–P5) — 3.25</span>
+        <span class="pg">PDF pp. 92–93</span>
+      </div>
+      <table class="mini">
+        <thead><tr><th>Code &amp; Indicator</th><th>Freq (SA/A/D/SD)</th><th>Mean (SD)</th><th>Interp.</th></tr></thead>
+        <tbody>
+          <tr><td><strong>P1</strong> Smooth &amp; consistent frame rates</td><td>9/13/1/1</td><td>3.25 (0.74)</td><td>Agree</td></tr>
+          <tr><td><strong>P2</strong> Prompt controls, menus, OPAC &amp; games</td><td>9/13/1/1</td><td>3.25 (0.74)</td><td>Agree</td></tr>
+          <tr><td><strong>P3</strong> Smooth Immersive/Lite auto-switching</td><td>9/13/1/1</td><td>3.25 (0.74)</td><td>Agree</td></tr>
+          <tr><td><strong>P4</strong> Multi-modal controls (gyro/touch/PC)</td><td>8/14/1/1</td><td>3.21 (0.72)</td><td>Agree</td></tr>
+          <tr><td><strong>P5</strong> Minimal visual discomfort / fatigue</td><td>10/12/1/1</td><td>3.29 (0.75)</td><td>SA</td></tr>
+          <tr><td><strong>Category Composite Mean</strong></td><td>5 items</td><td><strong>3.25</strong></td><td><strong>Agree</strong></td></tr>
+        </tbody>
+      </table>
+      <p><strong>Citation:</strong> Panda &amp; Chakravarty (2024) — static batching, 4-light shader caps &amp; Mobile Lite Mode.</p>
+    </div>
+
+    <div class="card c4 avoid-break">
+      <div class="card-top">
+        <span class="card-title">Figure 9: Engagement &amp; Motivation (E1–E5) — 3.34 <span class="pill-hi">HIGH CAT</span></span>
+        <span class="pg">PDF pp. 93–94</span>
+      </div>
+      <table class="mini">
+        <thead><tr><th>Code &amp; Indicator</th><th>Freq (SA/A/D/SD)</th><th>Mean (SD)</th><th>Interp.</th></tr></thead>
+        <tbody>
+          <tr class="hi"><td><strong>E1</strong> Quests motivated exploring more sections <span class="pill-hi">HIGH ITEM</span></td><td>15/8/0/1</td><td>3.54 (0.72)</td><td>SA</td></tr>
+          <tr><td><strong>E2</strong> XP, badges &amp; progress boosted persistence</td><td>9/14/0/1</td><td>3.29 (0.69)</td><td>SA</td></tr>
+          <tr><td><strong>E3</strong> Interactive mini-games enhanced enjoyment</td><td>8/15/0/1</td><td>3.25 (0.68)</td><td>Agree</td></tr>
+          <tr><td><strong>E4</strong> 3D world vs. text portals (curiosity)</td><td>10/13/0/1</td><td>3.33 (0.70)</td><td>SA</td></tr>
+          <tr><td><strong>E5</strong> Confidence locating UB Library &amp; OPAC</td><td>9/14/0/1</td><td>3.29 (0.69)</td><td>SA</td></tr>
+          <tr class="hi"><td><strong>Category Composite Mean</strong></td><td>5 items</td><td><strong>3.34</strong></td><td><strong>SA</strong></td></tr>
+        </tbody>
+      </table>
+      <p><strong>Citation:</strong> Jamalzadeh (2023) — cohesive UI &amp; 16 recognizable staff NPCs boost intrinsic motivation.</p>
+    </div>
+  </div>
+
+  <div class="card c4 avoid-break">
+    <div class="card-top">
+      <span class="card-title">Figure 10: Total Average of Usability Test (Overall Summary Across All 17 Indicators)</span>
+      <span class="pg">PDF p. 95</span>
+    </div>
+    <p><strong>Summary:</strong> Functionality = <strong>3.25 (Agree)</strong> &bull; Usability = <strong>3.24 (Agree)</strong> &bull; Performance &amp; Accessibility = <strong>3.25 (Agree)</strong> &bull; Engagement &amp; Motivation = <strong>3.34 (Strongly Agree)</strong> &rarr; <strong>Overall Grand Mean = 3.27 (Strongly Agree, 3.26–4.00)</strong>.</p>
+  </div>
+
+  <div class="next-flip">
+    <span><strong>Finished Chapter IV (PDF pp. 54–95)</strong></span>
+    <span><strong>Next Dean Flip &rarr; p. 96 (Chapter V: Conclusions &amp; Recommendations — VERBATIM)</strong></span>
+  </div>
+
+  <!-- ==================== PAGE 8: CHAPTER V TREE + VERBATIM ==================== -->
+  <div class="page-break"></div>
+  <div class="sec-head c5">
+    <h2>CHAPTER V — CONCLUSIONS AND RECOMMENDATIONS (VERBATIM LOCK)</h2>
+    <span class="sec-meta">Archetype O5 &bull; PDF p. 96</span>
+  </div>
+
+  <div class="tree-box" style="margin-bottom:8px;">
+    <div class="tree-root">
+      <span>TREE B: CHAPTER V — CONCLUSIONS (3) &amp; RECOMMENDATIONS (5)</span>
+      <span class="pg">PDF p. 96</span>
+    </div>
+    <div class="tree-grid-2">
+      <div class="tree-branch b5">
+        <div class="branch-head"><span>Conclusions (3 Items — 1-to-1 with Objectives)</span><span class="pg">p. 96</span></div>
+        <ul class="tree-list">
+          <li><span><strong>C1 (&harr; Obj 1):</strong> Gamification + wayfinding + 16 NPCs + 0%–100%</span><span class="pg">p. 96</span></li>
+          <li><span><strong>C2 (&harr; Obj 2):</strong> Babylon.js/Blender/Firebase + 21 areas + 2F Museum</span><span class="pg">p. 96</span></li>
+          <li><span><strong>C3 (&harr; Obj 3):</strong> ISO 9126 (n=24): 3.25 / 3.24 / 3.25 / 3.34 &rarr; 3.27 SA</span><span class="pg">p. 96</span></li>
+        </ul>
+      </div>
+      <div class="tree-branch b5">
+        <div class="branch-head"><span>Recommendations (5 Items — Future Roadmap)</span><span class="pg">p. 96</span></div>
+        <ul class="tree-list">
+          <li><span><strong>R1 (ILS API):</strong> Live institutional OPAC availability &amp; reservations</span><span class="pg">p. 96</span></li>
+          <li><span><strong>R2 (Longitudinal):</strong> Larger sample across UB colleges + visit tracking</span><span class="pg">p. 96</span></li>
+          <li><span><strong>R3 (Multiplayer):</strong> Avatars &amp; chat in Discussion Rooms 1 and 3</span><span class="pg">p. 96</span></li>
+          <li><span><strong>R4 (Accessibility):</strong> Voice narration / AI help for 16 NPCs &amp; Gazette</span><span class="pg">p. 96</span></li>
+          <li><span><strong>R5 (Campus/Admin):</strong> Other UB facilities + advanced Firestore analytics</span><span class="pg">p. 96</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="verbatim-box avoid-break">
+    <h3>
+      <span>CONCLUSIONS — RECITE WORD-FOR-WORD (3 Items)</span>
+      <span class="tag t5">PDF p. 96 &bull; NO PARAPHRASING</span>
+    </h3>
+    <ol>
+      <li>The researchers analyzed <strong>gamification, spatial wayfinding, and 3D/VR web interaction</strong> to address low awareness of the UB Learning Resource Center. Combining <strong>quests, 16 NPC missions, points, and 0%–100% progress tracking</strong> formed an effective orientation framework.</li>
+      <li>The researchers built and deployed UBLiVE using <strong>Babylon.js, Blender, HTML5/CSS3/JS, and Google Firebase</strong>. The platform models <strong>all 21 UB Library areas</strong> and features The UBLiVE Gazette, a Beginner Controls Tutorial, a GPS Map ([M]), OPAC search, book borrowing/returning, and a <strong>100% 2F Museum finale</strong>.</li>
+      <li>Live demos and an <strong>ISO 9126 survey of 24 respondents</strong> validated UBLiVE across desktop and mobile devices. With category means of <strong>3.25 (Functionality), 3.24 (Usability), 3.25 (Performance), and 3.34 (Engagement)</strong>—and an <strong>Overall Grand Mean of 3.27 (Strongly Agree)</strong>—the system proved usable, engaging, and effective.</li>
+    </ol>
+  </div>
+
+  <div class="verbatim-box avoid-break">
+    <h3>
+      <span>RECOMMENDATIONS — RECITE WORD-FOR-WORD (5 Items)</span>
+      <span class="tag t5">PDF p. 96 &bull; NO PARAPHRASING</span>
+    </h3>
+    <ol>
+      <li>Integrate UBLiVE's OPAC with a <strong>live institutional ILS API</strong> for real-time book availability and reservations.</li>
+      <li><strong>Expand the sample size across all UB colleges</strong> and track physical library visits longitudinally.</li>
+      <li>Add <strong>multi-user avatars and chat in Discussion Rooms 1 and 3</strong> for virtual group study.</li>
+      <li>Add <strong>voice narration or AI assistance for the 16 NPC guides and The UBLiVE Gazette</strong> to improve accessibility.</li>
+      <li>Expand the 3D digital twin to <strong>other UB campus facilities</strong> and add an <strong>admin analytics dashboard for Cloud Firestore data</strong>.</li>
+    </ol>
+  </div>
+
+  <div class="callout" style="border-left-color: var(--ch5); background: var(--ch5-bg);">
+    <strong>R5 Contradiction Defense Script:</strong> If the Dean asks why R5 recommends an admin analytics dashboard when Ch. IV mentions Process 6.0 / Analytics Dashboard: <em>"Dean, Process 6.0 (<span class="mono">admin.html</span>) implements basic operational reporting—visitor counts, sessions, and mini-game logs from Cloud Firestore. Recommendation #5 proposes future advanced visual analytics, custom filtering, trend charts, and exportable reports built on top of our existing Firestore foundation."</em>
+  </div>
+
+  <div class="next-flip">
+    <span><strong>Finished Chapter V (PDF p. 96)</strong></span>
+    <span><strong>Next Dean Stage &rarr; Live System Walkthrough, Hardware Specs &amp; Scope Shield (O6)</strong></span>
+  </div>
+
+  <!-- ==================== PAGE 9: OMEGA PANIC SHEET (O6) ==================== -->
+  <div class="page-break"></div>
+  <div class="sec-head c6">
+    <h2>OMEGA 5-MINUTE PANIC SHEET — Live Demo, Hardware, Counts &amp; Scope Shield</h2>
+    <span class="sec-meta">Archetype O6 &bull; Pre-Entry Briefing</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card c6 avoid-break">
+      <div class="card-top">
+        <span class="card-title">1. Exact Counts ("Author Verification Traps")</span>
+        <span class="tag t6">MEMORIZE</span>
+      </div>
+      <table class="mini">
+        <tbody>
+          <tr><td><strong>Specific Objectives / Ch. V Conclusions</strong></td><td><strong>3</strong> Objectives &bull; <strong>3</strong> Conclusions &bull; <strong>5</strong> Recommendations</td></tr>
+          <tr><td><strong>Total Manuscript / Ch. IV–V Pages</strong></td><td><strong>105</strong> PDF pp. (Ch. IV: <strong>pp. 54–95</strong>; Ch. V: <strong>p. 96</strong>)</td></tr>
+          <tr><td><strong>Ch. IV Figures / Data Dictionary Tables</strong></td><td><strong>9</strong> Figures (Fig. 2–10) &bull; <strong>5</strong> Tables (Tables 4–8)</td></tr>
+          <tr><td><strong>Database Entities / DFD Processes</strong></td><td><strong>5</strong> Entities (5 PKs, 5 FKs) &bull; <strong>6</strong> Processes (1.0–6.0) &bull; <strong>4</strong> DBs</td></tr>
+          <tr><td><strong>Library Areas / NPCs / Screenshots</strong></td><td><strong>21</strong> Areas (14 1F + 7 2F) &bull; <strong>16</strong> NPCs &bull; <strong>17</strong> Screenshots</td></tr>
+          <tr><td><strong>Survey n / Dimensions / Indicators</strong></td><td><strong>n = 24</strong> (15S/5L/4G) &bull; <strong>4</strong> Dims &bull; <strong>17</strong> Items (3+4+5+5)</td></tr>
+          <tr><td><strong>References (First &amp; Last Entry)</strong></td><td><strong>82</strong> entries (pp. 97–105): <em>Abu Bakar (2025)</em> &rarr; <em>Zeybek &amp; Saygi (2024)</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card c6 avoid-break">
+      <div class="card-top">
+        <span class="card-title">2. Hardware Specs (Tables 1–3, pp. 37–39) &amp; Security</span>
+        <span class="tag t6">O6 SPECS</span>
+      </div>
+      <p><strong>Dev Machine (Table 1, p. 37):</strong> Intel Core i5 (11th Gen+), <strong>16 GB RAM</strong>, <strong>NVIDIA RTX 3060+</strong>, Windows 10/11 (or macOS).</p>
+      <p><strong>Desktop User (Table 2, p. 38):</strong> Intel Core i3 (8th Gen+), <strong>8 GB RAM</strong>, Integrated Intel UHD (WebGL 2.0), 5 GB space, Windows 10/11, <strong>10 Mbps+</strong> broadband.</p>
+      <p><strong>Mobile User (Table 3, p. 39):</strong> Snapdragon 480 / Helio G99, <strong>4 GB RAM</strong>, 2 GB free space, Gyroscope (Optional), Android 10+, Wi-Fi/4G/5G.</p>
+      <p><strong>Security &amp; Auth Split:</strong> Regular visitors use passwordless check-in via <strong>Firebase Anonymous Auth</strong> (<span class="mono">/users/{uid}</span> + <span class="mono">/sessions</span>); Admins use <strong>Email/Password Auth</strong> verified against server-provisioned <span class="mono">/admins/{uid}</span>; protected by <strong>Cloud Firestore Security Rules</strong> &amp; HTTPS Hosting.</p>
+    </div>
+  </div>
+
+  <div class="card c6 avoid-break">
+    <div class="card-top">
+      <span class="card-title">3. Scope &amp; Limitations Counter-Shield (PDF pp. 15–17)</span>
+      <span class="tag t6">DEAN TRAP SHIELD</span>
+    </div>
+    <p><em>Counter script: <strong>"Dean, that is explicitly delimited in our Scope and Limitations on pages 15 to 17..."</strong></em></p>
+    <ul>
+      <li><strong>No Production ILS / LMS / Full-Text E-Books (pp. 16–17):</strong> UBLiVE does not replace UB's official ILS catalog or circulation software, and excludes LMS gradebook sync, citation-literacy coursework grading, full-book PDF reading, and multi-user leaderboards/badge inventories; it uses curated representative records for orientation.</li>
+      <li><strong>Single-Player Only (p. 17):</strong> Real-time multiplayer avatars and AI-generated chatbots are excluded from capstone scope (addressed in Recommendations #3 and #4).</li>
+      <li><strong>Hardware &amp; Connectivity Boundaries (pp. 16–17):</strong> Requires active internet and WebGL 2.0 (minimum 4 GB RAM mobile / 8 GB desktop); legacy devices below specs are out of scope, and no VR headset or Bluetooth controller is required.</li>
+      <li><strong>Evaluation Boundary (p. 17):</strong> Controlled testing with selected UB participants; semester-long physical library gate-entry counts or GPA tracking are outside the capstone timeframe (addressed in Recommendation #2).</li>
+    </ul>
+  </div>
+
+  <div class="card c6 avoid-break">
+    <div class="card-top">
+      <span class="card-title">4. Zero-Setup Live System Walkthrough Checklist</span>
+      <span class="tag t6">BEFORE ENTERING ROOM</span>
+    </div>
+    <ul>
+      <li><strong>Zero-Setup Rule:</strong> Pre-open <span class="mono">https://ublive-lrc-app.web.app/</span> on desktop browser AND mobile phone (landscape) before entering; test mobile hotspot backup and clear cached old session if showing fresh onboarding.</li>
+      <li><strong>Core Visitor Demo Flow (3 Mins):</strong> Visitor Check-In (SS 1) &rarr; The UBLiVE Gazette (SS 2) &rarr; Beginner Controls Tutorial + Guard Ramon Lost &amp; Found (SS 3 &amp; 6) &rarr; GPS Map <span class="mono">[M]</span> (SS 5) &rarr; 4-Bay OPAC Search + 3D Shelf Beacon (SS 7) &rarr; Borrow Book at Mrs. Javier's Desk + Return Cart (SS 8) &rarr; 2F Stacks &amp; Ms. Marisol Book Return (SS 13–14) &rarr; 100% 2F UB Museum Finale (SS 16) &rarr; Reading Room Settings / Mobile Lite Mode (SS 17).</li>
+      <li><strong>Admin Verification Flow:</strong> Pre-open <span class="mono">https://ublive-lrc-app.web.app/admin.html</span> signed in with Admin credentials to show live Cloud Firestore visitor profiles, session counts, and mini-game logs.</li>
+      <li><strong>Defense Rules (DEFENSE.md):</strong> Straight English only &bull; Lead with the direct answer &bull; Count all sub-questions before stopping &bull; Never say "I don't know" &bull; Never fabricate numbers.</li>
+    </ul>
+  </div>
+
+  <p class="footer-note">UBLiVE Omega Mini Defense Reviewer &bull; Team Quidditch (Ilagan &amp; Castillo) &bull; Generated via Universal OMEGA_REVIEWER.md</p>
+</body>
+</html>
